@@ -10,11 +10,15 @@ import { expect } from "./app";
 /** The game start time of ADR 0095: 2026-01-05, 08:00 UTC. */
 export const GAME_START_TIME = 1_767_600_000_000;
 
-/** A save of Ada in Sandbox mode, in the middle of the multi-step ticket "project-folders". */
+/**
+ * A save of Ada in Sandbox mode, in the middle of the multi-step ticket "project-folders". It fits
+ * the content, so the game writes it back as it is: the welcome mail of "first-steps" is in, read
+ * (ADR 0115).
+ */
 export const ADA_SAVE = `${JSON.stringify(
   {
     format: "penguin-ops-save",
-    version: 1,
+    version: 2,
     playerName: "Ada Lovelace",
     userName: "ada",
     mode: "sandbox",
@@ -32,6 +36,7 @@ export const ADA_SAVE = `${JSON.stringify(
         reachedExtraGoals: [],
       },
     ],
+    mails: [{ level: "first-steps", mail: "welcome", received: GAME_START_TIME, read: true }],
   },
   undefined,
   2,

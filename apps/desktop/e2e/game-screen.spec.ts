@@ -34,8 +34,8 @@ const LANGUAGES = [
     newState: "New",
     startedState: "In progress",
     solved: "Solved",
-    mail: "Mail",
-    mailEmpty: "No mail yet.",
+    mail: "Mail 1 unread mail",
+    welcomeMail: "Head of IT Mon 8:00 AM Welcome to the team! Unread",
     pause: "Paused",
     continue: "Continue",
     mainMenu: "Main menu",
@@ -62,8 +62,8 @@ const LANGUAGES = [
     newState: "Neu",
     startedState: "Begonnen",
     solved: "Gelöst",
-    mail: "Mails",
-    mailEmpty: "Noch keine Mails.",
+    mail: "Mails 1 ungelesene Mail",
+    welcomeMail: "IT-Leitung Mo., 08:00 Willkommen im Team! Ungelesen",
     pause: "Pause",
     continue: "Weiterspielen",
     mainMenu: "Hauptmenü",
@@ -150,8 +150,11 @@ for (const language of LANGUAGES) {
       const mail = page.getByRole("tab", { name: language.mail });
       await expect(mail).toBeFocused();
       await expect(mail).toHaveAttribute("aria-selected", "true");
-      await expect(page.getByRole("tabpanel")).toHaveText(language.mailEmpty);
+      // The welcome mail of the first ticket has arrived (ADR 0115).
+      await expect(page.getByRole("tabpanel").getByRole("button")).toHaveText(language.welcomeMail);
       expect(await axeViolations(page)).toEqual([]);
+      // The panel, the mail's row, then the terminal.
+      await page.keyboard.press("Tab");
       await page.keyboard.press("Tab");
       await page.keyboard.press("Tab");
       await expect(page.getByRole("textbox", { name: language.input })).toBeFocused();
