@@ -75,6 +75,7 @@ describe("levelCatalogSchema: valid catalogs", () => {
         example: "cat -n /etc/hosts",
       },
       extraGoals: new Map([["line-numbers", "Read the file with line numbers."]]),
+      mails: new Map(),
       texts: new Map([
         ["handover", "Hi! I'm away for two weeks.\nCheers, Mehmet\n"],
         ["tip-wrong-printer", "That is the printer on the ground floor."],
@@ -94,6 +95,7 @@ describe("levelCatalogSchema: valid catalogs", () => {
       ],
       explanation: { text: "`cat` prints the content of files.", options: [] },
       extraGoals: new Map(),
+      mails: new Map(),
       texts: new Map(),
     });
   });
@@ -220,9 +222,72 @@ describe("levelCatalogSchema: problems", () => {
   });
 });
 
+describe("levelCatalogSchema: mails", () => {
+  test("returns the texts of every mail by its ID", () => {
+    const catalog = value(
+      levelCatalogSchema,
+      yaml(
+        ...REQUIRED,
+        "mails:",
+        "  welcome:",
+        "    from: Head of IT",
+        "    subject: Welcome!",
+        "    body: Good to have you here.",
+      ),
+    );
+    expect(catalog?.mails).toEqual(
+      new Map([
+        ["welcome", { from: "Head of IT", subject: "Welcome!", body: "Good to have you here." }],
+      ]),
+    );
+    expect(catalog?.texts).toEqual(new Map());
+  });
+
+  test("a mail needs all three texts, and nothing else", () => {
+    expect(
+      problems(
+        levelCatalogSchema,
+        yaml(
+          ...REQUIRED,
+          "mails:",
+          "  welcome: { from: Boss, subject: '' }",
+          "  Bad_Id: { from: a, subject: b, body: c, cc: d }",
+          "  list: [a]",
+        ),
+      ),
+    ).toEqual([
+      `${FILE}:10:3: mails.welcome.body: the required field "body" is missing`,
+      `${FILE}:10:26: mails.welcome.subject: a text must not be empty`,
+      `${FILE}:11:3: mails.Bad_Id: a mail ID must be kebab-case: lowercase letters and digits, separated by single hyphens`,
+      `${FILE}:11:43: mails.Bad_Id.cc: unknown field "cc"`,
+      `${FILE}:12:3: mails.list: a mail has the texts from, subject and body`,
+    ]);
+    expect(problems(levelCatalogSchema, yaml(...REQUIRED, "mails: [a]"))).toEqual([
+      `${FILE}:9:1: mails: mails is a map of mail IDs and their texts: from, subject and body`,
+    ]);
+  });
+
+  test("a further language may lack any text of a mail", () => {
+    expect(
+      value(partialLevelCatalogSchema, yaml("mails:", "  welcome: { subject: Bienvenue ! }"))
+        ?.mails,
+    ).toEqual(new Map([["welcome", { subject: "Bienvenue !" }]]));
+    expect(
+      problems(partialLevelCatalogSchema, yaml("mails:", "  welcome: { subject: '', to: x }")),
+    ).toEqual([
+      `${FILE}:2:14: mails.welcome.subject: a text must not be empty`,
+      `${FILE}:2:27: mails.welcome.to: unknown field "to"`,
+    ]);
+  });
+});
+
 describe("partialLevelCatalogSchema", () => {
   test("accepts a catalog that lacks any text", () => {
-    const expected: PartialLevelCatalog = { extraGoals: new Map(), texts: new Map() };
+    const expected: PartialLevelCatalog = {
+      extraGoals: new Map(),
+      mails: new Map(),
+      texts: new Map(),
+    };
     expect(value(partialLevelCatalogSchema, yaml("{}"))).toEqual(expected);
   });
 
@@ -231,6 +296,7 @@ describe("partialLevelCatalogSchema", () => {
       title: "L'imprimante",
       explanation: { example: "cat -n /etc/hosts" },
       extraGoals: new Map([["line-numbers", "Avec numéros de ligne."]]),
+      mails: new Map(),
       texts: new Map([["handover", "Salut !"]]),
     };
     expect(

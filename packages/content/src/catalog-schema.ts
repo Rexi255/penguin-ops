@@ -59,6 +59,14 @@ export interface LevelExplanation {
 /** The three hints of a level: a tip, a concrete tip and the solution. */
 export type LevelHints = readonly [tip: string, concreteTip: string, solution: string];
 
+/** The texts of a mail (ADR 0115): who sent it, its subject and its body. */
+export interface MailTexts {
+  /** The sender as the mail client shows them: a name, perhaps with a role. */
+  readonly from: string;
+  readonly subject: string;
+  readonly body: string;
+}
+
 /** A complete level catalog: all texts of a level in one language. */
 export interface LevelCatalog {
   readonly title: string;
@@ -67,6 +75,8 @@ export interface LevelCatalog {
   readonly explanation: LevelExplanation;
   /** Descriptions of the extra goals by their ID. */
   readonly extraGoals: ReadonlyMap<string, string>;
+  /** The texts of the level's mails by their ID. */
+  readonly mails: ReadonlyMap<string, MailTexts>;
   /** Every other text by its key: tips, step messages and prose file contents. */
   readonly texts: ReadonlyMap<string, string>;
 }
@@ -82,6 +92,7 @@ export interface PartialLevelCatalog {
     readonly example?: string;
   };
   readonly extraGoals: ReadonlyMap<string, string>;
+  readonly mails: ReadonlyMap<string, Partial<MailTexts>>;
   readonly texts: ReadonlyMap<string, string>;
 }
 
@@ -93,6 +104,9 @@ const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
 /** The keys of a level catalog that are not free text keys. */
 const LEVEL_CATALOG_FIELDS: readonly string[] = [...RESERVED_TEXT_KEYS, "extra_goals"];
+
+const MAIL_ID_MESSAGE =
+  "a mail ID must be kebab-case: lowercase letters and digits, separated by single hyphens";
 
 /**
  * Runs a key check also when values inside the map have problems (an empty text, two hints),
@@ -140,6 +154,40 @@ const extraGoalTextsSchema = z
   }, KEY_CHECK)
   .transform((goals): ReadonlyMap<string, string> => new Map(Object.entries(goals)));
 
+/** A map of mail IDs and the texts of each mail, as `mail` checks them. */
+function mailTextsSchema<T>(mail: z.ZodType<T>) {
+  return z
+    .record(z.string(), mail, {
+      error: "mails is a map of mail IDs and their texts: from, subject and body",
+    })
+    .superRefine((mails, context) => {
+      for (const id of Object.keys(mails)) {
+        if (!ID_PATTERN.test(id)) {
+          context.addIssue({ code: "custom", path: [id], message: MAIL_ID_MESSAGE });
+        }
+      }
+    }, KEY_CHECK)
+    .transform((mails): ReadonlyMap<string, T> => new Map(Object.entries(mails)));
+}
+
+const completeMailSchema = z
+  .strictObject(
+    { from: textSchema, subject: textSchema, body: textSchema },
+    { error: "a mail has the texts from, subject and body" },
+  )
+  .transform((mail): MailTexts => ({ from: mail.from, subject: mail.subject, body: mail.body }));
+
+const partialMailSchema = z
+  .strictObject(
+    { from: textSchema.optional(), subject: textSchema.optional(), body: textSchema.optional() },
+    { error: "a mail has the texts from, subject and body" },
+  )
+  .transform((mail): Partial<MailTexts> => ({
+    ...(mail.from === undefined ? {} : { from: mail.from }),
+    ...(mail.subject === undefined ? {} : { subject: mail.subject }),
+    ...(mail.body === undefined ? {} : { body: mail.body }),
+  }));
+
 const completeExplanationSchema = z.strictObject({
   text: textSchema,
   options: z.array(optionSchema).default([]),
@@ -185,6 +233,7 @@ export const levelCatalogSchema: z.ZodType<LevelCatalog> = z
     hints: hintsSchema,
     explanation: completeExplanationSchema,
     extra_goals: extraGoalTextsSchema.prefault({}),
+    mails: mailTextsSchema(completeMailSchema).prefault({}),
   })
   .catchall(textSchema)
   .superRefine(checkTextKeys, KEY_CHECK)
@@ -200,6 +249,7 @@ export const levelCatalogSchema: z.ZodType<LevelCatalog> = z
         : { example: catalog.explanation.example }),
     },
     extraGoals: catalog.extra_goals,
+    mails: catalog.mails,
     texts: freeTexts(catalog),
   }));
 
@@ -211,6 +261,7 @@ export const partialLevelCatalogSchema: z.ZodType<PartialLevelCatalog> = z
     hints: hintsSchema.optional(),
     explanation: partialExplanationSchema.optional(),
     extra_goals: extraGoalTextsSchema.prefault({}),
+    mails: mailTextsSchema(partialMailSchema).prefault({}),
   })
   .catchall(textSchema)
   .superRefine(checkTextKeys, KEY_CHECK)
@@ -230,6 +281,7 @@ export const partialLevelCatalogSchema: z.ZodType<PartialLevelCatalog> = z
             },
           }),
       extraGoals: catalog.extra_goals,
+      mails: catalog.mails,
       texts: freeTexts(catalog),
     };
   });

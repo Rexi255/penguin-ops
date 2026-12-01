@@ -51,6 +51,7 @@ describe("loadLevel: valid levels", () => {
         goal: { kind: "output_contains", text: "/home" },
         tips: [],
         extraGoals: [],
+        mails: [],
         solutions: [["pwd"]],
       },
     });

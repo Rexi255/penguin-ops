@@ -3,7 +3,7 @@
 // (ADR 0092), with the settings dialog in its place when the player opens it (ADR 0109). The terminal (M3.3, ADR 0095) plays the level it gets and has the focus. The side
 // panel holds the tabs of the tickets, the mail and the handbook (M3.4, ADR 0096); the tickets
 // panel shows the ticket being played (M3.5a, ADR 0097) or the chapter inbox (M3.5c, ADR 0099),
-// M3.11 fills the others. The footer shows the key hints of the keys that work. The top bar names
+// the mail panel the mail (M3.11a); M3.11c fills the handbook. The footer shows the key hints of the keys that work. The top bar names
 // where the player is: the chapter, the ticket and its step or state; the rank and progress
 // follow with M3.12.
 //
@@ -20,6 +20,10 @@
 // as a save keeps it whenever it changes. A change of the progress or of the open ticket asks for
 // an autosave; a game time that only moved on does not.
 //
+// The game screen keeps the mail (M3.11a, ADR 0115): it delivers the mails of the tickets the
+// player opens and solves at the game time, shows them in the Mail tab, whose label counts the
+// unread ones, and marks a mail read when the player opens it. A save keeps the mails too.
+//
 // The game screen plays the sound of every change in the open ticket (M3.10, ADR 0113): a
 // fanfare when it is solved, a rising figure for a reached extra goal, and a notification for a
 // completed step, a message or a hint.
@@ -28,17 +32,21 @@ import type { Content, ExtraGoal, RichTextInline } from "@penguin-ops/content";
 import { createGameClock } from "@penguin-ops/engine";
 import {
   chapterOf,
+  deliverMails,
   type GameEvent,
   type GameMode,
   inbox,
   isTicketOpen,
   levelSetup,
+  type MailRecord,
+  markMailRead,
   newTicketRecord,
   nextTicket,
   resumeTicket,
   type SaveGame,
   type TicketRecord,
   ticketState,
+  unreadMailCount,
 } from "@penguin-ops/gameplay";
 import {
   type ReactNode,
@@ -51,6 +59,8 @@ import {
 } from "react";
 
 import { Icon } from "../icons/icon";
+import { MailPanel } from "../mail/mail-panel";
+import { mailKey, mailTexts } from "../mail/mail-texts";
 import { useSounds } from "../sounds/sounds-context";
 import { ticketSound } from "../sounds/ticket-sound";
 import { Terminal } from "../terminal/terminal";
@@ -74,7 +84,7 @@ import { PauseMenu } from "./pause-menu";
 import { SidePanel, type SidePanelTab } from "./side-panel";
 
 /** What a save keeps of the game being played; the save slot adds the rest. */
-export type GameProgress = Pick<SaveGame, "gameTime" | "currentTicket" | "tickets">;
+export type GameProgress = Pick<SaveGame, "gameTime" | "currentTicket" | "tickets" | "mails">;
 
 export interface GameScreenProps {
   /** The loaded content: the chapters and levels the game offers. */
@@ -203,6 +213,12 @@ export function GameScreen({
   const terminals = useRef(new Map<string, TerminalState>());
   // The latest progress, for reports that do not come with a change of it.
   const latestProgress = useRef(progress);
+  // The mails delivered to the player, in the order delivered (ADR 0115).
+  const [mails, setMails] = useState<readonly MailRecord[]>(save.mails);
+  const latestMails = useRef(mails);
+  // The mail open in the Mail tab, by `mailKey`, or `undefined` for the list.
+  const [openedMail, setOpenedMail] = useState<string | undefined>(undefined);
+  const mailViews = useMemo(() => mailTexts(content, language), [content, language]);
   const [tab, setTab] = useState<SidePanelTab>("tickets");
   const [ticketsView, setTicketsView] = useState<TicketsView>("ticket");
   const terminalInput = useRef<HTMLTextAreaElement>(null);
@@ -278,12 +294,20 @@ export function GameScreen({
     [levelId],
   );
 
-  /** The game as a save keeps it, with the open ticket `current` and the progress `tickets`. */
+  /**
+   * The game as a save keeps it, with the open ticket `current`, the progress `tickets` and the
+   * mails `delivered`.
+   */
   const gameProgress = useCallback(
-    (current: string, tickets: ReadonlyMap<string, TicketProgress>): GameProgress => ({
+    (
+      current: string,
+      tickets: ReadonlyMap<string, TicketProgress>,
+      delivered: readonly MailRecord[],
+    ): GameProgress => ({
       gameTime: gameTime.current,
       currentTicket: current,
       tickets: [...tickets].map(([id, ticket]) => ticketRecordOf(levelOf(content, id), ticket)),
+      mails: delivered,
     }),
     [content],
   );
@@ -293,18 +317,35 @@ export function GameScreen({
       terminals.current.set(levelId, state);
       if (state.time > gameTime.current) {
         gameTime.current = state.time;
-        onProgress(gameProgress(levelId, latestProgress.current), false);
+        onProgress(gameProgress(levelId, latestProgress.current, latestMails.current), false);
       }
     },
     [levelId, onProgress, gameProgress],
   );
 
-  // Every change of the progress or of the open ticket is saved at once (ADR 0013), the first
-  // one when the game appears, so that a save fitted to the content is written back.
+  // A ticket the player opens or solves delivers its mails at the game time (ADR 0115).
+  useEffect(() => {
+    const tickets = [...progress].map(([level, ticket]) => ({ level, solved: ticket.solved }));
+    setMails((current) => deliverMails(content.levels, tickets, current, gameTime.current));
+  }, [progress, content]);
+
+  // Every change of the progress, the mails or the open ticket is saved at once (ADR 0013), the
+  // first one when the game appears, so that a save fitted to the content is written back.
   useEffect(() => {
     latestProgress.current = progress;
-    onProgress(gameProgress(levelId, progress), true);
-  }, [progress, levelId, onProgress, gameProgress]);
+    latestMails.current = mails;
+    onProgress(gameProgress(levelId, progress, mails), true);
+  }, [progress, mails, levelId, onProgress, gameProgress]);
+
+  // Opening a mail shows it and marks it read.
+  const openMail = useCallback((level: string, mail: string) => {
+    setOpenedMail(mailKey(level, mail));
+    setMails((current) => markMailRead(current, level, mail));
+  }, []);
+
+  const showMailList = useCallback(() => {
+    setOpenedMail(undefined);
+  }, []);
 
   // Opening a ticket shows it, goes on in its terminal where the player left it, or resumes it
   // from the save, and gives its terminal the focus. Its terminal goes on at the game time.
@@ -463,7 +504,21 @@ export function GameScreen({
           />
         </header>
         <aside className="game-screen__side-panel" aria-label={texts.plain("game.side-panel")}>
-          <SidePanel tickets={ticketsPanel} selected={tab} onSelect={setTab} />
+          <SidePanel
+            tickets={ticketsPanel}
+            mail={
+              <MailPanel
+                mails={mails}
+                views={mailViews}
+                opened={openedMail}
+                onOpen={openMail}
+                onBack={showMailList}
+              />
+            }
+            unreadMails={unreadMailCount(mails)}
+            selected={tab}
+            onSelect={setTab}
+          />
         </aside>
         <main className="game-screen__terminal" aria-label={texts.plain("game.terminal")}>
           {/* Each ticket has a terminal of its own, which starts where the player left it. */}

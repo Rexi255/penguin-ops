@@ -13,8 +13,11 @@ Full format: `docs/LEVEL-AUTHORING.md`. Reasons: ADR 0010, 0011, 0012.
 - Levels and worlds contain data only. Never add code or scripts to them. If a check or world
   feature cannot be expressed, propose a new engine vocabulary item to the user.
 - Level IDs are stable. Never rename or reuse an existing ID; it is stored in save files.
-- Schema changes need a new format version, a migration script for all levels, an update of
-  `docs/LEVEL-AUTHORING.md`, and a decision record if the change is significant.
+- Schema changes that change or remove the meaning of existing data need a new format version,
+  a migration script for all levels, an update of `docs/LEVEL-AUTHORING.md`, and a decision
+  record if the change is significant. A new optional field with a default keeps the format
+  version, because every existing level stays valid; it still needs the documentation and,
+  if significant, a decision record (ADR 0115).
 
 ## Languages
 

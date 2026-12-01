@@ -1,9 +1,15 @@
 # Status
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-12-01_
 
 ## Recently completed
 
+- M3.11a Mail: a level can send mails (`mails` in level.yaml with `on: opened` or `on: solved`;
+  sender, subject and body in the catalogs). The game delivers them unread at the game time and
+  keeps them with their read state in save format 2 (a v1 save gets the mails of its tickets when
+  it resumes). The Mail tab lists them newest first, opens one to read, and the tab counts the
+  unread ones. Two prototype mails in `first-steps` and `printer-floor2`. A new optional level
+  field keeps level format 1 (ADR 0115).
 - M3.8d Settings layout: the settings fill the whole window instead of one narrow column: a top
   bar with the title, a vertical list of categories (General: language and reduce motion; Display:
   screen, colour scheme, effects; Sound), the chosen category's settings in columns, and a footer
@@ -26,11 +32,6 @@ _Last updated: 2026-11-27_
   token test checks every scheme's contrast pairs (7:1 text and visible dividers in High
   contrast). The settings offer the four schemes; the styleguide has a scheme switch. Solarized's
   accents are lightened to meet WCAG AA (ADR 0111).
-- M3.8c Font size and reduce motion (M3.8 complete): a font size slider from 80 to 200 percent
-  sets the root font size, so the whole interface scales; the game screen's side panel takes at
-  most 45 % of the width. Reduce motion (like the system, on, off) is the root's
-  `data-reduce-motion`, which tokens.css reads. The volume sliders move to M3.10, the colour
-  scheme and effects to M3.9, so that the settings offer only what works (ADR 0110).
 
 ## In progress
 
@@ -38,9 +39,9 @@ _Last updated: 2026-11-27_
 
 ## Next 3 steps
 
-1. ROADMAP M3.11: mail panel with toasts and the handbook panel.
-2. ROADMAP M3.12: ranks, XP and achievements framework.
-3. ROADMAP M3.13: sandbox free play unlock rules.
+1. ROADMAP M3.11b: toasts for new mail.
+2. ROADMAP M3.11c: handbook panel.
+3. ROADMAP M3.12: ranks, XP and achievements framework.
 
 ## Blockers and open questions
 
@@ -50,8 +51,8 @@ _Last updated: 2026-11-27_
   dialogs, the terminal, the ticket panel and the inbox have no screenshot tests yet; the
   screenshot test setup for all screens, languages and the four colour schemes (and the two
   effects, ADR 0112) is ROADMAP M3.15.
-- The texts of the five prototype levels, the three chapter titles and the office world's host
-  name `itdesk` were written as test content without the owner's review (the prototype's source
+- The texts of the five prototype levels and their two mails (senders "Head of IT" and "Office,
+  2nd floor"), the three chapter titles and the office world's host name `itdesk` were written as test content without the owner's review (the prototype's source
   is not in the repository, so levels 2 to 5 follow the titles in `docs/CURRICULUM.md`); the
   story workshop (M4) replaces them.
 - Linux is verified only by CI; the owner plays on Windows and has no Linux machine, so no

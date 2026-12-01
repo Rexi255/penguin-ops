@@ -13,6 +13,9 @@ goal:
 tips:
   - when: { output_contains: "No such file or directory" }
     say: tip-spelling
+mails:
+  - id: welcome
+    on: opened
 solutions:
   - [pwd, ls, cd welcome]
   - [cd ~/welcome]

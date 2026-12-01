@@ -49,11 +49,27 @@ const SAVE: SaveGame = {
       reachedExtraGoals: ["readme"],
     },
   ],
+  mails: [
+    { level: "first-steps", mail: "welcome", received: GAME_START_TIME, read: true },
+    {
+      level: "project-folders",
+      mail: "structure",
+      received: GAME_START_TIME + 3_600_000,
+      read: false,
+    },
+  ],
 };
 
 /** The save file of `SAVE` as a JSON object, to break one field at a time. */
 function saveFile(): Record<string, unknown> {
   return JSON.parse(serializeSave(SAVE)) as Record<string, unknown>;
+}
+
+/** `saveFile()` with the first mail's fields replaced by `fields`. */
+function withFirstMail(fields: Record<string, unknown>): Record<string, unknown> {
+  const file = saveFile();
+  const mails = file["mails"] as Record<string, unknown>[];
+  return { ...file, mails: [{ ...mails[0], ...fields }, ...mails.slice(1)] };
 }
 
 /** `saveFile()` with the first ticket's fields replaced by `fields`. */
@@ -90,6 +106,7 @@ describe("newSaveGame", () => {
       lastPlayed: PLAYED_AT,
       currentTicket: "first-steps",
       tickets: [{ level: "first-steps", solved: false, hintsShown: 0, reachedExtraGoals: [] }],
+      mails: [],
     });
   });
 
@@ -117,6 +134,12 @@ describe("serializeSave", () => {
 
   test("gives the same text for saves with fields in another order", () => {
     const reordered: SaveGame = {
+      mails: SAVE.mails.map((mail) => ({
+        read: mail.read,
+        received: mail.received,
+        mail: mail.mail,
+        level: mail.level,
+      })),
       tickets: SAVE.tickets,
       currentTicket: SAVE.currentTicket,
       lastPlayed: SAVE.lastPlayed,
@@ -225,8 +248,45 @@ describe("parseSave", () => {
       withFirstTicket({ reachedExtraGoals: ["careful", "careful"] }),
       "tickets.0.reachedExtraGoals.1",
     ],
+    ["no mail list", { ...saveFile(), mails: undefined }, "mails"],
+    ["a mail ID that is no ID", withFirstMail({ mail: "Welcome" }), "mails.0.mail"],
+    ["a mail's level that is no ID", withFirstMail({ level: "first steps" }), "mails.0.level"],
+    ["a read state as text", withFirstMail({ read: "no" }), "mails.0.read"],
+    ["an unknown mail field", withFirstMail({ from: "boss" }), "mails.0"],
+    [
+      "a mail before the game's start",
+      withFirstMail({ received: GAME_START_TIME - 1 }),
+      "mails.0.received",
+    ],
   ])("reports %s as invalid at its path", (_name, value, path) => {
     expect(problemOf(value)).toMatchObject({ code: "invalid", path });
+  });
+
+  test("reports a mail delivered twice at its second entry", () => {
+    const file = saveFile();
+    const mails = file["mails"] as unknown[];
+    expect(problemOf({ ...file, mails: [...mails, mails[0]] })).toEqual({
+      code: "invalid",
+      path: "mails.2.mail",
+      message: 'the mail "first-steps/welcome" is listed twice',
+    });
+  });
+
+  test("reports a mail of a ticket the player has not opened", () => {
+    expect(problemOf(withFirstMail({ level: "disk-full" }))).toEqual({
+      code: "invalid",
+      path: "mails.0.level",
+      message:
+        'the mail "welcome" comes from the ticket "disk-full", which is not among the opened tickets',
+    });
+  });
+
+  test("reports a mail that arrived after the game time", () => {
+    expect(problemOf(withFirstMail({ received: SAVE.gameTime + 1 }))).toEqual({
+      code: "invalid",
+      path: "mails.0.received",
+      message: "a mail cannot arrive after the game time",
+    });
   });
 
   test("reports a ticket opened twice at its second entry", () => {
@@ -312,6 +372,10 @@ describe("the save format's history (ADR 0013)", () => {
   test.each(Object.entries(FIXTURES))("reads the stored example save %s", (name, text) => {
     const result = parseSave(text);
     expect(result).toMatchObject({ kind: "save", fileVersion: Number(name.slice(1, -5)) });
+  });
+
+  test("a save of version 1 has no mails yet", () => {
+    expect(expectSave(parseSave(FIXTURES["v1.json"] ?? "")).mails).toEqual([]);
   });
 
   test("writes the example save of the current version byte for byte as it is stored", () => {

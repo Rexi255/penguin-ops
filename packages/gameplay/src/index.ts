@@ -40,6 +40,13 @@ export {
   type TerminalEvent,
 } from "./level-session";
 export {
+  deliverMails,
+  type MailTicket,
+  mailsInContent,
+  markMailRead,
+  unreadMailCount,
+} from "./mail";
+export {
   isValidPlayerName,
   LevelSetupError,
   levelWorldSpec,
@@ -68,6 +75,7 @@ export {
 export { fitSaveToContent, newTicketRecord, resumeTicket } from "./resume";
 export {
   HINT_COUNT,
+  type MailRecord,
   migrateSave,
   newSaveGame,
   parseSave,

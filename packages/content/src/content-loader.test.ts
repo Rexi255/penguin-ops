@@ -312,7 +312,9 @@ describe("loadContent: catalogs", () => {
     expect(levelCatalogs.get("x")?.de.title).toBe("de x");
     expect(levelCatalogs.get("x")?.extra).toEqual(new Map());
     expect(levelCatalogs.get("y")?.extra).toEqual(
-      new Map([["fr", { title: "fr y", extraGoals: new Map(), texts: new Map() }]]),
+      new Map([
+        ["fr", { title: "fr y", extraGoals: new Map(), mails: new Map(), texts: new Map() }],
+      ]),
     );
     const english = new Map([
       ["menu.new-game", "New game"],
@@ -640,6 +642,28 @@ describe("loadContent: texts of the catalogs", () => {
       'content/levels/x/en.yaml:3:21: hints[2]: a placeholder is not closed: "}" is missing',
       'content/levels/x/en.yaml:7:18: explanation.options[0][1]: a placeholder is not closed: "}" is missing',
       'content/levels/x/en.yaml:9:12: extra_goals.fast: a placeholder is not closed: "}" is missing',
+    ]);
+  });
+
+  test("ICU problems in the texts of a mail", () => {
+    expect(
+      catalogProblems(
+        "en",
+        yaml(
+          CATALOG_TEXT,
+          "handover: x",
+          "tip-wrong: x",
+          "mails:",
+          "  welcome:",
+          "    from: The {boss",
+          "    subject: Hi",
+          "    body: |",
+          "      Welcome {",
+        ),
+      ),
+    ).toEqual([
+      'content/levels/x/en.yaml:11:15: mails.welcome.from: a placeholder is not closed: "}" is missing',
+      'content/levels/x/en.yaml:14:15: mails.welcome.body: a placeholder is not closed: "}" is missing',
     ]);
   });
 

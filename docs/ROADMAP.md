@@ -258,6 +258,11 @@ inventing it along the way.
       effects) in the settings (ADR 0110); clicks, notification, extra goal and solved sounds,
       the music volume offered before the music (ADR 0113).
 - [ ] M3.11 Mail panel with toasts; handbook panel (searchable, grows with learned commands).
+  - [x] M3.11a Mails as level data (`mails` with `opened` or `solved`, texts in the catalogs),
+        delivered by the game, kept with their read state in save format 2, and the mail panel
+        with the unread count on the tab (ADR 0115).
+  - [ ] M3.11b Toasts for new mail that never interrupt typing.
+  - [ ] M3.11c Handbook panel, searchable, growing with the learned commands.
 - [ ] M3.12 Ranks, XP and achievements framework; promotions as story moments.
 - [ ] M3.13 Sandbox free play unlock rules.
 - [ ] M3.14 Accessibility basics and automated axe checks; keyboard-only play test.
@@ -317,6 +322,8 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 - Rename the Linux user of a save that a later world locks because its user name is now
   reserved, instead of only deleting or replacing it (ADR 0106).
+- Mail senders as references to a list of characters in the world, once the story workshop has
+  decided the characters, instead of a translated sender text per mail (ADR 0115).
 - A light colour scheme, such as Solarized light, with its own design pass (ADR 0111).
 - A small preview of each colour scheme next to its choice in the settings (ADR 0111).
 - A Sounds section on the styleguide page with a button per UI sound, so that the owner can

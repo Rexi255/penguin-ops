@@ -23,3 +23,11 @@ explanation:
     - ["cat file", "Gibt den Inhalt der Datei aus."]
     - ["cat -n file", "Gibt sie mit Zeilennummern aus."]
   example: cat -n ~/tickets/handover.txt
+mails:
+  printer-thanks:
+    from: Büro, 2. Stock
+    subject: "AW: Der Drucker druckt nicht"
+    body: |
+      Er druckt wieder! Vielen, vielen Dank.
+
+      Wir haben einen Zettel mit der IP-Adresse auf den Drucker geklebt, damit der Nächste nicht suchen muss. Da steht `10.20.2.50`. Hoffentlich stimmt das.

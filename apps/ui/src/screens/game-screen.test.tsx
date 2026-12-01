@@ -4,11 +4,13 @@
 // bar that follow the player's progress (ADR 0097), the hints that F1 or its key hint shows and the
 // explanation after solving (ADR 0098), and the pause menu that Esc or the key hint opens and
 // closes, with the settings dialog in its place (ADR 0109). It plays the sound of every change in
-// the open ticket (ADR 0113).
+// the open ticket (ADR 0113). It delivers the mails of opened and solved tickets, shows them in the
+// Mail tab and marks an opened mail read (ADR 0115).
 import { MANDATORY_LANGUAGES, type MandatoryLanguage } from "@penguin-ops/content";
 import {
   GAME_START_TIME,
   type GameMode,
+  type MailRecord,
   newSaveGame,
   newTicketRecord,
   type SaveGame,
@@ -287,7 +289,11 @@ describe("GameScreen", () => {
     await userEvent.tab({ shift: true });
     await userEvent.tab({ shift: true });
     await userEvent.keyboard("{ArrowRight}");
-    expect(screen.getByRole("tab", { name: "Mail", selected: true })).toBe(document.activeElement);
+    expect(screen.getByRole("tab", { name: /^Mail/u, selected: true })).toBe(
+      document.activeElement,
+    );
+    // The panel, then the row of the welcome mail, then the terminal.
+    await userEvent.tab();
     await userEvent.tab();
     await userEvent.tab();
     expect(commandLine()).toBe(document.activeElement);
@@ -618,7 +624,7 @@ describe("GameScreen", () => {
 
   test("shows the hint of the game command hint in the terminal and the ticket", async () => {
     renderGameScreen();
-    await userEvent.click(screen.getByRole("tab", { name: "Mail" }));
+    await userEvent.click(screen.getByRole("tab", { name: /^Mail/u }));
     await userEvent.click(screen.getByRole("textbox", { name: "Command line" }));
     await userEvent.keyboard("hint{Enter}");
     expect(screen.getByRole("tab", { name: "Tickets", selected: true })).toBeDefined();
@@ -657,12 +663,12 @@ describe("GameScreen", () => {
 
   test("brings the tickets panel to the front with F1 and keeps the focus", async () => {
     renderGameScreen();
-    await userEvent.click(screen.getByRole("tab", { name: "Mail" }));
+    await userEvent.click(screen.getByRole("tab", { name: /^Mail/u }));
     await userEvent.keyboard("{F1}");
     expect(screen.getByRole("tab", { name: "Tickets", selected: true })).toBeDefined();
     expect(screen.getByRole("tabpanel", { name: "Tickets" }).contains(ticket())).toBe(true);
     expect(hintLabels()).toEqual(["Hint 1 of 3"]);
-    expect(screen.getByRole("tab", { name: "Mail" })).toBe(document.activeElement);
+    expect(screen.getByRole("tab", { name: /^Mail/u })).toBe(document.activeElement);
   });
 
   test("still shows hints after the ticket is solved", async () => {
@@ -964,6 +970,14 @@ const ticketRecord = (level: string, fields: Partial<TicketRecord> = {}): Ticket
   ...fields,
 });
 
+/** The welcome mail of the first ticket, as it arrives when a new game starts. */
+const WELCOME: MailRecord = {
+  level: "first-steps",
+  mail: "welcome",
+  received: GAME_START_TIME,
+  read: false,
+};
+
 describe("GameScreen: saves (ADR 0106)", () => {
   test("asks to save a new game as soon as it appears", () => {
     const { onProgress } = renderGameScreen();
@@ -972,6 +986,7 @@ describe("GameScreen: saves (ADR 0106)", () => {
         gameTime: GAME_START_TIME,
         currentTicket: "first-steps",
         tickets: [ticketRecord("first-steps")],
+        mails: [WELCOME],
       },
       autosave: true,
     });
@@ -1019,6 +1034,7 @@ describe("GameScreen: saves (ADR 0106)", () => {
       gameTime: GAME_START_TIME,
       currentTicket: "project-folders",
       tickets: [ticketRecord("first-steps"), ticketRecord("project-folders")],
+      mails: [WELCOME],
     });
   });
 
@@ -1157,5 +1173,67 @@ describe("GameScreen: sounds (ADR 0113)", () => {
     await userEvent.click(screen.getByRole("button", { name: /^New project folders/u }));
     expect(guideWords().textContent).toContain("Step 2 of 2");
     expect(play).not.toHaveBeenCalled();
+  });
+});
+
+describe("GameScreen: mail (ADR 0115)", () => {
+  test.each([
+    ["en", "Mail 1 unread mail"],
+    ["de", "Mails 1 ungelesene Mail"],
+  ] as const)(
+    "delivers the mail of the ticket the game starts with and counts it in %s",
+    (language, tabName) => {
+      renderGameScreen(language);
+      expect(screen.getByRole("tab", { name: tabName })).toBeDefined();
+    },
+  );
+
+  test("shows the mail in the Mail tab and marks it read when the player opens it", async () => {
+    const { onProgress } = renderGameScreen();
+    await userEvent.click(screen.getByRole("tab", { name: /^Mail/u }));
+    await userEvent.click(screen.getByRole("button", { name: /Welcome to the team!/u }));
+    expect(screen.getByRole("heading", { name: "Welcome to the team!" })).toBe(
+      document.activeElement,
+    );
+    expect(screen.getByRole("tab", { name: "Mail" })).toBeDefined();
+    expect(lastAutosave(onProgress).mails).toEqual([{ ...WELCOME, read: true }]);
+    // The mail stays open while the player looks at another tab.
+    await userEvent.click(screen.getByRole("tab", { name: "Tickets" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Mail" }));
+    expect(screen.getByRole("heading", { name: "Welcome to the team!" })).toBeDefined();
+    await userEvent.click(screen.getByRole("button", { name: "Back to the mail" }));
+    const row = screen.getByRole("button", { name: /Welcome to the team!/u });
+    expect(row.textContent).not.toContain("Unread");
+  });
+
+  test("delivers the mail of a solved ticket at the game time", async () => {
+    const { onProgress } = renderGameScreen("en", "printer-floor2", "sandbox");
+    expect(lastAutosave(onProgress).mails).toEqual([]);
+    await userEvent.keyboard("cat ~/tickets/printer-floor2.txt{Enter}");
+    const { mails } = lastAutosave(onProgress);
+    expect(mails).toEqual([
+      {
+        level: "printer-floor2",
+        mail: "printer-thanks",
+        received: mails[0]?.received,
+        read: false,
+      },
+    ]);
+    expect(mails[0]?.received).toBeGreaterThan(GAME_START_TIME);
+    expect(screen.getByRole("tab", { name: "Mail 1 unread mail" })).toBeDefined();
+  });
+
+  test("delivers the mail of a ticket the player opens from the inbox", async () => {
+    const { onProgress } = renderGameScreen("en", "printer-floor2", "sandbox");
+    await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
+    await userEvent.click(screen.getByRole("button", { name: /^First steps/u }));
+    expect(lastAutosave(onProgress).mails).toEqual([WELCOME]);
+  });
+
+  test("resumes the mails of the save, read ones without a number on the tab", () => {
+    const save: SaveGame = { ...newGame(), mails: [{ ...WELCOME, read: true }] };
+    const { onProgress } = renderGameScreen("en", "first-steps", "story", save);
+    expect(screen.getByRole("tab", { name: "Mail" })).toBeDefined();
+    expect(lastAutosave(onProgress).mails).toEqual([{ ...WELCOME, read: true }]);
   });
 });

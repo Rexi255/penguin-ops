@@ -14,6 +14,7 @@ import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
 import {
   DEFAULT_SETTINGS,
+  fitSaveToContent,
   GAME_START_TIME,
   newSaveGame,
   parseSave,
@@ -367,12 +368,15 @@ describe("App: saves (ADR 0106)", () => {
   test("saves a new game in its slot as soon as it starts", async () => {
     const { saveFiles } = renderApp();
     await startNewGame();
+    // The first ticket's welcome mail arrives at once (ADR 0115).
     await vi.waitFor(() => {
-      expect(saveFiles.written.has(0)).toBe(true);
+      expect(writtenSave(saveFiles, 0)).toEqual(
+        fitSaveToContent(
+          content,
+          newSaveGame({ playerName: "Max", userName: "max", mode: "story" }, "first-steps", START),
+        ),
+      );
     });
-    expect(writtenSave(saveFiles, 0)).toEqual(
-      newSaveGame({ playerName: "Max", userName: "max", mode: "story" }, "first-steps", START),
-    );
   });
 
   test("saves the progress at once, with the play time and the time last played", async () => {
@@ -514,10 +518,14 @@ async function openSlotMenu(number: number) {
 }
 
 /** Ada's game, as a file the player imports. */
-const ADA: SaveGame = newSaveGame(
-  { playerName: "Ada Lovelace", userName: "ada", mode: "story" },
-  "first-steps",
-  START - 86_400_000,
+/** A game that fits the content, so an import writes it as it is. */
+const ADA: SaveGame = fitSaveToContent(
+  content,
+  newSaveGame(
+    { playerName: "Ada Lovelace", userName: "ada", mode: "story" },
+    "first-steps",
+    START - 86_400_000,
+  ),
 );
 
 describe("App: export and import (ADR 0107)", () => {

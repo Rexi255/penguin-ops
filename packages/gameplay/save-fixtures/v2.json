@@ -1,0 +1,48 @@
+{
+  "format": "penguin-ops-save",
+  "version": 2,
+  "playerName": "Zoë Müller",
+  "userName": "zoe",
+  "mode": "story",
+  "gameTime": 1767607380000,
+  "playTime": 2400000,
+  "lastPlayed": 1795168800000,
+  "currentTicket": "project-folders",
+  "tickets": [
+    {
+      "level": "first-steps",
+      "solved": true,
+      "hintsShown": 3,
+      "reachedExtraGoals": []
+    },
+    {
+      "level": "printer-floor2",
+      "solved": true,
+      "hintsShown": 0,
+      "reachedExtraGoals": []
+    },
+    {
+      "level": "project-folders",
+      "solved": false,
+      "checkpoint": "folders",
+      "hintsShown": 1,
+      "reachedExtraGoals": [
+        "readme"
+      ]
+    }
+  ],
+  "mails": [
+    {
+      "level": "first-steps",
+      "mail": "welcome",
+      "received": 1767600000000,
+      "read": true
+    },
+    {
+      "level": "printer-floor2",
+      "mail": "thanks",
+      "received": 1767603600000,
+      "read": false
+    }
+  ]
+}

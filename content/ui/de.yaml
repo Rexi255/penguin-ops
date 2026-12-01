@@ -79,6 +79,7 @@ game:
   mail: Mails
   handbook: Handbuch
   mail-empty: Noch keine Mails.
+  mail-unread: "{count, plural, one {# ungelesene Mail} other {# ungelesene Mails}}"
   handbook-empty: Hier erscheinen die Befehle, die du lernst.
   hint: Hinweis
   complete: Vervollständigen
@@ -109,6 +110,12 @@ inbox:
   next: Nächstes Ticket
   chapter-open: "Ein neues Kapitel ist offen:"
   all-solved: Alle Tickets in deinem Posteingang sind gelöst.
+mail:
+  title: Mails
+  unread: Ungelesen
+  from: Von
+  received: "Eingegangen {date}"
+  back: Zurück zu den Mails
 terminal:
   output: Terminalausgabe
   input: Befehlszeile

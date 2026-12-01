@@ -166,6 +166,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "game.handbook": [],
   /** The mail panel while no mail has arrived. */
   "game.mail-empty": [],
+  /** How many mails the player has not read, after the mail tab's label; `count` is a number. */
+  "game.mail-unread": ["count"],
   /** The handbook panel while the player has learned no command. */
   "game.handbook-empty": [],
   /** The key hint that shows the next hint of the ticket, after the key's label. */
@@ -222,6 +224,16 @@ export const UI_TEXT_PLACEHOLDERS = {
   "inbox.chapter-open": [],
   /** Instead of a next ticket, when every ticket of the open chapters is solved. */
   "inbox.all-solved": [],
+  /** The heading of the mail panel's list of mails (ADR 0115). */
+  "mail.title": [],
+  /** The state of a mail the player has not opened yet. */
+  "mail.unread": [],
+  /** The label before a mail's sender. */
+  "mail.from": [],
+  /** When a mail arrived; `date` is the game's weekday and time in the player's language. */
+  "mail.received": ["date"],
+  /** The button above an opened mail that shows the list of mails. */
+  "mail.back": [],
   /** The accessible name of the terminal's screen, a log of its lines. */
   "terminal.output": [],
   /** The accessible name of the terminal's input line. */

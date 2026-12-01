@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 // Tests of the side panel's tabs (ROADMAP M3.4, ADR 0096) in both languages: the WAI-ARIA tabs
 // pattern with its names, states and keys, the mouse, and the panels: the ticket the game screen
-// gives the tickets panel (ADR 0097), the empty states of mail and handbook, and the chosen tab
-// that the game screen keeps (ADR 0098).
+// gives the tickets panel (ADR 0097) and the mail it gives the mail panel with the number of
+// unread mails on the tab (ADR 0115), the empty state of the handbook, and the chosen tab that
+// the game screen keeps (ADR 0098).
 import { MANDATORY_LANGUAGES, type MandatoryLanguage } from "@penguin-ops/content";
 import { cleanup, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -24,7 +25,7 @@ const EXPECTED: Readonly<
       tickets: string;
       mail: string;
       handbook: string;
-      mailEmpty: string;
+      mailUnread: string;
       handbookEmpty: string;
     }
   >
@@ -34,7 +35,7 @@ const EXPECTED: Readonly<
     tickets: "Tickets",
     mail: "Mail",
     handbook: "Handbook",
-    mailEmpty: "No mail yet.",
+    mailUnread: "2 unread mails",
     handbookEmpty: "The commands you learn will appear here.",
   },
   de: {
@@ -42,27 +43,29 @@ const EXPECTED: Readonly<
     tickets: "Tickets",
     mail: "Mails",
     handbook: "Handbuch",
-    mailEmpty: "Noch keine Mails.",
+    mailUnread: "2 ungelesene Mails",
     handbookEmpty: "Hier erscheinen die Befehle, die du lernst.",
   },
 };
 
 /** The side panel with its chosen tab kept in state, as the game screen keeps it. */
-function StatefulSidePanel() {
+function StatefulSidePanel({ unreadMails }: { readonly unreadMails: number }) {
   const [selected, setSelected] = useState<SidePanelTab>("tickets");
   return (
     <SidePanel
       tickets={<p>The printer on the second floor prints blank pages.</p>}
+      mail={<p>The coffee machine is back.</p>}
+      unreadMails={unreadMails}
       selected={selected}
       onSelect={setSelected}
     />
   );
 }
 
-function renderSidePanel(language: MandatoryLanguage = "en") {
+function renderSidePanel(language: MandatoryLanguage = "en", unreadMails = 0) {
   return render(
     <TextsProvider texts={createTexts(uiCatalogs, language)}>
-      <StatefulSidePanel />
+      <StatefulSidePanel unreadMails={unreadMails} />
     </TextsProvider>,
   );
 }
@@ -120,16 +123,33 @@ describe("SidePanel", () => {
   });
 
   test.each(MANDATORY_LANGUAGES)(
-    "shows the empty states of mail and handbook in %s",
+    "shows the mail it gets and the empty state of the handbook in %s",
     async (language) => {
       renderSidePanel(language);
       const expected = EXPECTED[language];
       await userEvent.click(tab(expected.mail));
-      expect(visiblePanel().textContent).toBe(expected.mailEmpty);
+      expect(visiblePanel().textContent).toBe("The coffee machine is back.");
       await userEvent.click(tab(expected.handbook));
       expect(visiblePanel().textContent).toBe(expected.handbookEmpty);
     },
   );
+
+  test.each(MANDATORY_LANGUAGES)(
+    "counts the unread mails on the mail tab, in words for screen readers, in %s",
+    (language) => {
+      renderSidePanel(language, 2);
+      const expected = EXPECTED[language];
+      const mailTab = tab(`${expected.mail} ${expected.mailUnread}`);
+      const badge = mailTab.querySelector(".side-panel__badge");
+      expect(badge?.textContent).toBe("2");
+      expect(badge?.getAttribute("aria-hidden")).toBe("true");
+    },
+  );
+
+  test("shows no number on the mail tab without unread mails", () => {
+    renderSidePanel("en", 0);
+    expect(tab("Mail").querySelector(".side-panel__badge")).toBeNull();
+  });
 
   test("starts with the tickets tab chosen and shows the tickets it gets", () => {
     renderSidePanel();
@@ -221,7 +241,13 @@ describe("SidePanel", () => {
     const onSelect = vi.fn<(tab: SidePanelTab) => void>();
     render(
       <TextsProvider texts={createTexts(uiCatalogs, "en")}>
-        <SidePanel tickets={<p>Tickets</p>} selected="mail" onSelect={onSelect} />
+        <SidePanel
+          tickets={<p>Tickets</p>}
+          mail={<p>No mail yet.</p>}
+          unreadMails={0}
+          selected="mail"
+          onSelect={onSelect}
+        />
       </TextsProvider>,
     );
     expect(tab("Mail").getAttribute("aria-selected")).toBe("true");

@@ -9,6 +9,7 @@ import type { GameClock } from "@penguin-ops/engine";
 
 import { isTicketOpen, openChapters } from "./inbox";
 import { type LevelSession, type LevelSetup, startLevel } from "./level-session";
+import { deliverMails, mailsInContent } from "./mail";
 import type { SaveGame, TicketRecord } from "./save-game";
 
 /** What a save keeps of a ticket the player opens now for the first time. */
@@ -28,7 +29,10 @@ export function newTicketRecord(level: string): TicketRecord {
  * - a reached extra goal that its level no longer has is dropped;
  * - a current ticket that was dropped or is not open becomes the first unsolved ticket of the
  *   open chapters in game order, or the first open ticket when every one is solved; it is
- *   added to the tickets if the player never opened it.
+ *   added to the tickets if the player never opened it;
+ * - a mail whose level or ticket is dropped, or that its level no longer has, is dropped, and a
+ *   mail that the content now sends for an opened or solved ticket is delivered at the save's
+ *   game time (ADR 0115), so a save of format version 1 gets the mails of its tickets.
  *
  * A save that fits already comes back equal, with the same tickets in the same order.
  */
@@ -68,10 +72,15 @@ export function fitSaveToContent(
     isTicketOpen(content.chapters, save.mode, solved, save.currentTicket)
       ? save.currentTicket
       : fallbackTicket(content, save, solved);
+  const fittedTickets = opened.has(currentTicket)
+    ? tickets
+    : [...tickets, newTicketRecord(currentTicket)];
+  const keptMails = mailsInContent(content.levels, opened, save.mails);
   return {
     ...save,
     currentTicket,
-    tickets: opened.has(currentTicket) ? tickets : [...tickets, newTicketRecord(currentTicket)],
+    tickets: fittedTickets,
+    mails: deliverMails(content.levels, fittedTickets, keptMails, save.gameTime),
   };
 }
 

@@ -149,6 +149,7 @@ describe("levelTexts", () => {
         example: "cat -n a",
       },
       extraGoals: new Map([["fast", t(language, `Fast (${language})`)]]),
+      mails: new Map(),
       texts: new Map([["tip-wrong", t(language, `Wrong (${language})`)]]),
     });
   });
@@ -165,6 +166,7 @@ describe("levelTexts", () => {
         example: "cat -n a",
       },
       extraGoals: new Map([["fast", t("en", "Fast (en)")]]),
+      mails: new Map(),
       texts: new Map([["tip-wrong", t("fr", "Faux")]]),
     });
   });
@@ -205,6 +207,63 @@ describe("levelTexts", () => {
       t("en", "Concrete (en)"),
       t("en", "Solution (en)"),
     ]);
+  });
+
+  test("the texts of a mail fall back to English one by one", () => {
+    const mail = (language: string) => [
+      "mails:",
+      `  welcome: { from: Boss (${language}), subject: Hi (${language}), body: Body (${language}) }`,
+    ];
+    const level: ContentFile = {
+      ...levelFile("x"),
+      text: levelFile("x").text.replace(
+        "solutions:",
+        "mails:\n  - { id: welcome, on: opened }\nsolutions:",
+      ),
+    };
+    const result = loadContent({
+      chapters: {
+        file: "content/chapters.yaml",
+        text: yaml("format: 1", "chapters:", "  - id: a", "    levels: [x]"),
+      },
+      levels: [level],
+      worlds: [OFFICE_WORLD],
+      levelCatalogs: [
+        { file: "content/levels/x/en.yaml", text: completeCatalog("en") + yaml(...mail("en")) },
+        { file: "content/levels/x/de.yaml", text: completeCatalog("de") + yaml(...mail("de")) },
+        {
+          file: "content/levels/x/fr.yaml",
+          text: yaml("mails:", "  welcome: { subject: Salut }"),
+        },
+      ],
+      uiCatalogs: UI_CATALOGS,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const catalogs = catalogsOf(result.value);
+      expect(levelTexts(catalogs, "de").mails).toEqual(
+        new Map([
+          [
+            "welcome",
+            { from: t("de", "Boss (de)"), subject: t("de", "Hi (de)"), body: t("de", "Body (de)") },
+          ],
+        ]),
+      );
+      expect(levelTexts(catalogs, "fr").mails).toEqual(
+        new Map([
+          [
+            "welcome",
+            { from: t("en", "Boss (en)"), subject: t("fr", "Salut"), body: t("en", "Body (en)") },
+          ],
+        ]),
+      );
+      expect(missingTexts(result.value).find((entry) => entry.level === "x")?.keys).toContain(
+        "mails.welcome.from",
+      );
+      expect(missingTexts(result.value).find((entry) => entry.level === "x")?.keys).not.toContain(
+        "mails.welcome.subject",
+      );
+    }
   });
 
   test("without an example in English or the language, there is none", () => {

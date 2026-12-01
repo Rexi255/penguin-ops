@@ -89,6 +89,7 @@ describe("levelSchema: the example level", () => {
       goal: { kind: "output_contains", text: "10.20.2.50" },
       tips: [{ when: { kind: "output_contains", text: "10.20.0.41" }, say: "tip-wrong-printer" }],
       extraGoals: [],
+      mails: [],
       solutions: [
         ["cat ~/tickets/handover.txt", "cat ~/tickets/printer-floor2.txt"],
         ["cat ~/tickets/printer-floor2.txt"],
@@ -109,6 +110,7 @@ describe("levelSchema: defaults and optional fields", () => {
       goal: { kind: "output_contains", text: "/home" },
       tips: [],
       extraGoals: [],
+      mails: [],
       solutions: [["pwd"]],
     } satisfies Level);
   });
@@ -311,18 +313,50 @@ describe("levelSchema: tips and extra goals", () => {
     ]);
   });
 
-  test.each(["title", "ticket", "hints", "explanation"])(
+  test.each(["title", "ticket", "hints", "explanation", "mails"])(
     "the catalog's own key %s cannot be used as a text key",
     (say) => {
       expect(problems(level({ tips: [{ when: { cwd_is: "~" }, say }] }))).toEqual([
         {
           path: ["tips", 0, "say"],
           message:
-            "a text key must not be one of the catalog's own keys: title, ticket, hints, explanation",
+            "a text key must not be one of the catalog's own keys: title, ticket, hints, explanation, mails",
         },
       ]);
     },
   );
+
+  test("mails get their ID and trigger; mail IDs are unique and triggers known", () => {
+    expect(
+      levelSchema.parse(
+        level({
+          mails: [
+            { id: "welcome", on: "opened" },
+            { id: "thanks", on: "solved" },
+          ],
+        }),
+      ).mails,
+    ).toEqual([
+      { id: "welcome", on: "opened" },
+      { id: "thanks", on: "solved" },
+    ]);
+    const mail = { id: "welcome", on: "opened" };
+    expect(problems(level({ mails: [mail, mail] }))).toEqual([
+      { path: ["mails", 1, "id"], message: 'the mail ID "welcome" is repeated' },
+    ]);
+    expect(problems(level({ mails: [{ id: "welcome", on: "started" }] }))).toEqual([
+      { path: ["mails", 0, "on"], message: "a mail arrives on opened or solved" },
+    ]);
+    expect(problems(level({ mails: [{ id: "Welcome", on: "opened" }] }))[0]?.path).toEqual([
+      "mails",
+      0,
+      "id",
+    ]);
+    expect(problems(level({ mails: [{ id: "welcome" }] }))[0]?.path).toEqual(["mails", 0, "on"]);
+    expect(
+      problems(level({ mails: [{ id: "welcome", on: "opened", from: "boss" }] }))[0]?.path,
+    ).toEqual(["mails", 0]);
+  });
 
   test("extra goal IDs are unique, and extra goals need positive integer xp", () => {
     const goal = { id: "bonus", when: { cwd_is: "~" }, xp: 10 };

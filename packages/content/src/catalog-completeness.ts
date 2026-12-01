@@ -2,8 +2,8 @@
 // the level or the game needs, and the languages agree with English.
 //
 // - English and German level catalogs hold every text key that level.yaml uses (tips, step
-//   messages, prose file contents) and a description of every extra goal; every catalog of a
-//   level holds no other free texts or extra goals.
+//   messages, prose file contents), a description of every extra goal and the texts of every
+//   mail; every catalog of a level holds no other free texts, extra goals or mails.
 // - A text key is used either for file contents or as a message, not both, because file
 //   contents are literal (ADR 0072).
 // - The commands of an explanation (options and example) are the same in every language as in
@@ -87,6 +87,7 @@ export function levelCompletenessProblems(
     }
   }
   const extraGoals = new Set(level.extraGoals.map((goal) => goal.id));
+  const mails = new Set(level.mails.map((mail) => mail.id));
 
   for (const catalog of [catalogs.en, catalogs.de]) {
     if (catalog === undefined) {
@@ -106,6 +107,17 @@ export function levelCompletenessProblems(
             catalog.source,
             [],
             `the description extra_goals.${id} is missing: level.yaml has the extra goal "${id}"`,
+          ),
+        );
+      }
+    }
+    for (const id of mails) {
+      if (!catalog.value.mails.has(id)) {
+        problems.push(
+          sourceProblem(
+            catalog.source,
+            [],
+            `the texts of mails.${id} are missing: level.yaml has the mail "${id}"`,
           ),
         );
       }
@@ -133,6 +145,13 @@ export function levelCompletenessProblems(
             ["extra_goals", id],
             `level.yaml has no extra goal "${id}"`,
           ),
+        );
+      }
+    }
+    for (const id of catalog.value.mails.keys()) {
+      if (!mails.has(id)) {
+        problems.push(
+          sourceProblem(catalog.source, ["mails", id], `level.yaml has no mail "${id}"`),
         );
       }
     }

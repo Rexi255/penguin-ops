@@ -21,3 +21,13 @@ checklist: |
   - Einen Kaffee holen
 tip-spelling: |
   Die Shell nimmt es mit der Schreibweise genau. Mit `ls` siehst du die genauen Namen der Ordner.
+mails:
+  welcome:
+    from: IT-Leitung
+    subject: Willkommen im Team!
+    body: |
+      Hallo und willkommen in der IT-Abteilung!
+
+      Deine ersten Tickets warten im Reiter **Tickets**. Lass dir Zeit: Niemand hier erwartet, dass du am ersten Tag alles weißt. Ich wusste es damals auch nicht.
+
+      Wenn du nicht weiterkommst, drück **F1** für einen Hinweis. Die Kaffeemaschine steht im zweiten Stock, neben dem Drucker. Ja, genau dem Drucker.

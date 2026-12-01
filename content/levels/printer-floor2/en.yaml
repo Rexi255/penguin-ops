@@ -23,3 +23,11 @@ explanation:
     - ["cat file", "Print the content of the file."]
     - ["cat -n file", "Print it with line numbers."]
   example: cat -n ~/tickets/handover.txt
+mails:
+  printer-thanks:
+    from: Office, 2nd floor
+    subject: "Re: The printer does not print"
+    body: |
+      It prints again! Thank you so much.
+
+      We put a sticky note with the IP address on the printer, so the next person doesn't have to search. It says `10.20.2.50`. We hope that's right.

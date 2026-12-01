@@ -22,6 +22,9 @@ tips:
     say: tip-wrong-printer
   - when: { output_contains: "Is a directory" }
     say: tip-directory
+mails:
+  - id: printer-thanks
+    on: solved
 solutions:
   - ["cat ~/tickets/handover.txt", "cat ~/tickets/printer-floor2.txt"]
   - ["cd tickets", "ls", "cat printer-floor2.txt"]

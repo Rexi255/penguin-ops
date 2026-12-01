@@ -63,6 +63,11 @@ export function levelCatalogTextProblems(
   for (const [id, text] of catalog.extraGoals) {
     add(["extra_goals", id], text);
   }
+  for (const [id, mail] of catalog.mails) {
+    add(["mails", id, "from"], mail.from);
+    add(["mails", id, "subject"], mail.subject);
+    add(["mails", id, "body"], mail.body);
+  }
   if (level !== undefined) {
     const files = fileTextKeys(level);
     for (const [key, text] of catalog.texts) {

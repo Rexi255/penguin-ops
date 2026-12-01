@@ -4,9 +4,10 @@
 // only the chosen tab is in the tab order, the arrow keys, Home and End move between the tabs
 // and choose the tab they reach.
 //
-// The tickets panel shows what the game screen gives it: the ticket being played (M3.5a,
-// ADR 0097). The mail and the handbook show their empty states until M3.11 fills them. The game
-// screen keeps the chosen tab, because F1 brings the tickets panel to the front (ADR 0098).
+// The tickets panel and the mail panel show what the game screen gives them: the ticket being
+// played (M3.5a, ADR 0097) and the mail (M3.11a, ADR 0115); the mail tab counts the unread mails.
+// The handbook shows its empty state until M3.11c fills it. The game screen keeps the chosen tab,
+// because F1 brings the tickets panel to the front (ADR 0098).
 
 import { type KeyboardEvent, type ReactNode, useId, useRef } from "react";
 
@@ -18,7 +19,7 @@ import { useTexts } from "../texts/texts-context";
 type TabLabelKey = "game.tickets" | "game.mail" | "game.handbook";
 
 /** The empty states of the panels, texts without placeholders. */
-type EmptyStateKey = "game.mail-empty" | "game.handbook-empty";
+type EmptyStateKey = "game.handbook-empty";
 
 /** The tabs of the side panel, in their order. */
 export const SIDE_PANEL_TABS = ["tickets", "mail", "handbook"] as const;
@@ -72,27 +73,50 @@ function EmptyState({ textKey }: { readonly textKey: EmptyStateKey }) {
 }
 
 /** The content of a tab's panel. */
-function panelContent(tab: SidePanelTab, tickets: ReactNode): ReactNode {
+function panelContent(tab: SidePanelTab, tickets: ReactNode, mail: ReactNode): ReactNode {
   switch (tab) {
     case "tickets":
       return tickets;
     case "mail":
-      return <EmptyState textKey="game.mail-empty" />;
+      return mail;
     case "handbook":
       return <EmptyState textKey="game.handbook-empty" />;
   }
 }
 
+/**
+ * The number of unread mails on the mail tab: the number on a label tape for the eye, the whole
+ * phrase for screen readers, so the tab's name says what the number counts.
+ */
+function UnreadBadge({ count }: { readonly count: number }) {
+  const texts = useTexts();
+  return (
+    <>
+      {" "}
+      <span className="side-panel__badge" aria-hidden="true">
+        {new Intl.NumberFormat(texts.language).format(count)}
+      </span>
+      <span className="visually-hidden">
+        <InlineText text={texts.rich("game.mail-unread", { count })} textKey="game.mail-unread" />
+      </span>
+    </>
+  );
+}
+
 export interface SidePanelProps {
   /** The content of the tickets panel: the ticket being played. */
   readonly tickets: ReactNode;
+  /** The content of the mail panel: the mails delivered to the player. */
+  readonly mail: ReactNode;
+  /** How many mails the player has not read; the mail tab shows the number from 1. */
+  readonly unreadMails: number;
   /** The chosen tab, whose panel is shown. */
   readonly selected: SidePanelTab;
   /** Called with the tab the player chooses with a click or a key. */
   readonly onSelect: (tab: SidePanelTab) => void;
 }
 
-export function SidePanel({ tickets, selected, onSelect }: SidePanelProps) {
+export function SidePanel({ tickets, mail, unreadMails, selected, onSelect }: SidePanelProps) {
   const texts = useTexts();
   const idPrefix = useId();
   const tabButtons = useRef(new Map<SidePanelTab, HTMLButtonElement>());
@@ -145,6 +169,7 @@ export function SidePanel({ tickets, selected, onSelect }: SidePanelProps) {
             >
               <Icon name={icon} />
               <InlineText text={texts.rich(label)} textKey={label} />
+              {tab === "mail" && unreadMails > 0 && <UnreadBadge count={unreadMails} />}
             </button>
           );
         })}
@@ -161,7 +186,7 @@ export function SidePanel({ tickets, selected, onSelect }: SidePanelProps) {
           // text (WAI-ARIA tabs pattern).
           tabIndex={0}
         >
-          {panelContent(tab, tickets)}
+          {panelContent(tab, tickets, mail)}
         </div>
       ))}
     </div>

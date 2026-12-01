@@ -216,6 +216,34 @@
         "additionalProperties": false
       }
     },
+    "mails": {
+      "default": [],
+      "description": "Mails the level sends to the player.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "description": "Stable ID, unique in the level; the catalogs hold its texts as mails.<id>."
+          },
+          "on": {
+            "type": "string",
+            "enum": [
+              "opened",
+              "solved"
+            ],
+            "description": "When the mail arrives: when the ticket is opened or when it is solved."
+          }
+        },
+        "required": [
+          "id",
+          "on"
+        ],
+        "additionalProperties": false
+      }
+    },
     "solutions": {
       "minItems": 1,
       "type": "array",

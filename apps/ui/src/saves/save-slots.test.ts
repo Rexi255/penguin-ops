@@ -1,6 +1,7 @@
 // Tests of the save slots as the game reads them (ADR 0105, ADR 0106): save or backup, locked
 // slots, the repairs and the slot count.
 import {
+  fitSaveToContent,
   GAME_START_TIME,
   newSaveGame,
   SAVE_FORMAT_NAME,
@@ -26,10 +27,11 @@ import {
 const content = loadBundledContent();
 const NO_NAMES: ReadonlySet<string> = new Set();
 
-const GAME: SaveGame = {
+/** A game that fits the content, so reading it changes nothing: its first ticket's mail is in. */
+const GAME: SaveGame = fitSaveToContent(content, {
   ...newSaveGame({ playerName: "Ada", userName: "ada", mode: "story" }, "first-steps", 1000),
   gameTime: GAME_START_TIME + 60_000,
-};
+});
 const OLDER: SaveGame = { ...GAME, playerName: "Ada Older" };
 
 const MISSING: StoredFile = { kind: "missing" };

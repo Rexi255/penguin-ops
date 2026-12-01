@@ -24,7 +24,7 @@ import { checkUserName } from "./user-name";
 export const SAVE_FORMAT_NAME = "penguin-ops-save";
 
 /** The save format version that this game writes and reads after migrating older files. */
-export const SAVE_FORMAT_VERSION = 1;
+export const SAVE_FORMAT_VERSION = 2;
 
 /** Every level has exactly three hints: a tip, a concrete tip and the solution (ADR 0018). */
 export const HINT_COUNT = 3;
@@ -47,6 +47,18 @@ export interface TicketRecord {
   readonly reachedExtraGoals: readonly string[];
 }
 
+/** What a game keeps of a mail delivered to the player (ADR 0115). */
+export interface MailRecord {
+  /** The ID of the level that sent the mail. */
+  readonly level: string;
+  /** The mail's ID in its level. */
+  readonly mail: string;
+  /** The game time when the mail arrived, in milliseconds since 1970 (UTC). */
+  readonly received: number;
+  /** Whether the player has opened the mail. */
+  readonly read: boolean;
+}
+
 /** A game as a save slot keeps it. */
 export interface SaveGame extends NewGame {
   /**
@@ -62,6 +74,8 @@ export interface SaveGame extends NewGame {
   readonly currentTicket: string;
   /** Every ticket the player has opened, in the order opened; each level once. */
   readonly tickets: readonly TicketRecord[];
+  /** Every mail delivered to the player, in the order delivered; each mail once (ADR 0115). */
+  readonly mails: readonly MailRecord[];
 }
 
 /**
@@ -109,7 +123,11 @@ export interface SaveMigration {
  * order. Every change of the format adds one, with a stored example save of the old version in
  * `packages/gameplay/save-fixtures/` (ADR 0013).
  */
-export const SAVE_MIGRATIONS: readonly SaveMigration[] = [];
+export const SAVE_MIGRATIONS: readonly SaveMigration[] = [
+  // Version 2 keeps the mails delivered to the player (ADR 0115). A game of version 1 has none;
+  // the game delivers the mails of its opened and solved tickets when it resumes.
+  { from: 1, migrate: (save) => ({ ...save, mails: [] }) },
+];
 
 /**
  * The save of a game that just started: the game time at `GAME_START_TIME`, no play time yet,
@@ -125,6 +143,7 @@ export function newSaveGame(game: NewGame, firstTicket: string, playedAt: number
     lastPlayed: playedAt,
     currentTicket: firstTicket,
     tickets: [{ level: firstTicket, solved: false, hintsShown: 0, reachedExtraGoals: [] }],
+    mails: [],
   };
 }
 
@@ -150,6 +169,12 @@ export function serializeSave(save: SaveGame): string {
       checkpoint: ticket.checkpoint,
       hintsShown: ticket.hintsShown,
       reachedExtraGoals: [...ticket.reachedExtraGoals],
+    })),
+    mails: save.mails.map((mail) => ({
+      level: mail.level,
+      mail: mail.mail,
+      received: mail.received,
+      read: mail.read,
     })),
   } satisfies SaveFile;
   return `${JSON.stringify(file, undefined, 2)}\n`;
@@ -246,6 +271,15 @@ const ticketRecordSchema = z
     ]);
   });
 
+const mailRecordSchema = z.strictObject({
+  level: idSchema("a level ID"),
+  mail: idSchema("a mail ID"),
+  received: millisecondsSchema.min(GAME_START_TIME, {
+    error: "a mail cannot arrive before the game's start time",
+  }),
+  read: z.boolean(),
+});
+
 /** Schema of a save file of the current format version. */
 const saveFileSchema = z
   .strictObject({
@@ -283,15 +317,40 @@ const saveFileSchema = z
         (index) => [index, "level"],
       );
     }),
+    mails: z.array(mailRecordSchema).superRefine((mails, context) => {
+      reportDuplicates(
+        mails.map((mail) => `${mail.level}/${mail.mail}`),
+        "the mail",
+        context,
+        (index) => [index, "mail"],
+      );
+    }),
   })
   .superRefine((save, context) => {
-    if (!save.tickets.some((ticket) => ticket.level === save.currentTicket)) {
+    const opened = new Set(save.tickets.map((ticket) => ticket.level));
+    if (!opened.has(save.currentTicket)) {
       context.addIssue({
         code: "custom",
         path: ["currentTicket"],
         message: `the current ticket "${save.currentTicket}" is not among the opened tickets`,
       });
     }
+    save.mails.forEach((mail, index) => {
+      if (!opened.has(mail.level)) {
+        context.addIssue({
+          code: "custom",
+          path: ["mails", index, "level"],
+          message: `the mail "${mail.mail}" comes from the ticket "${mail.level}", which is not among the opened tickets`,
+        });
+      }
+      if (mail.received > save.gameTime) {
+        context.addIssue({
+          code: "custom",
+          path: ["mails", index, "received"],
+          message: "a mail cannot arrive after the game time",
+        });
+      }
+    });
   });
 
 /** A save file of the current format version as JSON holds it. */
@@ -331,5 +390,6 @@ function toSaveGame(file: SaveFile): SaveGame {
       hintsShown: ticket.hintsShown,
       reachedExtraGoals: ticket.reachedExtraGoals,
     })),
+    mails: file.mails,
   };
 }

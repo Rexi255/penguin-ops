@@ -856,6 +856,18 @@ pre {
   border-block-end-color: var(--color-cable-handbook);
 }
 
+/* The number of unread mails on the mail tab: a short strip of violet mail tape with the number
+   in tape ink (ADR 0115). The tab's accessible name says the whole phrase. */
+.side-panel__badge {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-corner);
+  background: var(--color-cable-mail);
+  color: var(--color-tape-ink);
+  font-family: var(--font-tape);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--text-body-leading);
+}
+
 .side-panel__panel {
   flex: 1;
   min-block-size: 0;
@@ -1229,6 +1241,156 @@ pre {
 /* A solved ticket takes the colour of success (DESIGN.md, Icon Colour Rule). */
 .inbox-ticket__state--solved {
   color: var(--color-cable-handbook);
+}
+
+/* The Mail tab (ADR 0115): the list of mails, or one mail below the button back to the list. */
+.mail-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-leading);
+}
+
+.mail-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mail-list__title {
+  margin: 0;
+  font-size: var(--text-heading-size);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--text-heading-leading);
+}
+
+.mail-list__mails {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rows sit flush like the inbox's, with a hairline rule between them. */
+.mail-list__mails > li + li {
+  border-block-start: var(--border-width-rule) solid var(--color-rule);
+}
+
+/* A mail row: the mail icon in the mail's cable colour, the sender and the time on the first
+   line, the subject and, for an unread mail, its state in words on the second. An unread mail
+   has its subject in bold and says "Unread", so neither weight nor colour is the only sign. */
+.mail-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon from received"
+    ". subject state";
+  column-gap: var(--space-2);
+  align-items: baseline;
+  inline-size: 100%;
+  padding: var(--space-1);
+  border: none;
+  border-radius: var(--radius-corner);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-body-size);
+  font-weight: var(--font-weight-body);
+  line-height: var(--text-body-leading);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-state) var(--motion-easing-state);
+}
+
+.mail-row:hover {
+  background: var(--color-surface-raised);
+}
+
+.mail-row__icon {
+  display: flex;
+  grid-area: icon;
+  align-self: center;
+  color: var(--color-cable-mail);
+}
+
+.mail-row__from {
+  grid-area: from;
+  color: var(--color-text-muted);
+  font-size: var(--text-hint-size);
+  line-height: var(--text-hint-leading);
+  overflow-wrap: anywhere;
+}
+
+.mail-row__received {
+  grid-area: received;
+  color: var(--color-text-muted);
+  font-size: var(--text-hint-size);
+  line-height: var(--text-hint-leading);
+  white-space: nowrap;
+}
+
+.mail-row__subject {
+  grid-area: subject;
+  overflow-wrap: anywhere;
+}
+
+.mail-row--unread .mail-row__subject {
+  font-weight: var(--font-weight-strong);
+}
+
+.mail-row__state {
+  grid-area: state;
+  color: var(--color-text-muted);
+  font-size: var(--text-hint-size);
+  line-height: var(--text-hint-leading);
+}
+
+/* An opened mail: the subject as its heading, the sender and the time in the muted colour, then
+   the body after a hairline rule, like a letter's head. */
+.mail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mail__subject {
+  margin: 0;
+  font-size: var(--text-heading-size);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--text-heading-leading);
+  overflow-wrap: anywhere;
+}
+
+.mail__meta {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-hint-size);
+  line-height: var(--text-hint-leading);
+}
+
+.mail__label {
+  font-weight: var(--font-weight-control);
+}
+
+.mail__from {
+  color: var(--color-text);
+}
+
+.mail__body {
+  padding-block-start: var(--space-2);
+  border-block-start: var(--border-width-rule) solid var(--color-rule);
+}
+
+.mail__body > * {
+  margin: 0;
+}
+
+.mail__body > * + * {
+  margin-block-start: var(--space-2);
+}
+
+.mail__body ul {
+  padding-inline-start: var(--space-4);
 }
 
 .game-screen__terminal {

@@ -332,7 +332,7 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
 
 - Level schema v1 (`src/level-schema.ts`, ADR 0010, ADR 0068): `levelSchema` checks a parsed
   `level.yaml` with zod and turns it into a `Level` with engine rules, numeric modes, a list of
-  start files and filled-in defaults. `src/rule-schema.ts` holds the YAML form of the rules
+  start files, its mails with their triggers (ADR 0115) and filled-in defaults. `src/rule-schema.ts` holds the YAML form of the rules
   (one key per rule) and repeats the engine's rule checks, because content may only import
   engine types; a gameplay test keeps both in line. `src/level-json-schema.ts` generates the
   draft-07 JSON Schema `content/schemas/level.schema.json` (`npm run schemas:update`; a test
@@ -451,8 +451,9 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   `ticketState` the single answers.
 - Save game format (`src/save-game.ts`, ADR 0013, ADR 0104): `SaveGame` is what a save slot
   keeps: the new game's name, user name and mode, one game time for the whole game, the real play
-  time and last played time, the current ticket and a `TicketRecord` per opened ticket (solved,
-  checkpoint as a step ID, hints shown, reached extra goals). `newSaveGame` starts one,
+  time and last played time, the current ticket, a `TicketRecord` per opened ticket (solved,
+  checkpoint as a step ID, hints shown, reached extra goals) and a `MailRecord` per delivered mail
+  (level, mail ID, game time received, read; format version 2, ADR 0115). `newSaveGame` starts one,
   `serializeSave` writes it as JSON of format version `SAVE_FORMAT_VERSION` with its fields in a
   fixed order, and `parseSave` reads a file back without the content: it migrates an older
   version with `SAVE_MIGRATIONS` (`migrateSave`) and returns the save and the file's version or a
@@ -464,7 +465,11 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   ticket with steps its last step as the checkpoint, moves a current ticket that was dropped or is
   not open to the first unsolved open ticket), `resumeTicket` starts a ticket at its checkpoint,
   solved if it was and with its reached extra goals, and `newTicketRecord` is the record of a
-  ticket opened for the first time.
+  ticket opened for the first time. `fitSaveToContent` also drops mails the content no longer
+  has and delivers the mails a save lacks.
+- Mail (`src/mail.ts`, ADR 0115): `deliverMails` adds the due mails of the opened and solved
+  tickets, unread at a game time (the same list when none is new), `markMailRead` marks one read,
+  `unreadMailCount` counts the unread ones and `mailsInContent` keeps those the content still has.
 - Campaign, still planned: the playground (ADR 0017).
 - Progress: XP, ranks, achievements (ADR 0018).
 - Settings format (`src/settings.ts`, ADR 0013, ADR 0108): `Settings` holds the global settings
@@ -628,6 +633,15 @@ title and how many tickets are solved, and each ticket as a row (`TicketRow`) th
 its state in words and the current one framed and marked with `aria-current`.
 `src/tickets/next-ticket.tsx` draws the ticket offered after solving, the chapter it opened, or
 that every open ticket is solved (ADR 0099).
+
+Mail (ADR 0115): the game screen keeps the delivered mails and delivers new ones with
+`deliverMails` after every change of the progress; they are part of the progress it reports for
+the save. `src/mail/mail-texts.ts` formats the sender, subject and body of every mail in the
+player's language (`mailTexts`, keyed by `mailKey`) and the weekday and time a mail arrived
+(`receivedText`, UTC). `src/mail/mail-panel.tsx` draws the Mail tab: the mails newest first as
+rows with sender, time, subject and the unread state in words, or the open mail below a button
+back to the list, with the focus on its heading and back on its row. The game screen keeps the
+open mail and marks it read; the side panel shows the number of unread mails on the mail tab.
 
 Terminal (ADR 0095): `src/terminal/terminal-model.ts` holds the whole state of a terminal as an
 immutable value (the level session, the game time, the screen with its finished lines, page start

@@ -78,6 +78,8 @@ Use these terms consistently in all texts.
 | Wiederholungs-Ticket | review ticket |
 | Nebenticket | side ticket |
 | Posteingang | inbox |
+| Mail (plural: Mails) | mail |
+| IT-Leitung | Head of IT (provisional mail sender) |
 | Kapitel | chapter |
 | Hinweis | hint |
 | Tipp (bei typischen Fehlern) | tip |

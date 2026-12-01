@@ -21,3 +21,13 @@ checklist: |
   - Get a coffee
 tip-spelling: |
   The shell is picky about spelling. Use `ls` to see the exact names of the folders.
+mails:
+  welcome:
+    from: Head of IT
+    subject: Welcome to the team!
+    body: |
+      Hi and welcome to the IT department!
+
+      Your first tickets are waiting in the **Tickets** tab. Take your time: nobody here expects you to know everything on day one. I certainly didn't.
+
+      If you get stuck, press **F1** for a hint. The coffee machine is on the second floor, next to the printer. Yes, that printer.

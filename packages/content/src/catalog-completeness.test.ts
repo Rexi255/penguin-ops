@@ -164,6 +164,34 @@ describe("level catalogs against level.yaml", () => {
     ]);
   });
 
+  test("the texts of a mail that level.yaml has are missing, and mails it has not", () => {
+    const level = LEVEL.replace(
+      "solutions:",
+      "mails:\n  - { id: welcome, on: opened }\nsolutions:",
+    );
+    const mail = ["mails:", "  welcome: { from: Boss, subject: Hi, body: Welcome }"];
+    expect(
+      load({ level, en: catalog(() => false, ...mail), de: catalog(() => false, ...mail) }).ok,
+    ).toBe(true);
+    expect(
+      problems({
+        level,
+        en: catalog(() => false, ...mail),
+        de: catalog(() => false, "mails:", "  hello: { from: Boss, subject: Hi, body: Hello }"),
+        extra: [
+          {
+            file: "content/levels/x/fr.yaml",
+            text: yaml("mails:", "  bye: { subject: Salut }"),
+          },
+        ],
+      }),
+    ).toEqual([
+      'content/levels/x/de.yaml:1:1: the texts of mails.welcome are missing: level.yaml has the mail "welcome"',
+      'content/levels/x/de.yaml:16:3: mails.hello: level.yaml has no mail "hello"',
+      'content/levels/x/fr.yaml:2:3: mails.bye: level.yaml has no mail "bye"',
+    ]);
+  });
+
   test("a text key used for a file and as a message", () => {
     const level = LEVEL.replace("say: tip-wrong", "say: handover");
     expect(

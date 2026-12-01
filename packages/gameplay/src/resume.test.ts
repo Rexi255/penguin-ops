@@ -19,7 +19,13 @@ const catalog = (...lines: string[]) =>
 /** The extra catalog lines of each level of the test content. */
 const CATALOG_LINES: Readonly<Record<string, readonly string[]>> = {
   single: ["extra_goals: { tidy: X }"],
-  multi: ["step-a: A", "extra_goals: { tidy: X }"],
+  multi: [
+    "step-a: A",
+    "extra_goals: { tidy: X }",
+    "mails:",
+    "  welcome: { from: F, subject: S, body: B }",
+    "  thanks: { from: F, subject: S, body: B }",
+  ],
   later: [],
 };
 
@@ -70,6 +76,9 @@ function loadTestContent(): Content {
         "  - id: tidy",
         "    when: { dir_exists: ~/tidy }",
         "    xp: 10",
+        "mails:",
+        "  - { id: welcome, on: opened }",
+        "  - { id: thanks, on: solved }",
         "solutions:",
         "  - [mkdir a, mkdir tidy, mkdir b, mkdir c]",
       ),
@@ -122,6 +131,7 @@ function save(fields: Partial<SaveGame>): SaveGame {
     lastPlayed: 0,
     currentTicket: "single",
     tickets: [record("single")],
+    mails: [],
     ...fields,
   };
 }
@@ -145,8 +155,43 @@ describe("fitSaveToContent", () => {
         record("single", { solved: true, hintsShown: 2, reachedExtraGoals: ["tidy"] }),
         record("multi", { checkpoint: "b", hintsShown: 1 }),
       ],
+      mails: [{ level: "multi", mail: "welcome", received: GAME_START_TIME, read: true }],
     });
     expect(fitSaveToContent(CONTENT, fitting)).toEqual(fitting);
+  });
+
+  test("drops mails of dropped tickets and mails their level no longer has", () => {
+    const mail = (level: string, id: string) => ({
+      level,
+      mail: id,
+      received: GAME_START_TIME,
+      read: true,
+    });
+    const fitted = fitSaveToContent(
+      CONTENT,
+      save({
+        currentTicket: "multi",
+        tickets: [record("gone"), record("multi")],
+        mails: [mail("gone", "welcome"), mail("multi", "old"), mail("multi", "welcome")],
+      }),
+    );
+    expect(fitted.mails).toEqual([mail("multi", "welcome")]);
+  });
+
+  test("delivers the mails of opened and solved tickets that the save lacks, unread", () => {
+    const time = GAME_START_TIME + 60_000;
+    const fitted = fitSaveToContent(
+      CONTENT,
+      save({
+        gameTime: time,
+        currentTicket: "single",
+        tickets: [record("single"), record("multi", { solved: true, checkpoint: "c" })],
+      }),
+    );
+    expect(fitted.mails).toEqual([
+      { level: "multi", mail: "welcome", received: time, read: false },
+      { level: "multi", mail: "thanks", received: time, read: false },
+    ]);
   });
 
   test("drops the tickets of levels the content no longer has", () => {

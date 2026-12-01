@@ -26,14 +26,22 @@ export const LEVEL_KINDS = ["main", "review", "side", "incident"] as const;
 
 export type LevelKind = (typeof LEVEL_KINDS)[number];
 
+/**
+ * When the game delivers a level's mail (ADR 0115): when the player opens the ticket for the
+ * first time, or when they solve it.
+ */
+export const MAIL_TRIGGERS = ["opened", "solved"] as const;
+
+export type MailTrigger = (typeof MAIL_TRIGGERS)[number];
+
 /** XP for solving a level that does not say otherwise. */
 export const DEFAULT_LEVEL_XP = 100;
 
 /**
- * Keys that the text catalogs use for the level's own texts (ticket, hints, explanation), so
+ * Keys that the text catalogs use for the level's own texts (ticket, hints, explanation, mails), so
  * that level.yaml cannot use them for file contents, tips or steps.
  */
-export const RESERVED_TEXT_KEYS = ["title", "ticket", "hints", "explanation"] as const;
+export const RESERVED_TEXT_KEYS = ["title", "ticket", "hints", "explanation", "mails"] as const;
 
 /** Owner, group and permission bits of a start file or directory; unset means the default. */
 export type StartAttributes = FileAttributes;
@@ -76,6 +84,17 @@ export interface ExtraGoal {
   readonly xp: number;
 }
 
+/**
+ * A mail that the level sends to the player (ADR 0115). Its sender, subject and body are
+ * `mails.<id>` in the catalogs.
+ */
+export interface LevelMail {
+  /** Stable ID, unique in the level; save files store it. */
+  readonly id: string;
+  /** When the game delivers the mail. */
+  readonly on: MailTrigger;
+}
+
 interface LevelFields {
   readonly format: typeof LEVEL_FORMAT_VERSION;
   /** Stable kebab-case ID, the name of the level's folder. */
@@ -89,6 +108,8 @@ interface LevelFields {
   readonly start: LevelStart;
   readonly tips: readonly LevelTip[];
   readonly extraGoals: readonly ExtraGoal[];
+  /** Mails the level sends, in the order the game delivers those with the same trigger. */
+  readonly mails: readonly LevelMail[];
   /** Reference solutions: each a list of command lines. */
   readonly solutions: readonly (readonly string[])[];
 }
@@ -172,6 +193,15 @@ const extraGoalSchema = z.strictObject({
   xp: z.int().positive().meta({ description: "XP for reaching the extra goal." }),
 });
 
+const mailSchema = z.strictObject({
+  id: idSchema("a mail ID").meta({
+    description: "Stable ID, unique in the level; the catalogs hold its texts as mails.<id>.",
+  }),
+  on: z.enum(MAIL_TRIGGERS, { error: `a mail arrives on ${MAIL_TRIGGERS.join(" or ")}` }).meta({
+    description: "When the mail arrives: when the ticket is opened or when it is solved.",
+  }),
+});
+
 const commandLineSchema = z
   .string()
   .refine((line) => line.trim() !== "", { error: "a command line must not be empty" })
@@ -233,6 +263,18 @@ const levelObjectSchema = z
         );
       })
       .meta({ description: "Optional bonus goals." }),
+    mails: z
+      .array(mailSchema)
+      .default([])
+      .superRefine((mails, context) => {
+        reportDuplicates(
+          mails.map((mail) => mail.id),
+          "the mail ID",
+          context,
+          (index) => [index, "id"],
+        );
+      })
+      .meta({ description: "Mails the level sends to the player." }),
     solutions: z
       .array(z.array(commandLineSchema).min(1, { error: "a reference solution needs a command" }))
       .min(1, { error: "a level needs at least one reference solution" })
@@ -264,6 +306,7 @@ export const levelSchema = levelObjectSchema
       start: level.start,
       tips: level.tips,
       extraGoals: level.extra_goals,
+      mails: level.mails,
       solutions: level.solutions,
     };
     if (level.goal !== undefined) {

@@ -50,8 +50,7 @@ project uses [Semantic Versioning](https://semver.org/).
   after asking if it would replace a game. Delete removes the game after you confirm it.
 - The game screen shows the workplace: a top bar, the side panel, the terminal and a footer
   with key hints. The side panel has the tabs Tickets, Mail and Handbook: click one, or press
-  Shift+Tab in the terminal twice and switch with the arrow keys. Mail and the handbook are
-  still empty. The footer shows "F1 Hint", "Tab Complete" and "Esc Menu".
+  Shift+Tab in the terminal twice and switch with the arrow keys. The handbook is still empty. The footer shows "F1 Hint", "Tab Complete" and "Esc Menu".
 - The Tickets tab shows the ticket you are working on: its title, its text and, for a ticket
   with several steps, one tape segment per step with "Step 1 of 2". When you finish a step or
   make a typical mistake, a message or a tip appears under the ticket in "Updates". A solved
@@ -59,6 +58,11 @@ project uses [Semantic Versioning](https://semver.org/).
 - Stuck? Press F1 or click "F1 Hint" for a hint. Each press shows one more, up to three: a tip, a
   concrete tip and the solution. Hints are free, you keep typing in the terminal, and the Tickets
   tab comes to the front to show them.
+- Colleagues send you mail: a welcome on your first day and a thank-you after the printer
+  works again. The Mail tab lists your mails, newest first, with the sender, the time and the
+  subject; unread ones say so, and the tab shows how many there are. Click a mail to read it.
+  Your mails and what you have read are saved with your game; a game saved by an earlier version
+  gets the mails of the tickets it has already played.
 - Type `help` in the terminal for an overview of the game commands, the keys and every command
   you can use, and `help ls` (or any other command) for what a command does. `hint` shows the
   ticket's next hint right in the terminal and in the Tickets tab; it counts together with F1.

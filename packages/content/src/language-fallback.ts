@@ -4,7 +4,13 @@
 // an English fallback are formatted with English rules. `missingTexts` lists what falls back,
 // for the content tests to report; missing texts are not errors.
 
-import type { LevelCatalog, LevelOption, PartialLevelCatalog, UiCatalog } from "./catalog-schema";
+import type {
+  LevelCatalog,
+  LevelOption,
+  MailTexts,
+  PartialLevelCatalog,
+  UiCatalog,
+} from "./catalog-schema";
 import type { Content, LevelCatalogs, UiCatalogs } from "./content-loader";
 import type { CatalogText } from "./message";
 
@@ -12,6 +18,13 @@ import type { CatalogText } from "./message";
 export interface LevelTextOption {
   readonly option: string;
   readonly description: CatalogText;
+}
+
+/** The texts of a mail in one language (ADR 0115). */
+export interface MailCatalogTexts {
+  readonly from: CatalogText;
+  readonly subject: CatalogText;
+  readonly body: CatalogText;
 }
 
 /** All texts of a level in one language, with English where the language lacks a text. */
@@ -27,6 +40,8 @@ export interface LevelTexts {
   };
   /** Descriptions of the extra goals by their ID. */
   readonly extraGoals: ReadonlyMap<string, CatalogText>;
+  /** The texts of the level's mails by their ID. */
+  readonly mails: ReadonlyMap<string, MailCatalogTexts>;
   /**
    * Every other text by its key: tips, step messages and prose file contents (use the source
    * of a file content as it is).
@@ -81,6 +96,19 @@ export function levelTexts(catalogs: LevelCatalogs, language: string): LevelText
       ...(example === undefined ? {} : { example }),
     },
     extraGoals: mergeTexts(en.extraGoals, partial.extraGoals, language),
+    mails: new Map(
+      [...en.mails].map(([id, mail]) => {
+        const own = partial.mails.get(id);
+        return [
+          id,
+          {
+            from: text(own?.from, mail.from),
+            subject: text(own?.subject, mail.subject),
+            body: text(own?.body, mail.body),
+          },
+        ];
+      }),
+    ),
     texts: mergeTexts(en.texts, partial.texts, language),
   };
 }
@@ -124,6 +152,9 @@ export function missingTexts(content: Content): MissingTexts[] {
   return result;
 }
 
+/** The texts of a mail, in the order of the catalog. */
+const MAIL_FIELDS = ["from", "subject", "body"] as const satisfies readonly (keyof MailTexts)[];
+
 /** The paths of the English texts that a partial catalog lacks. */
 function missingLevelKeys(en: LevelCatalog, partial: PartialLevelCatalog | undefined): string[] {
   const keys: string[] = [];
@@ -144,6 +175,12 @@ function missingLevelKeys(en: LevelCatalog, partial: PartialLevelCatalog | undef
   }
   for (const id of en.extraGoals.keys()) {
     check(`extra_goals.${id}`, partial?.extraGoals.has(id) === true);
+  }
+  for (const id of en.mails.keys()) {
+    const own = partial?.mails.get(id);
+    for (const field of MAIL_FIELDS) {
+      check(`mails.${id}.${field}`, own?.[field] !== undefined);
+    }
   }
   for (const key of en.texts.keys()) {
     check(key, partial?.texts.has(key) === true);
@@ -166,6 +203,12 @@ function completeLevelTexts(catalog: LevelCatalog, language: string): LevelTexts
       ...(example === undefined ? {} : { example }),
     },
     extraGoals: ownTexts(catalog.extraGoals, language),
+    mails: new Map(
+      [...catalog.mails].map(([id, mail]) => [
+        id,
+        { from: text(mail.from), subject: text(mail.subject), body: text(mail.body) },
+      ]),
+    ),
     texts: ownTexts(catalog.texts, language),
   };
 }

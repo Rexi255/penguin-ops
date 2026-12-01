@@ -79,6 +79,7 @@ game:
   mail: Mail
   handbook: Handbook
   mail-empty: No mail yet.
+  mail-unread: "{count, plural, one {# unread mail} other {# unread mails}}"
   handbook-empty: The commands you learn will appear here.
   hint: Hint
   complete: Complete
@@ -109,6 +110,12 @@ inbox:
   next: Next ticket
   chapter-open: "A new chapter is open:"
   all-solved: Every ticket in your inbox is solved.
+mail:
+  title: Mail
+  unread: Unread
+  from: From
+  received: "Received {date}"
+  back: Back to the mail
 terminal:
   output: Terminal output
   input: Command line

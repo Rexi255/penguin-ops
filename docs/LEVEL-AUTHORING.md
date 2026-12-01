@@ -172,18 +172,37 @@ world, and that the owners and groups of its start files are users and groups of
 | `steps` | yes* | Alternative to `goal` for multi-step tickets (see below). |
 | `tips` | no | List of `{ when: <rule>, say: <text key> }`; each tip is shown once, before solving. |
 | `extra_goals` | no | List of `{ id, when: <rule>, xp }`; bonus goals with unique IDs, each reached once. |
+| `mails` | no | List of `{ id, on }`; mails the level sends, with unique IDs; `on` is `opened` or `solved` (see below). |
 | `solutions` | yes | One or more reference solutions, each a list of command lines. |
 
 \* Exactly one of `goal` and `steps`.
 
 Unknown fields are errors everywhere, so a typo such as `tipps:` is found at once.
 
-- **IDs** (`id`, `world`, step and extra goal IDs) are kebab-case. Step and extra goal IDs are
-  unique within the level and stable, like the level ID.
+- **IDs** (`id`, `world`, step, extra goal and mail IDs) are kebab-case. Step, extra goal and
+  mail IDs are unique within the level and stable, like the level ID: saves store them.
 - **Text keys** (`say`, `{ text: ... }`) are kebab-case and start with a letter, for example
-  `tip-wrong-printer`. `title`, `ticket`, `hints` and `explanation` are reserved for the
-  catalog's own texts.
+  `tip-wrong-printer`. `title`, `ticket`, `hints`, `explanation` and `mails` are reserved for
+  the catalog's own texts.
 - **Command lines** in `solutions` are single lines and not empty.
+
+### Mails
+
+A level can send the player mails (ADR 0115). Each mail has an ID and a trigger:
+
+```yaml
+mails:
+  - id: welcome
+    on: opened   # when the player opens the ticket for the first time
+  - id: printer-thanks
+    on: solved   # when the player solves the ticket
+```
+
+The game delivers a mail once, unread, at the game time of the moment it is due, and shows it in
+the Mail tab. Its sender, subject and body are texts of the catalogs (`mails.<id>`, see below).
+Mails of the same trigger arrive in the order of the list. When a game resumes, it delivers the
+mails of its opened and solved tickets that it has not delivered yet, for example after an update
+added a mail. Format version 1 has `mails` as an optional field; a level without it sends none.
 
 ### Multi-step tickets
 
@@ -300,7 +319,12 @@ Every level has an English (`en.yaml`) and a German (`de.yaml`) catalog next to 
 | `explanation.options` | no | List of `[option, description]` pairs. |
 | `explanation.example` | no | A command to try. |
 | `extra_goals.<id>` | no | Description of each extra goal, by its ID. |
+| `mails.<id>.from` | no* | The sender of each mail, one paragraph: a name, perhaps with a role. |
+| `mails.<id>.subject` | no* | The subject of each mail, one paragraph. |
+| `mails.<id>.body` | no* | The body of each mail, formatted like the ticket text. |
 | any other key | no | Prose file contents, tips and step messages referenced from `level.yaml`; tips and step messages appear under the ticket text in the ticket panel. |
+
+\* Every mail of `level.yaml` needs all three texts; a mail takes no other fields.
 
 - Every text is a string and not empty. Long texts use a YAML block (`|`), which keeps the
   line breaks and ends with one.
@@ -333,8 +357,8 @@ content/levels/printer-floor2/en.yaml:9:1: hints: a level has exactly three hint
 The loader also compares the catalogs with `level.yaml` and with English (ADR 0075):
 
 - English and German hold every text key that `level.yaml` uses (`{ text: <key> }`, the `say`
-  of tips and steps) and `extra_goals.<id>` for every extra goal.
-- No catalog holds a free text or an extra goal that `level.yaml` does not use: delete
+  of tips and steps), `extra_goals.<id>` for every extra goal and `mails.<id>` for every mail.
+- No catalog holds a free text, an extra goal or a mail that `level.yaml` does not use: delete
   leftovers, fix typos.
 - A text key is either a file content or a message (tip, step), never both.
 - `explanation.options` and `explanation.example` are commands and the same in every language:
