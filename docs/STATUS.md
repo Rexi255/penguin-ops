@@ -9,7 +9,8 @@ _Last updated: 2026-12-01_
   keeps them with their read state in save format 2 (a v1 save gets the mails of its tickets when
   it resumes). The Mail tab lists them newest first, opens one to read, and the tab counts the
   unread ones. Two prototype mails in `first-steps` and `printer-floor2`. A new optional level
-  field keeps level format 1 (ADR 0115).
+  field keeps level format 1 (ADR 0115). The end-to-end tests expect the welcome mail and store a
+  save of format version 2.
 - M3.8d Settings layout: the settings fill the whole window instead of one narrow column: a top
   bar with the title, a vertical list of categories (General: language and reduce motion; Display:
   screen, colour scheme, effects; Sound), the chosen category's settings in columns, and a footer
@@ -52,9 +53,10 @@ _Last updated: 2026-12-01_
   screenshot test setup for all screens, languages and the four colour schemes (and the two
   effects, ADR 0112) is ROADMAP M3.15.
 - The texts of the five prototype levels and their two mails (senders "Head of IT" and "Office,
-  2nd floor"), the three chapter titles and the office world's host name `itdesk` were written as test content without the owner's review (the prototype's source
-  is not in the repository, so levels 2 to 5 follow the titles in `docs/CURRICULUM.md`); the
-  story workshop (M4) replaces them.
+  2nd floor"), the three chapter titles and the office world's host name `itdesk` were written
+  as test content without the owner's review (the prototype's source is not in the repository,
+  so levels 2 to 5 follow the titles in `docs/CURRICULUM.md`); the story workshop (M4) replaces
+  them.
 - Linux is verified only by CI; the owner plays on Windows and has no Linux machine, so no
   manual Linux check is planned. CI builds the AppImage but starts the unpacked app, so the
   M5 criterion "the AppImage runs on Linux" needs CI to start the AppImage itself (ROADMAP
