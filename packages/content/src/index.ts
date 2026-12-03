@@ -53,6 +53,8 @@ export {
 } from "./chapters-schema";
 export {
   chapterTitleKey,
+  CONTENT_TEXT_GROUPS,
+  rankNameKey,
   type Content,
   type ContentFile,
   type ContentFiles,
@@ -74,6 +76,11 @@ export {
   handbookTexts,
   type PartialHandbookCatalog,
 } from "./handbook";
+export {
+  type Progression,
+  PROGRESSION_FORMAT_VERSION,
+  progressionSchema,
+} from "./progression-schema";
 export { CONTENT_FOLDER, sortContentFiles, type SortedContentFiles } from "./content-files";
 export {
   type Catalogs,

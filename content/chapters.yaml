@@ -2,7 +2,10 @@ format: 1
 chapters:
   - id: first-day
     levels: [first-steps]
+    promotion: trainee
   - id: left-behind
     levels: [printer-floor2]
+    promotion: admin
   - id: tidying-up
     levels: [project-folders, switch-backup, disk-full]
+    promotion: senior-admin

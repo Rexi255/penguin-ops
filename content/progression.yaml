@@ -1,0 +1,5 @@
+# The ranks of the game from the lowest to the highest (docs/LEVEL-AUTHORING.md, ADR 0118). A new
+# game starts at the first rank; a chapter in chapters.yaml names the rank that completing it
+# promotes the player to. The rank names live in the UI catalogs (content/ui/<language>.yaml).
+format: 1
+ranks: [intern, trainee, admin, senior-admin]

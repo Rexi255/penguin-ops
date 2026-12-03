@@ -1004,6 +1004,90 @@ const WELCOME: MailRecord = {
   read: false,
 };
 
+describe("GameScreen: rank and XP (ADR 0118)", () => {
+  const CAREER: Readonly<
+    Record<
+      MandatoryLanguage,
+      {
+        label: string;
+        before: string;
+        after: string;
+        tidyingUp: string;
+      }
+    >
+  > = {
+    en: {
+      label: "Rank and XP",
+      before: "Rank: InternIntern0 of 1 tickets of this chapter solved0 XP",
+      after: "Rank: TraineeTrainee1 of 1 tickets of this chapter solved100 XP",
+      tidyingUp: "Rank: InternIntern0 of 3 tickets of this chapter solved20 XP",
+    },
+    de: {
+      label: "Rang und XP",
+      before: "Rang: PraktikantPraktikant0 von 1 Tickets dieses Kapitels gelöst0 XP",
+      after: "Rang: AzubiAzubi1 von 1 Tickets dieses Kapitels gelöst100 XP",
+      tidyingUp: "Rang: PraktikantPraktikant0 von 3 Tickets dieses Kapitels gelöst20 XP",
+    },
+  };
+
+  function career(language: MandatoryLanguage) {
+    return within(screen.getByRole("banner")).getByRole("group", {
+      name: CAREER[language].label,
+    });
+  }
+
+  function segments(language: MandatoryLanguage) {
+    return [...career(language).querySelectorAll(".career__segment")].map((segment) =>
+      segment.className.replace("career__segment career__segment--", ""),
+    );
+  }
+
+  test.each(MANDATORY_LANGUAGES)(
+    "shows the first rank, the chapter's tickets and no XP in a new game in %s",
+    (language) => {
+      renderGameScreen(language);
+      expect(career(language).textContent).toBe(CAREER[language].before);
+      expect(segments(language)).toEqual(["open"]);
+    },
+  );
+
+  test.each(MANDATORY_LANGUAGES)(
+    "promotes the player and adds the ticket's XP when the chapter's last ticket is solved in %s",
+    async (language) => {
+      renderGameScreen(language);
+      await userEvent.keyboard("cd welcome{Enter}");
+      expect(career(language).textContent).toBe(CAREER[language].after);
+      expect(segments(language)).toEqual(["solved"]);
+    },
+  );
+
+  test.each(MANDATORY_LANGUAGES)(
+    "adds the bonus XP of an extra goal before the ticket is solved in %s",
+    async (language) => {
+      renderGameScreen(language, "project-folders");
+      await userEvent.keyboard("mkdir ~/projects/relaunch{Enter}");
+      await userEvent.keyboard("touch ~/projects/relaunch/README.txt{Enter}");
+      expect(career(language).textContent).toBe(CAREER[language].tidyingUp);
+      expect(segments(language)).toEqual(["open", "open", "open"]);
+    },
+  );
+
+  test("shows the rank and XP of a resumed game and the chapter of the open ticket", () => {
+    const save: SaveGame = {
+      ...newGame("first-steps"),
+      currentTicket: "printer-floor2",
+      tickets: [
+        { level: "first-steps", solved: true, hintsShown: 0, reachedExtraGoals: [] },
+        { level: "printer-floor2", solved: false, hintsShown: 0, reachedExtraGoals: [] },
+      ],
+    };
+    renderGameScreen("en", "first-steps", "story", save);
+    expect(career("en").textContent).toBe(
+      "Rank: TraineeTrainee0 of 1 tickets of this chapter solved100 XP",
+    );
+  });
+});
+
 describe("GameScreen: saves (ADR 0106)", () => {
   test("asks to save a new game as soon as it appears", () => {
     const { onProgress } = renderGameScreen();

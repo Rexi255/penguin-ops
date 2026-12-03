@@ -8,6 +8,9 @@ import { GAME_START_TIME } from "./new-game";
 import { fitSaveToContent, newTicketRecord, resumeTicket } from "./resume";
 import type { SaveGame, TicketRecord } from "./save-game";
 
+/** The progression file of the tests: the one rank `intern` (ADR 0118). */
+const PROGRESSION = { file: "content/progression.yaml", text: "format: 1\nranks: [intern]\n" };
+
 /** Handbook files with an entry for each of `commands`, in English and German (ADR 0117). */
 function handbookFiles(...commands: readonly string[]) {
   const entries = commands.map((command) => `  - { command: ${command}, examples: [${command}] }`);
@@ -51,12 +54,21 @@ const CATALOG_LINES: Readonly<Record<string, readonly string[]>> = {
  * and `two` (`later`, one goal).
  */
 function loadTestContent(): Content {
-  const ui = yaml("app:", "  name: PenguinOps", "chapters:", "  one: One", "  two: Two");
+  const ui = yaml(
+    "app:",
+    "  name: PenguinOps",
+    "chapters:",
+    "  one: One",
+    "  two: Two",
+    "ranks:",
+    "  intern: Intern",
+  );
   const level = (id: string, ...lines: string[]) => ({
     file: `content/levels/${id}/level.yaml`,
     text: yaml("format: 1", `id: ${id}`, "kind: main", "teaches: [mkdir]", ...lines),
   });
   const result = loadContent({
+    progression: PROGRESSION,
     ...handbookFiles("mkdir"),
     chapters: {
       file: "content/chapters.yaml",

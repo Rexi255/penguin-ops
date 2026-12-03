@@ -8,6 +8,9 @@ import {
   type SolutionProblem,
 } from "./reference-solutions";
 
+/** The progression file of the tests: the one rank `intern` (ADR 0118). */
+const PROGRESSION = { file: "content/progression.yaml", text: "format: 1\nranks: [intern]\n" };
+
 /** Handbook files with an entry for each of `commands`, in English and German (ADR 0117). */
 function handbookFiles(...commands: readonly string[]) {
   const entries = commands.map((command) => `  - { command: ${command}, examples: [${command}] }`);
@@ -56,8 +59,16 @@ interface Files {
 
 /** Loads content with one level `x` in one chapter. */
 function content({ level, en, de, extra = [], world = WORLD_LINES }: Files): Content {
-  const ui = yaml("app:", "  name: PenguinOps", "chapters:", "  a: Chapter a");
+  const ui = yaml(
+    "app:",
+    "  name: PenguinOps",
+    "chapters:",
+    "  a: Chapter a",
+    "ranks:",
+    "  intern: Intern",
+  );
   const result = loadContent({
+    progression: PROGRESSION,
     ...handbookFiles("cd"),
     chapters: {
       file: "content/chapters.yaml",

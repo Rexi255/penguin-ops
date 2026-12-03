@@ -3,6 +3,9 @@ import { describe, expect, test } from "vitest";
 import { type ContentFile, loadContent } from "./content-loader";
 import { formatProblem } from "./content-problem";
 
+/** The progression file of the tests: the one rank `intern` (ADR 0118). */
+const PROGRESSION = { file: "content/progression.yaml", text: "format: 1\nranks: [intern]\n" };
+
 /** Handbook files with an entry for each of `commands`, in English and German (ADR 0117). */
 function handbookFiles(...commands: readonly string[]) {
   const entries = commands.map((command) => `  - { command: ${command}, examples: [${command}] }`);
@@ -80,6 +83,8 @@ const UI = yaml(
   "  solved: '{count, plural, one {# solved} other {# solved}}'",
   "chapters:",
   "  a: Chapter a",
+  "ranks:",
+  "  intern: Intern",
 );
 
 /** The standard world that levels without `world` use. */
@@ -106,6 +111,7 @@ interface Files {
 
 function load({ level = LEVEL, en, de, extra = [], ui }: Files) {
   return loadContent({
+    progression: PROGRESSION,
     ...handbookFiles("cat"),
     chapters: CHAPTERS,
     levels: [{ file: "content/levels/x/level.yaml", text: level }],
@@ -329,6 +335,8 @@ describe("UI catalogs against English", () => {
               "  quit: Beenden",
               "chapters:",
               "  a: Kapitel a",
+              "ranks:",
+              "  intern: Praktikant",
             ),
           ],
           ["fr", yaml("menu:", "  load: Charger")],
@@ -353,6 +361,7 @@ describe("UI catalogs against English", () => {
               "c: Plain",
               "d: '{x} and {y}'",
               "chapters: { a: Chapter a }",
+              "ranks: { intern: Intern }",
             ),
           ],
           [
@@ -363,6 +372,7 @@ describe("UI catalogs against English", () => {
               "c: '{extra}'",
               "d: '{y} und {x}'",
               "chapters: { a: Kapitel a }",
+              "ranks: { intern: Praktikant }",
             ),
           ],
           ["fr", yaml("a: Salut")],

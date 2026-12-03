@@ -60,6 +60,10 @@ tells one.
 
 ## Ranks (provisional)
 
+The ranks live in `content/progression.yaml`, their names in the UI catalogs (`ranks.<id>`), and
+each chapter in `content/chapters.yaml` names the rank it promotes to (ADR 0118). For now
+`first-day` promotes to trainee, `left-behind` to admin and `tidying-up` to senior admin.
+
 | German | English |
 |---|---|
 | Praktikant | Intern |

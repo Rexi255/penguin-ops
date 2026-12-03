@@ -1,6 +1,6 @@
 // Sorts the files of the content folder into the inputs of `loadContent` (ADR 0078, ADR 0090):
-// `content/chapters.yaml`, the files of every level folder, the UI catalogs, the base worlds and
-// the handbook (ADR 0117).
+// `content/chapters.yaml`, `content/progression.yaml` (ADR 0118), the files of every level
+// folder, the UI catalogs, the base worlds and the handbook (ADR 0117).
 // Any other file is reported, so that a misplaced file is not silently ignored; the generated
 // JSON Schemas in `content/schemas/` are not content and are skipped. The callers read the files
 // (the content tests from disk, the app from its bundle); this module never reads files
@@ -21,6 +21,7 @@ export interface SortedContentFiles {
 /** Where a file of the content folder goes, by its path inside the folder. */
 type FileKind =
   | "chapters"
+  | "progression"
   | "level"
   | "level-catalog"
   | "ui-catalog"
@@ -31,6 +32,7 @@ type FileKind =
 
 const KINDS: readonly (readonly [RegExp, FileKind])[] = [
   [/^chapters\.yaml$/u, "chapters"],
+  [/^progression\.yaml$/u, "progression"],
   [/^levels\/[^/]+\/level\.yaml$/u, "level"],
   [/^levels\/[^/]+\/[^/]+\.yaml$/u, "level-catalog"],
   [/^ui\/[^/]+\.yaml$/u, "ui-catalog"],
@@ -41,8 +43,8 @@ const KINDS: readonly (readonly [RegExp, FileKind])[] = [
 ];
 
 const NOT_CONTENT =
-  "not a content file: content/ holds chapters.yaml, levels/<level-id>/*.yaml, ui/*.yaml, " +
-  "worlds/*.yaml, handbook/*.yaml and the generated schemas/*.schema.json";
+  "not a content file: content/ holds chapters.yaml, progression.yaml, levels/<level-id>/*.yaml, " +
+  "ui/*.yaml, worlds/*.yaml, handbook/*.yaml and the generated schemas/*.schema.json";
 
 /** A problem with a whole file, reported at its start. */
 function fileProblem(file: string, message: string): ContentProblem {
@@ -57,6 +59,7 @@ function fileProblem(file: string, message: string): ContentProblem {
 export function sortContentFiles(files: readonly ContentFile[]): SortedContentFiles {
   const problems: ContentProblem[] = [];
   let chapters: ContentFile | undefined;
+  let progression: ContentFile | undefined;
   const levels: ContentFile[] = [];
   const levelCatalogs: ContentFile[] = [];
   const uiCatalogs: ContentFile[] = [];
@@ -75,6 +78,9 @@ export function sortContentFiles(files: readonly ContentFile[]): SortedContentFi
     switch (kind) {
       case "chapters":
         chapters = content;
+        break;
+      case "progression":
+        progression = content;
         break;
       case "level":
         levels.push(content);
@@ -102,6 +108,10 @@ export function sortContentFiles(files: readonly ContentFile[]): SortedContentFi
   if (chapters === undefined) {
     problems.push(fileProblem(chaptersFile, "the chapters file is missing"));
   }
+  const progressionFile = `${CONTENT_FOLDER}/progression.yaml`;
+  if (progression === undefined) {
+    problems.push(fileProblem(progressionFile, "the progression file is missing"));
+  }
   const handbookFile = `${CONTENT_FOLDER}/handbook/commands.yaml`;
   if (handbook === undefined) {
     problems.push(fileProblem(handbookFile, "the handbook file is missing"));
@@ -109,6 +119,7 @@ export function sortContentFiles(files: readonly ContentFile[]): SortedContentFi
   return {
     files: {
       chapters: chapters ?? { file: chaptersFile, text: "" },
+      progression: progression ?? { file: progressionFile, text: "" },
       levels,
       levelCatalogs,
       uiCatalogs,

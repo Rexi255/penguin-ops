@@ -7,8 +7,10 @@
 // the English and German catalogs exist, a world's file name is its ID, and a level's world,
 // start host and the owners and groups of its start files exist. The handbook
 // (`content/handbook/commands.yaml` and its catalogs, ADR 0117) is checked the same way, and every
-// command that a level teaches must have an entry in it. All problems of all files are reported
-// together. Like the level loader, this module never reads files (ADR 0006).
+// command that a level teaches must have an entry in it. `content/progression.yaml` names the
+// ranks (ADR 0118): every chapter's promotion is one of them, the promotions rise in the order of
+// the chapters, and every rank has a name in the UI catalogs. All problems of all files are
+// reported together. Like the level loader, this module never reads files (ADR 0006).
 
 import type { z } from "zod";
 
@@ -48,6 +50,7 @@ import {
 import { type ContentProblem, type LoadResult, sortProblems } from "./content-problem";
 import { readYaml } from "./level-loader";
 import { type Level, levelSchema } from "./level-schema";
+import { progressionSchema } from "./progression-schema";
 import { type BaseWorld, baseWorldSchema, DEFAULT_WORLD_ID } from "./world-schema";
 import { textLocale } from "./message";
 import { sourceProblem, type YamlSource } from "./yaml-source";
@@ -66,6 +69,8 @@ export interface ContentFile {
 export interface ContentFiles {
   /** `content/chapters.yaml`. */
   readonly chapters: ContentFile;
+  /** `content/progression.yaml`: the ranks (ADR 0118). */
+  readonly progression: ContentFile;
   /** Every `content/levels/<level-id>/level.yaml`, in any order. */
   readonly levels: readonly ContentFile[];
   /**
@@ -94,6 +99,8 @@ export type UiCatalogs = Catalogs<UiCatalog, UiCatalog>;
 export interface Content {
   /** Chapters in order, each with its level IDs in order. */
   readonly chapters: readonly Chapter[];
+  /** The rank IDs from the lowest to the highest; a new game starts at the first (ADR 0118). */
+  readonly ranks: readonly string[];
   /** Every level by its ID, in the order of the chapters. */
   readonly levels: ReadonlyMap<string, Level>;
   /** The text catalogs of every level by the level's ID, in the order of the chapters. */
@@ -140,6 +147,11 @@ export function loadContent(files: ContentFiles): LoadResult<Content> {
   const chapters = readYaml(chaptersSchema, files.chapters.file, files.chapters.text);
   if (!chapters.result.ok) {
     problems.push(...chapters.result.problems);
+  }
+
+  const progression = readYaml(progressionSchema, files.progression.file, files.progression.text);
+  if (!progression.result.ok) {
+    problems.push(...progression.result.problems);
   }
 
   const levels = new Map<string, LevelEntry>();
@@ -200,22 +212,60 @@ export function loadContent(files: ContentFiles): LoadResult<Content> {
         levels,
       ),
     );
-    if (uiCatalogs !== undefined) {
+    if (progression.result.ok) {
       problems.push(
-        ...chapterTitleProblems(
+        ...promotionProblems(
           chapters.result.value.chapters,
           files.chapters.file,
           chapters.source,
+          progression.result.value.ranks,
+          files.progression.file,
+        ),
+      );
+    }
+    if (uiCatalogs !== undefined) {
+      problems.push(
+        ...contentTextProblems(
+          {
+            group: CHAPTER_TITLE_GROUP,
+            text: "a chapter title",
+            noun: "title",
+            what: "chapter",
+            ids: chapters.result.value.chapters.map((chapter, index) => [
+              chapter.id,
+              ["chapters", index, "id"],
+            ]),
+            file: files.chapters.file,
+            source: chapters.source,
+          },
           uiCatalogs.en,
           ui.sources.get("en"),
         ),
       );
     }
   }
+  if (progression.result.ok && uiCatalogs !== undefined) {
+    problems.push(
+      ...contentTextProblems(
+        {
+          group: RANK_NAME_GROUP,
+          text: "a rank name",
+          noun: "name",
+          what: "rank",
+          ids: progression.result.value.ranks.map((rank, index) => [rank, ["ranks", index]]),
+          file: files.progression.file,
+          source: progression.source,
+        },
+        uiCatalogs.en,
+        ui.sources.get("en"),
+      ),
+    );
+  }
 
   if (
     problems.length > 0 ||
     !chapters.result.ok ||
+    !progression.result.ok ||
     uiCatalogs === undefined ||
     handbook.value === undefined
   ) {
@@ -237,6 +287,7 @@ export function loadContent(files: ContentFiles): LoadResult<Content> {
     ok: true,
     value: {
       chapters: chapters.result.value.chapters,
+      ranks: progression.result.value.ranks,
       levels: orderedLevels,
       levelCatalogs: orderedCatalogs,
       uiCatalogs,
@@ -797,34 +848,64 @@ export function chapterTitleKey(chapterId: string): string {
 /** The group of the UI catalogs that holds the chapter titles by chapter ID. */
 const CHAPTER_TITLE_GROUP = "chapters";
 
+/** The UI text key of a rank's name (ADR 0118). */
+export function rankNameKey(rankId: string): string {
+  return `${RANK_NAME_GROUP}.${rankId}`;
+}
+
+/** The group of the UI catalogs that holds the rank names by rank ID. */
+const RANK_NAME_GROUP = "ranks";
+
 /**
- * Checks the chapter titles against the chapters (ADR 0099): every chapter has a title in the
- * English UI catalog, and every title there belongs to a chapter and is a text, not a group.
- * The completeness checks of the UI catalogs carry this over to German and further languages.
+ * The groups of the UI catalogs whose texts belong to the content, not to the UI's code: each
+ * holds one text per ID of the content.
  */
-function chapterTitleProblems(
-  chapters: readonly Chapter[],
-  chaptersFile: string,
-  chaptersSource: YamlSource | undefined,
+export const CONTENT_TEXT_GROUPS: readonly string[] = [CHAPTER_TITLE_GROUP, RANK_NAME_GROUP];
+
+/** A group of UI texts that holds one text for each ID that a content file lists. */
+interface ContentTextGroup {
+  /** The group's name, the first part of its keys. */
+  readonly group: string;
+  /** What one text of the group is, for messages, for example "a chapter title". */
+  readonly text: string;
+  /** What an ID has in the group, for messages, for example "title". */
+  readonly noun: string;
+  /** What an ID names, for messages, for example "chapter". */
+  readonly what: string;
+  /** The IDs with the path of each in the content file. */
+  readonly ids: readonly (readonly [string, readonly PropertyKey[]])[];
+  /** The content file that lists the IDs, and its source if it could be read. */
+  readonly file: string;
+  readonly source: YamlSource | undefined;
+}
+
+/**
+ * Checks a group of content texts against the IDs that a content file lists (ADR 0099, ADR
+ * 0118): every ID has a text in the English UI catalog, and every text of the group there
+ * belongs to an ID and is a text, not a group. The completeness checks of the UI catalogs carry
+ * this over to German and further languages.
+ */
+function contentTextProblems(
+  { group, text, noun, what, ids, file, source }: ContentTextGroup,
   english: UiCatalog,
   englishSource: YamlSource | undefined,
 ): ContentProblem[] {
   const problems: ContentProblem[] = [];
-  chapters.forEach((chapter, index) => {
-    const key = chapterTitleKey(chapter.id);
+  for (const [id, path] of ids) {
+    const key = `${group}.${id}`;
     if (!english.has(key)) {
       problems.push(
         located(
-          chaptersFile,
-          chaptersSource,
-          ["chapters", index, "id"],
-          `the chapter "${chapter.id}" has no title: the UI catalog ui/en.yaml needs "${key}"`,
+          file,
+          source,
+          path,
+          `the ${what} "${id}" has no ${noun}: the UI catalog ui/en.yaml needs "${key}"`,
         ),
       );
     }
-  });
-  const ids = new Set(chapters.map((chapter) => chapter.id));
-  const prefix = `${CHAPTER_TITLE_GROUP}.`;
+  }
+  const known = new Set(ids.map(([id]) => id));
+  const prefix = `${group}.`;
   const groups = new Set<string>();
   for (const key of english.keys()) {
     if (!key.startsWith(prefix) || englishSource === undefined) {
@@ -833,24 +914,74 @@ function chapterTitleProblems(
     const path = key.split(".");
     const id = key.slice(prefix.length);
     if (path.length > 2) {
-      const group = path.slice(0, 2).join(".");
-      if (groups.has(group)) {
+      const subgroup = path.slice(0, 2).join(".");
+      if (groups.has(subgroup)) {
         continue;
       }
-      groups.add(group);
+      groups.add(subgroup);
       problems.push(
-        sourceProblem(
-          englishSource,
-          path.slice(0, 2),
-          "a chapter title is a text, not a group of texts",
-        ),
+        sourceProblem(englishSource, path.slice(0, 2), `${text} is a text, not a group of texts`),
       );
-    } else if (!ids.has(id)) {
-      problems.push(
-        sourceProblem(englishSource, path, `there is no chapter "${id}" in ${chaptersFile}`),
-      );
+    } else if (!known.has(id)) {
+      problems.push(sourceProblem(englishSource, path, `there is no ${what} "${id}" in ${file}`));
     }
   }
+  return problems;
+}
+
+/**
+ * Checks the promotions of the chapters against the ranks (ADR 0118): every promotion is a rank
+ * other than the first, and each promotes to a higher rank than the promotions of the chapters
+ * before it.
+ */
+function promotionProblems(
+  chapters: readonly Chapter[],
+  chaptersFile: string,
+  chaptersSource: YamlSource | undefined,
+  ranks: readonly string[],
+  progressionFile: string,
+): ContentProblem[] {
+  const problems: ContentProblem[] = [];
+  let highest = 0;
+  let highestChapter: string | undefined;
+  chapters.forEach((chapter, index) => {
+    if (chapter.promotion === undefined) {
+      return;
+    }
+    const path = ["chapters", index, "promotion"];
+    const rank = ranks.indexOf(chapter.promotion);
+    if (rank === -1) {
+      problems.push(
+        located(
+          chaptersFile,
+          chaptersSource,
+          path,
+          `there is no rank "${chapter.promotion}" in ${progressionFile}`,
+        ),
+      );
+    } else if (rank === 0) {
+      problems.push(
+        located(
+          chaptersFile,
+          chaptersSource,
+          path,
+          `a chapter cannot promote to the first rank "${chapter.promotion}": every game starts there`,
+        ),
+      );
+    } else if (rank <= highest && highestChapter !== undefined) {
+      problems.push(
+        located(
+          chaptersFile,
+          chaptersSource,
+          path,
+          `the rank "${chapter.promotion}" must be higher than the rank "${String(ranks[highest])}" that the earlier chapter "${highestChapter}" promotes to`,
+        ),
+      );
+    } else {
+      highest = rank;
+      highestChapter = chapter.id;
+    }
+  });
   return problems;
 }
 

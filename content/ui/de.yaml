@@ -16,6 +16,7 @@ slots:
   slot: Spielstand {number}
   new-game: Neues Spiel
   game: "{player} · {mode}"
+  rank: "Rang: {rank}"
   solved: "{count, plural, one {# Ticket gelöst} other {# Tickets gelöst}}"
   play-time-minutes: "{minutes} Min. gespielt"
   play-time-hours: "{hours} Std. {minutes} Min. gespielt"
@@ -87,6 +88,11 @@ game:
   menu: Menü
   not-saved: "Nicht gespeichert: Das Spiel konnte seinen Spielstand nicht schreiben."
   notifications: Benachrichtigungen
+career:
+  label: Rang und XP
+  rank: "Rang: {rank}"
+  chapter: "{solved} von {count} Tickets dieses Kapitels gelöst"
+  xp: "{xp, number} XP"
 ticket:
   step: "Schritt {current} von {count}"
   solved: Gelöst
@@ -258,3 +264,8 @@ chapters:
   first-day: Der erste Tag
   left-behind: Was andere liegen ließen
   tidying-up: Aufräumen
+ranks:
+  intern: Praktikant
+  trainee: Azubi
+  admin: Admin
+  senior-admin: Senior Admin

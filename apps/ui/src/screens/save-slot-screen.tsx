@@ -1,12 +1,12 @@
 // The save slot screen (ROADMAP M3.1b, M3.1c, M3.2b, M3.7c): the three save slots and the way back
 // to the start screen. An empty slot is a button that opens the new game screen for it; a slot
-// with a game shows the player's name, the mode, the solved tickets, the play time and when it was
-// last played, and resumes the game (ADR 0092, ADR 0094, ADR 0106). A slot whose save the game
+// with a game shows the player's name, the mode, the rank (ADR 0118), the solved tickets, the play
+// time and when it was last played, and resumes the game (ADR 0092, ADR 0094, ADR 0106). A slot whose save the game
 // cannot play says why and cannot be opened. The button with three dots next to a slot opens its
 // menu: Export for a game, Import for every slot and Delete for a slot with a save (ADR 0107);
 // deleting a slot and importing over a save ask first.
 
-import type { SaveGame } from "@penguin-ops/gameplay";
+import { type RankContent, rankOf, type SaveGame } from "@penguin-ops/gameplay";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { type SlotLock, type SlotState, solvedTicketCount } from "../saves/save-slots";
@@ -47,6 +47,8 @@ export interface SaveSlotScreenProps {
   readonly slots: readonly SlotState[];
   /** The index of the slot that has the focus when the screen appears, counting from 0. */
   readonly focusedSlot: number;
+  /** The chapters and ranks of the content, which give each game's rank (ADR 0118). */
+  readonly rankContent: RankContent;
   /** The latest message about a slot, announced politely; none at first. */
   readonly message?: SlotMessage | undefined;
   /** Opens the new game screen for the empty slot `index`, counting from 0. */
@@ -110,11 +112,26 @@ export function lastPlayedText(texts: Pick<Texts, "language">, lastPlayed: numbe
   }).format(lastPlayed);
 }
 
-/** The details of a slot's game: solved tickets, play time and when it was last played. */
-function GameDetails({ save, id }: { readonly save: SaveGame; readonly id: string }) {
+/** The details of a slot's game: rank, solved tickets, play time and when it was last played. */
+function GameDetails({
+  save,
+  id,
+  rankContent,
+}: {
+  readonly save: SaveGame;
+  readonly id: string;
+  readonly rankContent: RankContent;
+}) {
   const texts = useTexts();
+  const solved = new Set(save.tickets.filter((ticket) => ticket.solved).map(({ level }) => level));
   return (
     <span id={id} className="save-slot__details">
+      <span>
+        <InlineText
+          text={texts.rich("slots.rank", { rank: texts.rankName(rankOf(rankContent, solved)) })}
+          textKey="slots.rank"
+        />
+      </span>{" "}
       <span>
         <InlineText
           text={texts.rich("slots.solved", { count: solvedTicketCount(save) })}
@@ -137,6 +154,7 @@ function GameDetails({ save, id }: { readonly save: SaveGame; readonly id: strin
 export function SaveSlotScreen({
   slots,
   focusedSlot,
+  rankContent,
   message,
   onNewGame,
   onContinue,
@@ -288,7 +306,7 @@ export function SaveSlotScreen({
                     {slot.kind === "game" && (
                       <>
                         {" "}
-                        <GameDetails save={slot.save} id={detailsId} />
+                        <GameDetails save={slot.save} id={detailsId} rankContent={rankContent} />
                       </>
                     )}
                   </button>

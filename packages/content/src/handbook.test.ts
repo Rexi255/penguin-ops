@@ -9,6 +9,9 @@ import { formatProblem } from "./content-problem";
 import { handbookTexts } from "./handbook";
 import { missingTexts } from "./language-fallback";
 
+/** The progression file of the tests: the one rank `intern` (ADR 0118). */
+const PROGRESSION = { file: "content/progression.yaml", text: "format: 1\nranks: [intern]\n" };
+
 function yaml(...lines: string[]): string {
   return `${lines.join("\n")}\n`;
 }
@@ -43,7 +46,7 @@ const LEVEL_CATALOG = yaml(
   "  text: Explanation",
 );
 
-const UI_CATALOG = yaml("chapters:", "  a: Chapter a");
+const UI_CATALOG = yaml("chapters:", "  a: Chapter a", "ranks:", "  intern: Intern");
 
 const OFFICE_WORLD: ContentFile = {
   file: "content/worlds/office.yaml",
@@ -94,6 +97,7 @@ interface Files {
 function load({ teaches, commands = COMMANDS, catalogs }: Files = {}) {
   const handbookCatalogs = catalogs ?? { en: catalog("en"), de: catalog("de") };
   return loadContent({
+    progression: PROGRESSION,
     chapters: CHAPTERS,
     levels: [level(teaches)],
     levelCatalogs: ["en", "de"].map((language) => ({

@@ -4,6 +4,11 @@ _Last updated: 2026-12-03_
 
 ## Recently completed
 
+- M3.12a XP and ranks: `content/progression.yaml` lists the ranks (intern, trainee, admin,
+  senior admin), a chapter in `chapters.yaml` names the rank its completion promotes to, and the
+  rank names are UI texts `ranks.<id>`; the loader checks all three. XP and rank are derived from
+  the tickets, not saved. The top bar shows the rank on white tape, the chapter's tickets as
+  segments and the XP; a save slot shows the rank (ADR 0118).
 - M3.11c Handbook (M3.11 complete): the Handbook tab lists the commands of every opened ticket
   with their summaries below a search field (names and summaries, every word, ignoring case); a
   row opens the entry with explanation, options and examples. F2, the footer's "F2 Handbook" and
@@ -24,11 +29,6 @@ _Last updated: 2026-12-03_
   unread ones. Two prototype mails in `first-steps` and `printer-floor2`. A new optional level
   field keeps level format 1 (ADR 0115). The end-to-end tests expect the welcome mail and store a
   save of format version 2.
-- M3.8d Settings layout: the settings fill the whole window instead of one narrow column: a top
-  bar with the title, a vertical list of categories (General: language and reduce motion; Display:
-  screen, colour scheme, effects; Sound), the chosen category's settings in columns, and a footer
-  with Back and the save alert that is always on screen. Only the settings scroll. The same frame
-  is the settings dialog in the game, covering the whole window (ADR 0114).
 - M3.10 UI sounds: four sounds generated with Web Audio from recipes of tones (click,
   notification, extra goal, solved), played at `(master × effects)²` on a context that opens with
   the first sound. Buttons, choices and sliders click through a listener on the document; the game
@@ -38,13 +38,13 @@ _Last updated: 2026-12-03_
 
 ## In progress
 
-- Nothing.
+- ROADMAP M3.12: M3.12a is done; M3.12b (achievements) and M3.12c (promotions) follow.
 
 ## Next 3 steps
 
-1. ROADMAP M3.12: ranks, XP and achievements framework.
-2. ROADMAP M3.13: sandbox free play unlock rules.
-3. ROADMAP M3.14: accessibility basics and automated axe checks.
+1. ROADMAP M3.12b: achievements with save format 3, toast and the Personnel file tab.
+2. ROADMAP M3.12c: promotions as story moments.
+3. ROADMAP M3.13: sandbox free play unlock rules.
 
 ## Blockers and open questions
 
@@ -54,6 +54,8 @@ _Last updated: 2026-12-03_
   dialogs, the terminal, the ticket panel, the inbox, the mail panel, the toasts and the handbook
   have no screenshot tests yet; the screenshot test setup for all screens, languages and the four colour
   schemes (and the two effects, ADR 0112) is ROADMAP M3.15.
+- The ranks, the chapters' promotions and the rank names are provisional test content (ADR 0118);
+  the story workshop (M4.1) decides them.
 - The texts of the five prototype levels and their two mails (senders "Head of IT" and "Office,
   2nd floor"), the prototype handbook entries of their nine commands (M4.7 writes the real
   ones), the three chapter titles and the office world's host name `itdesk` were written

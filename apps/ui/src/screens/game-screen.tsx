@@ -5,8 +5,8 @@
 // panel shows the ticket being played (M3.5a, ADR 0097) or the chapter inbox (M3.5c, ADR 0099),
 // the mail panel the mail (M3.11a), the handbook panel the commands the player learned (M3.11c).
 // The footer shows the key hints of the keys that work. The top bar names
-// where the player is: the chapter, the ticket and its step or state; the rank and progress
-// follow with M3.12.
+// where the player is: the chapter, the ticket and its step or state, and at its end the player's
+// career (M3.12a, ADR 0118): the rank, the tickets of the chapter and the game's XP.
 //
 // The game screen keeps the game: the tickets the player opened with their progress and their
 // terminals. The terminal reports the game events of every input, and the ticket panel and the top
@@ -40,7 +40,9 @@ import type { Content, ExtraGoal, RichTextInline } from "@penguin-ops/content";
 import { createGameClock } from "@penguin-ops/engine";
 import {
   chapterOf,
+  chapterProgress,
   deliverMails,
+  gameXp,
   type GameEvent,
   type GameMode,
   inbox,
@@ -51,6 +53,7 @@ import {
   markMailRead,
   newTicketRecord,
   nextTicket,
+  rankOf,
   resumeTicket,
   type SaveGame,
   type TicketRecord,
@@ -67,6 +70,7 @@ import {
   useState,
 } from "react";
 
+import { CareerBar } from "../career/career-bar";
 import { HandbookPanel } from "../handbook/handbook-panel";
 import { handbookViews } from "../handbook/handbook-texts";
 import { Icon } from "../icons/icon";
@@ -264,6 +268,14 @@ export function GameScreen({
   const extraGoals = level?.extraGoals ?? NO_EXTRA_GOALS;
   const started = useMemo(() => new Set(progress.keys()), [progress]);
   const solved = useMemo(() => levelsWhere(progress, (entry) => entry.solved), [progress]);
+  const xp = useMemo(
+    () =>
+      gameXp(
+        content.levels,
+        [...progress].map(([level, ticket]) => ({ level, ...ticket })),
+      ),
+    [content, progress],
+  );
   const learned = useMemo(
     () => learnedCommands(content.levels, content.handbook.entries.keys(), progress.keys()),
     [content, progress],
@@ -517,7 +529,8 @@ export function GameScreen({
   if (ticket === undefined) {
     throw new Error(`The content has no level "${levelId}".`);
   }
-  const chapterTitle = texts.chapterTitle(chapterOf(chapters, levelId).id);
+  const chapter = chapterOf(chapters, levelId);
+  const chapterTitle = texts.chapterTitle(chapter.id);
   const next = ticketProgress.solved
     ? nextTicketOffer(content, mode, solved, started, levelId, titles, texts.chapterTitle)
     : undefined;
@@ -606,6 +619,11 @@ export function GameScreen({
             ticket={ticket}
             stepCount={stepCount}
             progress={ticketProgress}
+          />
+          <CareerBar
+            rank={rankOf(content, solved)}
+            chapter={chapterProgress(chapter, solved)}
+            xp={xp}
           />
         </header>
         <aside className="game-screen__side-panel" aria-label={texts.plain("game.side-panel")}>

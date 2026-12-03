@@ -8,6 +8,7 @@
 import {
   chapterTitleKey,
   formatText,
+  rankNameKey,
   type MandatoryLanguage,
   type RichText,
   type RichTextInline,
@@ -46,6 +47,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "slots.new-game": [],
   /** The state of a slot with a game; `player` is the player's name, `mode` the mode's name. */
   "slots.game": ["player", "mode"],
+  /** The rank of a slot's game; `rank` is the rank's name (ADR 0118). */
+  "slots.rank": ["rank"],
   /** How many tickets a slot's game has solved; `count` is a number. */
   "slots.solved": ["count"],
   /** The play time of a slot's game under an hour; `minutes` is a number. */
@@ -182,6 +185,14 @@ export const UI_TEXT_PLACEHOLDERS = {
   "game.not-saved": [],
   /** The accessible name of the area of the toasts, which announces them (ADR 0116). */
   "game.notifications": [],
+  /** The accessible name of the top bar's rank and XP (ADR 0118). */
+  "career.label": [],
+  /** The rank for screen readers, before the rank's tape; `rank` is the rank's name. */
+  "career.rank": ["rank"],
+  /** The tickets of the open ticket's chapter, for screen readers; both are numbers. */
+  "career.chapter": ["solved", "count"],
+  /** The XP of the game; `xp` is a number. */
+  "career.xp": ["xp"],
   /** Where the player is in a ticket with steps; `current` counts from 1, `count` is the total. */
   "ticket.step": ["current", "count"],
   /** The state of a solved ticket. */
@@ -483,6 +494,11 @@ export interface Texts {
    * content loader makes sure that every chapter has one.
    */
   readonly chapterTitle: (chapterId: string) => readonly RichTextInline[];
+  /**
+   * The name of the rank `rankId` as plain text (ADR 0118). The content loader makes sure that
+   * every rank has one.
+   */
+  readonly rankName: (rankId: string) => string;
 }
 
 /** The UI texts of the loaded catalogs in a language. */
@@ -506,6 +522,14 @@ export function createTexts(catalogs: UiCatalogs, language: MandatoryLanguage): 
         throw new Error(`The UI catalog "${language}" has no title of the chapter "${chapterId}".`);
       }
       return paragraphOf(formatText(text), key);
+    },
+    rankName: (rankId) => {
+      const key = rankNameKey(rankId);
+      const text = texts.get(key);
+      if (text === undefined) {
+        throw new Error(`The UI catalog "${language}" has no name of the rank "${rankId}".`);
+      }
+      return plainText(paragraphOf(formatText(text), key));
     },
   };
 }

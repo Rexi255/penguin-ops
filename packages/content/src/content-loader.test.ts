@@ -65,13 +65,23 @@ const CATALOG_TEXT = yaml(
   "  text: Explanation",
 );
 
-/** A valid UI catalog with a title for each chapter of `chapterIds`. */
+/** The progression file of the tests: the one rank `intern` (ADR 0118). */
+const PROGRESSION: ContentFile = {
+  file: "content/progression.yaml",
+  text: yaml("format: 1", "ranks: [intern]"),
+};
+
+/** The name of the rank `intern` in a UI catalog, at its end. */
+const RANK_NAMES = ["ranks:", "  intern: Intern"];
+
+/** A valid UI catalog with a title for each chapter of `chapterIds` and the rank names. */
 function uiText(chapterIds: readonly string[]): string {
   const titles = chapterIds.map((id) => `  ${id}: Chapter ${id}`);
   return yaml(
     "menu:",
     "  new-game: New game",
     ...(titles.length > 0 ? ["chapters:", ...titles] : []),
+    ...RANK_NAMES,
   );
 }
 
@@ -120,7 +130,7 @@ const OFFICE_WORLD: ContentFile = {
   ].join("\n"),
 };
 
-/** Content files; catalogs and worlds that are not given are valid ones. */
+/** Content files; catalogs, worlds and the progression that are not given are valid ones. */
 type Files = Pick<ContentFiles, "chapters" | "levels"> & Partial<ContentFiles>;
 
 function load(files: Files) {
@@ -129,6 +139,7 @@ function load(files: Files) {
     levelCatalogs: catalogsFor(files.levels),
     uiCatalogs: uiCatalogsFor(files.chapters),
     worlds: [OFFICE_WORLD],
+    progression: PROGRESSION,
     ...files,
   });
 }
@@ -337,6 +348,7 @@ describe("loadContent: catalogs", () => {
     const english = new Map([
       ["menu.new-game", "New game"],
       ["chapters.a", "Chapter a"],
+      ["ranks.intern", "Intern"],
     ]);
     expect(uiCatalogs.en).toEqual(english);
     expect(uiCatalogs.de).toEqual(english);
@@ -529,6 +541,7 @@ describe("loadContent: chapter titles", () => {
       "  a:",
       "    title: Chapter a",
       "    intro: Intro",
+      ...RANK_NAMES,
     );
     expect(
       problemsOf({
@@ -546,7 +559,13 @@ describe("loadContent: chapter titles", () => {
   });
 
   test("texts outside the chapters group are no chapter titles", () => {
-    const text = yaml("menu:", "  chapters: Chapters", "chapters:", "  a: Chapter a");
+    const text = yaml(
+      "menu:",
+      "  chapters: Chapters",
+      "chapters:",
+      "  a: Chapter a",
+      ...RANK_NAMES,
+    );
     const result = load({
       chapters: chaptersFile(["a", "x"]),
       levels: [levelFile("x")],
@@ -789,6 +808,156 @@ describe("loadContent: texts of the catalogs", () => {
       }),
     ).toEqual([
       'content/ui/de.yaml:3:21: status.solved: the plural option "few" does not exist in "de", which has one, other and exact numbers like =0',
+    ]);
+  });
+});
+
+describe("loadContent: ranks and promotions", () => {
+  /** A progression file with the ranks `ranks`. */
+  function progressionFile(...ranks: string[]): ContentFile {
+    return { file: PROGRESSION.file, text: yaml("format: 1", `ranks: [${ranks.join(", ")}]`) };
+  }
+
+  /** UI catalogs with the chapter titles of `chapterIds` and the names of `ranks`. */
+  function ranksUi(chapterIds: readonly string[], ranks: readonly string[]): ContentFile[] {
+    const text = yaml(
+      "menu:",
+      "  new-game: New game",
+      "chapters:",
+      ...chapterIds.map((id) => `  ${id}: Chapter ${id}`),
+      "ranks:",
+      ...ranks.map((rank) => `  ${rank}: Rank ${rank}`),
+    );
+    return [
+      { file: "content/ui/en.yaml", text },
+      { file: "content/ui/de.yaml", text },
+    ];
+  }
+
+  /** A chapters file whose chapters `[id, level, promotion?]` hold one level each. */
+  function promotingChapters(...chapters: (readonly [string, string, string?])[]): ContentFile {
+    const lines = ["format: 1", "chapters:"];
+    for (const [id, level, promotion] of chapters) {
+      lines.push(`  - id: ${id}`, `    levels: [${level}]`);
+      if (promotion !== undefined) {
+        lines.push(`    promotion: ${promotion}`);
+      }
+    }
+    return { file: CHAPTERS, text: yaml(...lines) };
+  }
+
+  const RANKS = ["intern", "trainee", "admin"];
+
+  test("returns the ranks in order and the chapters with their promotions", () => {
+    const result = load({
+      chapters: promotingChapters(["a", "x", "trainee"], ["b", "y"], ["c", "z", "admin"]),
+      levels: [levelFile("x"), levelFile("y"), levelFile("z")],
+      progression: progressionFile(...RANKS),
+      uiCatalogs: ranksUi(["a", "b", "c"], RANKS),
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(result.value.ranks).toEqual(RANKS);
+    expect(result.value.chapters).toEqual([
+      { id: "a", levels: ["x"], promotion: "trainee" },
+      { id: "b", levels: ["y"] },
+      { id: "c", levels: ["z"], promotion: "admin" },
+    ]);
+  });
+
+  test("a broken progression file is reported, and the content not returned", () => {
+    expect(
+      problemsOf({
+        chapters: chaptersFile(["a", "x"]),
+        levels: [levelFile("x")],
+        progression: { file: PROGRESSION.file, text: yaml("format: 2", "ranks: [a, a, Boss]") },
+      }),
+    ).toEqual([
+      "content/progression.yaml:1:1: format: the progression format version must be 1",
+      'content/progression.yaml:2:12: ranks[1]: the rank ID "a" is repeated',
+      "content/progression.yaml:2:15: ranks[2]: a rank ID must be kebab-case: lowercase letters and digits, separated by single hyphens",
+    ]);
+    expect(
+      problemsOf({
+        chapters: chaptersFile(["a", "x"]),
+        levels: [levelFile("x")],
+        progression: { file: PROGRESSION.file, text: yaml("format: 1", "ranks: []") },
+      }),
+    ).toEqual(["content/progression.yaml:2:1: ranks: the game needs at least one rank"]);
+  });
+
+  test("a promotion to an unknown rank or to the first rank is reported at the promotion", () => {
+    expect(
+      problemsOf({
+        chapters: promotingChapters(["a", "x", "boss"], ["b", "y", "intern"]),
+        levels: [levelFile("x"), levelFile("y")],
+        progression: progressionFile(...RANKS),
+        uiCatalogs: ranksUi(["a", "b"], RANKS),
+      }),
+    ).toEqual([
+      `${CHAPTERS}:5:5: chapters[0].promotion: there is no rank "boss" in content/progression.yaml`,
+      `${CHAPTERS}:8:5: chapters[1].promotion: a chapter cannot promote to the first rank "intern": every game starts there`,
+    ]);
+  });
+
+  test("a promotion must be higher than the promotions of the chapters before it", () => {
+    expect(
+      problemsOf({
+        chapters: promotingChapters(
+          ["a", "w", "admin"],
+          ["b", "x", "trainee"],
+          ["c", "y", "admin"],
+          ["d", "z"],
+        ),
+        levels: [levelFile("w"), levelFile("x"), levelFile("y"), levelFile("z")],
+        progression: progressionFile(...RANKS),
+        uiCatalogs: ranksUi(["a", "b", "c", "d"], RANKS),
+      }),
+    ).toEqual([
+      `${CHAPTERS}:8:5: chapters[1].promotion: the rank "trainee" must be higher than the rank "admin" that the earlier chapter "a" promotes to`,
+      `${CHAPTERS}:11:5: chapters[2].promotion: the rank "admin" must be higher than the rank "admin" that the earlier chapter "a" promotes to`,
+    ]);
+  });
+
+  test("a rank without a name in the English UI catalog is reported at the rank", () => {
+    expect(
+      problemsOf({
+        chapters: chaptersFile(["a", "x"]),
+        levels: [levelFile("x")],
+        progression: progressionFile(...RANKS),
+        uiCatalogs: ranksUi(["a"], ["intern", "admin"]),
+      }),
+    ).toEqual([
+      'content/progression.yaml:2:17: ranks[1]: the rank "trainee" has no name: the UI catalog ui/en.yaml needs "ranks.trainee"',
+    ]);
+  });
+
+  test("a name of a rank that does not exist, or a name that is a group, is reported", () => {
+    const text = yaml(
+      "chapters:",
+      "  a: Chapter a",
+      "ranks:",
+      "  intern: Intern",
+      "  boss: Boss",
+      "  trainee:",
+      "    name: Trainee",
+    );
+    expect(
+      problemsOf({
+        chapters: chaptersFile(["a", "x"]),
+        levels: [levelFile("x")],
+        progression: progressionFile("intern", "trainee"),
+        uiCatalogs: [
+          { file: "content/ui/en.yaml", text },
+          { file: "content/ui/de.yaml", text },
+        ],
+      }),
+    ).toEqual([
+      'content/progression.yaml:2:17: ranks[1]: the rank "trainee" has no name: the UI catalog ui/en.yaml needs "ranks.trainee"',
+      'content/ui/en.yaml:5:3: ranks.boss: there is no rank "boss" in content/progression.yaml',
+      "content/ui/en.yaml:6:3: ranks.trainee: a rank name is a text, not a group of texts",
     ]);
   });
 });

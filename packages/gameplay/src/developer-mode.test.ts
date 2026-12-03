@@ -12,6 +12,9 @@ import {
 } from "./developer-mode";
 import { type InputOptions, type LevelSession, runInput } from "./level-session";
 
+/** The progression file of the tests: the one rank `intern` (ADR 0118). */
+const PROGRESSION = { file: "content/progression.yaml", text: "format: 1\nranks: [intern]\n" };
+
 /** Handbook files with an entry for each of `commands`, in English and German (ADR 0117). */
 function handbookFiles(...commands: readonly string[]) {
   const entries = commands.map((command) => `  - { command: ${command}, examples: [${command}] }`);
@@ -40,8 +43,16 @@ function catalog(...lines: string[]): string {
 
 /** Loads content with the levels `single` (one goal) and `multi` (three steps). */
 function loadTestContent(extra: readonly ContentFile[] = []): Content {
-  const ui = yaml("app:", "  name: PenguinOps", "chapters:", "  a: Chapter a");
+  const ui = yaml(
+    "app:",
+    "  name: PenguinOps",
+    "chapters:",
+    "  a: Chapter a",
+    "ranks:",
+    "  intern: Intern",
+  );
   const result = loadContent({
+    progression: PROGRESSION,
     ...handbookFiles("cd", "mkdir"),
     chapters: {
       file: "content/chapters.yaml",

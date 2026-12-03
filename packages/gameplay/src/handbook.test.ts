@@ -3,6 +3,9 @@ import { describe, expect, test } from "vitest";
 
 import { checkHandbook, formatHandbookProblem, learnedCommands } from "./handbook";
 
+/** The progression file of the tests: the one rank `intern` (ADR 0118). */
+const PROGRESSION = { file: "content/progression.yaml", text: "format: 1\nranks: [intern]\n" };
+
 function yaml(...lines: string[]): string {
   return `${lines.join("\n")}\n`;
 }
@@ -28,7 +31,7 @@ function content(commands: readonly string[]): Content {
     "hints: [a, b, c]",
     "explanation: { text: E }",
   );
-  const ui = yaml("chapters:", "  a: Chapter a");
+  const ui = yaml("chapters:", "  a: Chapter a", "ranks:", "  intern: Intern");
   const names = commands.map((line) => /command: ([a-z]+)/u.exec(line)?.[1] ?? "");
   const handbookCatalog = yaml(
     ...names.map(
@@ -37,6 +40,7 @@ function content(commands: readonly string[]): Content {
     ),
   );
   const result = loadContent({
+    progression: PROGRESSION,
     chapters: {
       file: "content/chapters.yaml",
       text: yaml("format: 1", "chapters:", "  - id: a", "    levels: [x, y]"),

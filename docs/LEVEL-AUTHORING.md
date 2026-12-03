@@ -22,7 +22,8 @@
 
 ```
 content/
-  chapters.yaml                 order of chapters and their levels
+  chapters.yaml                 order of chapters and their levels, promotions
+  progression.yaml              the ranks
   levels/<level-id>/
     level.yaml                  data: world, goal, tips, extra goals, solutions
     de.yaml                     German texts
@@ -74,6 +75,7 @@ format: 1
 chapters:
   - id: first-day
     levels: [first-steps, printer-floor2]
+    promotion: trainee
   - id: left-behind
     levels:
       - handover
@@ -85,6 +87,7 @@ chapters:
 | `chapters` | yes | The chapters in game order, at least one. |
 | `chapters[].id` | yes | Stable kebab-case chapter ID, unique; stored in save files, never changed. |
 | `chapters[].levels` | yes | Level IDs in the order the game offers them, at least one. |
+| `chapters[].promotion` | no | The rank of `content/progression.yaml` that completing the chapter (solving every one of its levels) promotes the player to (ADR 0118). |
 
 The loader also checks the levels against this file and against their folders:
 
@@ -93,6 +96,8 @@ The loader also checks the levels against this file and against their folders:
 - Every level is in exactly one chapter, and only once.
 - Every chapter has a title `chapters.<chapter-id>` in the English UI catalog, and every title
   there belongs to a chapter.
+- Every `promotion` is a rank of `content/progression.yaml` other than the first, and higher than
+  the promotions of the chapters before it.
 
 ```
 content/chapters.yaml:4:27: chapters[0].levels[1]: there is no level "printer-flor2" (no file levels/printer-flor2/level.yaml)
@@ -104,6 +109,32 @@ In Story mode the chapters open one after another: the first chapter is open fro
 a chapter opens when every ticket of the chapters before it is solved. Inside an open chapter the
 tickets can be solved in any order. Sandbox mode opens every chapter at once (ADR 0017,
 ADR 0099).
+
+## Ranks: `content/progression.yaml`
+
+The progression file lists the ranks of the game from the lowest to the highest (ADR 0118). A new
+game starts at the first rank; a chapter's `promotion` names the rank that completing it gives.
+The rank of a game is the highest rank that a completed chapter promotes to. XP never changes the
+rank: a solved level gives its `xp`, and every reached extra goal gives its bonus XP (ADR 0018).
+
+```yaml
+format: 1
+ranks: [intern, trainee, admin, senior-admin]
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `format` | yes | Progression file format version, currently `1`. |
+| `ranks` | yes | Stable kebab-case rank IDs from the lowest to the highest, at least one, each once. |
+
+Each rank's name is the UI text `ranks.<rank-id>`, one paragraph without placeholders (see "UI
+texts" below). The loader reports a rank without a name in the English UI catalog and a name of a
+rank that does not exist:
+
+```
+content/chapters.yaml:5:5: chapters[0].promotion: there is no rank "trainer" in content/progression.yaml
+content/progression.yaml:2:17: ranks[1]: the rank "trainee" has no name: the UI catalog ui/en.yaml needs "ranks.trainee"
+```
 
 ## Base worlds: `content/worlds/<world-id>.yaml`
 
@@ -477,6 +508,16 @@ A new chapter needs its title in both catalogs:
 chapters:
   first-day: First day
   left-behind: What others left behind
+```
+
+The group `ranks` is content too: one name per rank of `content/progression.yaml`, by the rank's
+ID, as one paragraph without placeholders (ADR 0118). A new rank needs its name in both
+catalogs:
+
+```yaml
+ranks:
+  intern: Intern
+  trainee: Trainee
 ```
 
 ## The handbook: `content/handbook/`

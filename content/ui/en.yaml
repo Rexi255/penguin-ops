@@ -16,6 +16,7 @@ slots:
   slot: Slot {number}
   new-game: New game
   game: "{player} · {mode}"
+  rank: "Rank: {rank}"
   solved: "{count, plural, one {# ticket solved} other {# tickets solved}}"
   play-time-minutes: "{minutes} min played"
   play-time-hours: "{hours} h {minutes} min played"
@@ -87,6 +88,11 @@ game:
   menu: Menu
   not-saved: "Not saved: the game could not write its save file."
   notifications: Notifications
+career:
+  label: Rank and XP
+  rank: "Rank: {rank}"
+  chapter: "{solved} of {count} tickets of this chapter solved"
+  xp: "{xp, number} XP"
 ticket:
   step: "Step {current} of {count}"
   solved: Solved
@@ -258,3 +264,8 @@ chapters:
   first-day: First day
   left-behind: What others left behind
   tidying-up: Tidying up
+ranks:
+  intern: Intern
+  trainee: Trainee
+  admin: Admin
+  senior-admin: Senior Admin

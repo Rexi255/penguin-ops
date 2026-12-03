@@ -70,6 +70,10 @@ project uses [Semantic Versioning](https://semver.org/).
   examples. A command appears there as soon as you open a ticket that teaches it. Search it by
   name or description; press F2, click "F2 Handbook" or choose Handbook in the pause menu to jump
   straight to the search.
+- Your rank and XP are shown at the top right of the game: you start as an intern, and finishing
+  every ticket of a chapter can promote you. Next to the rank, one strip per ticket shows how far
+  you are in the chapter, then your XP: every solved ticket gives its XP and every extra goal its
+  bonus, and asking for hints never costs any. A save slot shows the game's rank too.
 - Type `help` in the terminal for an overview of the game commands, the keys and every command
   you can use, and `help ls` (or any other command) for what a command does. `hint` shows the
   ticket's next hint right in the terminal and in the Tickets tab; it counts together with F1.

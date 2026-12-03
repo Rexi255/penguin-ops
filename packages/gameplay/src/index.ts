@@ -72,6 +72,17 @@ export {
   startingLevelId,
 } from "./new-game";
 export {
+  chapterProgress,
+  type ChapterProgress,
+  completedChapters,
+  gameXp,
+  isChapterComplete,
+  rankOf,
+  type RankContent,
+  ticketXp,
+  type XpTicket,
+} from "./progression";
+export {
   checkReferenceSolutions,
   formatSolutionProblem,
   REFERENCE_PLAYERS,

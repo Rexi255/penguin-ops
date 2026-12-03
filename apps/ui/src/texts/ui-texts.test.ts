@@ -1,7 +1,9 @@
 import {
   chapterTitleKey,
+  CONTENT_TEXT_GROUPS,
   MANDATORY_LANGUAGES,
   messagePlaceholders,
+  rankNameKey,
   type UiCatalogs,
 } from "@penguin-ops/content";
 import { COMMAND_NAMES } from "@penguin-ops/gameplay";
@@ -10,9 +12,12 @@ import { describe, expect, test } from "vitest";
 import { loadBundledContent } from "../content/bundled-content";
 import { createTexts, helpTopicKey, UI_TEXT_PLACEHOLDERS, type UiTextKey } from "./ui-texts";
 
-const { chapters, uiCatalogs } = loadBundledContent();
+const { chapters, ranks, uiCatalogs } = loadBundledContent();
 
-/** The chapter titles are content, not texts of the UI's code (ADR 0099). */
+/** The chapter titles and rank names are content, not texts of the UI's code (ADR 0099, 0118). */
+const isContentText = (key: string) =>
+  CONTENT_TEXT_GROUPS.some((group) => key.startsWith(`${group}.`));
+
 const isChapterTitle = (key: string) => key.startsWith("chapters.");
 
 /** Catalogs with the same English and German texts. */
@@ -23,7 +28,7 @@ function catalogs(texts: Readonly<Record<string, string>>): UiCatalogs {
 
 describe("the UI catalogs", () => {
   test.each(MANDATORY_LANGUAGES)("%s holds exactly the texts the UI uses", (language) => {
-    expect([...uiCatalogs[language].keys()].filter((key) => !isChapterTitle(key)).sort()).toEqual(
+    expect([...uiCatalogs[language].keys()].filter((key) => !isContentText(key)).sort()).toEqual(
       Object.keys(UI_TEXT_PLACEHOLDERS).sort(),
     );
   });
@@ -31,7 +36,7 @@ describe("the UI catalogs", () => {
   test.each(MANDATORY_LANGUAGES)("%s uses exactly the values the UI passes", (language) => {
     const used = Object.fromEntries(
       [...uiCatalogs[language]]
-        .filter(([key]) => !isChapterTitle(key))
+        .filter(([key]) => !isContentText(key))
         .map(([key, source]) => [
           key,
           [...(messagePlaceholders(source, language)?.keys() ?? [])].sort(),
@@ -103,6 +108,40 @@ describe("chapterTitle", () => {
     expect(() => texts.chapterTitle("long")).toThrow(
       'The UI text "chapters.long" must be one paragraph.',
     );
+  });
+});
+
+describe("rankName", () => {
+  test.each(MANDATORY_LANGUAGES)(
+    "holds a plain name for every rank and nothing else in %s",
+    (language) => {
+      const names = [...uiCatalogs[language].keys()].filter((key) => key.startsWith("ranks."));
+      expect(names).toEqual(ranks.map((rank) => rankNameKey(rank)));
+      const texts = createTexts(uiCatalogs, language);
+      for (const rank of ranks) {
+        expect(texts.rankName(rank).length).toBeGreaterThan(0);
+        expect(
+          messagePlaceholders(uiCatalogs[language].get(rankNameKey(rank)) ?? "", language)?.size,
+        ).toBe(0);
+      }
+    },
+  );
+
+  test("gives the name in the chosen language as plain text", () => {
+    expect(createTexts(uiCatalogs, "en").rankName("trainee")).toBe("Trainee");
+    expect(createTexts(uiCatalogs, "de").rankName("trainee")).toBe("Azubi");
+    expect(createTexts(catalogs({ "ranks.boss": "The **Boss**" }), "en").rankName("boss")).toBe(
+      "The Boss",
+    );
+  });
+
+  test("throws for a rank without a name or with a name of more than one paragraph", () => {
+    expect(() => createTexts(uiCatalogs, "en").rankName("missing")).toThrow(
+      'The UI catalog "en" has no name of the rank "missing".',
+    );
+    expect(() =>
+      createTexts(catalogs({ "ranks.long": "One\n\nTwo" }), "en").rankName("long"),
+    ).toThrow('The UI text "ranks.long" must be one paragraph.');
   });
 });
 

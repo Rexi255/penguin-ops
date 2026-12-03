@@ -350,8 +350,13 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   `{ file, text }` pairs, then checks the files against each other: the folder name is the
   level ID, every listed level exists, every level is in exactly one chapter, and every
   chapter has a title `chapters.<id>` in the English UI catalog and no title lacks a chapter
-  (`chapterTitleKey`, ADR 0099). It returns the
-  chapters and the levels by ID in chapter order, or all problems of all files. The caller
+  (`chapterTitleKey`, ADR 0099). It also reads `content/progression.yaml` (`progressionSchema`,
+  `src/progression-schema.ts`, ADR 0118): the rank IDs in order; a chapter's optional
+  `promotion` must be one of them, not the first, and higher than the promotions before it, and
+  every rank has a name `ranks.<id>` in the English UI catalog (`rankNameKey`). Both name groups
+  are checked by one function, and `CONTENT_TEXT_GROUPS` lists them for the UI's text tests. It
+  returns the chapters, the ranks and the levels by ID in chapter order, or all problems of all
+  files. The caller
   finds and reads the files; `sortContentFiles` (`src/content-files.ts`, ADR 0090) sorts files
   by their path (`content/...`) into the inputs of `loadContent` and reports files that are not
   content, for the content tests and the app alike.
@@ -484,7 +489,12 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   tickets, unread at a game time (the same list when none is new), `markMailRead` marks one read,
   `unreadMailCount` counts the unread ones and `mailsInContent` keeps those the content still has.
 - Campaign, still planned: the playground (ADR 0017).
-- Progress: XP, ranks, achievements (ADR 0018).
+- Progression (`src/progression.ts`, ADR 0018, ADR 0118): XP and the rank are derived from the
+  tickets, never saved. `ticketXp` gives a solved ticket's level XP plus the bonus XP of its
+  reached extra goals, `gameXp` adds them up, `rankOf` is the highest rank that a completed
+  chapter (`isChapterComplete`, `completedChapters`) promotes to, or the first rank, and
+  `chapterProgress` counts a chapter's solved tickets.
+- Progress, still planned: achievements (M3.12b) and promotions as story moments (M3.12c).
 - Settings format (`src/settings.ts`, ADR 0013, ADR 0108): `Settings` holds the global settings
   (language, volumes, fullscreen, font size, colour scheme, effects, reduce motion) and
   `DEFAULT_SETTINGS` their defaults. `serializeSettings` writes them as JSON of format version
@@ -585,8 +595,8 @@ the main menu (Play, Settings and Quit) with the keyboard focus on Play (on Sett
 back from them), and the version as code in the
 footer. `src/screens/save-slot-screen.tsx` shows the title, the three save slots, a status line
 for messages about a slot and Back; every slot is a button: an empty one opens the new game screen
-for it, one with a game shows the player's name, the mode, the solved tickets, the play time and
-when it was last played and resumes the game, a locked one says why and is `aria-disabled`; the
+for it, one with a game shows the player's name, the mode, the rank (`rankOf`, ADR 0118), the
+solved tickets, the play time and when it was last played and resumes the game, a locked one says why and is `aria-disabled`; the
 first slot, or the one the player comes back from, has the focus; Esc also goes back (ADR 0092,
 ADR 0094, ADR 0106). Next to every slot, `src/screens/slot-menu.tsx` is a menu button after the
 WAI-ARIA pattern with the slot's actions: Export for a game, Import for every slot, Delete for a
@@ -614,7 +624,9 @@ game time runs on across the tickets (ADR 0104). It reports the game as a save k
 terminal and the ticket panel are keyed by the level, and the terminal's input line has the focus.
 The terminal reports the game events of every input (`onGameEvents`), and the game screen adds
 them up to the ticket's progress, which the ticket panel and the top bar's guide words (chapter,
-ticket, step or state) show (ADR 0097). F1 or its key hint adds the next hint to that progress
+ticket, step or state) show (ADR 0097). At the top bar's end, `src/career/career-bar.tsx` shows the
+rank on white tape, the open ticket's chapter as one tape segment per ticket and the game's XP,
+which the game screen derives from the progress (ADR 0118). F1 or its key hint adds the next hint to that progress
 (ADR 0098), and so does the game command `hint`, whose `hint-requested` event also brings the
 Tickets tab to the front (ADR 0103). The Tickets tab shows the ticket below "Back to the inbox", with the next ticket after
 solving, or the chapter inbox (ADR 0099). Esc opens

@@ -21,7 +21,8 @@ import {
   type SlotMessage,
 } from "./save-slot-screen";
 
-const { uiCatalogs } = loadBundledContent();
+const content = loadBundledContent();
+const { uiCatalogs } = content;
 
 const EXPECTED: Readonly<
   Record<
@@ -60,7 +61,7 @@ function game(save: SaveGame): SlotState {
   return { kind: "game", save };
 }
 
-/** Jörg's game: one of two tickets solved, 72 minutes played. */
+/** Jörg's game: one of two tickets solved, which completes the first chapter, 72 minutes played. */
 const JOERG = game({
   ...newSaveGame(
     { playerName: "Jörg Müller", userName: "joerg-mueller", mode: "story" },
@@ -109,6 +110,7 @@ function renderSaveSlotScreen(
       <SaveSlotScreen
         slots={slots}
         focusedSlot={focusedSlot}
+        rankContent={content}
         message={message}
         onNewGame={onNewGame}
         onContinue={onContinue}
@@ -244,16 +246,16 @@ describe("SaveSlotScreen", () => {
   test.each([
     [
       "en",
-      "Slot 1 Jörg Müller · Career 1 ticket solved 1 h 12 min played Last played ",
-      "Slot 3 Zoë **Bold** · Sandbox 0 tickets solved 5 min played Last played ",
+      "Slot 1 Jörg Müller · Career Rank: Trainee 1 ticket solved 1 h 12 min played Last played ",
+      "Slot 3 Zoë **Bold** · Sandbox Rank: Intern 0 tickets solved 5 min played Last played ",
     ],
     [
       "de",
-      "Spielstand 1 Jörg Müller · Karriere 1 Ticket gelöst 1 Std. 12 Min. gespielt Zuletzt gespielt: ",
-      "Spielstand 3 Zoë **Bold** · Sandbox 0 Tickets gelöst 5 Min. gespielt Zuletzt gespielt: ",
+      "Spielstand 1 Jörg Müller · Karriere Rang: Azubi 1 Ticket gelöst 1 Std. 12 Min. gespielt Zuletzt gespielt: ",
+      "Spielstand 3 Zoë **Bold** · Sandbox Rang: Praktikant 0 Tickets gelöst 5 Min. gespielt Zuletzt gespielt: ",
     ],
   ] as const)(
-    "names a game's slot by every visible text, its progress and times too, in %s",
+    "names a game's slot by every visible text, its rank, progress and times too, in %s",
     (language, joerg, zoe) => {
       renderSaveSlotScreen(language, [JOERG, EMPTY_SLOT, ZOE]);
       const date = lastPlayedText({ language }, LAST_PLAYED);

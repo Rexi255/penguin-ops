@@ -361,6 +361,7 @@ export function App({
         <SaveSlotScreen
           slots={slots}
           focusedSlot={screen.focusedSlot}
+          rankContent={content}
           message={slotMessage}
           onNewGame={(slot) => {
             setScreen({ name: "new-game", slot });
