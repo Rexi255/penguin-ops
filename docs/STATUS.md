@@ -4,6 +4,11 @@ _Last updated: 2026-12-03_
 
 ## Recently completed
 
+- M3.12c Promotions (M3.12 complete): a rank that rises opens a card over the game in Story
+  mode ("Promotion", the new rank in display size, the Head of IT's text `promotions.<rank>`,
+  "Back to work" or Esc); Sandbox mode shows a toast that opens the dossier. The loader requires
+  a text for every promotion. The four tabs now fit in one row in English too, and the card lies
+  above the toasts (ADR 0120). The end-to-end tests close the card after the first ticket.
 - M3.12b Achievements: `content/progression.yaml` lists achievements with one condition each
   (tickets solved, extra goals reached, chapters completed, XP, a command used), with title and
   description in the UI catalogs. The level session records the commands that ran; save format 3
@@ -24,29 +29,16 @@ _Last updated: 2026-12-03_
   (`commands.yaml` plus `en.yaml`/`de.yaml`); every command in `teaches` needs an entry, and the
   content test runs every option and example in the engine (ADR 0117). The end-to-end tests
   expect the Handbook entry in the pause menu and open the handbook with F2.
-- M3.11b Toasts for new mail: every mail that arrives while the player plays prints out as a
-  toast over the terminal's top right corner (violet mail tape, sender, subject), at most three,
-  newest first, in a polite live region named "Notifications". A toast never takes the focus,
-  opens its mail in the Mail tab, can be dismissed and goes away after eight seconds unless the
-  pointer or focus is on it or the game is paused. A new mail plays the notification unless the
-  same change already played a ticket sound (ADR 0116).
-- M3.11a Mail: a level can send mails (`mails` in level.yaml with `on: opened` or `on: solved`;
-  sender, subject and body in the catalogs). The game delivers them unread at the game time and
-  keeps them with their read state in save format 2 (a v1 save gets the mails of its tickets when
-  it resumes). The Mail tab lists them newest first, opens one to read, and the tab counts the
-  unread ones. Two prototype mails in `first-steps` and `printer-floor2`. A new optional level
-  field keeps level format 1 (ADR 0115). The end-to-end tests expect the welcome mail and store a
-  save of format version 2.
 
 ## In progress
 
-- ROADMAP M3.12: M3.12a and M3.12b are done; M3.12c (promotions) follows.
+- Nothing.
 
 ## Next 3 steps
 
-1. ROADMAP M3.12c: promotions as story moments.
-2. ROADMAP M3.13: sandbox free play unlock rules.
-3. ROADMAP M3.14: accessibility basics and automated axe checks.
+1. ROADMAP M3.13: sandbox free play unlock rules.
+2. ROADMAP M3.14: accessibility basics and automated axe checks.
+3. ROADMAP M3.15: screenshot tests of all main screens.
 
 ## Blockers and open questions
 
@@ -54,11 +46,12 @@ _Last updated: 2026-12-03_
   `apps/ui/src/sounds/ui-sounds.ts` may need tuning after the first game on Windows (ADR 0113).
 - The start, save slot, new game, settings and game screens, the pause menu, the slot menu and
   dialogs, the terminal, the ticket panel, the inbox, the mail panel, the toasts, the handbook,
-  the top bar's career and the dossier have no screenshot tests yet; the screenshot test setup
+  the top bar's career, the dossier and the promotion card have no screenshot tests yet; the screenshot test setup
   for all screens, languages and the four colour schemes (and the two effects, ADR 0112) is
   ROADMAP M3.15.
-- The ranks, the chapters' promotions, the rank names and the five achievements are provisional
-  test content (ADR 0118, ADR 0119); the story workshop (M4.1) and M4.6 decide them.
+- The ranks, the chapters' promotions, the rank names, the three promotion texts and the five
+  achievements are provisional test content (ADR 0118 to ADR 0120); the story workshop (M4.1)
+  and M4.6 decide them.
 - The owner chose "Personalakte" for the new tab; it is "Akte"/"Dossier" so that four tabs fit in
   one row (ADR 0119). Confirm the name.
 - The texts of the five prototype levels and their two mails (senders "Head of IT" and "Office,

@@ -4,6 +4,7 @@ import {
   CONTENT_TEXT_GROUPS,
   MANDATORY_LANGUAGES,
   messagePlaceholders,
+  promotionTextKey,
   rankNameKey,
   type UiCatalogs,
 } from "@penguin-ops/content";
@@ -143,6 +144,29 @@ describe("rankName", () => {
     expect(() =>
       createTexts(catalogs({ "ranks.long": "One\n\nTwo" }), "en").rankName("long"),
     ).toThrow('The UI text "ranks.long" must be one paragraph.');
+  });
+});
+
+describe("promotionText", () => {
+  test.each(MANDATORY_LANGUAGES)(
+    "holds a text for every promotion of a chapter and nothing else in %s",
+    (language) => {
+      const keys = [...uiCatalogs[language].keys()].filter((key) => key.startsWith("promotions."));
+      const promoted = chapters.flatMap((chapter) =>
+        chapter.promotion === undefined ? [] : [chapter.promotion],
+      );
+      expect(keys).toEqual(promoted.map((rank) => promotionTextKey(rank)));
+      const texts = createTexts(uiCatalogs, language);
+      for (const rank of promoted) {
+        expect(texts.promotionText(rank).length).toBeGreaterThan(0);
+      }
+    },
+  );
+
+  test("throws for a rank without a promotion text", () => {
+    expect(() => createTexts(uiCatalogs, "en").promotionText("intern")).toThrow(
+      'The UI catalog "en" has no text of the promotion to "intern".',
+    );
   });
 });
 

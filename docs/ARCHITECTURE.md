@@ -353,7 +353,8 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   (`chapterTitleKey`, ADR 0099). It also reads `content/progression.yaml` (`progressionSchema`,
   `src/progression-schema.ts`, ADR 0118): the rank IDs in order; a chapter's optional
   `promotion` must be one of them, not the first, and higher than the promotions before it, and
-  every rank has a name `ranks.<id>` in the English UI catalog (`rankNameKey`). The file's
+  every rank has a name `ranks.<id>` in the English UI catalog (`rankNameKey`), and every rank a
+  chapter promotes to has a text `promotions.<id>` (`promotionTextKey`, ADR 0120). The file's
   achievements (ADR 0119) have one condition each (`AchievementCondition`), a `command_used`
   command needs a handbook entry, and each has a title and a description
   (`achievementTextKey`). The chapter titles, rank names and achievement texts are checked by one
@@ -503,7 +504,6 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   same list when nothing is new), `achievementsInContent` drops records the content lacks and
   `addCommandsUsed` gathers commands across tickets. Save format 3 keeps `commandsUsed` and
   `achievements`; `fitSaveToContent` unlocks what a save has earned.
-- Progress, still planned: promotions as story moments (M3.12c).
 - Settings format (`src/settings.ts`, ADR 0013, ADR 0108): `Settings` holds the global settings
   (language, volumes, fullscreen, font size, colour scheme, effects, reduce motion) and
   `DEFAULT_SETTINGS` their defaults. `serializeSettings` writes them as JSON of format version
@@ -638,7 +638,9 @@ rank on white tape, the open ticket's chapter as one tape segment per ticket and
 which the game screen derives from the progress (ADR 0118). The game screen also gathers the
 commands of every terminal, unlocks achievements after every change of the progress or the
 commands, and shows them in the Dossier tab (`src/career/dossier-panel.tsx`, ADR 0119); the
-toasts (`src/toasts/toasts.tsx`) show new mails and new achievements. F1 or its key hint adds the next hint to that progress
+toasts (`src/toasts/toasts.tsx`) show new mails and new achievements. A rank that rises is a
+promotion (ADR 0120): in Story mode the game screen shows `src/career/promotion-card.tsx`, a
+modal dialog like the pause menu with the text `promotions.<rank>`; in Sandbox mode a toast. F1 or its key hint adds the next hint to that progress
 (ADR 0098), and so does the game command `hint`, whose `hint-requested` event also brings the
 Tickets tab to the front (ADR 0103). The Tickets tab shows the ticket below "Back to the inbox", with the next ticket after
 solving, or the chapter inbox (ADR 0099). Esc opens

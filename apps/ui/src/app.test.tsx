@@ -888,6 +888,7 @@ describe("App: settings (ADR 0109)", () => {
     const { saveFiles, settingsFile } = renderApp();
     await startNewGame();
     await userEvent.keyboard("cd welcome{Enter}");
+    await userEvent.click(screen.getByRole("button", { name: "Back to work" }));
     await openSettingsInGame();
     await userEvent.click(screen.getByRole("radio", { name: "Deutsch" }));
     const question = screen.getByRole("alertdialog", { name: "Switch the language?" });

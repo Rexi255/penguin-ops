@@ -1,7 +1,8 @@
 // End-to-end tests of the game screen and the pause menu (ROADMAP M3.1c, M3.4, M3.5a, M3.5b,
 // M3.5c, M3.11c, ADR 0092, ADR 0095, ADR 0096, ADR 0097, ADR 0098, ADR 0099, ADR 0117): a new game starts with the
 // keyboard alone and the terminal has the focus, the tickets panel and the top bar show the ticket
-// and that it is solved, F1 shows the hints and solving shows the explanation and the next ticket,
+// and that it is solved, solving the first chapter shows the promotion's card (ADR 0120), F1
+// shows the hints and solving shows the explanation and the next ticket,
 // the inbox opens tickets and a ticket goes on where the player left it, the side panel's
 // tabs switch with the keyboard and the mouse, F2 opens the handbook's search, Esc opens and closes the pause menu, Main menu leads
 // back to the start screen, and axe-core finds no accessibility violations, with the pause menu
@@ -39,6 +40,8 @@ const LANGUAGES = [
     pause: "Paused",
     continue: "Continue",
     mainMenu: "Main menu",
+    promotion: "Promotion Trainee",
+    backToWork: "Back to work",
   },
   {
     locale: "de-DE",
@@ -67,6 +70,8 @@ const LANGUAGES = [
     pause: "Pause",
     continue: "Weiterspielen",
     mainMenu: "Hauptmenü",
+    promotion: "Beförderung Azubi",
+    backToWork: "Zurück an die Arbeit",
   },
 ] as const;
 
@@ -114,6 +119,13 @@ for (const language of LANGUAGES) {
       );
       await page.keyboard.type("cd welcome");
       await page.keyboard.press("Enter");
+      // Solving the first chapter's only ticket promotes the player (ADR 0120).
+      const promotion = page.getByRole("dialog", { name: language.promotion });
+      await expect(promotion.getByRole("button", { name: language.backToWork })).toBeFocused();
+      expect(await axeViolations(page)).toEqual([]);
+      await page.keyboard.press("Enter");
+      await expect(promotion).toHaveCount(0);
+      await expect(page.getByRole("textbox", { name: language.input })).toBeFocused();
       await expect(page.getByRole("status")).toHaveText(language.solved);
       await expect(page.locator(".guide-words")).toHaveText(
         `${language.chapterTitle}${language.ticketTitle}${language.solved}`,
@@ -164,6 +176,7 @@ for (const language of LANGUAGES) {
       await startGame(page);
       await page.keyboard.type("cd welcome");
       await page.keyboard.press("Enter");
+      await page.getByRole("button", { name: language.backToWork }).click();
       const next = page.locator(".next-ticket");
       await expect(next).toContainText(language.nextChapter);
       await expect(next.getByRole("button")).toHaveText(
@@ -254,6 +267,9 @@ test("restarts the game in the new language after the player confirmed it", asyn
   await page.keyboard.type("cd welcome");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("banner")).toContainText("Solved");
+  // Esc first closes the promotion's card (ADR 0120), then opens the pause menu.
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Promotion Trainee" })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Settings" }).click();
   // English keeps the game's language, so the game does not ask; German does.

@@ -853,10 +853,12 @@ pre {
 
 /* The tabs keep a gap to the panel's edge, so the focus ring of the first tab stays on screen.
    They wrap into a second row when a large font size makes them wider than the panel. */
+/* A quarter cell to the panel's edges keeps the first tab's focus ring on screen and leaves room
+   for four tabs in one row (ADR 0119). */
 .side-panel__tabs {
   display: flex;
   flex-wrap: wrap;
-  padding: 0 var(--space-2);
+  padding: 0 var(--space-1);
   border-block-end: var(--border-width-rule) solid var(--color-rule);
 }
 
@@ -1939,6 +1941,73 @@ pre {
   font-size: var(--text-title-size);
   font-weight: var(--font-weight-heading);
   line-height: var(--text-title-leading);
+}
+
+/* A promotion's card (ADR 0120): a floating dialog like the pause menu. "Promotion" on yellow
+   tape and the new rank in display size on white tape print out like the toasts, then the
+   moment's text and the button back to work. */
+/* Above the toasts, which float over the terminal (ADR 0116). */
+.promotion {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.promotion__dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  max-inline-size: calc(var(--cell-inline) * 60);
+  padding: var(--space-8);
+  border: var(--border-width-rule) solid var(--color-rule);
+  border-radius: var(--radius-corner);
+  background: var(--color-surface-ground);
+  box-shadow: var(--shadow-floating);
+}
+
+.promotion__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.promotion__label,
+.promotion__rank {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-corner);
+  color: var(--color-tape-ink);
+  font-family: var(--font-tape);
+  font-weight: var(--font-weight-strong);
+  text-transform: uppercase;
+  animation: toast-print var(--motion-duration-print) var(--motion-easing-print) both;
+}
+
+.promotion__label {
+  background: var(--color-tape-primary);
+  font-size: var(--text-tape-size);
+  line-height: var(--text-tape-leading);
+}
+
+.promotion__rank {
+  background: var(--color-tape-secondary);
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-leading);
+  animation-delay: var(--motion-duration-print);
+}
+
+.promotion__text {
+  text-align: center;
+}
+
+.promotion__text > * {
+  margin: 0;
 }
 
 /* A slider, such as the font size: its label and its value on one line, the slider below across

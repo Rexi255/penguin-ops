@@ -684,7 +684,8 @@ describe("GameScreen", () => {
 
   test("still shows hints after the ticket is solved", async () => {
     renderGameScreen();
-    await userEvent.keyboard("cd welcome{Enter}{F1}");
+    // Solving the first chapter's only ticket shows the promotion; Enter returns to the game.
+    await userEvent.keyboard("cd welcome{Enter}{Enter}{F1}");
     expect(hintLabels()).toEqual(["Hint 1 of 3"]);
     expect(screen.getByRole("heading", { level: 3, name: "What you learned" })).toBeDefined();
   });
@@ -1193,6 +1194,88 @@ describe("GameScreen: achievements and the dossier (ADR 0119)", () => {
     expect(play).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("tab", { name: "Dossier" }));
     expect(dossierPanel().querySelectorAll(".achievement--unlocked")).toHaveLength(1);
+  });
+});
+
+describe("GameScreen: promotions (ADR 0120)", () => {
+  const PROMOTION = {
+    en: {
+      name: "Promotion Trainee",
+      text: "The Head of IT stops by your desk: “Your first day went better than expected. Welcome aboard, from now on as a trainee!”",
+      button: "Back to work",
+    },
+    de: {
+      name: "Beförderung Azubi",
+      text: "Die IT-Leitung kommt an deinem Platz vorbei: „Dein erster Tag lief besser als gedacht. Willkommen an Bord, ab jetzt als Azubi!“",
+      button: "Zurück an die Arbeit",
+    },
+  } as const;
+
+  function promotionCard(name: string) {
+    return screen.queryByRole("dialog", { name });
+  }
+
+  test.each(MANDATORY_LANGUAGES)(
+    "shows the promotion's card when the player completes a chapter in Story mode in %s",
+    async (language) => {
+      renderGameScreen(language);
+      await userEvent.keyboard("cd welcome{Enter}");
+      const expected = PROMOTION[language];
+      const card = promotionCard(expected.name);
+      expect(card?.getAttribute("aria-modal")).toBe("true");
+      expect(card?.querySelector(".promotion__text")?.textContent).toBe(expected.text);
+      expect(screen.getByRole("button", { name: expected.button })).toBe(document.activeElement);
+      expect(frame().hasAttribute("inert")).toBe(true);
+    },
+  );
+
+  test("returns to the terminal with the button or Esc, and the game goes on", async () => {
+    renderGameScreen();
+    await userEvent.keyboard("cd welcome{Enter}");
+    await userEvent.click(screen.getByRole("button", { name: "Back to work" }));
+    expect(promotionCard(PROMOTION.en.name)).toBeNull();
+    expect(frame().hasAttribute("inert")).toBe(false);
+    expect(commandLine()).toBe(document.activeElement);
+
+    cleanup();
+    renderGameScreen();
+    await userEvent.keyboard("cd welcome{Enter}");
+    await userEvent.keyboard("{Escape}");
+    expect(promotionCard(PROMOTION.en.name)).toBeNull();
+    expect(pauseMenu()).toBeNull();
+    expect(commandLine()).toBe(document.activeElement);
+  });
+
+  test("takes F1 and Esc away from the game while the card is open", async () => {
+    renderGameScreen();
+    await userEvent.keyboard("cd welcome{Enter}{F1}");
+    expect(hintLabels()).toEqual([]);
+    expect(pauseMenu()).toBeNull();
+  });
+
+  test("shows no card for the rank of a resumed game, nor for a ticket that promotes to none", () => {
+    const save: SaveGame = {
+      ...withWelcome(newGame()),
+      tickets: [ticketRecord("first-steps", { solved: true })],
+      achievements: [
+        { id: "first-ticket", unlocked: GAME_START_TIME },
+        { id: "settled-in", unlocked: GAME_START_TIME },
+      ],
+    };
+    renderGameScreen("en", "first-steps", "story", save);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("shows a toast instead of the card in Sandbox mode, which opens the dossier", async () => {
+    renderGameScreen("en", "first-steps", "sandbox");
+    await userEvent.keyboard("cd welcome{Enter}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const toast = within(notifications()).getByRole("button", {
+      name: "Promotion You are now Trainee.",
+    });
+    await userEvent.click(toast);
+    expect(screen.getByRole("tab", { name: "Dossier", selected: true })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Achievements" })).toBe(document.activeElement);
   });
 });
 

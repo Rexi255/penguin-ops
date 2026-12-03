@@ -818,8 +818,15 @@ describe("loadContent: ranks and promotions", () => {
     return { file: PROGRESSION.file, text: yaml("format: 1", `ranks: [${ranks.join(", ")}]`) };
   }
 
-  /** UI catalogs with the chapter titles of `chapterIds` and the names of `ranks`. */
-  function ranksUi(chapterIds: readonly string[], ranks: readonly string[]): ContentFile[] {
+  /**
+   * UI catalogs with the chapter titles of `chapterIds`, the names of `ranks` and the texts of
+   * the promotions to `promoted`.
+   */
+  function ranksUi(
+    chapterIds: readonly string[],
+    ranks: readonly string[],
+    promoted: readonly string[] = [],
+  ): ContentFile[] {
     const text = yaml(
       "menu:",
       "  new-game: New game",
@@ -827,6 +834,8 @@ describe("loadContent: ranks and promotions", () => {
       ...chapterIds.map((id) => `  ${id}: Chapter ${id}`),
       "ranks:",
       ...ranks.map((rank) => `  ${rank}: Rank ${rank}`),
+      ...(promoted.length > 0 ? ["promotions:"] : []),
+      ...promoted.map((rank) => `  ${rank}: Promoted to ${rank}`),
     );
     return [
       { file: "content/ui/en.yaml", text },
@@ -853,7 +862,7 @@ describe("loadContent: ranks and promotions", () => {
       chapters: promotingChapters(["a", "x", "trainee"], ["b", "y"], ["c", "z", "admin"]),
       levels: [levelFile("x"), levelFile("y"), levelFile("z")],
       progression: progressionFile(...RANKS),
-      uiCatalogs: ranksUi(["a", "b", "c"], RANKS),
+      uiCatalogs: ranksUi(["a", "b", "c"], RANKS, ["trainee", "admin"]),
     });
     expect(result.ok).toBe(true);
     if (!result.ok) {
@@ -894,7 +903,7 @@ describe("loadContent: ranks and promotions", () => {
         chapters: promotingChapters(["a", "x", "boss"], ["b", "y", "intern"]),
         levels: [levelFile("x"), levelFile("y")],
         progression: progressionFile(...RANKS),
-        uiCatalogs: ranksUi(["a", "b"], RANKS),
+        uiCatalogs: ranksUi(["a", "b"], RANKS, ["boss", "intern"]),
       }),
     ).toEqual([
       `${CHAPTERS}:5:5: chapters[0].promotion: there is no rank "boss" in content/progression.yaml`,
@@ -913,11 +922,25 @@ describe("loadContent: ranks and promotions", () => {
         ),
         levels: [levelFile("w"), levelFile("x"), levelFile("y"), levelFile("z")],
         progression: progressionFile(...RANKS),
-        uiCatalogs: ranksUi(["a", "b", "c", "d"], RANKS),
+        uiCatalogs: ranksUi(["a", "b", "c", "d"], RANKS, ["admin", "trainee"]),
       }),
     ).toEqual([
       `${CHAPTERS}:8:5: chapters[1].promotion: the rank "trainee" must be higher than the rank "admin" that the earlier chapter "a" promotes to`,
       `${CHAPTERS}:11:5: chapters[2].promotion: the rank "admin" must be higher than the rank "admin" that the earlier chapter "a" promotes to`,
+    ]);
+  });
+
+  test("a promotion without its text, and a text of no promotion, are reported", () => {
+    expect(
+      problemsOf({
+        chapters: promotingChapters(["a", "x", "trainee"], ["b", "y", "admin"]),
+        levels: [levelFile("x"), levelFile("y")],
+        progression: progressionFile(...RANKS),
+        uiCatalogs: ranksUi(["a", "b"], RANKS, ["trainee", "intern"]),
+      }),
+    ).toEqual([
+      `${CHAPTERS}:8:5: chapters[1].promotion: the promotion to the rank "admin" has no promotion text: the UI catalog ui/en.yaml needs "promotions.admin"`,
+      `content/ui/en.yaml:12:3: promotions.intern: there is no promotion to the rank "intern" in ${CHAPTERS}`,
     ]);
   });
 

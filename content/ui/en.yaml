@@ -105,6 +105,10 @@ dossier:
 toasts:
   dismiss: Dismiss
   achievement: Achievement
+  promoted: "You are now {rank}."
+promotion:
+  label: Promotion
+  continue: Back to work
 ticket:
   step: "Step {current} of {count}"
   solved: Solved
@@ -280,6 +284,10 @@ ranks:
   trainee: Trainee
   admin: Admin
   senior-admin: Senior Admin
+promotions:
+  trainee: "The Head of IT stops by your desk: “Your first day went better than expected. Welcome aboard, from now on as a trainee!”"
+  admin: "The Head of IT nods at your screen: “You cleaned up what others left behind. From today you are an admin. Yes, that means more tickets.”"
+  senior-admin: "The Head of IT brings two cups of coffee: “The disk has room, the backup is safe, the folders are tidy. Senior Admin suits you.”"
 achievements:
   first-ticket:
     title: First ticket closed

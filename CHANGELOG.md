@@ -78,6 +78,9 @@ project uses [Semantic Versioning](https://semver.org/).
   XP or trying a command can unlock one. It prints out as a yellow note over the terminal; click it
   to open the new Dossier tab, which shows your rank, your XP, your solved tickets and every
   achievement, with when you unlocked it or "Not yet".
+- Finishing a chapter can earn you a promotion: in Career mode the Head of IT congratulates you on
+  a card with your new rank, and "Back to work" (or Esc) returns you to the terminal. In Sandbox
+  mode a note tells you your new rank.
 - Type `help` in the terminal for an overview of the game commands, the keys and every command
   you can use, and `help ls` (or any other command) for what a command does. `hint` shows the
   ticket's next hint right in the terminal and in the Tickets tab; it counts together with F1.

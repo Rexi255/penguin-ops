@@ -263,14 +263,14 @@ inventing it along the way.
         with the unread count on the tab (ADR 0115).
   - [x] M3.11b Toasts for new mail that never interrupt typing (ADR 0116).
   - [x] M3.11c Handbook panel, searchable, growing with the learned commands (ADR 0117).
-- [ ] M3.12 Ranks, XP and achievements framework; promotions as story moments.
+- [x] M3.12 Ranks, XP and achievements framework; promotions as story moments.
   - [x] M3.12a XP and ranks: ranks in `content/progression.yaml`, a chapter's promotion, XP and
         rank derived from the tickets, the top bar's rank, chapter segments and XP, and the rank
         on the save slots (ADR 0118).
   - [x] M3.12b Achievements: definitions with counter and command conditions, unlocked and kept
         in save format 3, a toast, and the Dossier tab with rank, XP and achievements (ADR 0119).
-  - [ ] M3.12c Promotions as story moments: a card over the game in Story mode, a toast in
-        Sandbox mode.
+  - [x] M3.12c Promotions as story moments: a card over the game in Story mode, a toast in
+        Sandbox mode (ADR 0120).
 - [ ] M3.13 Sandbox free play unlock rules.
 - [ ] M3.14 Accessibility basics and automated axe checks; keyboard-only play test.
 - [ ] M3.15 Screenshot tests of all main screens and the styleguide page in both languages and

@@ -175,6 +175,16 @@ describe("Toasts", () => {
     ]);
   });
 
+  test.each([
+    ["en", "Promotion You are now Admin."],
+    ["de", "Beförderung Du bist jetzt Admin."],
+  ] as const)("shows a promotion on yellow tape with the new rank in %s", (language, name) => {
+    renderToasts([{ kind: "promotion", key: "admin" }], { language });
+    expect(
+      screen.getByRole("button", { name }).querySelector(".toast__tape--achievement"),
+    ).not.toBeNull();
+  });
+
   test("opens an achievement's toast and dismisses it", async () => {
     const { onOpen, onDismiss } = renderToasts([NOT_A_PET]);
     await userEvent.click(screen.getByRole("button", { name: EXPECTED.en.achievement }));

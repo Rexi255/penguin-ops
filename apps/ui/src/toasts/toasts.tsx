@@ -1,7 +1,8 @@
 // The toasts of the game (ROADMAP M3.11b, M3.12b, ADR 0116, ADR 0119): a small stack over the top
 // right corner of the terminal, newest first, in which news prints out as a strip of label tape: a
 // new mail on violet mail tape with its sender and subject, an unlocked achievement on yellow tape
-// with its title and description. A toast never takes the focus, so the player keeps typing; the
+// with its title and description, and in Sandbox mode a promotion on yellow tape with the new
+// rank (ADR 0120). A toast never takes the focus, so the player keeps typing; the
 // area is a polite live region, so screen readers announce a new toast without moving the focus.
 // A toast opens what it is about when the player clicks it and goes away by itself after
 // `TOAST_DURATION_MS`, while neither the pointer nor the focus is on it and the game is not
@@ -22,11 +23,11 @@ export const TOAST_DURATION_MS = 8000;
 export const MAX_TOASTS = 3;
 
 /**
- * A toast: of the mail with the key `key` (`mailKey` of mail-texts), or of the achievement with
- * the ID `key`.
+ * A toast: of the mail with the key `key` (`mailKey` of mail-texts), of the achievement with the
+ * ID `key`, or of the promotion to the rank with the ID `key`.
  */
 export interface Toast {
-  readonly kind: "mail" | "achievement";
+  readonly kind: "mail" | "achievement" | "promotion";
   readonly key: string;
 }
 
@@ -163,6 +164,21 @@ function ToastContent({
         </>
       );
     }
+    case "promotion":
+      return (
+        <>
+          <span className="toast__tape toast__tape--achievement">
+            <Icon name="user" />
+            <InlineText text={texts.rich("promotion.label")} textKey="promotion.label" />
+          </span>{" "}
+          <span className="toast__subject">
+            <InlineText
+              text={texts.rich("toasts.promoted", { rank: texts.rankName(toast.key) })}
+              textKey="toasts.promoted"
+            />
+          </span>
+        </>
+      );
   }
 }
 

@@ -40,6 +40,9 @@
 // runs in every terminal, unlocks every achievement whose condition the game meets at the game
 // time, shows a toast for each one unlocked while the player plays, with the rising figure unless
 // the change already played a sound, and lists them in the Dossier tab with the rank and the XP.
+//
+// A promotion is a story moment (M3.12c, ADR 0120): when the player's rank rises, Story mode shows
+// the promotion's card over the game, which is paused while it is open, and Sandbox mode a toast.
 
 import type { Content, ExtraGoal, RichTextInline } from "@penguin-ops/content";
 import { createGameClock } from "@penguin-ops/engine";
@@ -81,6 +84,7 @@ import {
 
 import { CareerBar } from "../career/career-bar";
 import { DossierPanel } from "../career/dossier-panel";
+import { PromotionCard } from "../career/promotion-card";
 import { HandbookPanel } from "../handbook/handbook-panel";
 import { handbookViews } from "../handbook/handbook-texts";
 import { Icon } from "../icons/icon";
@@ -140,8 +144,11 @@ export interface GameScreenProps {
   readonly settingsDialog: (onBack: () => void) => ReactNode;
 }
 
-/** What floats over the game: nothing, the pause menu, or the settings in its place. */
-type GameMenu = "none" | "pause" | "settings";
+/**
+ * What floats over the game: nothing, the pause menu, the settings in its place, or the card of a
+ * promotion (ADR 0120).
+ */
+type GameMenu = "none" | "pause" | "settings" | "promotion";
 
 /** The extra goals of a level without any, one value so that the ticket panel keeps its props. */
 const NO_EXTRA_GOALS: readonly ExtraGoal[] = [];
@@ -185,6 +192,8 @@ export function GameScreen({
   const { chapters } = content;
   const { mode, userName } = save;
   const [menu, setMenu] = useState<GameMenu>("none");
+  // The rank of the promotion whose card is open in Story mode.
+  const [promotedTo, setPromotedTo] = useState<string | undefined>(undefined);
   // The pause menu's entry with the focus: Settings when the player comes back from them.
   const [pauseFocus, setPauseFocus] = useState<"continue" | "settings">("continue");
   const paused = menu !== "none";
@@ -302,6 +311,9 @@ export function GameScreen({
   const extraGoals = level?.extraGoals ?? NO_EXTRA_GOALS;
   const started = useMemo(() => new Set(progress.keys()), [progress]);
   const solved = useMemo(() => levelsWhere(progress, (entry) => entry.solved), [progress]);
+  const rank = useMemo(() => rankOf(content, solved), [content, solved]);
+  // The rank the player last had, to tell a promotion from a resumed game's rank.
+  const lastRank = useRef(rank);
   const xp = useMemo(
     () =>
       gameXp(
@@ -351,6 +363,10 @@ export function GameScreen({
   const openHandbookFromMenu = useCallback(() => {
     setTab("handbook");
     focusBeforePause.current = handbookSearch.current;
+    setMenu("none");
+  }, []);
+
+  const closePromotion = useCallback(() => {
     setMenu("none");
   }, []);
 
@@ -408,6 +424,24 @@ export function GameScreen({
     },
     [levelId, onProgress, gameProgress],
   );
+
+  // A rank that rises is a promotion (ADR 0120): Story mode shows its card over the game, with
+  // the focus coming back to where it was; Sandbox mode, without story scenes, a toast.
+  useEffect(() => {
+    const before = content.ranks.indexOf(lastRank.current);
+    lastRank.current = rank;
+    if (content.ranks.indexOf(rank) <= before) {
+      return;
+    }
+    if (mode === "story") {
+      const active = document.activeElement;
+      focusBeforePause.current = active instanceof HTMLElement ? active : null;
+      setPromotedTo(rank);
+      setMenu("promotion");
+    } else {
+      setToasts((current) => addToasts(current, [{ kind: "promotion", key: rank }]));
+    }
+  }, [rank, mode, content]);
 
   // A ticket the player opens or solves delivers its mails at the game time (ADR 0115).
   useEffect(() => {
@@ -518,6 +552,7 @@ export function GameScreen({
           break;
         }
         case "achievement":
+        case "promotion":
           setToasts((current) => removeToast(current, toast));
           setTab("dossier");
           pendingFocus.current = "achievements";
@@ -632,7 +667,6 @@ export function GameScreen({
     throw new Error(`The content has no level "${levelId}".`);
   }
   const chapter = chapterOf(chapters, levelId);
-  const rank = rankOf(content, solved);
   const chapterTitle = texts.chapterTitle(chapter.id);
   const next = ticketProgress.solved
     ? nextTicketOffer(content, mode, solved, started, levelId, titles, texts.chapterTitle)
@@ -842,6 +876,9 @@ export function GameScreen({
         />
       )}
       {menu === "settings" && settingsDialog(closeSettings)}
+      {menu === "promotion" && promotedTo !== undefined && (
+        <PromotionCard rank={promotedTo} onContinue={closePromotion} />
+      )}
     </div>
   );
 }

@@ -9,7 +9,7 @@
 // (`content/handbook/commands.yaml` and its catalogs, ADR 0117) is checked the same way, and every
 // command that a level teaches must have an entry in it. `content/progression.yaml` names the
 // ranks (ADR 0118): every chapter's promotion is one of them, the promotions rise in the order of
-// the chapters, and every rank has a name in the UI catalogs. It also lists the achievements (ADR
+// the chapters, every rank has a name in the UI catalogs, and every promotion a text (ADR 0120). It also lists the achievements (ADR
 // 0119): each has a title and a description in the UI catalogs, and a command it waits for has a
 // handbook entry. All problems of all files are reported together. Like the level loader, this module never reads files (ADR 0006).
 
@@ -238,6 +238,23 @@ export function loadContent(files: ContentFiles): LoadResult<Content> {
               chapter.id,
               ["chapters", index, "id"],
             ]),
+            file: files.chapters.file,
+            source: chapters.source,
+          },
+          uiCatalogs.en,
+          ui.sources.get("en"),
+        ),
+        ...contentTextProblems(
+          {
+            group: PROMOTION_TEXT_GROUP,
+            text: "a promotion's text",
+            noun: "promotion text",
+            what: "promotion to the rank",
+            ids: chapters.result.value.chapters.flatMap((chapter, index) =>
+              chapter.promotion === undefined
+                ? []
+                : [[chapter.promotion, ["chapters", index, "promotion"]] as const],
+            ),
             file: files.chapters.file,
             source: chapters.source,
           },
@@ -888,6 +905,14 @@ export function rankNameKey(rankId: string): string {
 /** The group of the UI catalogs that holds the rank names by rank ID. */
 const RANK_NAME_GROUP = "ranks";
 
+/** The UI text key of the story moment of a promotion to the rank `rankId` (ADR 0120). */
+export function promotionTextKey(rankId: string): string {
+  return `${PROMOTION_TEXT_GROUP}.${rankId}`;
+}
+
+/** The group of the UI catalogs that holds the text of every promotion by the rank's ID. */
+const PROMOTION_TEXT_GROUP = "promotions";
+
 /** The UI text key of an achievement's text `field`, `title` or `description` (ADR 0119). */
 export function achievementTextKey(achievementId: string, field: AchievementTextField): string {
   return `${ACHIEVEMENT_TEXT_GROUP}.${achievementId}.${field}`;
@@ -903,11 +928,12 @@ const ACHIEVEMENT_TEXT_GROUP = "achievements";
 
 /**
  * The groups of the UI catalogs whose texts belong to the content, not to the UI's code: the
- * chapter titles, the rank names and the texts of the achievements.
+ * chapter titles, the rank names, the texts of the promotions and the texts of the achievements.
  */
 export const CONTENT_TEXT_GROUPS: readonly string[] = [
   CHAPTER_TITLE_GROUP,
   RANK_NAME_GROUP,
+  PROMOTION_TEXT_GROUP,
   ACHIEVEMENT_TEXT_GROUP,
 ];
 

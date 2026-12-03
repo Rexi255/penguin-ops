@@ -10,6 +10,7 @@ import {
   achievementTextKey,
   chapterTitleKey,
   formatText,
+  promotionTextKey,
   rankNameKey,
   type MandatoryLanguage,
   type RichText,
@@ -273,6 +274,12 @@ export const UI_TEXT_PLACEHOLDERS = {
   "toasts.dismiss": [],
   /** The tape of a toast that announces an unlocked achievement (ADR 0119). */
   "toasts.achievement": [],
+  /** A toast's text for a promotion in Sandbox mode; `rank` is the new rank's name (ADR 0120). */
+  "toasts.promoted": ["rank"],
+  /** The tape of a promotion, on its card and its toast (ADR 0120). */
+  "promotion.label": [],
+  /** The button that closes the promotion's card and returns to the game. */
+  "promotion.continue": [],
   /** The label of the handbook's search field (ADR 0117). */
   "handbook.search": [],
   /** The heading of the handbook's list of learned commands. */
@@ -523,6 +530,11 @@ export interface Texts {
    * The title or description of the achievement `achievementId`, one paragraph (ADR 0119). The
    * content loader makes sure that every achievement has both.
    */
+  /**
+   * The story moment of the promotion to the rank `rankId`, which may have several paragraphs
+   * (ADR 0120). The content loader makes sure that every rank a chapter promotes to has one.
+   */
+  readonly promotionText: (rankId: string) => RichText;
   readonly achievementText: (
     achievementId: string,
     field: AchievementTextField,
@@ -558,6 +570,15 @@ export function createTexts(catalogs: UiCatalogs, language: MandatoryLanguage): 
         throw new Error(`The UI catalog "${language}" has no name of the rank "${rankId}".`);
       }
       return plainText(paragraphOf(formatText(text), key));
+    },
+    promotionText: (rankId) => {
+      const text = texts.get(promotionTextKey(rankId));
+      if (text === undefined) {
+        throw new Error(
+          `The UI catalog "${language}" has no text of the promotion to "${rankId}".`,
+        );
+      }
+      return formatText(text);
     },
     achievementText: (achievementId, field) => {
       const key = achievementTextKey(achievementId, field);

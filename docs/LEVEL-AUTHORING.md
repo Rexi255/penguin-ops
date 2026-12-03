@@ -97,7 +97,8 @@ The loader also checks the levels against this file and against their folders:
 - Every chapter has a title `chapters.<chapter-id>` in the English UI catalog, and every title
   there belongs to a chapter.
 - Every `promotion` is a rank of `content/progression.yaml` other than the first, and higher than
-  the promotions of the chapters before it.
+  the promotions of the chapters before it, and has a text `promotions.<rank-id>` in the English
+  UI catalog (ADR 0120).
 
 ```
 content/chapters.yaml:4:27: chapters[0].levels[1]: there is no level "printer-flor2" (no file levels/printer-flor2/level.yaml)
@@ -544,6 +545,14 @@ catalogs:
 ranks:
   intern: Intern
   trainee: Trainee
+```
+
+The group `promotions` holds the story moment of every promotion, by the rank a chapter promotes
+to (ADR 0120): rich text that Story mode shows on the promotion's card.
+
+```yaml
+promotions:
+  trainee: "The Head of IT stops by your desk: “Welcome aboard, from now on as a trainee!”"
 ```
 
 The group `achievements` holds a title and a description per achievement of

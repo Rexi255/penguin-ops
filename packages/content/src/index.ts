@@ -56,6 +56,7 @@ export {
   type AchievementTextField,
   chapterTitleKey,
   CONTENT_TEXT_GROUPS,
+  promotionTextKey,
   rankNameKey,
   type Content,
   type ContentFile,

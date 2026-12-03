@@ -105,6 +105,10 @@ dossier:
 toasts:
   dismiss: Ausblenden
   achievement: Erfolg
+  promoted: "Du bist jetzt {rank}."
+promotion:
+  label: Beförderung
+  continue: Zurück an die Arbeit
 ticket:
   step: "Schritt {current} von {count}"
   solved: Gelöst
@@ -280,6 +284,10 @@ ranks:
   trainee: Azubi
   admin: Admin
   senior-admin: Senior Admin
+promotions:
+  trainee: "Die IT-Leitung kommt an deinem Platz vorbei: „Dein erster Tag lief besser als gedacht. Willkommen an Bord, ab jetzt als Azubi!“"
+  admin: "Die IT-Leitung nickt deinem Bildschirm zu: „Du hast aufgeräumt, was andere liegen ließen. Ab heute bist du Admin. Ja, das heißt mehr Tickets.“"
+  senior-admin: "Die IT-Leitung bringt zwei Tassen Kaffee: „Die Platte hat wieder Platz, das Backup ist sicher, die Ordner sind aufgeräumt. Senior Admin steht dir.“"
 achievements:
   first-ticket:
     title: Erstes Ticket erledigt
