@@ -271,6 +271,19 @@ describe("fitSaveToContent", () => {
     ]);
   });
 
+  test("drops the mails of a Sandbox save and delivers none, as Sandbox mode has no mail", () => {
+    const fitted = fitSaveToContent(
+      CONTENT,
+      save({
+        mode: "sandbox",
+        currentTicket: "single",
+        tickets: [record("single"), record("multi", { solved: true, checkpoint: "c" })],
+        mails: [{ level: "multi", mail: "welcome", received: GAME_START_TIME, read: true }],
+      }),
+    );
+    expect(fitted.mails).toEqual([]);
+  });
+
   test("drops the tickets of levels the content no longer has", () => {
     const fitted = fitSaveToContent(CONTENT, save({ tickets: [record("gone"), record("single")] }));
     expect(fitted.tickets).toEqual([record("single")]);

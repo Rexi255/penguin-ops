@@ -4,6 +4,12 @@ _Last updated: 2026-12-03_
 
 ## Recently completed
 
+- M3.13 Sandbox free play unlock rules: `modeRules(mode)` in `packages/gameplay` says in one
+  place what a mode opens and shows (chapters one after another or all open, mail or none, a
+  promotion as a card or a toast); the inbox, the resume of a save and the game screen ask it.
+  Sandbox mode now delivers no mail, as ADR 0017 asks: its Mail tab says why, a Sandbox save
+  drops its mails, and the Sandbox card of the new game screen mentions it (ADR 0121). The mail
+  tests of the game screen use Story games; the end-to-end Sandbox save has no mail.
 - M3.12c Promotions (M3.12 complete): a rank that rises opens a card over the game in Story
   mode ("Promotion", the new rank in display size, the Head of IT's text `promotions.<rank>`,
   "Back to work" or Esc); Sandbox mode shows a toast that opens the dossier. The loader requires
@@ -23,13 +29,6 @@ _Last updated: 2026-12-03_
   the tickets, not saved. The top bar shows the rank on white tape, the chapter's tickets as
   segments and the XP; a save slot shows the rank (ADR 0118). A focus target of the game screen
   (F2's handbook search) now waits for a render that shows it, after an end-to-end test lost it.
-- M3.11c Handbook (M3.11 complete): the Handbook tab lists the commands of every opened ticket
-  with their summaries below a search field (names and summaries, every word, ignoring case); a
-  row opens the entry with explanation, options and examples. F2, the footer's "F2 Handbook" and
-  the pause menu's Handbook entry focus the search. The texts live in `content/handbook/`
-  (`commands.yaml` plus `en.yaml`/`de.yaml`); every command in `teaches` needs an entry, and the
-  content test runs every option and example in the engine (ADR 0117). The end-to-end tests
-  expect the Handbook entry in the pause menu and open the handbook with F2.
 
 ## In progress
 
@@ -37,9 +36,9 @@ _Last updated: 2026-12-03_
 
 ## Next 3 steps
 
-1. ROADMAP M3.13: sandbox free play unlock rules.
-2. ROADMAP M3.14: accessibility basics and automated axe checks.
-3. ROADMAP M3.15: screenshot tests of all main screens.
+1. ROADMAP M3.14: accessibility basics and automated axe checks.
+2. ROADMAP M3.15: screenshot tests of all main screens.
+3. ROADMAP M3.16: developer mode UI (hidden) and a test that release builds disable it.
 
 ## Blockers and open questions
 
@@ -50,6 +49,8 @@ _Last updated: 2026-12-03_
   the top bar's career, the dossier and the promotion card have no screenshot tests yet; the
   screenshot test setup for all screens, languages and the four colour schemes (and the two
   effects, ADR 0112) is ROADMAP M3.15.
+- The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8
+  (ADR 0121).
 - The ranks, the chapters' promotions, the rank names, the three promotion texts and the five
   achievements are provisional test content (ADR 0118 to ADR 0120); the story workshop (M4.1)
   and M4.6 decide them.

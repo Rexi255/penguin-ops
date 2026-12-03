@@ -21,9 +21,10 @@
 // as a save keeps it whenever it changes. A change of the progress or of the open ticket asks for
 // an autosave; a game time that only moved on does not.
 //
-// The game screen keeps the mail (M3.11a, ADR 0115): it delivers the mails of the tickets the
-// player opens and solves at the game time, shows them in the Mail tab, whose label counts the
-// unread ones, and marks a mail read when the player opens it. A save keeps the mails too.
+// The game screen keeps the mail (M3.11a, ADR 0115): in a mode with mail (Story mode, ADR 0121)
+// it delivers the mails of the tickets the player opens and solves at the game time, shows them in the Mail tab, whose label counts the
+// unread ones, and marks a mail read when the player opens it. A save keeps the mails too. In
+// Sandbox mode no mail arrives, and the Mail tab says so.
 // Every mail that arrives while the player plays shows a toast over the terminal (M3.11b,
 // ADR 0116) that never takes the focus; clicking it opens the mail.
 //
@@ -43,6 +44,7 @@
 //
 // A promotion is a story moment (M3.12c, ADR 0120): when the player's rank rises, Story mode shows
 // the promotion's card over the game, which is paused while it is open, and Sandbox mode a toast.
+// The mode's rules (`modeRules`, ADR 0121) decide what the game opens and shows.
 
 import type { Content, ExtraGoal, RichTextInline } from "@penguin-ops/content";
 import { createGameClock } from "@penguin-ops/engine";
@@ -62,6 +64,7 @@ import {
   levelSetup,
   type MailRecord,
   markMailRead,
+  modeRules,
   newTicketRecord,
   nextTicket,
   rankOf,
@@ -191,6 +194,7 @@ export function GameScreen({
   const { language } = texts;
   const { chapters } = content;
   const { mode, userName } = save;
+  const rules = modeRules(mode);
   const [menu, setMenu] = useState<GameMenu>("none");
   // The rank of the promotion whose card is open in Story mode.
   const [promotedTo, setPromotedTo] = useState<string | undefined>(undefined);
@@ -426,28 +430,37 @@ export function GameScreen({
   );
 
   // A rank that rises is a promotion (ADR 0120): Story mode shows its card over the game, with
-  // the focus coming back to where it was; Sandbox mode, without story scenes, a toast.
+  // the focus coming back to where it was; Sandbox mode, without story scenes, a toast
+  // (ADR 0121).
   useEffect(() => {
     const before = content.ranks.indexOf(lastRank.current);
     lastRank.current = rank;
     if (content.ranks.indexOf(rank) <= before) {
       return;
     }
-    if (mode === "story") {
-      const active = document.activeElement;
-      focusBeforePause.current = active instanceof HTMLElement ? active : null;
-      setPromotedTo(rank);
-      setMenu("promotion");
-    } else {
-      setToasts((current) => addToasts(current, [{ kind: "promotion", key: rank }]));
+    switch (rules.promotion) {
+      case "card": {
+        const active = document.activeElement;
+        focusBeforePause.current = active instanceof HTMLElement ? active : null;
+        setPromotedTo(rank);
+        setMenu("promotion");
+        break;
+      }
+      case "toast":
+        setToasts((current) => addToasts(current, [{ kind: "promotion", key: rank }]));
+        break;
     }
-  }, [rank, mode, content]);
+  }, [rank, rules, content]);
 
-  // A ticket the player opens or solves delivers its mails at the game time (ADR 0115).
+  // A ticket the player opens or solves delivers its mails at the game time (ADR 0115), in a
+  // mode with mail (ADR 0121).
   useEffect(() => {
+    if (!rules.mail) {
+      return;
+    }
     const tickets = [...progress].map(([level, ticket]) => ({ level, solved: ticket.solved }));
     setMails((current) => deliverMails(content.levels, tickets, current, gameTime.current));
-  }, [progress, content]);
+  }, [progress, content, rules]);
 
   // A change of the progress or of the commands used unlocks the achievements whose condition
   // the game now meets, at the game time (ADR 0119).
@@ -765,6 +778,7 @@ export function GameScreen({
             mail={
               <MailPanel
                 mails={mails}
+                delivered={rules.mail}
                 views={mailViews}
                 opened={openedMail}
                 onOpen={openMail}

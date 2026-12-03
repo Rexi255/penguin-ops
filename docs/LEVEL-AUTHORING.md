@@ -265,6 +265,10 @@ Mails of the same trigger arrive in the order of the list. When a game resumes, 
 mails of its opened and solved tickets that it has not delivered yet, for example after an update
 added a mail. Format version 1 has `mails` as an optional field; a level without it sends none.
 
+Mails belong to Story mode: a Sandbox game delivers none (ADR 0121). A mail may add story,
+thanks or a hint of what comes next, but never anything the ticket needs; the ticket text holds
+everything to solve it.
+
 ### Multi-step tickets
 
 ```yaml

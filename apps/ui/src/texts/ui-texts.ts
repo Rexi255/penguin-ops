@@ -176,6 +176,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "game.dossier": [],
   /** The mail panel while no mail has arrived. */
   "game.mail-empty": [],
+  /** The mail panel in a mode without mail, Sandbox mode (ADR 0121). */
+  "game.mail-off": [],
   /** How many mails the player has not read, after the mail tab's label; `count` is a number. */
   "game.mail-unread": ["count"],
   /** The handbook panel while the player has learned no command. */

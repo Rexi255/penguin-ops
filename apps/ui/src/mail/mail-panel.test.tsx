@@ -82,6 +82,7 @@ function StatefulMailPanel({
   return (
     <MailPanel
       mails={mails}
+      delivered
       views={mailTexts(content, texts.language)}
       opened={opened}
       onOpen={(level, mail) => {
@@ -99,12 +100,14 @@ function renderPanel(
   language: MandatoryLanguage,
   mails: readonly MailRecord[] = MAILS,
   onOpen: (level: string, mail: string) => void = () => undefined,
+  delivered = true,
 ) {
   const texts = createTexts(content.uiCatalogs, language);
   return render(
     <TextsProvider texts={texts}>
       <MailPanel
         mails={mails}
+        delivered={delivered}
         views={mailTexts(content, language)}
         opened={undefined}
         onOpen={onOpen}
@@ -123,6 +126,15 @@ describe("MailPanel", () => {
     renderPanel(language, []);
     expect(screen.getByText(EXPECTED[language].empty)).toBeDefined();
     expect(screen.queryByRole("list")).toBeNull();
+  });
+
+  test.each([
+    ["en", "No mail arrives in Sandbox mode. Mail is part of Career mode."],
+    ["de", "Im Sandbox-Modus kommen keine Mails. Mails gehören zum Karriere-Modus."],
+  ] as const)("says in %s that no mail arrives in a mode without mail", (language, text) => {
+    renderPanel(language, [], () => undefined, false);
+    expect(screen.getByText(text)).toBeDefined();
+    expect(screen.queryByText(EXPECTED[language].empty)).toBeNull();
   });
 
   test.each(MANDATORY_LANGUAGES)(
@@ -155,6 +167,7 @@ describe("MailPanel", () => {
         <TextsProvider texts={texts}>
           <MailPanel
             mails={MAILS}
+            delivered
             views={mailTexts(content, language)}
             opened={mailKey("printer-floor2", "printer-thanks")}
             onOpen={() => undefined}
@@ -195,6 +208,7 @@ describe("MailPanel", () => {
       <TextsProvider texts={createTexts(content.uiCatalogs, "en")}>
         <MailPanel
           mails={MAILS}
+          delivered
           views={mailTexts(content, "en")}
           opened={mailKey("disk-full", "gone")}
           onOpen={() => undefined}

@@ -271,7 +271,8 @@ inventing it along the way.
         in save format 3, a toast, and the Dossier tab with rank, XP and achievements (ADR 0119).
   - [x] M3.12c Promotions as story moments: a card over the game in Story mode, a toast in
         Sandbox mode (ADR 0120).
-- [ ] M3.13 Sandbox free play unlock rules.
+- [x] M3.13 Sandbox free play unlock rules: the rules of both modes in one place, every chapter
+      open and no mail in Sandbox mode (ADR 0121).
 - [ ] M3.14 Accessibility basics and automated axe checks; keyboard-only play test.
 - [ ] M3.15 Screenshot tests of all main screens and the styleguide page in both languages and
       all colour schemes.

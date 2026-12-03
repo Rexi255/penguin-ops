@@ -61,6 +61,7 @@ export {
   markMailRead,
   unreadMailCount,
 } from "./mail";
+export { type ChapterUnlock, modeRules, type ModeRules, type PromotionDisplay } from "./mode-rules";
 export {
   isValidPlayerName,
   LevelSetupError,

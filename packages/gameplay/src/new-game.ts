@@ -8,7 +8,8 @@ import type { Content } from "@penguin-ops/content";
 /**
  * The game modes, fixed per save slot when it is created (ADR 0017): `story` unlocks the
  * chapters one after another with story scenes, mails and promotions (shown as "Career");
- * `sandbox` opens every chapter and ticket from the start, without story scenes.
+ * `sandbox` opens every chapter and ticket from the start, without story scenes and mail.
+ * `modeRules` gives the rules of each mode (ADR 0121).
  */
 export const GAME_MODES = ["story", "sandbox"] as const;
 

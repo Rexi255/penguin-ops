@@ -5,8 +5,8 @@
 // explanation after solving (ADR 0098), and the pause menu that Esc or the key hint opens and
 // closes, with the settings dialog in its place (ADR 0109). It plays the sound of every change in
 // the open ticket (ADR 0113). It delivers the mails of opened and solved tickets, shows them in the
-// Mail tab and marks an opened mail read (ADR 0115).
-import { MANDATORY_LANGUAGES, type MandatoryLanguage } from "@penguin-ops/content";
+// Mail tab and marks an opened mail read (ADR 0115), in Story mode only (ADR 0121).
+import { type Content, MANDATORY_LANGUAGES, type MandatoryLanguage } from "@penguin-ops/content";
 import {
   GAME_START_TIME,
   type GameMode,
@@ -88,6 +88,7 @@ function renderGameScreen(
   mode: GameMode = firstTicket === "first-steps" ? "story" : "sandbox",
   save: SaveGame = newGame(firstTicket, mode),
   saveFailed = false,
+  gameContent: Content = content,
 ) {
   const onMainMenu = vi.fn<() => void>();
   const onProgress = vi.fn<(progress: GameProgress, autosave: boolean) => void>();
@@ -96,7 +97,7 @@ function renderGameScreen(
     <TextsProvider texts={createTexts(uiCatalogs, language)}>
       <SoundsProvider play={play}>
         <GameScreen
-          content={content}
+          content={gameContent}
           save={save}
           onProgress={onProgress}
           saveFailed={saveFailed}
@@ -997,6 +998,27 @@ function withWelcome(save: SaveGame): SaveGame {
   return { ...save, mails: [WELCOME] };
 }
 
+/**
+ * The content with the printer's ticket moved into the first chapter, after the first steps, for
+ * the mail of a Story game (ADR 0121): there a new game can start with the printer's ticket, and
+ * solving it alone completes no chapter, so no promotion card covers the game.
+ */
+const PRINTER_FIRST: Content = {
+  ...content,
+  chapters: content.chapters
+    .filter((chapter) => chapter.id !== "left-behind")
+    .map((chapter) =>
+      chapter.id === "first-day"
+        ? { ...chapter, levels: [...chapter.levels, "printer-floor2"] }
+        : chapter,
+    ),
+};
+
+/** The game screen of a new Story game of `PRINTER_FIRST` with the printer's ticket open. */
+function renderPrinterFirst(save: SaveGame = newGame("printer-floor2")) {
+  return renderGameScreen("en", "printer-floor2", "story", save, false, PRINTER_FIRST);
+}
+
 /** The welcome mail of the first ticket, as it arrives when a new game starts. */
 const WELCOME: MailRecord = {
   level: "first-steps",
@@ -1341,7 +1363,7 @@ describe("GameScreen: saves (ADR 0106)", () => {
       gameTime: GAME_START_TIME,
       currentTicket: "project-folders",
       tickets: [ticketRecord("first-steps"), ticketRecord("project-folders")],
-      mails: [WELCOME],
+      mails: [],
       commandsUsed: [],
       achievements: [],
     });
@@ -1523,7 +1545,7 @@ describe("GameScreen: mail (ADR 0115)", () => {
   });
 
   test("delivers the mail of a solved ticket at the game time", async () => {
-    const { onProgress } = renderGameScreen("en", "printer-floor2", "sandbox");
+    const { onProgress } = renderPrinterFirst();
     expect(lastAutosave(onProgress).mails).toEqual([]);
     await userEvent.keyboard("cat ~/tickets/printer-floor2.txt{Enter}");
     const { mails } = lastAutosave(onProgress);
@@ -1540,10 +1562,39 @@ describe("GameScreen: mail (ADR 0115)", () => {
   });
 
   test("delivers the mail of a ticket the player opens from the inbox", async () => {
-    const { onProgress } = renderGameScreen("en", "printer-floor2", "sandbox");
+    const { onProgress } = renderPrinterFirst();
     await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
     await userEvent.click(screen.getByRole("button", { name: /^First steps/u }));
     expect(lastAutosave(onProgress).mails).toEqual([WELCOME]);
+  });
+
+  test.each([
+    ["en", "No mail arrives in Sandbox mode. Mail is part of Career mode."],
+    ["de", "Im Sandbox-Modus kommen keine Mails. Mails gehören zum Karriere-Modus."],
+  ] as const)(
+    "delivers no mail in Sandbox mode and says so in the Mail tab in %s",
+    async (language, text) => {
+      const { onProgress, play } = renderGameScreen(language, "first-steps", "sandbox");
+      // The welcome mail of the first ticket does not arrive.
+      expect(lastAutosave(onProgress).mails).toEqual([]);
+      const toasts = screen.getByRole("region", {
+        name: language === "en" ? "Notifications" : "Benachrichtigungen",
+      });
+      expect(within(toasts).queryAllByRole("button")).toEqual([]);
+      expect(play).not.toHaveBeenCalled();
+      await userEvent.click(
+        screen.getByRole("tab", { name: language === "en" ? "Mail" : "Mails" }),
+      );
+      expect(within(mailPanel()).getByText(text)).toBeDefined();
+    },
+  );
+
+  test("delivers no mail when the player solves a ticket in Sandbox mode", async () => {
+    const { onProgress } = renderGameScreen("en", "printer-floor2", "sandbox");
+    await userEvent.keyboard("cat ~/tickets/printer-floor2.txt{Enter}");
+    expect(guideWords().textContent).toContain("Solved");
+    expect(lastAutosave(onProgress).mails).toEqual([]);
+    expect(screen.getByRole("tab", { name: "Mail" })).toBeDefined();
   });
 
   test("resumes the mails of the save, read ones without a number on the tab", () => {
@@ -1584,14 +1635,14 @@ describe("GameScreen: toasts for new mail (ADR 0116)", () => {
     // The achievements that solving the ticket unlocks are unlocked already, so the mail's toast
     // is the only one.
     const save: SaveGame = {
-      ...newGame("printer-floor2", "sandbox"),
+      ...newGame("printer-floor2"),
       commandsUsed: ["cat"],
       achievements: ["first-ticket", "not-a-pet", "settled-in"].map((id) => ({
         id,
         unlocked: GAME_START_TIME,
       })),
     };
-    const { play } = renderGameScreen("en", "printer-floor2", "sandbox", save);
+    const { play } = renderPrinterFirst(save);
     await userEvent.keyboard("cat ~/tickets/printer-floor2.txt{Enter}pwd{Enter}");
     expect(
       within(notifications()).getByRole("button", { name: /Re: The printer does not print/u }),

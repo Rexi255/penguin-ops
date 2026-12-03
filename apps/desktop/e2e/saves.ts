@@ -12,8 +12,8 @@ export const GAME_START_TIME = 1_767_600_000_000;
 
 /**
  * A save of Ada in Sandbox mode, in the middle of the multi-step ticket "project-folders". It fits
- * the content, so the game writes it back as it is: the welcome mail of "first-steps" is in, read
- * (ADR 0115), and so are the achievements that solving "first-steps" unlocked (ADR 0119).
+ * the content, so the game writes it back as it is: it has no mail, as Sandbox mode has none
+ * (ADR 0121), and it has the achievements that solving "first-steps" unlocked (ADR 0119).
  */
 export const ADA_SAVE = `${JSON.stringify(
   {
@@ -36,7 +36,7 @@ export const ADA_SAVE = `${JSON.stringify(
         reachedExtraGoals: [],
       },
     ],
-    mails: [{ level: "first-steps", mail: "welcome", received: GAME_START_TIME, read: true }],
+    mails: [],
     commandsUsed: ["pwd", "ls", "cd", "mkdir"],
     achievements: [
       { id: "first-ticket", unlocked: GAME_START_TIME + 600_000 },

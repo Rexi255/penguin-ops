@@ -3,13 +3,14 @@
 // pure and works on the chapters of the content and the levels the player has started and
 // solved, so the save system (M3.7) only has to keep these two sets.
 //
-// In Story mode the chapters open one after another: the first chapter is open from the start,
-// and each further chapter opens when every ticket of the chapters before it is solved. Inside an
-// open chapter the tickets can be played in any order. In Sandbox mode every chapter is open from
-// the start.
+// Which chapters open is a rule of the game mode (`mode-rules.ts`, ADR 0121): in Story mode the
+// chapters open one after another: the first chapter is open from the start, and each further
+// chapter opens when every ticket of the chapters before it is solved. In Sandbox mode every
+// chapter is open from the start. Inside an open chapter the tickets can be played in any order.
 
 import type { Chapter } from "@penguin-ops/content";
 
+import { modeRules } from "./mode-rules";
 import type { GameMode } from "./new-game";
 
 /**
@@ -58,10 +59,10 @@ export function openChapters(
   mode: GameMode,
   solved: ReadonlySet<string>,
 ): readonly Chapter[] {
-  switch (mode) {
-    case "sandbox":
+  switch (modeRules(mode).chapters) {
+    case "all-open":
       return chapters;
-    case "story": {
+    case "one-after-another": {
       const open: Chapter[] = [];
       for (const chapter of chapters) {
         open.push(chapter);

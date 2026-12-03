@@ -488,7 +488,11 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   not open to the first unsolved open ticket), `resumeTicket` starts a ticket at its checkpoint,
   solved if it was and with its reached extra goals, and `newTicketRecord` is the record of a
   ticket opened for the first time. `fitSaveToContent` also drops mails the content no longer
-  has and delivers the mails a save lacks.
+  has and delivers the mails a save lacks; a save of a mode without mail keeps none (ADR 0121).
+- Mode rules (`src/mode-rules.ts`, ADR 0017, ADR 0121): `modeRules` gives what a game of a mode
+  opens and shows: the chapters one after another or all open, mail or none, a promotion as a
+  card or a toast. The inbox, `fitSaveToContent` and the game screen ask these rules instead of
+  comparing the mode; XP, ranks and achievements count alike in both modes.
 - Mail (`src/mail.ts`, ADR 0115): `deliverMails` adds the due mails of the opened and solved
   tickets, unread at a game time (the same list when none is new), `markMailRead` marks one read,
   `unreadMailCount` counts the unread ones and `mailsInContent` keeps those the content still has.
@@ -673,9 +677,10 @@ its state in words and the current one framed and marked with `aria-current`.
 `src/tickets/next-ticket.tsx` draws the ticket offered after solving, the chapter it opened, or
 that every open ticket is solved (ADR 0099).
 
-Mail (ADR 0115): the game screen keeps the delivered mails and delivers new ones with
-`deliverMails` after every change of the progress; they are part of the progress it reports for
-the save. `src/mail/mail-texts.ts` formats the sender, subject and body of every mail in the
+Mail (ADR 0115): the game screen keeps the delivered mails and, in a mode with mail (ADR 0121),
+delivers new ones with `deliverMails` after every change of the progress; they are part of the
+progress it reports for the save. In a mode without mail the Mail tab's empty panel says that no
+mail arrives there. `src/mail/mail-texts.ts` formats the sender, subject and body of every mail in the
 player's language (`mailTexts`, keyed by `mailKey`) and the weekday and time a mail arrived
 (`receivedText`, UTC). `src/mail/mail-panel.tsx` draws the Mail tab: the mails newest first as
 rows with sender, time, subject and the unread state in words, or the open mail below a button

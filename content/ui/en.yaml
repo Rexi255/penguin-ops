@@ -54,7 +54,7 @@ modes:
   story: Career
   story-description: Start as a trainee in the IT department and work your way up, chapter by chapter.
   sandbox: Sandbox
-  sandbox-description: Every chapter and ticket is open from the start, without story scenes.
+  sandbox-description: Every chapter and ticket is open from the start, without story scenes and mail.
 new-game:
   title: New game
   player-name: Your name
@@ -82,6 +82,7 @@ game:
   handbook: Handbook
   dossier: Dossier
   mail-empty: No mail yet.
+  mail-off: No mail arrives in Sandbox mode. Mail is part of Career mode.
   mail-unread: "{count, plural, one {# unread mail} other {# unread mails}}"
   handbook-empty: The commands you learn will appear here.
   hint: Hint

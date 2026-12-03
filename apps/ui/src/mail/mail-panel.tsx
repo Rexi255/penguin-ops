@@ -3,7 +3,8 @@
 // mail says so in words and has its subject in bold. A row opens its mail: the subject as a
 // heading, the sender, when it arrived and the body, below a button back to the list. The game
 // screen keeps which mail is open and marks it read; the panel moves the focus to the mail it
-// opens and back to its row.
+// opens and back to its row. In a mode without mail (Sandbox mode, ADR 0121) the empty panel says
+// that no mail arrives there.
 
 import type { MailRecord } from "@penguin-ops/gameplay";
 import { type RefObject, useEffect, useId, useRef } from "react";
@@ -17,6 +18,8 @@ import { mailKey, type MailView, receivedText } from "./mail-texts";
 export interface MailPanelProps {
   /** The mails delivered to the player, in the order delivered. */
   readonly mails: readonly MailRecord[];
+  /** Whether the game delivers mail; when it does not, the empty panel says so (ADR 0121). */
+  readonly delivered: boolean;
   /** The texts of every mail by `mailKey`. */
   readonly views: ReadonlyMap<string, MailView>;
   /** The `mailKey` of the open mail, or `undefined` for the list. */
@@ -41,7 +44,15 @@ function viewOf(views: ReadonlyMap<string, MailView>, key: string): MailView {
   return view;
 }
 
-export function MailPanel({ mails, views, opened, onOpen, onBack, headingRef }: MailPanelProps) {
+export function MailPanel({
+  mails,
+  delivered,
+  views,
+  opened,
+  onOpen,
+  onBack,
+  headingRef,
+}: MailPanelProps) {
   const ui = useTexts();
   const idPrefix = useId();
   // Where the focus goes after the panel changed its view: the open mail's heading, or the row
@@ -65,9 +76,10 @@ export function MailPanel({ mails, views, opened, onOpen, onBack, headingRef }: 
   });
 
   if (mails.length === 0) {
+    const emptyKey = delivered ? "game.mail-empty" : "game.mail-off";
     return (
       <p className="side-panel__empty">
-        <InlineText text={ui.rich("game.mail-empty")} textKey="game.mail-empty" />
+        <InlineText text={ui.rich(emptyKey)} textKey={emptyKey} />
       </p>
     );
   }

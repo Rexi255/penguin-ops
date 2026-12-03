@@ -55,7 +55,8 @@ const EXPECTED: Readonly<Record<MandatoryLanguage, Expected>> = {
     storyDescription:
       "Start as a trainee in the IT department and work your way up, chapter by chapter.",
     sandbox: "Sandbox",
-    sandboxDescription: "Every chapter and ticket is open from the start, without story scenes.",
+    sandboxDescription:
+      "Every chapter and ticket is open from the start, without story scenes and mail.",
     start: "Start game",
     back: "Back",
     playerNameEmpty: "Enter your name.",
@@ -82,7 +83,8 @@ const EXPECTED: Readonly<Record<MandatoryLanguage, Expected>> = {
     storyDescription:
       "Fang als Azubi in der IT-Abteilung an und arbeite dich Kapitel für Kapitel hoch.",
     sandbox: "Sandbox",
-    sandboxDescription: "Alle Kapitel und Tickets sind von Anfang an offen, ohne Story-Szenen.",
+    sandboxDescription:
+      "Alle Kapitel und Tickets sind von Anfang an offen, ohne Story-Szenen und Mails.",
     start: "Spiel starten",
     back: "Zurück",
     playerNameEmpty: "Gib deinen Namen ein.",

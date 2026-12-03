@@ -54,7 +54,7 @@ modes:
   story: Karriere
   story-description: Fang als Azubi in der IT-Abteilung an und arbeite dich Kapitel für Kapitel hoch.
   sandbox: Sandbox
-  sandbox-description: Alle Kapitel und Tickets sind von Anfang an offen, ohne Story-Szenen.
+  sandbox-description: Alle Kapitel und Tickets sind von Anfang an offen, ohne Story-Szenen und Mails.
 new-game:
   title: Neues Spiel
   player-name: Dein Name
@@ -82,6 +82,7 @@ game:
   handbook: Handbuch
   dossier: Akte
   mail-empty: Noch keine Mails.
+  mail-off: Im Sandbox-Modus kommen keine Mails. Mails gehören zum Karriere-Modus.
   mail-unread: "{count, plural, one {# ungelesene Mail} other {# ungelesene Mails}}"
   handbook-empty: Hier erscheinen die Befehle, die du lernst.
   hint: Hinweis
