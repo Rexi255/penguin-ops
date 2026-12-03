@@ -8,7 +8,8 @@ _Last updated: 2026-12-03_
   senior admin), a chapter in `chapters.yaml` names the rank its completion promotes to, and the
   rank names are UI texts `ranks.<id>`; the loader checks all three. XP and rank are derived from
   the tickets, not saved. The top bar shows the rank on white tape, the chapter's tickets as
-  segments and the XP; a save slot shows the rank (ADR 0118).
+  segments and the XP; a save slot shows the rank (ADR 0118). A focus target of the game screen
+  (F2's handbook search) now waits for a render that shows it, after an end-to-end test lost it.
 - M3.11c Handbook (M3.11 complete): the Handbook tab lists the commands of every opened ticket
   with their summaries below a search field (names and summaries, every word, ignoring case); a
   row opens the entry with explanation, options and examples. F2, the footer's "F2 Handbook" and

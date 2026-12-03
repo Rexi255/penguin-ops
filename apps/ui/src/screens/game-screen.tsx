@@ -504,26 +504,35 @@ export function GameScreen({
     ticketsTop.current?.scrollIntoView({ block: "start" });
   }, [ticketsView, levelId]);
 
+  // The focus goes to its target after a render that shows it. A render that started before the
+  // change that set the target can commit first, with the target's panel still hidden; the
+  // target then waits for the next render instead of being lost.
   useEffect(() => {
-    const target = pendingFocus.current;
+    const element = pendingFocusElement(pendingFocus.current);
+    if (element === undefined || element?.closest("[hidden]") !== null) {
+      return;
+    }
     pendingFocus.current = undefined;
+    element.focus();
+  });
+
+  /** The element that the pending focus target names, `null` while it is not rendered. */
+  function pendingFocusElement(
+    target: typeof pendingFocus.current,
+  ): HTMLElement | null | undefined {
     switch (target) {
       case "terminal":
-        terminalInput.current?.focus();
-        break;
+        return terminalInput.current;
       case "current-row":
-        currentRow.current?.focus();
-        break;
+        return currentRow.current;
       case "mail":
-        mailHeading.current?.focus();
-        break;
+        return mailHeading.current;
       case "handbook-search":
-        handbookSearch.current?.focus();
-        break;
+        return handbookSearch.current;
       case undefined:
-        break;
+        return undefined;
     }
-  });
+  }
 
   const ticket = tickets.get(levelId);
   if (ticket === undefined) {
