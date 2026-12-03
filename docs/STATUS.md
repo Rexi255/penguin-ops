@@ -51,8 +51,8 @@ _Last updated: 2026-12-03_
 - The owner has not heard the UI sounds yet (Claude cannot listen); their recipes in
   `apps/ui/src/sounds/ui-sounds.ts` may need tuning after the first game on Windows (ADR 0113).
 - The start, save slot, new game, settings and game screens, the pause menu, the slot menu and
-  dialogs, the terminal, the ticket panel, the inbox, the mail panel, the toasts and the handbook have no
-  screenshot tests yet; the screenshot test setup for all screens, languages and the four colour
+  dialogs, the terminal, the ticket panel, the inbox, the mail panel, the toasts and the handbook
+  have no screenshot tests yet; the screenshot test setup for all screens, languages and the four colour
   schemes (and the two effects, ADR 0112) is ROADMAP M3.15.
 - The texts of the five prototype levels and their two mails (senders "Head of IT" and "Office,
   2nd floor"), the prototype handbook entries of their nine commands (M4.7 writes the real
