@@ -8,6 +8,23 @@ import {
   type SolutionProblem,
 } from "./reference-solutions";
 
+/** Handbook files with an entry for each of `commands`, in English and German (ADR 0117). */
+function handbookFiles(...commands: readonly string[]) {
+  const entries = commands.map((command) => `  - { command: ${command}, examples: [${command}] }`);
+  const texts = commands.map((command) => `${command}: { summary: S, text: T, examples: [E] }`);
+  const catalog = `${texts.join("\n")}\n`;
+  return {
+    handbook: {
+      file: "content/handbook/commands.yaml",
+      text: `format: 1\ncommands:\n${entries.join("\n")}\n`,
+    },
+    handbookCatalogs: [
+      { file: "content/handbook/en.yaml", text: catalog },
+      { file: "content/handbook/de.yaml", text: catalog },
+    ],
+  };
+}
+
 function yaml(...lines: string[]): string {
   return `${lines.join("\n")}\n`;
 }
@@ -41,6 +58,7 @@ interface Files {
 function content({ level, en, de, extra = [], world = WORLD_LINES }: Files): Content {
   const ui = yaml("app:", "  name: PenguinOps", "chapters:", "  a: Chapter a");
   const result = loadContent({
+    ...handbookFiles("cd"),
     chapters: {
       file: "content/chapters.yaml",
       text: yaml("format: 1", "chapters:", "  - id: a", "    levels: [x]"),

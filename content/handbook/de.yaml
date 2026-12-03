@@ -1,0 +1,97 @@
+pwd:
+  summary: Zeigt das Verzeichnis, in dem du bist.
+  text: |
+    `pwd` (print working directory) gibt den vollständigen Pfad des Verzeichnisses aus, in dem du gerade arbeitest, vom Wurzelverzeichnis `/` an.
+
+    Verlaufen? `pwd` sagt dir, wo du bist, bevor du etwas änderst.
+  examples:
+    - Gibt dein aktuelles Verzeichnis aus, zum Beispiel `/home/max`.
+ls:
+  summary: Listet den Inhalt eines Verzeichnisses auf.
+  text: |
+    `ls` (list) zeigt die Dateien und Ordner in einem Verzeichnis. Ohne Pfad listet es das Verzeichnis auf, in dem du bist, mit Pfad stattdessen dieses.
+
+    Namen, die mit einem Punkt beginnen, sind versteckt: `ls` lässt sie weg, solange du nicht danach fragst.
+  options:
+    "-a": Listet auch versteckte Dateien und Ordner auf, deren Namen mit einem Punkt beginnen.
+    "-l": Listet einen Eintrag pro Zeile mit Rechten, Besitzer, Größe und dem Zeitpunkt der letzten Änderung.
+  examples:
+    - Listet das Verzeichnis auf, in dem du bist.
+    - Listet den Ordner `tickets` in deinem Home-Verzeichnis ausführlich auf.
+    - Listet alles in deinem Home-Verzeichnis auf, auch versteckte Dateien.
+cd:
+  summary: Wechselt das Verzeichnis, in dem du bist.
+  text: |
+    `cd` (change directory) bringt dich in ein anderes Verzeichnis. Der Pfad kann relativ zu deinem Standort sein oder absolut vom Wurzelverzeichnis `/` aus.
+
+    `..` ist das Verzeichnis über dem, in dem du bist, `~` ist dein Home-Verzeichnis, und `cd` allein bringt dich nach Hause.
+  examples:
+    - Wechselt in den Ordner `welcome` im Verzeichnis, in dem du bist.
+    - Geht eine Ebene nach oben.
+    - Bringt dich zurück in dein Home-Verzeichnis.
+    - Geht zurück in das Verzeichnis, in dem du vorher warst.
+cat:
+  summary: Zeigt den Inhalt von Dateien.
+  text: |
+    `cat` (concatenate) gibt den Inhalt einer oder mehrerer Dateien nacheinander im Terminal aus. So liest du eine kurze Textdatei am schnellsten.
+
+    Eine lange Datei gibt `cat` auf einmal aus, dann musst du vielleicht nach oben scrollen.
+  options:
+    "-n": Nummeriert jede Zeile der Ausgabe.
+  examples:
+    - Zeigt die Datei `notes.txt`.
+    - Zeigt die Datei `notes.txt` mit Zeilennummern.
+mkdir:
+  summary: Legt Verzeichnisse an.
+  text: |
+    `mkdir` (make directory) legt für jeden Namen, den du angibst, einen neuen, leeren Ordner an.
+
+    Ohne `-p` muss der Ordner über dem neuen schon existieren.
+  options:
+    "-p": Legt auch die fehlenden Ordner über dem neuen an und meldet nichts, wenn der Ordner schon existiert.
+    "-v": Meldet, welche Ordner angelegt wurden.
+  examples:
+    - Legt den Ordner `projects` an.
+    - Legt `docs` an und jeden Ordner darüber, der noch fehlt.
+touch:
+  summary: Legt leere Dateien an oder aktualisiert ihre Zeit.
+  text: |
+    `touch` legt für jeden Namen, den es noch nicht gibt, eine leere Datei an. Bei einer vorhandenen Datei setzt es nur den Zeitpunkt der letzten Änderung auf jetzt; ihr Inhalt bleibt, wie er ist.
+  options:
+    "-c": Legt keine Dateien an, die es nicht gibt.
+  examples:
+    - Legt die leere Datei `notes.txt` an oder aktualisiert ihre Zeit.
+cp:
+  summary: Kopiert Dateien und Verzeichnisse.
+  text: |
+    `cp` (copy) kopiert eine Datei unter einem neuen Namen oder in einen Ordner. Das Original bleibt, wo es ist.
+
+    Ist das Ziel ein Ordner, behält die Kopie darin ihren Namen. Eine Datei, die es unter dem Zielnamen schon gibt, wird ohne Nachfrage überschrieben.
+  options:
+    "-r": Kopiert einen Ordner mit allem, was darin liegt.
+  examples:
+    - Kopiert `notes.txt` in den Ordner `backup`.
+    - Kopiert den Ordner `projects` mit allem, was darin liegt, nach `backup`.
+mv:
+  summary: Verschiebt oder benennt Dateien und Verzeichnisse um.
+  text: |
+    `mv` (move) verschiebt eine Datei oder einen Ordner an einen neuen Ort oder gibt ihm einen neuen Namen. Anders als bei `cp` ist das Original danach weg.
+
+    Ist das Ziel ein Ordner, behält die Datei darin ihren Namen. Eine Datei, die es unter dem Zielnamen schon gibt, wird ohne Nachfrage überschrieben.
+  options:
+    "-v": Meldet, was verschoben wurde.
+  examples:
+    - Benennt `draft.txt` in `final.txt` um.
+    - Verschiebt `notes.txt` in den Ordner `archive`.
+rm:
+  summary: Löscht Dateien und Verzeichnisse.
+  text: |
+    `rm` (remove) löscht Dateien. Einen Papierkorb gibt es nicht: Was `rm` löscht, ist endgültig weg.
+
+    Ohne `-r` lässt `rm` Ordner in Ruhe. Prüfe mit `ls`, was du gleich löschst.
+  options:
+    "-r": Löscht Ordner mit allem, was darin liegt.
+    "-f": Fragt nie nach und meldet nichts zu Dateien, die es nicht gibt. Mit Vorsicht benutzen.
+  examples:
+    - Löscht die Datei `old.txt`.
+    - Löscht den Ordner `old-projects` mit allem, was darin liegt.

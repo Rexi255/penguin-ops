@@ -41,6 +41,7 @@ const EXPECTED: Readonly<
       menuHint: string;
       completeHint: string;
       hintHint: string;
+      handbookHint: string;
       tickets: string;
       pause: string;
     }
@@ -54,6 +55,7 @@ const EXPECTED: Readonly<
     menuHint: "Esc Menu",
     completeHint: "Tab Complete",
     hintHint: "F1 Hint",
+    handbookHint: "F2 Handbook",
     tickets: "Tickets",
     pause: "Paused",
   },
@@ -65,6 +67,7 @@ const EXPECTED: Readonly<
     menuHint: "Esc Menü",
     completeHint: "Tab Vervollständigen",
     hintHint: "F1 Hinweis",
+    handbookHint: "F2 Handbuch",
     tickets: "Tickets",
     pause: "Pause",
   },
@@ -250,16 +253,23 @@ describe("GameScreen", () => {
     "shows the key hints of the keys that work in the footer in %s",
     (language) => {
       renderGameScreen(language);
-      const { completeHint, menuHint: menu, hintHint } = EXPECTED[language];
+      const { completeHint, menuHint: menu, hintHint, handbookHint } = EXPECTED[language];
       const footer = screen.getByRole("contentinfo");
       const hints = [...footer.querySelectorAll(".key-hint")];
-      expect(hints.map((hint) => hint.textContent)).toEqual([hintHint, completeHint, menu]);
+      expect(hints.map((hint) => hint.textContent)).toEqual([
+        hintHint,
+        handbookHint,
+        completeHint,
+        menu,
+      ]);
       const hint = screen.getByRole("button", { name: hintHint });
       expect(hint.getAttribute("aria-keyshortcuts")).toBe("F1");
       expect(hint.querySelector("kbd")?.textContent).toBe("F1");
+      const handbook = screen.getByRole("button", { name: handbookHint });
+      expect(handbook.getAttribute("aria-keyshortcuts")).toBe("F2");
       // The terminal answers Tab itself, so its hint is text, not a button.
-      expect(hints[1]?.tagName).toBe("SPAN");
-      expect(hints[1]?.querySelector("kbd")?.textContent).toBe("Tab");
+      expect(hints[2]?.tagName).toBe("SPAN");
+      expect(hints[2]?.querySelector("kbd")?.textContent).toBe("Tab");
       expect(screen.queryByRole("button", { name: completeHint })).toBeNull();
     },
   );
@@ -1348,5 +1358,106 @@ describe("GameScreen: toasts for new mail (ADR 0116)", () => {
       vi.advanceTimersByTime(1);
     });
     expect(within(notifications()).queryAllByRole("button")).toEqual([]);
+  });
+});
+
+/** The Handbook tab's panel (ADR 0117). */
+function handbookPanel() {
+  return screen.getByRole("tabpanel", { name: /^Handbook|^Handbuch/u });
+}
+
+/** The commands the handbook lists, by their code. */
+function handbookCommands() {
+  return [...handbookPanel().querySelectorAll(".handbook-row__command")].map(
+    (command) => command.textContent,
+  );
+}
+
+describe("GameScreen: the handbook (ADR 0117)", () => {
+  test.each(MANDATORY_LANGUAGES)(
+    "lists the commands of the opened tickets in the Handbook tab in %s",
+    async (language) => {
+      renderGameScreen(language);
+      const name = language === "en" ? "Handbook" : "Handbuch";
+      await userEvent.click(screen.getByRole("tab", { name }));
+      expect(handbookCommands()).toEqual(["pwd", "ls", "cd"]);
+    },
+  );
+
+  test("adds the commands of a newly opened ticket", async () => {
+    renderGameScreen();
+    await userEvent.keyboard("cd welcome{Enter}");
+    await userEvent.click(within(nextTicketSection()).getByRole("button"));
+    await userEvent.click(screen.getByRole("tab", { name: "Handbook" }));
+    expect(handbookCommands()).toEqual(["pwd", "ls", "cd", "cat"]);
+  });
+
+  test("learns the commands of every ticket of a resumed game, also solved ones", async () => {
+    renderGameScreen("en", "switch-backup", "sandbox", {
+      ...newGame("switch-backup", "sandbox"),
+      tickets: [ticketRecord("disk-full", { solved: true }), ticketRecord("switch-backup")],
+    });
+    await userEvent.click(screen.getByRole("tab", { name: "Handbook" }));
+    expect(handbookCommands()).toEqual(["cp", "mv", "rm"]);
+  });
+
+  test("brings the Handbook tab to the front with F2 and focuses its search", async () => {
+    renderGameScreen();
+    await userEvent.keyboard("{F2}");
+    expect(screen.getByRole("tab", { name: "Handbook", selected: true })).toBeDefined();
+    expect(document.activeElement).toBe(
+      screen.getByRole("searchbox", { name: "Search the handbook" }),
+    );
+    // Typing goes into the search, not into the terminal.
+    await userEvent.keyboard("ca");
+    expect(handbookCommands()).toEqual([]);
+    expect(within(handbookPanel()).getByText("0 commands")).toBeDefined();
+  });
+
+  test("opens the handbook with the F2 key hint", async () => {
+    renderGameScreen();
+    const hint = screen.getByRole("button", { name: "F2 Handbook" });
+    await userEvent.click(hint);
+    expect(document.activeElement).toBe(
+      screen.getByRole("searchbox", { name: "Search the handbook" }),
+    );
+  });
+
+  test("does not open the handbook with F2 while the pause menu is open", async () => {
+    renderGameScreen();
+    await userEvent.keyboard("{Escape}{F2}");
+    expect(pauseMenu()).not.toBeNull();
+    expect(
+      screen.getByRole("tab", { name: "Tickets", selected: true, hidden: true }),
+    ).toBeDefined();
+  });
+
+  test("opens the handbook from the pause menu with the focus on its search", async () => {
+    renderGameScreen();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: "Handbook" }));
+    expect(pauseMenu()).toBeNull();
+    expect(frame().hasAttribute("inert")).toBe(false);
+    expect(screen.getByRole("tab", { name: "Handbook", selected: true })).toBeDefined();
+    expect(document.activeElement).toBe(
+      screen.getByRole("searchbox", { name: "Search the handbook" }),
+    );
+  });
+
+  test("keeps the search and the open entry while the player looks at another tab", async () => {
+    renderGameScreen();
+    await userEvent.keyboard("{F2}");
+    await userEvent.keyboard("directory");
+    await userEvent.click(within(handbookPanel()).getByRole("button", { name: /^cd /u }));
+    expect(within(handbookPanel()).getByRole("article", { name: "cd" })).toBeDefined();
+    await userEvent.click(screen.getByRole("tab", { name: "Tickets" }));
+    await userEvent.click(screen.getByRole("tab", { name: "Handbook" }));
+    expect(within(handbookPanel()).getByRole("article", { name: "cd" })).toBeDefined();
+    const search = screen.getByRole("searchbox", { name: "Search the handbook" });
+    expect((search as HTMLInputElement).value).toBe("directory");
+    // Searching again closes the entry.
+    await userEvent.type(search, "{Backspace}");
+    expect(within(handbookPanel()).queryByRole("article")).toBeNull();
+    expect(handbookCommands()).toEqual(["pwd", "ls", "cd"]);
   });
 });

@@ -12,6 +12,12 @@ export {
   type StepStatus,
 } from "./developer-mode";
 export {
+  checkHandbook,
+  formatHandbookProblem,
+  type HandbookProblem,
+  learnedCommands,
+} from "./handbook";
+export {
   type CampaignProgress,
   chapterOf,
   inbox,

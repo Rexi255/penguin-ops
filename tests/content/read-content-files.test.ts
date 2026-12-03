@@ -38,6 +38,8 @@ describe("readContentFiles", () => {
       "content/ui/en.yaml": "ui en",
       "content/worlds/office.yaml": "office",
       "content/schemas/level.schema.json": "{}",
+      "content/handbook/commands.yaml": "handbook",
+      "content/handbook/en.yaml": "handbook en",
     });
     expect(readContentFiles(root)).toEqual({
       files: {
@@ -52,12 +54,14 @@ describe("readContentFiles", () => {
         ],
         uiCatalogs: [{ file: "content/ui/en.yaml", text: "ui en" }],
         worlds: [{ file: "content/worlds/office.yaml", text: "office" }],
+        handbook: { file: "content/handbook/commands.yaml", text: "handbook" },
+        handbookCatalogs: [{ file: "content/handbook/en.yaml", text: "handbook en" }],
       },
       problems: [],
     });
   });
 
-  test("reports files that are not content and a missing chapters file", () => {
+  test("reports files that are not content and a missing chapters or handbook file", () => {
     const root = repository({
       "content/README.md": "",
       "content/levels/a/level.yml": "",
@@ -67,10 +71,11 @@ describe("readContentFiles", () => {
     const folder = readContentFiles(root);
     const notContent =
       "not a content file: content/ holds chapters.yaml, levels/<level-id>/*.yaml, ui/*.yaml, " +
-      "worlds/*.yaml and the generated schemas/*.schema.json";
+      "worlds/*.yaml, handbook/*.yaml and the generated schemas/*.schema.json";
     expect(folder.problems).toEqual([
       `content/README.md:1:1: ${notContent}`,
       "content/chapters.yaml:1:1: the chapters file is missing",
+      "content/handbook/commands.yaml:1:1: the handbook file is missing",
       `content/levels/a/level.yml:1:1: ${notContent}`,
       `content/levels/a/old/level.yaml:1:1: ${notContent}`,
       `content/worlds/office.json:1:1: ${notContent}`,

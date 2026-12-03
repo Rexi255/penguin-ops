@@ -66,6 +66,10 @@ project uses [Semantic Versioning](https://semver.org/).
 - A new mail pops up as a small note in the top right corner of the terminal, with a soft
   notification sound, while you keep typing. Click it to read the mail, or close it; it goes away
   by itself after a few seconds, but waits while your mouse or keyboard focus is on it.
+- The Handbook tab explains every command you have learned: what it does, its options and
+  examples. A command appears there as soon as you open a ticket that teaches it. Search it by
+  name or description; press F2, click "F2 Handbook" or choose Handbook in the pause menu to jump
+  straight to the search.
 - Type `help` in the terminal for an overview of the game commands, the keys and every command
   you can use, and `help ls` (or any other command) for what a command does. `hint` shows the
   ticket's next hint right in the terminal and in the Tickets tab; it counts together with F1.

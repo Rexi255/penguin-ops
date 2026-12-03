@@ -5,7 +5,12 @@
 import { join } from "node:path";
 
 import { formatProblem, loadContent, missingTexts } from "@penguin-ops/content";
-import { checkReferenceSolutions, formatSolutionProblem } from "@penguin-ops/gameplay";
+import {
+  checkHandbook,
+  checkReferenceSolutions,
+  formatHandbookProblem,
+  formatSolutionProblem,
+} from "@penguin-ops/gameplay";
 import { describe, expect, test } from "vitest";
 
 import { readContentFiles } from "./read-content-files";
@@ -33,10 +38,19 @@ describe("content/", () => {
     expect(checkReferenceSolutions(content()).map(formatSolutionProblem)).toEqual([]);
   });
 
+  test("every handbook entry is taught by a level and works in the terminal", () => {
+    expect(checkHandbook(content()).map(formatHandbookProblem)).toEqual([]);
+  });
+
   test("lists the texts that further languages lack", () => {
     const missing = missingTexts(content());
     for (const entry of missing) {
-      const where = entry.level === undefined ? "UI" : `level "${entry.level}"`;
+      const where =
+        entry.level !== undefined
+          ? `level "${entry.level}"`
+          : entry.handbook === true
+            ? "handbook"
+            : "UI";
       const what = entry.catalogMissing ? "no catalog" : entry.keys.join(", ");
       console.info(`${entry.language}: ${where}: ${what}`);
     }

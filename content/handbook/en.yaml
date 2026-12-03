@@ -1,0 +1,97 @@
+pwd:
+  summary: Shows the directory you are in.
+  text: |
+    `pwd` (print working directory) prints the full path of the directory you are working in, starting at the root `/`.
+
+    Lost? `pwd` tells you where you are before you change anything.
+  examples:
+    - Prints your current directory, for example `/home/max`.
+ls:
+  summary: Lists the contents of a directory.
+  text: |
+    `ls` (list) shows the files and folders in a directory. Without a path it lists the directory you are in; with a path it lists that one instead.
+
+    Names that start with a dot are hidden: `ls` leaves them out unless you ask for them.
+  options:
+    "-a": Also lists hidden files and folders, whose names start with a dot.
+    "-l": Lists one entry per line with its permissions, owner, size and the time it was last changed.
+  examples:
+    - Lists the directory you are in.
+    - Lists the folder `tickets` in your home directory in detail.
+    - Lists everything in your home directory, hidden files included.
+cd:
+  summary: Changes the directory you are in.
+  text: |
+    `cd` (change directory) moves you into another directory. The path can be relative to where you are, or absolute from the root `/`.
+
+    `..` is the directory above the one you are in, `~` is your home directory, and `cd` on its own takes you home.
+  examples:
+    - Changes into the folder `welcome` in the directory you are in.
+    - Goes up one level.
+    - Takes you back to your home directory.
+    - Goes back to the directory you were in before.
+cat:
+  summary: Shows the contents of files.
+  text: |
+    `cat` (concatenate) prints the contents of one or more files in the terminal, one after another. It is the quickest way to read a short text file.
+
+    For a long file, `cat` prints everything at once, so you may have to scroll up.
+  options:
+    "-n": Numbers every line of the output.
+  examples:
+    - Shows the file `notes.txt`.
+    - Shows the file `notes.txt` with line numbers.
+mkdir:
+  summary: Creates directories.
+  text: |
+    `mkdir` (make directory) creates a new, empty folder for every name you give it.
+
+    Without `-p`, the folder above the new one must already exist.
+  options:
+    "-p": Also creates the folders above the new one that do not exist yet, and says nothing if the folder exists already.
+    "-v": Says which folders it created.
+  examples:
+    - Creates the folder `projects`.
+    - Creates `docs` and every folder above it that is still missing.
+touch:
+  summary: Creates empty files or updates their time.
+  text: |
+    `touch` creates an empty file for every name that does not exist yet. For a file that exists, it only sets the time it was last changed to now; its contents stay as they are.
+  options:
+    "-c": Does not create files that do not exist.
+  examples:
+    - Creates the empty file `notes.txt`, or updates its time.
+cp:
+  summary: Copies files and directories.
+  text: |
+    `cp` (copy) copies a file to a new name or into a folder. The original stays where it is.
+
+    If the target is a folder, the copy keeps its name in it. A file that already exists under the target name is overwritten without asking.
+  options:
+    "-r": Copies a folder with everything in it.
+  examples:
+    - Copies `notes.txt` into the folder `backup`.
+    - Copies the folder `projects` with everything in it into `backup`.
+mv:
+  summary: Moves or renames files and directories.
+  text: |
+    `mv` (move) moves a file or folder to a new place, or gives it a new name. Unlike `cp`, the original is gone afterwards.
+
+    If the target is a folder, the file keeps its name in it. A file that already exists under the target name is overwritten without asking.
+  options:
+    "-v": Says what it moved.
+  examples:
+    - Renames `draft.txt` to `final.txt`.
+    - Moves `notes.txt` into the folder `archive`.
+rm:
+  summary: Deletes files and directories.
+  text: |
+    `rm` (remove) deletes files. There is no recycle bin: what `rm` deletes is gone for good.
+
+    Without `-r`, `rm` leaves folders alone. Check with `ls` what you are about to delete.
+  options:
+    "-r": Deletes folders with everything in them.
+    "-f": Never asks, and says nothing about files that do not exist. Use it with care.
+  examples:
+    - Deletes the file `old.txt`.
+    - Deletes the folder `old-projects` with everything in it.

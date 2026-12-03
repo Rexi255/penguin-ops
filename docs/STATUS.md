@@ -4,6 +4,12 @@ _Last updated: 2026-12-03_
 
 ## Recently completed
 
+- M3.11c Handbook (M3.11 complete): the Handbook tab lists the commands of every opened ticket
+  with their summaries below a search field (names and summaries, every word, ignoring case); a
+  row opens the entry with explanation, options and examples. F2, the footer's "F2 Handbook" and
+  the pause menu's Handbook entry focus the search. The texts live in `content/handbook/`
+  (`commands.yaml` plus `en.yaml`/`de.yaml`); every command in `teaches` needs an entry, and the
+  content test runs every option and example in the engine (ADR 0117).
 - M3.11b Toasts for new mail: every mail that arrives while the player plays prints out as a
   toast over the terminal's top right corner (violet mail tape, sender, subject), at most three,
   newest first, in a polite live region named "Notifications". A toast never takes the focus,
@@ -28,32 +34,28 @@ _Last updated: 2026-12-03_
   screen plays the biggest moment of every change in the open ticket. The settings have a Sound
   group with the master, music and effects sliders; the music slider says that music comes later.
   The terminal's bell stays silent (ADR 0113).
-- M3.9b Effects (M3.9 complete): glow and scanlines are effect tokens in tokens.css that the
-  root's `data-glow` and `data-scanlines` turn on and "reduce motion" turns off; only the
-  terminal reads them. The glow lights only the terminal's text colour, checked in every scheme
-  against a measured bound that the styleguide's browser test measures; the scanlines' stripes are
-  the new colour token `--color-terminal-scanline` with contrast pairs. The settings offer both
-  switches; the styleguide has an Effects section (ADR 0112).
+
 ## In progress
 
 - Nothing.
 
 ## Next 3 steps
 
-1. ROADMAP M3.11c: handbook panel.
-2. ROADMAP M3.12: ranks, XP and achievements framework.
-3. ROADMAP M3.13: sandbox free play unlock rules.
+1. ROADMAP M3.12: ranks, XP and achievements framework.
+2. ROADMAP M3.13: sandbox free play unlock rules.
+3. ROADMAP M3.14: accessibility basics and automated axe checks.
 
 ## Blockers and open questions
 
 - The owner has not heard the UI sounds yet (Claude cannot listen); their recipes in
   `apps/ui/src/sounds/ui-sounds.ts` may need tuning after the first game on Windows (ADR 0113).
 - The start, save slot, new game, settings and game screens, the pause menu, the slot menu and
-  dialogs, the terminal, the ticket panel, the inbox, the mail panel and the toasts have no
+  dialogs, the terminal, the ticket panel, the inbox, the mail panel, the toasts and the handbook have no
   screenshot tests yet; the screenshot test setup for all screens, languages and the four colour
   schemes (and the two effects, ADR 0112) is ROADMAP M3.15.
 - The texts of the five prototype levels and their two mails (senders "Head of IT" and "Office,
-  2nd floor"), the three chapter titles and the office world's host name `itdesk` were written
+  2nd floor"), the prototype handbook entries of their nine commands (M4.7 writes the real
+  ones), the three chapter titles and the office world's host name `itdesk` were written
   as test content without the owner's review (the prototype's source is not in the repository,
   so levels 2 to 5 follow the titles in `docs/CURRICULUM.md`); the story workshop (M4) replaces
   them.

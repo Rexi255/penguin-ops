@@ -4,6 +4,27 @@ import { type Content, type ContentFile, loadContent } from "./content-loader";
 import { levelTexts, missingTexts, uiTexts } from "./language-fallback";
 import type { CatalogText } from "./message";
 
+/**
+ * Handbook files with an entry for each of `commands` (ADR 0117), complete in English, German and
+ * the further `languages`, so that only the level and UI catalogs miss texts; handbook.test.ts
+ * tests the handbook's own fallback.
+ */
+function handbookFiles(commands: readonly string[], languages: readonly string[] = []) {
+  const entries = commands.map((command) => `  - { command: ${command}, examples: [${command}] }`);
+  const texts = commands.map((command) => `${command}: { summary: S, text: T, examples: [E] }`);
+  const catalog = `${texts.join("\n")}\n`;
+  return {
+    handbook: {
+      file: "content/handbook/commands.yaml",
+      text: `format: 1\ncommands:\n${entries.join("\n")}\n`,
+    },
+    handbookCatalogs: ["en", "de", ...languages].map((language) => ({
+      file: `content/handbook/${language}.yaml`,
+      text: catalog,
+    })),
+  };
+}
+
 function yaml(...lines: string[]): string {
   return `${lines.join("\n")}\n`;
 }
@@ -87,7 +108,14 @@ function load(
   levelCatalogs: readonly ContentFile[],
   uiCatalogs: readonly ContentFile[] = [],
 ): Content {
+  const languages = [...levelCatalogs, ...uiCatalogs].flatMap(
+    ({ file }) => /\/([a-z-]+)\.yaml$/u.exec(file)?.[1] ?? [],
+  );
   const result = loadContent({
+    ...handbookFiles(
+      ["cat"],
+      [...new Set(languages)].filter((language) => language !== "en" && language !== "de"),
+    ),
     chapters: CHAPTERS,
     levels: [levelFile("x"), levelFile("y")],
     worlds: [OFFICE_WORLD],
@@ -222,6 +250,7 @@ describe("levelTexts", () => {
       ),
     };
     const result = loadContent({
+      ...handbookFiles(["cat"], ["fr"]),
       chapters: {
         file: "content/chapters.yaml",
         text: yaml("format: 1", "chapters:", "  - id: a", "    levels: [x]"),
@@ -276,6 +305,7 @@ describe("levelTexts", () => {
       "tip-wrong: W",
     );
     const result = loadContent({
+      ...handbookFiles(["cat"], ["fr"]),
       chapters: {
         file: "content/chapters.yaml",
         text: yaml("format: 1", "chapters:", "  - id: a", "    levels: [x]"),

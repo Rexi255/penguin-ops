@@ -306,7 +306,8 @@ describe("App", () => {
     expect(gameTitle()).not.toBeNull();
     await userEvent.keyboard("{Escape}");
     expect(screen.getByRole("dialog", { name: "Paused" })).toBeDefined();
-    // Continue has the focus; two Tabs reach Main menu, past Settings.
+    // Continue has the focus; three Tabs reach Main menu, past Settings and Handbook.
+    await userEvent.tab();
     await userEvent.tab();
     await userEvent.tab();
     expect(screen.getByRole("button", { name: "Main menu" })).toBe(document.activeElement);

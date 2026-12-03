@@ -257,12 +257,12 @@ inventing it along the way.
 - [x] M3.10 UI sounds via Web Audio with volume control: the volume sliders (master, music,
       effects) in the settings (ADR 0110); clicks, notification, extra goal and solved sounds,
       the music volume offered before the music (ADR 0113).
-- [ ] M3.11 Mail panel with toasts; handbook panel (searchable, grows with learned commands).
+- [x] M3.11 Mail panel with toasts; handbook panel (searchable, grows with learned commands).
   - [x] M3.11a Mails as level data (`mails` with `opened` or `solved`, texts in the catalogs),
         delivered by the game, kept with their read state in save format 2, and the mail panel
         with the unread count on the tab (ADR 0115).
   - [x] M3.11b Toasts for new mail that never interrupt typing (ADR 0116).
-  - [ ] M3.11c Handbook panel, searchable, growing with the learned commands.
+  - [x] M3.11c Handbook panel, searchable, growing with the learned commands (ADR 0117).
 - [ ] M3.12 Ranks, XP and achievements framework; promotions as story moments.
 - [ ] M3.13 Sandbox free play unlock rules.
 - [ ] M3.14 Accessibility basics and automated axe checks; keyboard-only play test.
@@ -320,6 +320,8 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
+- A generated JSON Schema for the handbook files in `content/handbook/`, like the level and world
+  schemas, so editors complete and check them (ADR 0117).
 - Rename the Linux user of a save that a later world locks because its user name is now
   reserved, instead of only deleting or replacing it (ADR 0106).
 - Mail senders as references to a list of characters in the world, once the story workshop has

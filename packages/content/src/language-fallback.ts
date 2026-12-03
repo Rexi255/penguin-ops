@@ -12,6 +12,7 @@ import type {
   UiCatalog,
 } from "./catalog-schema";
 import type { Content, LevelCatalogs, UiCatalogs } from "./content-loader";
+import { missingHandbookKeys } from "./handbook";
 import type { CatalogText } from "./message";
 
 /** A row of an explanation's option table: the option (a literal command) and its description. */
@@ -55,8 +56,10 @@ export type UiTexts = ReadonlyMap<string, CatalogText>;
 /** The texts of a further language that fall back to English, for one catalog. */
 export interface MissingTexts {
   readonly language: string;
-  /** The level's ID, or unset for the UI catalog. */
+  /** The level's ID, or unset for the UI catalog and the handbook catalog. */
   readonly level?: string;
+  /** Set for the handbook catalog (ADR 0117). */
+  readonly handbook?: true;
   /** Whether the whole catalog file is missing. */
   readonly catalogMissing: boolean;
   /** The missing texts by their path in the catalog, for example `hints` or `menu.new-game`. */
@@ -124,11 +127,14 @@ export function uiTexts(catalogs: UiCatalogs, language: string): UiTexts {
 
 /**
  * The texts that fall back to English: for every further language that any catalog has, the
- * UI catalog and every level catalog, in chapter order. Catalogs without missing texts are
- * left out.
+ * UI catalog, every level catalog in chapter order and the handbook catalog. Catalogs without
+ * missing texts are left out.
  */
 export function missingTexts(content: Content): MissingTexts[] {
-  const languages = new Set<string>(content.uiCatalogs.extra.keys());
+  const languages = new Set<string>([
+    ...content.uiCatalogs.extra.keys(),
+    ...content.handbook.catalogs.extra.keys(),
+  ]);
   for (const catalogs of content.levelCatalogs.values()) {
     for (const language of catalogs.extra.keys()) {
       languages.add(language);
@@ -147,6 +153,16 @@ export function missingTexts(content: Content): MissingTexts[] {
       if (keys.length > 0) {
         result.push({ language, level, catalogMissing: partial === undefined, keys });
       }
+    }
+    const handbook = content.handbook.catalogs.extra.get(language);
+    const handbookKeys = missingHandbookKeys(content.handbook, handbook);
+    if (handbookKeys.length > 0) {
+      result.push({
+        language,
+        handbook: true,
+        catalogMissing: handbook === undefined,
+        keys: handbookKeys,
+      });
     }
   }
   return result;

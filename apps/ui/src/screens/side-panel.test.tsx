@@ -2,8 +2,8 @@
 // Tests of the side panel's tabs (ROADMAP M3.4, ADR 0096) in both languages: the WAI-ARIA tabs
 // pattern with its names, states and keys, the mouse, and the panels: the ticket the game screen
 // gives the tickets panel (ADR 0097) and the mail it gives the mail panel with the number of
-// unread mails on the tab (ADR 0115), the empty state of the handbook, and the chosen tab that
-// the game screen keeps (ADR 0098).
+// unread mails on the tab (ADR 0115), the handbook it gives the handbook panel (ADR 0117), and the
+// chosen tab that the game screen keeps (ADR 0098).
 import { MANDATORY_LANGUAGES, type MandatoryLanguage } from "@penguin-ops/content";
 import { cleanup, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -26,7 +26,6 @@ const EXPECTED: Readonly<
       mail: string;
       handbook: string;
       mailUnread: string;
-      handbookEmpty: string;
     }
   >
 > = {
@@ -36,7 +35,6 @@ const EXPECTED: Readonly<
     mail: "Mail",
     handbook: "Handbook",
     mailUnread: "2 unread mails",
-    handbookEmpty: "The commands you learn will appear here.",
   },
   de: {
     tabs: "Bereiche",
@@ -44,7 +42,6 @@ const EXPECTED: Readonly<
     mail: "Mails",
     handbook: "Handbuch",
     mailUnread: "2 ungelesene Mails",
-    handbookEmpty: "Hier erscheinen die Befehle, die du lernst.",
   },
 };
 
@@ -55,6 +52,7 @@ function StatefulSidePanel({ unreadMails }: { readonly unreadMails: number }) {
     <SidePanel
       tickets={<p>The printer on the second floor prints blank pages.</p>}
       mail={<p>The coffee machine is back.</p>}
+      handbook={<p>Use ls to look around.</p>}
       unreadMails={unreadMails}
       selected={selected}
       onSelect={setSelected}
@@ -123,14 +121,14 @@ describe("SidePanel", () => {
   });
 
   test.each(MANDATORY_LANGUAGES)(
-    "shows the mail it gets and the empty state of the handbook in %s",
+    "shows the mail and the handbook it gets in %s",
     async (language) => {
       renderSidePanel(language);
       const expected = EXPECTED[language];
       await userEvent.click(tab(expected.mail));
       expect(visiblePanel().textContent).toBe("The coffee machine is back.");
       await userEvent.click(tab(expected.handbook));
-      expect(visiblePanel().textContent).toBe(expected.handbookEmpty);
+      expect(visiblePanel().textContent).toBe("Use ls to look around.");
     },
   );
 
@@ -202,7 +200,7 @@ describe("SidePanel", () => {
     expect(tab("Tickets")).toBe(document.activeElement);
     await userEvent.keyboard("{ArrowLeft}");
     expect(tab("Handbook")).toBe(document.activeElement);
-    expect(visiblePanel().textContent).toBe("The commands you learn will appear here.");
+    expect(visiblePanel().textContent).toBe("Use ls to look around.");
     await userEvent.keyboard("{Home}");
     expect(tab("Tickets")).toBe(document.activeElement);
     await userEvent.keyboard("{End}");
@@ -244,6 +242,7 @@ describe("SidePanel", () => {
         <SidePanel
           tickets={<p>Tickets</p>}
           mail={<p>No mail yet.</p>}
+          handbook={<p>Handbook</p>}
           unreadMails={0}
           selected="mail"
           onSelect={onSelect}

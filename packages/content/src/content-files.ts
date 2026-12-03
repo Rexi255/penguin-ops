@@ -1,5 +1,6 @@
 // Sorts the files of the content folder into the inputs of `loadContent` (ADR 0078, ADR 0090):
-// `content/chapters.yaml`, the files of every level folder, the UI catalogs and the base worlds.
+// `content/chapters.yaml`, the files of every level folder, the UI catalogs, the base worlds and
+// the handbook (ADR 0117).
 // Any other file is reported, so that a misplaced file is not silently ignored; the generated
 // JSON Schemas in `content/schemas/` are not content and are skipped. The callers read the files
 // (the content tests from disk, the app from its bundle); this module never reads files
@@ -18,7 +19,15 @@ export interface SortedContentFiles {
 }
 
 /** Where a file of the content folder goes, by its path inside the folder. */
-type FileKind = "chapters" | "level" | "level-catalog" | "ui-catalog" | "world" | "schema";
+type FileKind =
+  | "chapters"
+  | "level"
+  | "level-catalog"
+  | "ui-catalog"
+  | "world"
+  | "handbook"
+  | "handbook-catalog"
+  | "schema";
 
 const KINDS: readonly (readonly [RegExp, FileKind])[] = [
   [/^chapters\.yaml$/u, "chapters"],
@@ -26,12 +35,14 @@ const KINDS: readonly (readonly [RegExp, FileKind])[] = [
   [/^levels\/[^/]+\/[^/]+\.yaml$/u, "level-catalog"],
   [/^ui\/[^/]+\.yaml$/u, "ui-catalog"],
   [/^worlds\/[^/]+\.yaml$/u, "world"],
+  [/^handbook\/commands\.yaml$/u, "handbook"],
+  [/^handbook\/[^/]+\.yaml$/u, "handbook-catalog"],
   [/^schemas\/[^/]+\.schema\.json$/u, "schema"],
 ];
 
 const NOT_CONTENT =
   "not a content file: content/ holds chapters.yaml, levels/<level-id>/*.yaml, ui/*.yaml, " +
-  "worlds/*.yaml and the generated schemas/*.schema.json";
+  "worlds/*.yaml, handbook/*.yaml and the generated schemas/*.schema.json";
 
 /** A problem with a whole file, reported at its start. */
 function fileProblem(file: string, message: string): ContentProblem {
@@ -50,6 +61,8 @@ export function sortContentFiles(files: readonly ContentFile[]): SortedContentFi
   const levelCatalogs: ContentFile[] = [];
   const uiCatalogs: ContentFile[] = [];
   const worlds: ContentFile[] = [];
+  let handbook: ContentFile | undefined;
+  const handbookCatalogs: ContentFile[] = [];
   const prefix = `${CONTENT_FOLDER}/`;
   for (const content of [...files].sort((a, b) => compareText(a.file, b.file))) {
     const path = content.file.startsWith(prefix) ? content.file.slice(prefix.length) : undefined;
@@ -75,6 +88,12 @@ export function sortContentFiles(files: readonly ContentFile[]): SortedContentFi
       case "world":
         worlds.push(content);
         break;
+      case "handbook":
+        handbook = content;
+        break;
+      case "handbook-catalog":
+        handbookCatalogs.push(content);
+        break;
       case "schema":
         break;
     }
@@ -83,6 +102,10 @@ export function sortContentFiles(files: readonly ContentFile[]): SortedContentFi
   if (chapters === undefined) {
     problems.push(fileProblem(chaptersFile, "the chapters file is missing"));
   }
+  const handbookFile = `${CONTENT_FOLDER}/handbook/commands.yaml`;
+  if (handbook === undefined) {
+    problems.push(fileProblem(handbookFile, "the handbook file is missing"));
+  }
   return {
     files: {
       chapters: chapters ?? { file: chaptersFile, text: "" },
@@ -90,6 +113,8 @@ export function sortContentFiles(files: readonly ContentFile[]): SortedContentFi
       levelCatalogs,
       uiCatalogs,
       worlds,
+      handbook: handbook ?? { file: handbookFile, text: "" },
+      handbookCatalogs,
     },
     problems: sortProblems(problems),
   };

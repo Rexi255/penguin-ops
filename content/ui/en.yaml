@@ -4,6 +4,7 @@ keys:
   f1: F1
   escape: Esc
   tab: Tab
+  f2: F2
 start:
   menu: Main menu
   play: Play
@@ -119,6 +120,14 @@ mail:
   back: Back to the mail
   new: New mail
   dismiss: Dismiss
+handbook:
+  search: Search the handbook
+  title: Commands
+  count: "{count, plural, one {# command} other {# commands}}"
+  no-match: No command you have learned matches your search.
+  back: Back to the commands
+  options: Options
+  examples: Examples
 terminal:
   output: Terminal output
   input: Command line
@@ -199,6 +208,7 @@ pause:
   title: Paused
   continue: Continue
   settings: Settings
+  handbook: Handbook
   main-menu: Main menu
 settings:
   title: Settings

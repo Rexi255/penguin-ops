@@ -26,6 +26,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "keys.escape": [],
   /** The label of the Tab key in key hints. */
   "keys.tab": [],
+  /** The label of the F2 key in key hints (ADR 0117). */
+  "keys.f2": [],
   /** The accessible name of the start screen's menu. */
   "start.menu": [],
   /** The menu entry that opens the save slot screen. */
@@ -240,6 +242,20 @@ export const UI_TEXT_PLACEHOLDERS = {
   "mail.new": [],
   /** The accessible name of a toast's button that dismisses it. */
   "mail.dismiss": [],
+  /** The label of the handbook's search field (ADR 0117). */
+  "handbook.search": [],
+  /** The heading of the handbook's list of learned commands. */
+  "handbook.title": [],
+  /** How many commands the list shows; `count` is a number. */
+  "handbook.count": ["count"],
+  /** Instead of the list, when no learned command matches the search. */
+  "handbook.no-match": [],
+  /** The button above an opened entry that shows the list of commands. */
+  "handbook.back": [],
+  /** The heading of an entry's options. */
+  "handbook.options": [],
+  /** The heading of an entry's examples. */
+  "handbook.examples": [],
   /** The accessible name of the terminal's screen, a log of its lines. */
   "terminal.output": [],
   /** The accessible name of the terminal's input line. */
@@ -331,6 +347,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "pause.continue": [],
   /** The pause menu entry that opens the settings (ADR 0109). */
   "pause.settings": [],
+  /** The pause menu entry that shows the handbook and its search field (ADR 0117). */
+  "pause.handbook": [],
   /** The pause menu entry that leaves the game for the start screen. */
   "pause.main-menu": [],
   /** The title of the settings, a screen from the main menu and a dialog in the game. */

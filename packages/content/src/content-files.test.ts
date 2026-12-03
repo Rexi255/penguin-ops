@@ -5,7 +5,7 @@ import { formatProblem } from "./content-problem";
 
 const NOT_CONTENT =
   "not a content file: content/ holds chapters.yaml, levels/<level-id>/*.yaml, ui/*.yaml, " +
-  "worlds/*.yaml and the generated schemas/*.schema.json";
+  "worlds/*.yaml, handbook/*.yaml and the generated schemas/*.schema.json";
 
 function file(path: string, text = path): { file: string; text: string } {
   return { file: path, text };
@@ -22,6 +22,9 @@ describe("sortContentFiles", () => {
       file("content/levels/a/level.yaml"),
       file("content/levels/a/en.yaml"),
       file("content/schemas/level.schema.json"),
+      file("content/handbook/en.yaml"),
+      file("content/handbook/commands.yaml"),
+      file("content/handbook/de.yaml"),
     ]);
     expect(sorted).toEqual({
       files: {
@@ -30,23 +33,28 @@ describe("sortContentFiles", () => {
         levelCatalogs: [file("content/levels/a/en.yaml"), file("content/levels/a/notes.yaml")],
         uiCatalogs: [file("content/ui/en.yaml")],
         worlds: [file("content/worlds/office.yaml")],
+        handbook: file("content/handbook/commands.yaml"),
+        handbookCatalogs: [file("content/handbook/de.yaml"), file("content/handbook/en.yaml")],
       },
       problems: [],
     });
   });
 
-  test("reports files that are not content and a missing chapters file", () => {
+  test("reports files that are not content and a missing chapters or handbook file", () => {
     const sorted = sortContentFiles([
       file("content/worlds/office.json"),
       file("content/README.md"),
       file("content/levels/a/level.yml"),
       file("content/levels/a/old/level.yaml"),
       file("levels/a/level.yaml"),
+      file("content/handbook/old/en.yaml"),
     ]);
     // Sorted by UTF-16 code units: capitals before lowercase letters.
     expect(sorted.problems.map(formatProblem)).toEqual([
       `content/README.md:1:1: ${NOT_CONTENT}`,
       "content/chapters.yaml:1:1: the chapters file is missing",
+      "content/handbook/commands.yaml:1:1: the handbook file is missing",
+      `content/handbook/old/en.yaml:1:1: ${NOT_CONTENT}`,
       `content/levels/a/level.yml:1:1: ${NOT_CONTENT}`,
       `content/levels/a/old/level.yaml:1:1: ${NOT_CONTENT}`,
       `content/worlds/office.json:1:1: ${NOT_CONTENT}`,
@@ -54,5 +62,6 @@ describe("sortContentFiles", () => {
     ]);
     expect(sorted.files.chapters).toEqual({ file: "content/chapters.yaml", text: "" });
     expect(sorted.files.levels).toEqual([]);
+    expect(sorted.files.handbook).toEqual({ file: "content/handbook/commands.yaml", text: "" });
   });
 });

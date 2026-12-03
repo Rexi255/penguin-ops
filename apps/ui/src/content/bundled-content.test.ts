@@ -54,7 +54,7 @@ describe("loadContentFiles", () => {
     expect(error.problems[0]).toBe("content/chapters.yaml:1:1: the chapters file is missing");
     expect(error.problems).toContain(
       "content/notes.yaml:1:1: not a content file: content/ holds chapters.yaml, " +
-        "levels/<level-id>/*.yaml, ui/*.yaml, worlds/*.yaml and the generated " +
+        "levels/<level-id>/*.yaml, ui/*.yaml, worlds/*.yaml, handbook/*.yaml and the generated " +
         "schemas/*.schema.json",
     );
     expect(error.message).toBe(`The bundled content has problems:\n${error.problems.join("\n")}`);

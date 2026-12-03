@@ -60,6 +60,20 @@ export {
   loadContent,
   type UiCatalogs,
 } from "./content-loader";
+export {
+  type Handbook,
+  type HandbookCatalog,
+  type HandbookCatalogEntry,
+  type HandbookCatalogs,
+  type HandbookCommands,
+  type HandbookEntry,
+  type HandbookExampleTexts,
+  type HandbookOptionTexts,
+  type HandbookTexts,
+  HANDBOOK_FORMAT_VERSION,
+  handbookTexts,
+  type PartialHandbookCatalog,
+} from "./handbook";
 export { CONTENT_FOLDER, sortContentFiles, type SortedContentFiles } from "./content-files";
 export {
   type Catalogs,

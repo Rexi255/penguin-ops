@@ -3,6 +3,23 @@ import { describe, expect, test } from "vitest";
 import { type ContentFile, type ContentFiles, loadContent } from "./content-loader";
 import { formatProblem } from "./content-problem";
 
+/** Handbook files with an entry for each of `commands`, in English and German (ADR 0117). */
+function handbookFiles(...commands: readonly string[]) {
+  const entries = commands.map((command) => `  - { command: ${command}, examples: [${command}] }`);
+  const texts = commands.map((command) => `${command}: { summary: S, text: T, examples: [E] }`);
+  const catalog = `${texts.join("\n")}\n`;
+  return {
+    handbook: {
+      file: "content/handbook/commands.yaml",
+      text: `format: 1\ncommands:\n${entries.join("\n")}\n`,
+    },
+    handbookCatalogs: [
+      { file: "content/handbook/en.yaml", text: catalog },
+      { file: "content/handbook/de.yaml", text: catalog },
+    ],
+  };
+}
+
 const CHAPTERS = "content/chapters.yaml";
 
 function yaml(...lines: string[]): string {
@@ -108,6 +125,7 @@ type Files = Pick<ContentFiles, "chapters" | "levels"> & Partial<ContentFiles>;
 
 function load(files: Files) {
   return loadContent({
+    ...handbookFiles("pwd", "cat"),
     levelCatalogs: catalogsFor(files.levels),
     uiCatalogs: uiCatalogsFor(files.chapters),
     worlds: [OFFICE_WORLD],

@@ -1506,6 +1506,146 @@ pre {
   padding-inline-start: var(--space-4);
 }
 
+/* The Handbook tab (ADR 0117): the search field above the list of learned commands, or one entry
+   below the button back to the list. */
+.handbook-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-leading);
+}
+
+.handbook-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.handbook-list__title {
+  margin: 0;
+  font-size: var(--text-heading-size);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--text-heading-leading);
+}
+
+.handbook-list__count {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-hint-size);
+  line-height: var(--text-hint-leading);
+}
+
+.handbook-list__commands {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rows sit flush like the inbox's, with a hairline rule between them. */
+.handbook-list__commands > li + li {
+  border-block-start: var(--border-width-rule) solid var(--color-rule);
+}
+
+/* A command row: the command as real code in the handbook's cable colour, its summary below. */
+.handbook-row {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  padding: var(--space-1);
+  border: none;
+  border-radius: var(--radius-corner);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-body-size);
+  font-weight: var(--font-weight-body);
+  line-height: var(--text-body-leading);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-state) var(--motion-easing-state);
+}
+
+.handbook-row:hover {
+  background: var(--color-surface-raised);
+}
+
+.handbook-row__command {
+  color: var(--color-cable-handbook);
+  font-weight: var(--font-weight-strong);
+}
+
+.handbook-row__summary {
+  overflow-wrap: anywhere;
+}
+
+/* An opened entry: the command as its heading, the summary, the explanation, then the options and
+   the examples, each a pair of the literal code and what it does. */
+.handbook-entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.handbook-entry__command {
+  margin: 0;
+  color: var(--color-cable-handbook);
+  font-size: var(--text-heading-size);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--text-heading-leading);
+}
+
+.handbook-entry__summary {
+  margin: 0;
+  font-weight: var(--font-weight-strong);
+}
+
+.handbook-entry__text > * {
+  margin: 0;
+}
+
+.handbook-entry__text > * + * {
+  margin-block-start: var(--space-2);
+}
+
+.handbook-entry__text ul {
+  padding-inline-start: var(--space-4);
+}
+
+.handbook-entry__title {
+  margin: 0;
+  padding-block-start: var(--space-2);
+  border-block-start: var(--border-width-rule) solid var(--color-rule);
+  font-size: var(--text-body-size);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--text-body-leading);
+}
+
+.handbook-entry__pairs,
+.handbook-entry__examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.handbook-entry__pairs dt,
+.handbook-entry__examples dt {
+  overflow-wrap: anywhere;
+}
+
+.handbook-entry__pairs dd,
+.handbook-entry__examples dd {
+  margin: 0;
+  margin-inline-start: var(--space-4);
+  color: var(--color-text-muted);
+}
+
+.handbook-entry__pairs dd > *,
+.handbook-entry__examples dd > * {
+  margin: 0;
+}
+
 .game-screen__terminal {
   grid-area: terminal;
   min-inline-size: 0;

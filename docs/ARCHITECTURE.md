@@ -374,6 +374,14 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   checks their names (language codes), that each level catalog belongs to a level, that none is
   given twice and that English and German exist, and returns `Catalogs` (`en`, `de`, `extra`)
   per level and for the UI.
+- Handbook (`src/handbook.ts`, ADR 0117): `loadContent` also takes `handbook`
+  (`content/handbook/commands.yaml`: the commands with their options and example lines, the same
+  in every language) and `handbookCatalogs` (`content/handbook/<language>.yaml`: per command a
+  summary, the explanation and a text per option and example). It checks the files, that English
+  and German cover every command, option and example, that further languages name nothing
+  unknown, and that every command in a level's `teaches` has an entry, and returns a `Handbook`
+  (entries by command in the handbook's order, and the catalogs). `handbookTexts` gives the texts
+  of every entry in a language with English where a further language lacks one.
 - ICU MessageFormat (`src/message.ts`, ADR 0072): `checkMessage` parses a text with
   `@formatjs/icu-messageformat-parser` after taking out its code spans (literal) and doubling its
   apostrophes (always literal), and checks placeholder names and types and the plural options
@@ -429,6 +437,11 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   `lastCompletedStep` is the checkpoint that save games keep. For the terminal (ADR 0095),
   `levelPrompt` gives the prompt of the player's shell, `completeInput` completes an input line
   with the simulated commands (`COMMAND_NAMES`), and `interruptLevelInput` is Ctrl+C.
+- Handbook (`src/handbook.ts`, ADR 0117): `learnedCommands` gives the handbook's commands that
+  the opened tickets teach, in the handbook's order. `checkHandbook` proves the handbook against
+  the engine for the content test: every command is simulated and taught by a level, and every
+  option (as `<command> <option> /handbook-check`) and example line runs at the start of the first
+  level that teaches the command without being incomplete or unsimulated.
 - Reference solutions (`src/reference-solutions.ts`, ADR 0078): `checkReferenceSolutions`
   plays every level of the content in every language and with two player names and reports
   levels that cannot start, events before the first input, solutions with incomplete or
@@ -587,7 +600,7 @@ it, checked with `checkUserName` against the reserved names) and the mode as two
 as cards; each problem code has a catalog text in a live region that describes its field, and Start
 creates the game only without problems (ADR 0093, ADR 0094). `src/screens/game-screen.tsx` is the
 frame of the workplace layout as a CSS grid: top bar, side panel, terminal area and the key-hint
-footer, whose "F1 Hint" and "Esc Menu" hints are buttons and whose "Tab Complete" hint is text,
+footer, whose "F1 Hint", "F2 Handbook" and "Esc Menu" hints are buttons and whose "Tab Complete" hint is text,
 because the terminal answers Tab itself. The side panel is `src/screens/side-panel.tsx`: the tabs
 Tickets, Mail and Handbook after the WAI-ARIA tabs pattern, each with its panel and the cable colour
 of its kind of work (ADR 0096); its tickets panel shows what the game screen gives it, and the game
@@ -647,6 +660,15 @@ draws the stack over the terminal's top right corner, a region named "Notificati
 polite live region, with at most three toasts newest first (`addToasts`, `removeToast`). A toast
 never takes the focus, opens its mail in the Mail tab, can be dismissed and goes away after eight
 seconds while neither the pointer nor the focus is on it and the game is not paused.
+
+Handbook (ADR 0117): the game screen derives the learned commands from the opened tickets
+(`learnedCommands`) and keeps the search and the open entry. `src/handbook/handbook-texts.ts`
+formats every entry in the player's language (`handbookViews`) and searches the command names and
+summaries (`searchHandbook`, every word, ignoring case). `src/handbook/handbook-panel.tsx` draws the
+Handbook tab: the search field above the learned commands as rows with their summaries and a polite
+count, or the open entry (summary, explanation, options, examples) below a button back to the list.
+F2, the footer's "F2 Handbook" hint and the pause menu's Handbook entry bring the tab to the front
+and give the search field the focus.
 
 Terminal (ADR 0095): `src/terminal/terminal-model.ts` holds the whole state of a terminal as an
 immutable value (the level session, the game time, the screen with its finished lines, page start

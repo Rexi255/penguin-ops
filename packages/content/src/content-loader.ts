@@ -5,8 +5,10 @@
 // files are checked against each other: a level's folder name is its ID, every level that a
 // chapter lists exists, every level is in exactly one chapter, every catalog belongs to a level,
 // the English and German catalogs exist, a world's file name is its ID, and a level's world,
-// start host and the owners and groups of its start files exist. All problems of all files are reported together. Like the level loader, this module
-// never reads files (ADR 0006).
+// start host and the owners and groups of its start files exist. The handbook
+// (`content/handbook/commands.yaml` and its catalogs, ADR 0117) is checked the same way, and every
+// command that a level teaches must have an entry in it. All problems of all files are reported
+// together. Like the level loader, this module never reads files (ADR 0006).
 
 import type { z } from "zod";
 
@@ -32,6 +34,17 @@ import {
 } from "./catalog-completeness";
 import { levelCatalogTextProblems, uiCatalogTextProblems } from "./catalog-texts";
 import { type Chapter, chaptersSchema } from "./chapters-schema";
+import {
+  type Handbook,
+  handbookCatalogSchema,
+  handbookCatalogTextProblems,
+  type HandbookCatalog,
+  type HandbookCommands,
+  handbookCommandsSchema,
+  handbookCompletenessProblems,
+  type PartialHandbookCatalog,
+  partialHandbookCatalogSchema,
+} from "./handbook";
 import { type ContentProblem, type LoadResult, sortProblems } from "./content-problem";
 import { readYaml } from "./level-loader";
 import { type Level, levelSchema } from "./level-schema";
@@ -65,6 +78,10 @@ export interface ContentFiles {
   readonly uiCatalogs: readonly ContentFile[];
   /** Every `.yaml` file in `content/worlds/`: the base worlds `<world-id>.yaml`. */
   readonly worlds: readonly ContentFile[];
+  /** `content/handbook/commands.yaml`: the handbook's commands, options and examples. */
+  readonly handbook: ContentFile;
+  /** Every other `.yaml` file in `content/handbook/`: the catalogs `<language>.yaml`. */
+  readonly handbookCatalogs: readonly ContentFile[];
 }
 
 /** The text catalogs of a level. */
@@ -85,6 +102,8 @@ export interface Content {
   readonly uiCatalogs: UiCatalogs;
   /** Every base world by its ID, in the order of the files given. */
   readonly worlds: ReadonlyMap<string, BaseWorld>;
+  /** The handbook: an entry for every command the levels teach (ADR 0117). */
+  readonly handbook: Handbook;
 }
 
 /** A level file and what reading it gave. */
@@ -104,6 +123,9 @@ const LEVEL_CATALOG_FILE_PATTERN = /(?:^|\/)levels\/([^/]+)\/([^/]+)\.yaml$/u;
 
 /** Name of a UI catalog: `.../ui/<name>.yaml`. */
 const UI_CATALOG_FILE_PATTERN = /(?:^|\/)ui\/([^/]+)\.yaml$/u;
+
+/** Name of a handbook catalog: `.../handbook/<name>.yaml`. */
+const HANDBOOK_CATALOG_FILE_PATTERN = /(?:^|\/)handbook\/([^/]+)\.yaml$/u;
 
 /** Name of a world file: `.../worlds/<name>.yaml`. */
 const WORLD_FILE_PATTERN = /(?:^|\/)worlds\/([^/]+)\.yaml$/u;
@@ -164,6 +186,10 @@ export function loadContent(files: ContentFiles): LoadResult<Content> {
   const uiCatalogs = ui.catalogs;
   const worlds = readWorlds(files.worlds, problems);
   problems.push(...levelWorldProblems(levels, worlds, files.chapters.file));
+  const handbook = readHandbook(files.handbook, files.handbookCatalogs, problems);
+  if (handbook.commands !== undefined) {
+    problems.push(...teachesProblems(levels, handbook.commands, files.handbook.file));
+  }
 
   if (chapters.result.ok) {
     problems.push(
@@ -187,7 +213,12 @@ export function loadContent(files: ContentFiles): LoadResult<Content> {
     }
   }
 
-  if (problems.length > 0 || !chapters.result.ok || uiCatalogs === undefined) {
+  if (
+    problems.length > 0 ||
+    !chapters.result.ok ||
+    uiCatalogs === undefined ||
+    handbook.value === undefined
+  ) {
     return { ok: false, problems: sortProblems(problems) };
   }
   const orderedLevels = new Map<string, Level>();
@@ -210,8 +241,103 @@ export function loadContent(files: ContentFiles): LoadResult<Content> {
       levelCatalogs: orderedCatalogs,
       uiCatalogs,
       worlds: validWorlds(worlds),
+      handbook: handbook.value,
     },
   };
+}
+
+/** The handbook read, and its commands file if that is valid. */
+interface HandbookRead {
+  readonly commands?: HandbookCommands;
+  /** The handbook, if its commands file and its English and German catalogs are valid. */
+  readonly value?: Handbook;
+}
+
+/**
+ * Reads the handbook (ADR 0117): `commands.yaml` and the catalogs next to it, each named after
+ * its language and given once; English and German exist and hold the texts of every command.
+ */
+function readHandbook(
+  commandsFile: ContentFile,
+  catalogFiles: readonly ContentFile[],
+  problems: ContentProblem[],
+): HandbookRead {
+  const { result } = readYaml(handbookCommandsSchema, commandsFile.file, commandsFile.text);
+  if (!result.ok) {
+    problems.push(...result.problems);
+  }
+  const catalogs = emptyCatalogsRead<HandbookCatalog, PartialHandbookCatalog>();
+  for (const { file, text } of catalogFiles) {
+    const language = HANDBOOK_CATALOG_FILE_PATTERN.exec(file)?.[1];
+    if (language === undefined) {
+      problems.push(
+        fileProblem(
+          file,
+          "a handbook catalog must lie in the handbook folder, for example " +
+            "content/handbook/de.yaml",
+        ),
+      );
+      continue;
+    }
+    readCatalog(catalogs, { file, text }, language, problems, {
+      complete: handbookCatalogSchema,
+      partial: partialHandbookCatalogSchema,
+      twice: `the ${language} handbook catalog is given twice`,
+      checkTexts: (catalog, source) => handbookCatalogTextProblems(source, catalog, language),
+    });
+  }
+  const folder = commandsFile.file.slice(0, commandsFile.file.lastIndexOf("/") + 1);
+  for (const language of missingLanguages(catalogs)) {
+    problems.push(
+      fileProblem(
+        `${folder}${language}.yaml`,
+        `the ${LANGUAGE_NAMES[language]} handbook catalog is missing: the handbook needs ` +
+          MANDATORY_LANGUAGES.map((code) => `${code}.yaml`).join(" and "),
+      ),
+    );
+  }
+  if (!result.ok) {
+    return {};
+  }
+  const commands = result.value;
+  problems.push(...handbookCompletenessProblems(commands, checkedCatalogs(catalogs)));
+  const built = toCatalogs(catalogs);
+  return {
+    commands,
+    ...(built === undefined
+      ? {}
+      : {
+          value: {
+            entries: new Map(commands.commands.map((entry) => [entry.command, entry])),
+            catalogs: built,
+          },
+        }),
+  };
+}
+
+/** Checks that every command that a valid level teaches has an entry in the handbook. */
+function teachesProblems(
+  levels: ReadonlyMap<string, LevelEntry>,
+  commands: HandbookCommands,
+  handbookFile: string,
+): ContentProblem[] {
+  const known = new Set(commands.commands.map((entry) => entry.command));
+  const problems: ContentProblem[] = [];
+  for (const { file, level, source } of levels.values()) {
+    level?.teaches.forEach((command, index) => {
+      if (!known.has(command)) {
+        problems.push(
+          located(
+            file,
+            source,
+            ["teaches", index],
+            `the handbook has no entry for the command "${command}" (add it to ${handbookFile})`,
+          ),
+        );
+      }
+    });
+  }
+  return problems;
 }
 
 /** A world file and what reading it gave. */

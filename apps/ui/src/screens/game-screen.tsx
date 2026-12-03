@@ -3,7 +3,8 @@
 // (ADR 0092), with the settings dialog in its place when the player opens it (ADR 0109). The terminal (M3.3, ADR 0095) plays the level it gets and has the focus. The side
 // panel holds the tabs of the tickets, the mail and the handbook (M3.4, ADR 0096); the tickets
 // panel shows the ticket being played (M3.5a, ADR 0097) or the chapter inbox (M3.5c, ADR 0099),
-// the mail panel the mail (M3.11a); M3.11c fills the handbook. The footer shows the key hints of the keys that work. The top bar names
+// the mail panel the mail (M3.11a), the handbook panel the commands the player learned (M3.11c).
+// The footer shows the key hints of the keys that work. The top bar names
 // where the player is: the chapter, the ticket and its step or state; the rank and progress
 // follow with M3.12.
 //
@@ -26,6 +27,10 @@
 // Every mail that arrives while the player plays shows a toast over the terminal (M3.11b,
 // ADR 0116) that never takes the focus; clicking it opens the mail.
 //
+// The handbook (M3.11c, ADR 0117) lists the commands of every ticket the player opened. F2, its
+// key hint and the pause menu's Handbook entry bring it to the front with the focus in its search
+// field; the game screen keeps the search and the open entry.
+//
 // The game screen plays the sound of every change in the open ticket (M3.10, ADR 0113): a
 // fanfare when it is solved, a rising figure for a reached extra goal, and a notification for a
 // completed step, a message or a hint. A new mail plays the notification, unless the change that
@@ -40,6 +45,7 @@ import {
   type GameMode,
   inbox,
   isTicketOpen,
+  learnedCommands,
   levelSetup,
   type MailRecord,
   markMailRead,
@@ -61,6 +67,8 @@ import {
   useState,
 } from "react";
 
+import { HandbookPanel } from "../handbook/handbook-panel";
+import { handbookViews } from "../handbook/handbook-texts";
 import { Icon } from "../icons/icon";
 import { MailPanel } from "../mail/mail-panel";
 import { mailKey, mailTexts } from "../mail/mail-texts";
@@ -229,6 +237,11 @@ export function GameScreen({
   const knownMails = useRef(new Set(save.mails.map((mail) => mailKey(mail.level, mail.mail))));
   const toastArea = useRef<HTMLElement>(null);
   const mailHeading = useRef<HTMLHeadingElement>(null);
+  // The handbook's search and the command whose entry is open (ADR 0117).
+  const [handbookQuery, setHandbookQuery] = useState("");
+  const [openedEntry, setOpenedEntry] = useState<string | undefined>(undefined);
+  const handbookTexts = useMemo(() => handbookViews(content, language), [content, language]);
+  const handbookSearch = useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState<SidePanelTab>("tickets");
   const [ticketsView, setTicketsView] = useState<TicketsView>("ticket");
   const terminalInput = useRef<HTMLTextAreaElement>(null);
@@ -238,7 +251,9 @@ export function GameScreen({
   // Where the focus goes after the next render: the terminal of a ticket the player opened, or
   // the current ticket's row when they went back to the inbox, or the heading of a mail a toast
   // opened.
-  const pendingFocus = useRef<"terminal" | "current-row" | "mail" | undefined>(undefined);
+  const pendingFocus = useRef<"terminal" | "current-row" | "mail" | "handbook-search" | undefined>(
+    undefined,
+  );
   // The element that had the focus when the pause menu opened; it gets the focus back.
   const focusBeforePause = useRef<HTMLElement | null>(null);
 
@@ -249,6 +264,10 @@ export function GameScreen({
   const extraGoals = level?.extraGoals ?? NO_EXTRA_GOALS;
   const started = useMemo(() => new Set(progress.keys()), [progress]);
   const solved = useMemo(() => levelsWhere(progress, (entry) => entry.solved), [progress]);
+  const learned = useMemo(
+    () => learnedCommands(content.levels, content.handbook.entries.keys(), progress.keys()),
+    [content, progress],
+  );
   const playSound = useSounds();
   // The open ticket's progress as the player last heard it (ADR 0113), and whether its latest
   // change played a sound.
@@ -279,6 +298,14 @@ export function GameScreen({
 
   const openSettings = useCallback(() => {
     setMenu("settings");
+  }, []);
+
+  // The pause menu's Handbook entry returns to the game with the focus in the handbook's search
+  // field, where the focus goes back when the menu closes.
+  const openHandbookFromMenu = useCallback(() => {
+    setTab("handbook");
+    focusBeforePause.current = handbookSearch.current;
+    setMenu("none");
   }, []);
 
   const closeSettings = useCallback(() => {
@@ -444,6 +471,21 @@ export function GameScreen({
     setTicketsView("ticket");
   }, [levelId]);
 
+  // F2 or its key hint brings the handbook to the front with the focus in its search field.
+  const showHandbook = useCallback(() => {
+    setTab("handbook");
+    pendingFocus.current = "handbook-search";
+  }, []);
+
+  const searchHandbook = useCallback((query: string) => {
+    setHandbookQuery(query);
+    setOpenedEntry(undefined);
+  }, []);
+
+  const showHandbookList = useCallback(() => {
+    setOpenedEntry(undefined);
+  }, []);
+
   // A ticket or the inbox starts at the top of the panel; the ticket panel's own effects scroll
   // to a hint or the explanation after this.
   useLayoutEffect(() => {
@@ -462,6 +504,9 @@ export function GameScreen({
         break;
       case "mail":
         mailHeading.current?.focus();
+        break;
+      case "handbook-search":
+        handbookSearch.current?.focus();
         break;
       case undefined:
         break;
@@ -537,13 +582,16 @@ export function GameScreen({
       } else if (event.key === "F1") {
         event.preventDefault();
         showHint();
+      } else if (event.key === "F2") {
+        event.preventDefault();
+        showHandbook();
       }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [paused, openPauseMenu, showHint]);
+  }, [paused, openPauseMenu, showHint, showHandbook]);
 
   return (
     <div className="game-screen">
@@ -573,6 +621,18 @@ export function GameScreen({
                 headingRef={mailHeading}
               />
             }
+            handbook={
+              <HandbookPanel
+                commands={learned}
+                views={handbookTexts}
+                query={handbookQuery}
+                onQuery={searchHandbook}
+                opened={openedEntry}
+                onOpen={setOpenedEntry}
+                onBack={showHandbookList}
+                searchRef={handbookSearch}
+              />
+            }
             unreadMails={unreadMailCount(mails)}
             selected={tab}
             onSelect={setTab}
@@ -596,6 +656,12 @@ export function GameScreen({
               <InlineText text={texts.rich("keys.f1")} textKey="keys.f1" />
             </kbd>{" "}
             <InlineText text={texts.rich("game.hint")} textKey="game.hint" />
+          </button>
+          <button type="button" className="key-hint" aria-keyshortcuts="F2" onClick={showHandbook}>
+            <kbd className="key-hint__key">
+              <InlineText text={texts.rich("keys.f2")} textKey="keys.f2" />
+            </kbd>{" "}
+            <InlineText text={texts.rich("game.handbook")} textKey="game.handbook" />
           </button>
           {/* The terminal answers Tab itself, so its hint is no button (ADR 0096). */}
           <span className="key-hint key-hint--terminal">
@@ -641,6 +707,7 @@ export function GameScreen({
         <PauseMenu
           onContinue={closePauseMenu}
           onSettings={openSettings}
+          onHandbook={openHandbookFromMenu}
           onMainMenu={onMainMenu}
           focusedEntry={pauseFocus}
         />

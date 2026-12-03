@@ -4,10 +4,10 @@
 // only the chosen tab is in the tab order, the arrow keys, Home and End move between the tabs
 // and choose the tab they reach.
 //
-// The tickets panel and the mail panel show what the game screen gives them: the ticket being
-// played (M3.5a, ADR 0097) and the mail (M3.11a, ADR 0115); the mail tab counts the unread mails.
-// The handbook shows its empty state until M3.11c fills it. The game screen keeps the chosen tab,
-// because F1 brings the tickets panel to the front (ADR 0098).
+// The panels show what the game screen gives them: the ticket being played (M3.5a, ADR 0097), the
+// mail (M3.11a, ADR 0115), whose tab counts the unread mails, and the handbook (M3.11c,
+// ADR 0117). The game screen keeps the chosen tab, because F1 brings the tickets panel and F2 the
+// handbook to the front (ADR 0098).
 
 import { type KeyboardEvent, type ReactNode, useId, useRef } from "react";
 
@@ -17,9 +17,6 @@ import { useTexts } from "../texts/texts-context";
 
 /** The labels of the tabs, texts without placeholders. */
 type TabLabelKey = "game.tickets" | "game.mail" | "game.handbook";
-
-/** The empty states of the panels, texts without placeholders. */
-type EmptyStateKey = "game.handbook-empty";
 
 /** The tabs of the side panel, in their order. */
 export const SIDE_PANEL_TABS = ["tickets", "mail", "handbook"] as const;
@@ -62,25 +59,20 @@ export function tabAfterKey(key: string, index: number): SidePanelTab | undefine
   }
 }
 
-/** The empty state of a panel as a paragraph. */
-function EmptyState({ textKey }: { readonly textKey: EmptyStateKey }) {
-  const texts = useTexts();
-  return (
-    <p className="side-panel__empty">
-      <InlineText text={texts.rich(textKey)} textKey={textKey} />
-    </p>
-  );
-}
-
 /** The content of a tab's panel. */
-function panelContent(tab: SidePanelTab, tickets: ReactNode, mail: ReactNode): ReactNode {
+function panelContent(
+  tab: SidePanelTab,
+  tickets: ReactNode,
+  mail: ReactNode,
+  handbook: ReactNode,
+): ReactNode {
   switch (tab) {
     case "tickets":
       return tickets;
     case "mail":
       return mail;
     case "handbook":
-      return <EmptyState textKey="game.handbook-empty" />;
+      return handbook;
   }
 }
 
@@ -108,6 +100,8 @@ export interface SidePanelProps {
   readonly tickets: ReactNode;
   /** The content of the mail panel: the mails delivered to the player. */
   readonly mail: ReactNode;
+  /** The content of the handbook panel: the commands the player has learned. */
+  readonly handbook: ReactNode;
   /** How many mails the player has not read; the mail tab shows the number from 1. */
   readonly unreadMails: number;
   /** The chosen tab, whose panel is shown. */
@@ -116,7 +110,14 @@ export interface SidePanelProps {
   readonly onSelect: (tab: SidePanelTab) => void;
 }
 
-export function SidePanel({ tickets, mail, unreadMails, selected, onSelect }: SidePanelProps) {
+export function SidePanel({
+  tickets,
+  mail,
+  handbook,
+  unreadMails,
+  selected,
+  onSelect,
+}: SidePanelProps) {
   const texts = useTexts();
   const idPrefix = useId();
   const tabButtons = useRef(new Map<SidePanelTab, HTMLButtonElement>());
@@ -186,7 +187,7 @@ export function SidePanel({ tickets, mail, unreadMails, selected, onSelect }: Si
           // text (WAI-ARIA tabs pattern).
           tabIndex={0}
         >
-          {panelContent(tab, tickets, mail)}
+          {panelContent(tab, tickets, mail, handbook)}
         </div>
       ))}
     </div>

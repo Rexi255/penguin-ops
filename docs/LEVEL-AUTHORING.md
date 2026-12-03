@@ -29,6 +29,9 @@ content/
     en.yaml                     English texts
   ui/de.yaml, ui/en.yaml        general UI texts
   worlds/<world-id>.yaml        shared base worlds
+  handbook/
+    commands.yaml               the handbook's commands, options and examples
+    de.yaml, en.yaml            their texts
 ```
 
 `<level-id>` is a stable kebab-case ID (lowercase letters and digits, separated by single
@@ -162,7 +165,7 @@ world, and that the owners and groups of its start files are users and groups of
 | `format` | yes | Level format version: `1`. |
 | `id` | yes | Stable level ID; must match the folder name. |
 | `kind` | yes | `main`, `review`, `side` or `incident`. |
-| `teaches` | yes | Commands introduced (for `review`: commands practised); at least one, each once. |
+| `teaches` | yes | Commands introduced (for `review`: commands practised); at least one, each once. Each needs a handbook entry (see "The handbook"). |
 | `xp` | no | XP for solving, a positive integer (default 100). |
 | `world` | no | Base world ID from `content/worlds/` (default: the standard office world). |
 | `start.host` | no | Host the session starts on (default: the world's first host). |
@@ -476,6 +479,51 @@ chapters:
   left-behind: What others left behind
 ```
 
+## The handbook: `content/handbook/`
+
+The handbook (ADR 0117) explains every command a level teaches. A command appears in the
+player's handbook once a ticket that teaches it has been opened. Every command in a level's
+`teaches` must have an entry; the loader reports one that has none.
+
+`commands.yaml` holds what is the same in every language, in the order of the curriculum: the
+format version and, per command, its options and example lines, literal English. Options are
+short (`-a`) or long (`--all`); a command needs at least one example; nothing may repeat.
+
+```yaml
+format: 1
+commands:
+  - command: ls
+    options: ["-a", "-l"]
+    examples:
+      - ls
+      - ls -l ~/tickets
+```
+
+`en.yaml`, `de.yaml` and optionally further languages hold the texts by command: `summary`
+(one paragraph, shown in the list and searched), `text` (the explanation), `options` (a text per
+option of `commands.yaml`) and `examples` (a text per example, in the same order). Texts use the
+markup of the level catalogs without placeholders. English and German must cover every command,
+option and example; a further language may lack texts, which then fall back to English.
+
+```yaml
+ls:
+  summary: Lists the contents of a directory.
+  text: |
+    `ls` (list) shows the files and folders in a directory.
+  options:
+    "-a": Also lists hidden files and folders, whose names start with a dot.
+    "-l": Lists one entry per line with its permissions, owner, size and time.
+  examples:
+    - Lists the directory you are in.
+    - Lists the folder `tickets` in your home directory in detail.
+```
+
+The content test proves the handbook against the engine: every command must be simulated and
+taught by a level, every option runs as `<command> <option> /handbook-check`, and every example
+runs at the start of the first level that teaches the command. None of them may be incomplete or
+use something the game does not simulate, so the handbook never shows an option the terminal
+rejects.
+
 ## Example
 
 ```yaml
@@ -538,6 +586,7 @@ explanation:
   simulate, if a tip fires during a solution, if a solution does not solve the ticket, or if a
   checkpoint cannot resume. Any other file in `content/` fails it too. Run it alone with
   `npx vitest run --project content-tests`.
+- The content test also checks the handbook against the engine (see "The handbook").
 - The texts that further languages lack are printed by the content test; they are not errors.
 
 ## Checklist for a new level
@@ -549,5 +598,6 @@ explanation:
 4. Write at least one reference solution; add alternatives that should also work.
 5. Add tips for typical mistakes.
 6. Add the level to `content/chapters.yaml`.
-7. Run `npm run check`; play it once with the developer mode.
-8. Update `docs/STORY.md` if new characters, places or terms appear.
+7. Add a handbook entry for every new command in `teaches` to `content/handbook/`.
+8. Run `npm run check`; play it once with the developer mode.
+9. Update `docs/STORY.md` if new characters, places or terms appear.

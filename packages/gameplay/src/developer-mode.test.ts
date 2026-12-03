@@ -12,6 +12,23 @@ import {
 } from "./developer-mode";
 import { type InputOptions, type LevelSession, runInput } from "./level-session";
 
+/** Handbook files with an entry for each of `commands`, in English and German (ADR 0117). */
+function handbookFiles(...commands: readonly string[]) {
+  const entries = commands.map((command) => `  - { command: ${command}, examples: [${command}] }`);
+  const texts = commands.map((command) => `${command}: { summary: S, text: T, examples: [E] }`);
+  const catalog = `${texts.join("\n")}\n`;
+  return {
+    handbook: {
+      file: "content/handbook/commands.yaml",
+      text: `format: 1\ncommands:\n${entries.join("\n")}\n`,
+    },
+    handbookCatalogs: [
+      { file: "content/handbook/en.yaml", text: catalog },
+      { file: "content/handbook/de.yaml", text: catalog },
+    ],
+  };
+}
+
 function yaml(...lines: string[]): string {
   return `${lines.join("\n")}\n`;
 }
@@ -25,6 +42,7 @@ function catalog(...lines: string[]): string {
 function loadTestContent(extra: readonly ContentFile[] = []): Content {
   const ui = yaml("app:", "  name: PenguinOps", "chapters:", "  a: Chapter a");
   const result = loadContent({
+    ...handbookFiles("cd", "mkdir"),
     chapters: {
       file: "content/chapters.yaml",
       text: yaml("format: 1", "chapters:", "  - id: a", "    levels: [single, multi]"),

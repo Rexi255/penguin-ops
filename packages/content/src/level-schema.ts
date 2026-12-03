@@ -8,7 +8,7 @@
 // is the level ID, that the world and the start host exist, that owners and groups of start
 // files exist on the host and that text keys exist in the catalogs; the content tests check
 // that the level's world builds and that the reference solutions solve it (ROADMAP M2.4b).
-// Whether the commands in `teaches` exist is checked with the handbook (ROADMAP M3).
+// The content loader checks that every command in `teaches` has a handbook entry (ADR 0117).
 
 import type { Rule } from "@penguin-ops/engine";
 import { z } from "zod";

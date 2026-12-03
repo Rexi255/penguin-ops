@@ -4,6 +4,7 @@ keys:
   f1: F1
   escape: Esc
   tab: Tab
+  f2: F2
 start:
   menu: Hauptmenü
   play: Spielen
@@ -119,6 +120,14 @@ mail:
   back: Zurück zu den Mails
   new: Neue Mail
   dismiss: Ausblenden
+handbook:
+  search: Handbuch durchsuchen
+  title: Befehle
+  count: "{count, plural, one {# Befehl} other {# Befehle}}"
+  no-match: Kein Befehl, den du gelernt hast, passt zu deiner Suche.
+  back: Zurück zu den Befehlen
+  options: Optionen
+  examples: Beispiele
 terminal:
   output: Terminalausgabe
   input: Befehlszeile
@@ -199,6 +208,7 @@ pause:
   title: Pause
   continue: Weiterspielen
   settings: Einstellungen
+  handbook: Handbuch
   main-menu: Hauptmenü
 settings:
   title: Einstellungen

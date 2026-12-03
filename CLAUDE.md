@@ -17,7 +17,7 @@ through questions and reviews and plays the game on Windows.
   comments, commit messages, test names, config, all Markdown files, skills, rules, issues,
   release notes.
 - The only exception: translation files for game content (`de.yaml` files in
-  `content/levels/*/` and `content/ui/de.yaml`).
+  `content/levels/*/`, `content/ui/de.yaml` and `content/handbook/de.yaml`).
 - Inside the simulated Linux world everything is English in every language: folder and file
   names, paths, commands and options, user, group and host names, domains, configs, logs, and
   the output and error messages of simulated commands.

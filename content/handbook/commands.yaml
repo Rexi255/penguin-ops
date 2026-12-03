@@ -1,0 +1,50 @@
+# The handbook's commands (ADR 0117): what is the same in every language. Commands, options and
+# examples are literal English; their texts are in en.yaml, de.yaml and further catalogs. The
+# entries follow the order of the curriculum (docs/CURRICULUM.md). Prototype entries for the
+# commands of the five test levels; M4.7 writes the entries of chapters 0-2.
+format: 1
+commands:
+  - command: pwd
+    examples:
+      - pwd
+  - command: ls
+    options: ["-a", "-l"]
+    examples:
+      - ls
+      - ls -l ~/tickets
+      - ls -a ~
+  - command: cd
+    examples:
+      - cd welcome
+      - cd ..
+      - cd
+      - cd -
+  - command: cat
+    options: ["-n"]
+    examples:
+      - cat notes.txt
+      - cat -n notes.txt
+  - command: mkdir
+    options: ["-p", "-v"]
+    examples:
+      - mkdir projects
+      - mkdir -p projects/relaunch/docs
+  - command: touch
+    options: ["-c"]
+    examples:
+      - touch notes.txt
+  - command: cp
+    options: ["-r"]
+    examples:
+      - cp notes.txt backup/
+      - cp -r projects backup/
+  - command: mv
+    options: ["-v"]
+    examples:
+      - mv draft.txt final.txt
+      - mv notes.txt archive/
+  - command: rm
+    options: ["-r", "-f"]
+    examples:
+      - rm old.txt
+      - rm -r old-projects

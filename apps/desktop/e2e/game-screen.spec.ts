@@ -1,9 +1,9 @@
 // End-to-end tests of the game screen and the pause menu (ROADMAP M3.1c, M3.4, M3.5a, M3.5b,
-// M3.5c, ADR 0092, ADR 0095, ADR 0096, ADR 0097, ADR 0098, ADR 0099): a new game starts with the
+// M3.5c, M3.11c, ADR 0092, ADR 0095, ADR 0096, ADR 0097, ADR 0098, ADR 0099, ADR 0117): a new game starts with the
 // keyboard alone and the terminal has the focus, the tickets panel and the top bar show the ticket
 // and that it is solved, F1 shows the hints and solving shows the explanation and the next ticket,
 // the inbox opens tickets and a ticket goes on where the player left it, the side panel's
-// tabs switch with the keyboard and the mouse, Esc opens and closes the pause menu, Main menu leads
+// tabs switch with the keyboard and the mouse, F2 opens the handbook's search, Esc opens and closes the pause menu, Main menu leads
 // back to the start screen, and axe-core finds no accessibility violations, with the pause menu
 // closed and open, with hints, with the ticket solved and with another tab chosen.
 import type { Page } from "@playwright/test";
@@ -224,6 +224,8 @@ test("keeps the focus inside the pause menu", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Settings" })).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Handbook" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Main menu" })).toBeFocused();
   // The game behind the menu is inert, so Tab wraps around to the first entry.
   await page.keyboard.press("Tab");
@@ -282,7 +284,28 @@ test("switches the side panel's tabs with the mouse", async ({ page }) => {
     "aria-selected",
     "true",
   );
-  await expect(page.getByRole("tabpanel")).toHaveText("The commands you learn will appear here.");
+  // The handbook lists the commands of the first ticket (ADR 0117).
+  await expect(page.getByRole("tabpanel").locator(".handbook-row__command")).toHaveText([
+    "pwd",
+    "ls",
+    "cd",
+  ]);
+  expect(await axeViolations(page)).toEqual([]);
+});
+
+test("opens the handbook with F2, searches it and shows an entry", async ({ page }) => {
+  await startGame(page);
+  await page.keyboard.press("F2");
+  const search = page.getByRole("searchbox", { name: "Search the handbook" });
+  await expect(search).toBeFocused();
+  await page.keyboard.type("change");
+  const panel = page.getByRole("tabpanel");
+  await expect(panel.getByRole("list").getByRole("button")).toHaveText([
+    "cd Changes the directory you are in.",
+  ]);
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(panel.getByRole("heading", { level: 2, name: "cd" })).toBeFocused();
   expect(await axeViolations(page)).toEqual([]);
 });
 
