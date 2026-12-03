@@ -9,7 +9,8 @@ _Last updated: 2026-12-03_
   row opens the entry with explanation, options and examples. F2, the footer's "F2 Handbook" and
   the pause menu's Handbook entry focus the search. The texts live in `content/handbook/`
   (`commands.yaml` plus `en.yaml`/`de.yaml`); every command in `teaches` needs an entry, and the
-  content test runs every option and example in the engine (ADR 0117).
+  content test runs every option and example in the engine (ADR 0117). The end-to-end tests
+  expect the Handbook entry in the pause menu and open the handbook with F2.
 - M3.11b Toasts for new mail: every mail that arrives while the player plays prints out as a
   toast over the terminal's top right corner (violet mail tape, sender, subject), at most three,
   newest first, in a polite live region named "Notifications". A toast never takes the focus,
