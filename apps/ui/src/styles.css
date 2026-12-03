@@ -1345,6 +1345,119 @@ pre {
   line-height: var(--text-hint-leading);
 }
 
+/* The toasts for new mail (ADR 0116): a stack over the top right corner of the terminal, newest
+   first, that only covers the terminal where a toast is. Each toast is a floating card that prints
+   out like a strip of label tape, at the label maker's steady speed; "reduce motion" shows it at
+   once. Its tape is violet mail tape with tape ink. */
+.toasts {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  grid-area: terminal;
+  align-self: start;
+  justify-self: end;
+  inline-size: min(calc(var(--cell-inline) * 40), calc(100% - var(--space-4) * 2));
+  margin: var(--space-4);
+  /* Clicks between the toasts reach the terminal. */
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  border: var(--border-width-rule) solid var(--color-rule);
+  border-radius: var(--radius-corner);
+  background: var(--color-surface-panel);
+  box-shadow: var(--shadow-floating);
+  pointer-events: auto;
+  animation: toast-print var(--motion-duration-print) var(--motion-easing-print) both;
+}
+
+@keyframes toast-print {
+  from {
+    clip-path: inset(-2rem 100% -2rem -2rem);
+  }
+  to {
+    clip-path: inset(-2rem -2rem -2rem -2rem);
+  }
+}
+
+.toast__open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding: var(--space-2);
+  border: none;
+  border-radius: var(--radius-corner);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-body-size);
+  font-weight: var(--font-weight-body);
+  line-height: var(--text-body-leading);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-state) var(--motion-easing-state);
+}
+
+.toast__open:hover,
+.toast__dismiss:hover {
+  background: var(--color-surface-raised);
+}
+
+.toast__tape {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-corner);
+  background: var(--color-cable-mail);
+  color: var(--color-tape-ink);
+  font-family: var(--font-tape);
+  font-size: var(--text-tape-size);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--text-tape-leading);
+  text-transform: uppercase;
+}
+
+.toast__from {
+  color: var(--color-text-muted);
+  font-size: var(--text-hint-size);
+  line-height: var(--text-hint-leading);
+  overflow-wrap: anywhere;
+}
+
+.toast__subject {
+  font-weight: var(--font-weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.toast__dismiss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--cell-block);
+  block-size: var(--cell-block);
+  margin: var(--space-1);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-corner);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition:
+    color var(--motion-duration-state) var(--motion-easing-state),
+    background-color var(--motion-duration-state) var(--motion-easing-state);
+}
+
+.toast__dismiss:hover {
+  color: var(--color-text);
+}
+
 /* An opened mail: the subject as its heading, the sender and the time in the muted colour, then
    the body after a hairline rule, like a letter's head. */
 .mail {

@@ -23,10 +23,13 @@
 // The game screen keeps the mail (M3.11a, ADR 0115): it delivers the mails of the tickets the
 // player opens and solves at the game time, shows them in the Mail tab, whose label counts the
 // unread ones, and marks a mail read when the player opens it. A save keeps the mails too.
+// Every mail that arrives while the player plays shows a toast over the terminal (M3.11b,
+// ADR 0116) that never takes the focus; clicking it opens the mail.
 //
 // The game screen plays the sound of every change in the open ticket (M3.10, ADR 0113): a
 // fanfare when it is solved, a rising figure for a reached extra goal, and a notification for a
-// completed step, a message or a hint.
+// completed step, a message or a hint. A new mail plays the notification, unless the change that
+// delivered it already played a sound of the ticket.
 
 import type { Content, ExtraGoal, RichTextInline } from "@penguin-ops/content";
 import { createGameClock } from "@penguin-ops/engine";
@@ -61,6 +64,7 @@ import {
 import { Icon } from "../icons/icon";
 import { MailPanel } from "../mail/mail-panel";
 import { mailKey, mailTexts } from "../mail/mail-texts";
+import { addToasts, type MailToast, MailToasts, removeToast } from "../mail/mail-toasts";
 import { useSounds } from "../sounds/sounds-context";
 import { ticketSound } from "../sounds/ticket-sound";
 import { Terminal } from "../terminal/terminal";
@@ -219,6 +223,12 @@ export function GameScreen({
   // The mail open in the Mail tab, by `mailKey`, or `undefined` for the list.
   const [openedMail, setOpenedMail] = useState<string | undefined>(undefined);
   const mailViews = useMemo(() => mailTexts(content, language), [content, language]);
+  // The toasts of the mails that arrived while the player plays, oldest first (ADR 0116). The
+  // mails of the save arrived before, so they are known and get no toast.
+  const [toasts, setToasts] = useState<readonly MailToast[]>([]);
+  const knownMails = useRef(new Set(save.mails.map((mail) => mailKey(mail.level, mail.mail))));
+  const toastArea = useRef<HTMLElement>(null);
+  const mailHeading = useRef<HTMLHeadingElement>(null);
   const [tab, setTab] = useState<SidePanelTab>("tickets");
   const [ticketsView, setTicketsView] = useState<TicketsView>("ticket");
   const terminalInput = useRef<HTMLTextAreaElement>(null);
@@ -226,8 +236,9 @@ export function GameScreen({
   const ticketsTop = useRef<HTMLDivElement>(null);
   const menuHint = useRef<HTMLButtonElement>(null);
   // Where the focus goes after the next render: the terminal of a ticket the player opened, or
-  // the current ticket's row when they went back to the inbox.
-  const pendingFocus = useRef<"terminal" | "current-row" | undefined>(undefined);
+  // the current ticket's row when they went back to the inbox, or the heading of a mail a toast
+  // opened.
+  const pendingFocus = useRef<"terminal" | "current-row" | "mail" | undefined>(undefined);
   // The element that had the focus when the pause menu opened; it gets the focus back.
   const focusBeforePause = useRef<HTMLElement | null>(null);
 
@@ -239,18 +250,17 @@ export function GameScreen({
   const started = useMemo(() => new Set(progress.keys()), [progress]);
   const solved = useMemo(() => levelsWhere(progress, (entry) => entry.solved), [progress]);
   const playSound = useSounds();
-  // The open ticket's progress as the player last heard it (ADR 0113).
-  const heard = useRef({ levelId, ticket: ticketProgress });
+  // The open ticket's progress as the player last heard it (ADR 0113), and whether its latest
+  // change played a sound.
+  const heard = useRef({ levelId, ticket: ticketProgress, sounded: false });
 
   // A change of the open ticket's progress plays the sound of its biggest moment. Opening a
   // ticket, resuming a game and starting it again in another language are silent.
   useEffect(() => {
     const before = heard.current;
-    heard.current = { levelId, ticket: ticketProgress };
-    if (before.levelId !== levelId) {
-      return;
-    }
-    const sound = ticketSound(before.ticket, ticketProgress);
+    const sound =
+      before.levelId === levelId ? ticketSound(before.ticket, ticketProgress) : undefined;
+    heard.current = { levelId, ticket: ticketProgress, sounded: sound !== undefined };
     if (sound !== undefined) {
       playSound(sound);
     }
@@ -337,11 +347,55 @@ export function GameScreen({
     onProgress(gameProgress(levelId, progress, mails), true);
   }, [progress, mails, levelId, onProgress, gameProgress]);
 
-  // Opening a mail shows it and marks it read.
+  // A mail that arrives while the player plays shows a toast and plays the notification, unless
+  // the change that delivered it already played the ticket's sound (ADR 0116). The toast never
+  // takes the focus.
+  useEffect(() => {
+    const arrived = mails
+      .map((mail) => mailKey(mail.level, mail.mail))
+      .filter((key) => !knownMails.current.has(key));
+    if (arrived.length === 0) {
+      return;
+    }
+    for (const key of arrived) {
+      knownMails.current.add(key);
+    }
+    setToasts((current) => addToasts(current, arrived));
+    if (!heard.current.sounded) {
+      playSound("notification");
+    }
+  }, [mails, playSound]);
+
+  // Opening a mail shows it, marks it read and removes its toast.
   const openMail = useCallback((level: string, mail: string) => {
-    setOpenedMail(mailKey(level, mail));
+    const key = mailKey(level, mail);
+    setOpenedMail(key);
     setMails((current) => markMailRead(current, level, mail));
+    setToasts((current) => removeToast(current, key));
   }, []);
+
+  // A toast that goes away while it has the focus gives it to the terminal.
+  const dismissToast = useCallback((key: string) => {
+    const active = document.activeElement;
+    if (active !== null && toastArea.current?.contains(active) === true) {
+      pendingFocus.current = "terminal";
+    }
+    setToasts((current) => removeToast(current, key));
+  }, []);
+
+  // A toast opens its mail in the Mail tab and gives the mail's heading the focus.
+  const openToast = useCallback(
+    (key: string) => {
+      const record = latestMails.current.find((mail) => mailKey(mail.level, mail.mail) === key);
+      if (record === undefined) {
+        throw new Error(`The mail "${key}" of the toast was not delivered.`);
+      }
+      openMail(record.level, record.mail);
+      setTab("mail");
+      pendingFocus.current = "mail";
+    },
+    [openMail],
+  );
 
   const showMailList = useCallback(() => {
     setOpenedMail(undefined);
@@ -405,6 +459,9 @@ export function GameScreen({
         break;
       case "current-row":
         currentRow.current?.focus();
+        break;
+      case "mail":
+        mailHeading.current?.focus();
         break;
       case undefined:
         break;
@@ -513,6 +570,7 @@ export function GameScreen({
                 opened={openedMail}
                 onOpen={openMail}
                 onBack={showMailList}
+                headingRef={mailHeading}
               />
             }
             unreadMails={unreadMailCount(mails)}
@@ -570,6 +628,14 @@ export function GameScreen({
             )}
           </p>
         </footer>
+        <MailToasts
+          ref={toastArea}
+          toasts={toasts}
+          views={mailViews}
+          paused={paused}
+          onOpen={openToast}
+          onDismiss={dismissToast}
+        />
       </div>
       {menu === "pause" && (
         <PauseMenu

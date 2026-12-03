@@ -178,6 +178,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "game.menu": [],
   /** The footer's alert while the game's latest save failed (ADR 0106). */
   "game.not-saved": [],
+  /** The accessible name of the area of the toasts, which announces them (ADR 0116). */
+  "game.notifications": [],
   /** Where the player is in a ticket with steps; `current` counts from 1, `count` is the total. */
   "ticket.step": ["current", "count"],
   /** The state of a solved ticket. */
@@ -234,6 +236,10 @@ export const UI_TEXT_PLACEHOLDERS = {
   "mail.received": ["date"],
   /** The button above an opened mail that shows the list of mails. */
   "mail.back": [],
+  /** The tape of a toast that announces a new mail (ADR 0116). */
+  "mail.new": [],
+  /** The accessible name of a toast's button that dismisses it. */
+  "mail.dismiss": [],
   /** The accessible name of the terminal's screen, a log of its lines. */
   "terminal.output": [],
   /** The accessible name of the terminal's input line. */

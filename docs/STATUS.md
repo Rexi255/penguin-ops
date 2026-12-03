@@ -1,9 +1,15 @@
 # Status
 
-_Last updated: 2026-12-01_
+_Last updated: 2026-12-03_
 
 ## Recently completed
 
+- M3.11b Toasts for new mail: every mail that arrives while the player plays prints out as a
+  toast over the terminal's top right corner (violet mail tape, sender, subject), at most three,
+  newest first, in a polite live region named "Notifications". A toast never takes the focus,
+  opens its mail in the Mail tab, can be dismissed and goes away after eight seconds unless the
+  pointer or focus is on it or the game is paused. A new mail plays the notification unless the
+  same change already played a ticket sound (ADR 0116).
 - M3.11a Mail: a level can send mails (`mails` in level.yaml with `on: opened` or `on: solved`;
   sender, subject and body in the catalogs). The game delivers them unread at the game time and
   keeps them with their read state in save format 2 (a v1 save gets the mails of its tickets when
@@ -28,30 +34,24 @@ _Last updated: 2026-12-01_
   against a measured bound that the styleguide's browser test measures; the scanlines' stripes are
   the new colour token `--color-terminal-scanline` with contrast pairs. The settings offer both
   switches; the styleguide has an Effects section (ADR 0112).
-- M3.9a Colour schemes: Retro CRT, Solarized (dark) and High contrast are each one
-  `:root[data-color-scheme]` rule in tokens.css that redefines every colour token; the design
-  token test checks every scheme's contrast pairs (7:1 text and visible dividers in High
-  contrast). The settings offer the four schemes; the styleguide has a scheme switch. Solarized's
-  accents are lightened to meet WCAG AA (ADR 0111).
-
 ## In progress
 
 - Nothing.
 
 ## Next 3 steps
 
-1. ROADMAP M3.11b: toasts for new mail.
-2. ROADMAP M3.11c: handbook panel.
-3. ROADMAP M3.12: ranks, XP and achievements framework.
+1. ROADMAP M3.11c: handbook panel.
+2. ROADMAP M3.12: ranks, XP and achievements framework.
+3. ROADMAP M3.13: sandbox free play unlock rules.
 
 ## Blockers and open questions
 
 - The owner has not heard the UI sounds yet (Claude cannot listen); their recipes in
   `apps/ui/src/sounds/ui-sounds.ts` may need tuning after the first game on Windows (ADR 0113).
 - The start, save slot, new game, settings and game screens, the pause menu, the slot menu and
-  dialogs, the terminal, the ticket panel and the inbox have no screenshot tests yet; the
-  screenshot test setup for all screens, languages and the four colour schemes (and the two
-  effects, ADR 0112) is ROADMAP M3.15.
+  dialogs, the terminal, the ticket panel, the inbox, the mail panel and the toasts have no
+  screenshot tests yet; the screenshot test setup for all screens, languages and the four colour
+  schemes (and the two effects, ADR 0112) is ROADMAP M3.15.
 - The texts of the five prototype levels and their two mails (senders "Head of IT" and "Office,
   2nd floor"), the three chapter titles and the office world's host name `itdesk` were written
   as test content without the owner's review (the prototype's source is not in the repository,

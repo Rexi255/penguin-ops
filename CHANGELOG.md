@@ -63,6 +63,9 @@ project uses [Semantic Versioning](https://semver.org/).
   subject; unread ones say so, and the tab shows how many there are. Click a mail to read it.
   Your mails and what you have read are saved with your game; a game saved by an earlier version
   gets the mails of the tickets it has already played.
+- A new mail pops up as a small note in the top right corner of the terminal, with a soft
+  notification sound, while you keep typing. Click it to read the mail, or close it; it goes away
+  by itself after a few seconds, but waits while your mouse or keyboard focus is on it.
 - Type `help` in the terminal for an overview of the game commands, the keys and every command
   you can use, and `help ls` (or any other command) for what a command does. `hint` shows the
   ticket's next hint right in the terminal and in the Tickets tab; it counts together with F1.

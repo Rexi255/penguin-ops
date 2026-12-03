@@ -6,7 +6,7 @@
 // opens and back to its row.
 
 import type { MailRecord } from "@penguin-ops/gameplay";
-import { useEffect, useId, useRef } from "react";
+import { type RefObject, useEffect, useId, useRef } from "react";
 
 import { Icon } from "../icons/icon";
 import { InlineText, Inlines } from "../texts/inline-text";
@@ -25,6 +25,11 @@ export interface MailPanelProps {
   readonly onOpen: (level: string, mail: string) => void;
   /** Shows the list of mails again. */
   readonly onBack: () => void;
+  /**
+   * The heading of the open mail, so the game screen can give it the focus when a toast opens
+   * the mail (ADR 0116). Without it, the panel keeps the heading to itself.
+   */
+  readonly headingRef?: RefObject<HTMLHeadingElement | null>;
 }
 
 /** The texts of the mail with the key `key`. Throws if `views` has none. */
@@ -36,13 +41,14 @@ function viewOf(views: ReadonlyMap<string, MailView>, key: string): MailView {
   return view;
 }
 
-export function MailPanel({ mails, views, opened, onOpen, onBack }: MailPanelProps) {
+export function MailPanel({ mails, views, opened, onOpen, onBack, headingRef }: MailPanelProps) {
   const ui = useTexts();
   const idPrefix = useId();
   // Where the focus goes after the panel changed its view: the open mail's heading, or the row
   // of the mail the player came back from. Only the player's own moves in the panel set it.
   const pendingFocus = useRef<string | undefined>(undefined);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const ownHeading = useRef<HTMLHeadingElement>(null);
+  const heading = headingRef ?? ownHeading;
   const rows = useRef(new Map<string, HTMLButtonElement>());
 
   useEffect(() => {

@@ -261,7 +261,7 @@ inventing it along the way.
   - [x] M3.11a Mails as level data (`mails` with `opened` or `solved`, texts in the catalogs),
         delivered by the game, kept with their read state in save format 2, and the mail panel
         with the unread count on the tab (ADR 0115).
-  - [ ] M3.11b Toasts for new mail that never interrupt typing.
+  - [x] M3.11b Toasts for new mail that never interrupt typing (ADR 0116).
   - [ ] M3.11c Handbook panel, searchable, growing with the learned commands.
 - [ ] M3.12 Ranks, XP and achievements framework; promotions as story moments.
 - [ ] M3.13 Sandbox free play unlock rules.

@@ -16,11 +16,12 @@ import {
   type SaveGame,
   type TicketRecord,
 } from "@penguin-ops/gameplay";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
 import { loadBundledContent } from "../content/bundled-content";
+import { TOAST_DURATION_MS } from "../mail/mail-toasts";
 import { type PlaySound, SoundsProvider } from "../sounds/sounds-context";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
@@ -970,6 +971,21 @@ const ticketRecord = (level: string, fields: Partial<TicketRecord> = {}): Ticket
   ...fields,
 });
 
+/** The panel of the Mail tab. */
+function mailPanel() {
+  return screen.getByRole("tabpanel", { name: /^Mail/u });
+}
+
+/** The area of the toasts (ADR 0116). */
+function notifications() {
+  return screen.getByRole("region", { name: "Notifications" });
+}
+
+/** `save` with the welcome mail delivered, as a resumed game has it. */
+function withWelcome(save: SaveGame): SaveGame {
+  return { ...save, mails: [WELCOME] };
+}
+
 /** The welcome mail of the first ticket, as it arrives when a new game starts. */
 const WELCOME: MailRecord = {
   level: "first-steps",
@@ -1118,14 +1134,14 @@ describe("GameScreen: saves (ADR 0106)", () => {
 });
 
 describe("GameScreen: sounds (ADR 0113)", () => {
-  test("is silent when the game appears and while inputs change nothing", async () => {
-    const { play } = renderGameScreen();
+  test("is silent when a game resumes and while inputs change nothing", async () => {
+    const { play } = renderGameScreen("en", "first-steps", "story", withWelcome(newGame()));
     await userEvent.keyboard("pwd{Enter}ls{Enter}");
     expect(play).not.toHaveBeenCalled();
   });
 
   test("plays the fanfare once when the ticket is solved", async () => {
-    const { play } = renderGameScreen();
+    const { play } = renderGameScreen("en", "first-steps", "story", withWelcome(newGame()));
     await solve("first-steps");
     expect(play).toHaveBeenCalledExactlyOnceWith("solved");
     await userEvent.keyboard("pwd{Enter}");
@@ -1150,7 +1166,7 @@ describe("GameScreen: sounds (ADR 0113)", () => {
   });
 
   test("plays the notification for every new hint of F1 or the game command hint", async () => {
-    const { play } = renderGameScreen();
+    const { play } = renderGameScreen("en", "first-steps", "story", withWelcome(newGame()));
     await userEvent.keyboard("{F1}");
     await userEvent.keyboard("hint{Enter}");
     await userEvent.keyboard("{F1}");
@@ -1167,6 +1183,7 @@ describe("GameScreen: sounds (ADR 0113)", () => {
         ticketRecord("first-steps", { solved: true, hintsShown: 2 }),
         ticketRecord("project-folders", { checkpoint: "folders" }),
       ],
+      mails: [WELCOME],
     };
     const { play } = renderGameScreen("en", "first-steps", "sandbox", save);
     await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
@@ -1191,7 +1208,9 @@ describe("GameScreen: mail (ADR 0115)", () => {
   test("shows the mail in the Mail tab and marks it read when the player opens it", async () => {
     const { onProgress } = renderGameScreen();
     await userEvent.click(screen.getByRole("tab", { name: /^Mail/u }));
-    await userEvent.click(screen.getByRole("button", { name: /Welcome to the team!/u }));
+    await userEvent.click(
+      within(mailPanel()).getByRole("button", { name: /Welcome to the team!/u }),
+    );
     expect(screen.getByRole("heading", { name: "Welcome to the team!" })).toBe(
       document.activeElement,
     );
@@ -1202,7 +1221,7 @@ describe("GameScreen: mail (ADR 0115)", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Mail" }));
     expect(screen.getByRole("heading", { name: "Welcome to the team!" })).toBeDefined();
     await userEvent.click(screen.getByRole("button", { name: "Back to the mail" }));
-    const row = screen.getByRole("button", { name: /Welcome to the team!/u });
+    const row = within(mailPanel()).getByRole("button", { name: /Welcome to the team!/u });
     expect(row.textContent).not.toContain("Unread");
   });
 
@@ -1235,5 +1254,99 @@ describe("GameScreen: mail (ADR 0115)", () => {
     const { onProgress } = renderGameScreen("en", "first-steps", "story", save);
     expect(screen.getByRole("tab", { name: "Mail" })).toBeDefined();
     expect(lastAutosave(onProgress).mails).toEqual([{ ...WELCOME, read: true }]);
+  });
+});
+
+describe("GameScreen: toasts for new mail (ADR 0116)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  test.each([
+    ["en", "Notifications", "New mail Head of IT Welcome to the team!"],
+    ["de", "Benachrichtigungen", "Neue Mail IT-Leitung Willkommen im Team!"],
+  ] as const)(
+    "shows a toast for the mail of a new game in %s and keeps the focus in the terminal",
+    (language, region, toast) => {
+      const { play } = renderGameScreen(language);
+      const area = screen.getByRole("region", { name: region });
+      expect(area.getAttribute("aria-live")).toBe("polite");
+      expect(within(area).getByRole("button", { name: toast })).toBeDefined();
+      expect(document.activeElement).toBe(screen.getByRole("textbox", { name: /./u }));
+      expect(play.mock.calls).toEqual([["notification"]]);
+    },
+  );
+
+  test("shows no toast for the mails of a resumed game", () => {
+    const { play } = renderGameScreen("en", "first-steps", "story", withWelcome(newGame()));
+    expect(within(notifications()).queryAllByRole("button")).toEqual([]);
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  test("keeps the player typing while a mail arrives", async () => {
+    const { play } = renderGameScreen("en", "printer-floor2", "sandbox");
+    await userEvent.keyboard("cat ~/tickets/printer-floor2.txt{Enter}pwd{Enter}");
+    expect(
+      within(notifications()).getByRole("button", { name: /Re: The printer does not print/u }),
+    ).toBeDefined();
+    expect(document.activeElement).toBe(commandLine());
+    // The fanfare of solving the ticket that sent the mail is the only sound.
+    expect(play.mock.calls).toEqual([["solved"]]);
+  });
+
+  test("opens the mail of a toast in the Mail tab and gives its heading the focus", async () => {
+    const { onProgress } = renderGameScreen();
+    await userEvent.click(
+      within(notifications()).getByRole("button", { name: /Welcome to the team!/u }),
+    );
+    expect(screen.getByRole("tab", { name: "Mail", selected: true })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Welcome to the team!" })).toBe(
+      document.activeElement,
+    );
+    expect(within(notifications()).queryAllByRole("button")).toEqual([]);
+    expect(lastAutosave(onProgress).mails).toEqual([{ ...WELCOME, read: true }]);
+  });
+
+  test("removes the toast of a mail the player opens in the Mail tab", async () => {
+    renderGameScreen();
+    await userEvent.click(screen.getByRole("tab", { name: /^Mail/u }));
+    await userEvent.click(
+      within(mailPanel()).getByRole("button", { name: /Welcome to the team!/u }),
+    );
+    expect(within(notifications()).queryAllByRole("button")).toEqual([]);
+  });
+
+  test("dismisses a toast with its button and gives the focus back to the terminal", async () => {
+    renderGameScreen();
+    const dismiss = within(notifications()).getByRole("button", { name: "Dismiss" });
+    expect(dismiss.getAttribute("aria-describedby")).not.toBeNull();
+    await userEvent.click(dismiss);
+    expect(within(notifications()).queryAllByRole("button")).toEqual([]);
+    expect(document.activeElement).toBe(commandLine());
+    // The mail stays unread in the Mail tab.
+    expect(screen.getByRole("tab", { name: "Mail 1 unread mail" })).toBeDefined();
+  });
+
+  test("lets a toast go after its time, but not while the game is paused", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    renderGameScreen();
+    fireEvent.keyDown(document.activeElement ?? document, { key: "Escape" });
+    expect(pauseMenu()).not.toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(TOAST_DURATION_MS * 2);
+    });
+    fireEvent.keyDown(document.activeElement ?? document, { key: "Escape" });
+    expect(pauseMenu()).toBeNull();
+    expect(
+      within(notifications()).getByRole("button", { name: /Welcome to the team!/u }),
+    ).toBeDefined();
+    act(() => {
+      vi.advanceTimersByTime(TOAST_DURATION_MS - 1);
+    });
+    expect(within(notifications()).queryAllByRole("button")).not.toEqual([]);
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(within(notifications()).queryAllByRole("button")).toEqual([]);
   });
 });

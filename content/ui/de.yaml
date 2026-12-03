@@ -85,6 +85,7 @@ game:
   complete: Vervollständigen
   menu: Menü
   not-saved: "Nicht gespeichert: Das Spiel konnte seinen Spielstand nicht schreiben."
+  notifications: Benachrichtigungen
 ticket:
   step: "Schritt {current} von {count}"
   solved: Gelöst
@@ -116,6 +117,8 @@ mail:
   from: Von
   received: "Eingegangen {date}"
   back: Zurück zu den Mails
+  new: Neue Mail
+  dismiss: Ausblenden
 terminal:
   output: Terminalausgabe
   input: Befehlszeile

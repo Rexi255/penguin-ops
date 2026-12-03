@@ -641,7 +641,12 @@ player's language (`mailTexts`, keyed by `mailKey`) and the weekday and time a m
 (`receivedText`, UTC). `src/mail/mail-panel.tsx` draws the Mail tab: the mails newest first as
 rows with sender, time, subject and the unread state in words, or the open mail below a button
 back to the list, with the focus on its heading and back on its row. The game screen keeps the
-open mail and marks it read; the side panel shows the number of unread mails on the mail tab.
+open mail and marks it read; the side panel shows the number of unread mails on the mail tab. Every
+mail that arrives while the screen is open shows a toast (ADR 0116): `src/mail/mail-toasts.tsx`
+draws the stack over the terminal's top right corner, a region named "Notifications" that is a
+polite live region, with at most three toasts newest first (`addToasts`, `removeToast`). A toast
+never takes the focus, opens its mail in the Mail tab, can be dismissed and goes away after eight
+seconds while neither the pointer nor the focus is on it and the game is not paused.
 
 Terminal (ADR 0095): `src/terminal/terminal-model.ts` holds the whole state of a terminal as an
 immutable value (the level session, the game time, the screen with its finished lines, page start
