@@ -224,7 +224,7 @@ test("keeps the focus inside the pause menu", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Settings" })).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button", { name: "Handbook" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Handbook", exact: true })).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Main menu" })).toBeFocused();
   // The game behind the menu is inert, so Tab wraps around to the first entry.
