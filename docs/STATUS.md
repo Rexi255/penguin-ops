@@ -47,9 +47,9 @@ _Last updated: 2026-12-03_
   `apps/ui/src/sounds/ui-sounds.ts` may need tuning after the first game on Windows (ADR 0113).
 - The start, save slot, new game, settings and game screens, the pause menu, the slot menu and
   dialogs, the terminal, the ticket panel, the inbox, the mail panel, the toasts, the handbook,
-  the top bar's career, the dossier and the promotion card have no screenshot tests yet; the screenshot test setup
-  for all screens, languages and the four colour schemes (and the two effects, ADR 0112) is
-  ROADMAP M3.15.
+  the top bar's career, the dossier and the promotion card have no screenshot tests yet; the
+  screenshot test setup for all screens, languages and the four colour schemes (and the two
+  effects, ADR 0112) is ROADMAP M3.15.
 - The ranks, the chapters' promotions, the rank names, the three promotion texts and the five
   achievements are provisional test content (ADR 0118 to ADR 0120); the story workshop (M4.1)
   and M4.6 decide them.
