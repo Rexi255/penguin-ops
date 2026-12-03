@@ -6,7 +6,9 @@
 //
 // Above the messages it shows the hints the player asked for with F1, one more each time, and
 // after the ticket is solved, below the messages, the explanation of what the player learned
-// (M3.5b, ADR 0098). A new hint is announced politely; the explanation comes into view.
+// (M3.5b, ADR 0098). The explanation comes into view. A new hint is announced politely when the
+// player asked for it with F1; one asked for with the game command `hint` is announced by the
+// terminal, where the player typed it, so the panel stays quiet (M3.14, ADR 0123).
 //
 // Below the ticket's text it lists the ticket's extra goals with their bonus XP and whether the
 // player has reached them (M3.5d, ADR 0100). A reached extra goal also becomes a message, so that
@@ -39,9 +41,20 @@ export interface TicketPanelProps {
   /** The ticket's extra goals in the level's order; possibly none. */
   readonly extraGoals: readonly ExtraGoal[];
   readonly progress: TicketProgress;
+  /**
+   * Whether the panel announces the newest hint: true when the player asked for it in the panel
+   * with F1, false when the game command `hint` asked for it and the terminal announces it.
+   */
+  readonly announceHint: boolean;
 }
 
-export function TicketPanel({ texts, stepCount, extraGoals, progress }: TicketPanelProps) {
+export function TicketPanel({
+  texts,
+  stepCount,
+  extraGoals,
+  progress,
+  announceHint,
+}: TicketPanelProps) {
   const ui = useTexts();
   const idPrefix = useId();
   const titleId = `${idPrefix}-title`;
@@ -53,6 +66,7 @@ export function TicketPanel({ texts, stepCount, extraGoals, progress }: TicketPa
   const messageCount = progress.messages.length;
   const { hintsShown, solved } = progress;
   const hints = texts.hints.slice(0, hintsShown);
+  const newestHint = announceHint ? hints.at(-1) : undefined;
 
   // A new hint comes into view, so the player sees it below a long ticket text.
   useEffect(() => {
@@ -91,37 +105,49 @@ export function TicketPanel({ texts, stepCount, extraGoals, progress }: TicketPa
       {extraGoals.length > 0 && (
         <ExtraGoals texts={texts} extraGoals={extraGoals} reached={progress.reachedExtraGoals} />
       )}
-      {/* Always present, so that a new hint is announced. */}
-      <div className="ticket__live" aria-live="polite">
-        {hints.length > 0 && (
-          <section className="ticket__section" aria-labelledby={hintsId}>
-            <h3 id={hintsId} className="ticket__section-title">
-              <InlineText text={ui.rich("ticket.hints")} textKey="ticket.hints" />
-            </h3>
-            <ol className="ticket__messages">
-              {hints.map((hint, index) => (
-                // Hints are only ever added at the end, so the index is a stable key.
-                <li
-                  key={index}
-                  ref={index === hints.length - 1 ? lastHint : undefined}
-                  className="ticket__message ticket__message--hint"
-                >
-                  <Icon name="hint" />
-                  <div className="ticket__message-text">
-                    <p className="ticket__hint-label">
-                      <InlineText
-                        text={ui.rich("ticket.hint", { number: index + 1, count: HINT_COUNT })}
-                        textKey="ticket.hint"
-                      />
-                    </p>
-                    <RichTextBlocks text={hint} />
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
+      {/* Always present, so that a hint asked for with F1 is announced: its label and text, once.
+          A hint of the game command `hint` empties it, which is not announced. */}
+      <div className="ticket__hint-announcement visually-hidden" aria-live="polite">
+        {newestHint !== undefined && (
+          <>
+            <p>
+              <InlineText
+                text={ui.rich("ticket.hint", { number: hints.length, count: HINT_COUNT })}
+                textKey="ticket.hint"
+              />
+            </p>
+            <RichTextBlocks text={newestHint} />
+          </>
         )}
       </div>
+      {hints.length > 0 && (
+        <section className="ticket__section" aria-labelledby={hintsId}>
+          <h3 id={hintsId} className="ticket__section-title">
+            <InlineText text={ui.rich("ticket.hints")} textKey="ticket.hints" />
+          </h3>
+          <ol className="ticket__messages">
+            {hints.map((hint, index) => (
+              // Hints are only ever added at the end, so the index is a stable key.
+              <li
+                key={index}
+                ref={index === hints.length - 1 ? lastHint : undefined}
+                className="ticket__message ticket__message--hint"
+              >
+                <Icon name="hint" />
+                <div className="ticket__message-text">
+                  <p className="ticket__hint-label">
+                    <InlineText
+                      text={ui.rich("ticket.hint", { number: index + 1, count: HINT_COUNT })}
+                      textKey="ticket.hint"
+                    />
+                  </p>
+                  <RichTextBlocks text={hint} />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
       {/* Always present, so that a new message is announced. */}
       <div className="ticket__live" aria-live="polite">
         {messageCount > 0 && (

@@ -4,6 +4,13 @@ _Last updated: 2026-12-03_
 
 ## Recently completed
 
+- M3.14 Accessibility basics: axe-core checks every main screen and visible state in jsdom as part
+  of `npm run check` (contrast excepted, which the token tests and the end-to-end tests cover), a
+  keyboard-only test plays two tickets in both languages, and new end-to-end tests run axe-core
+  and check the visible focus in the app window (ADR 0122). A hint of the `hint` command is
+  announced only by the terminal, one of F1 by the ticket panel (ADR 0123). Below 90 cells of
+  width the game screen is compact: the terminal fills the width and F3 shows the side panel in
+  its place (ADR 0124). Toasts scroll instead of covering the footer.
 - M3.13 Sandbox free play unlock rules: `modeRules(mode)` in `packages/gameplay` says in one
   place what a mode opens and shows (chapters one after another or all open, mail or none, a
   promotion as a card or a toast); the inbox, the resume of a save and the game screen ask it.
@@ -23,12 +30,6 @@ _Last updated: 2026-12-03_
   A new achievement prints out as a yellow toast that opens the new Dossier tab ("Akte") with
   rank, XP, solved tickets and every achievement's state (ADR 0119). The end-to-end test save is
   now format 3.
-- M3.12a XP and ranks: `content/progression.yaml` lists the ranks (intern, trainee, admin,
-  senior admin), a chapter in `chapters.yaml` names the rank its completion promotes to, and the
-  rank names are UI texts `ranks.<id>`; the loader checks all three. XP and rank are derived from
-  the tickets, not saved. The top bar shows the rank on white tape, the chapter's tickets as
-  segments and the XP; a save slot shows the rank (ADR 0118). A focus target of the game screen
-  (F2's handbook search) now waits for a render that shows it, after an end-to-end test lost it.
 
 ## In progress
 
@@ -36,9 +37,9 @@ _Last updated: 2026-12-03_
 
 ## Next 3 steps
 
-1. ROADMAP M3.14: accessibility basics and automated axe checks.
-2. ROADMAP M3.15: screenshot tests of all main screens.
-3. ROADMAP M3.16: developer mode UI (hidden) and a test that release builds disable it.
+1. ROADMAP M3.15: screenshot tests of all main screens.
+2. ROADMAP M3.16: developer mode UI (hidden) and a test that release builds disable it.
+3. ROADMAP M3.17: `/playtest` skill.
 
 ## Blockers and open questions
 
@@ -46,9 +47,9 @@ _Last updated: 2026-12-03_
   `apps/ui/src/sounds/ui-sounds.ts` may need tuning after the first game on Windows (ADR 0113).
 - The start, save slot, new game, settings and game screens, the pause menu, the slot menu and
   dialogs, the terminal, the ticket panel, the inbox, the mail panel, the toasts, the handbook,
-  the top bar's career, the dossier and the promotion card have no screenshot tests yet; the
-  screenshot test setup for all screens, languages and the four colour schemes (and the two
-  effects, ADR 0112) is ROADMAP M3.15.
+  the top bar's career, the dossier, the promotion card and the compact layout have no
+  screenshot tests yet; the screenshot test setup for all screens, languages and the four colour
+  schemes (and the two effects, ADR 0112) is ROADMAP M3.15.
 - The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8
   (ADR 0121).
 - The ranks, the chapters' promotions, the rank names, the three promotion texts and the five
@@ -74,10 +75,11 @@ _Last updated: 2026-12-03_
   `sendInputEvent`.
 - Steam release is assumed to be "maybe later" (ADR 0002); confirm with the owner when it
   becomes relevant.
-- A hint asked for with the game command `hint` is announced twice to screen readers, by the
-  terminal's log and the ticket panel (ADR 0103); M3.14 decides which stays quiet.
-- At a large font size in a small window the game screen is cramped (at 200 % in 960 × 600 px
-  the terminal has about 27 columns); a layout for large font sizes belongs to M3.14 (ADR 0110).
+- The compact game screen (ADR 0124) needs the owner's review on Windows: F3 as its key, Esc
+  staying with the pause menu, and the limit of 90 cells. At 200 % toasts still cover much of
+  the terminal for 8 seconds, and the top bar's titles wrap (ROADMAP ideas).
+- The new end-to-end accessibility tests (`apps/desktop/e2e/accessibility.spec.ts`) were written
+  in the cloud, where Electron does not start; CI gives them their first run in Electron.
 - Electron's default application menu stays, hidden: Ctrl+R reloads the page and Ctrl+Plus or
   Ctrl+Minus zoom in the game (ROADMAP ideas). Whether the game keeps it needs a decision.
 - A save whose user name a later world reserves is locked (ADR 0106); the player can only delete

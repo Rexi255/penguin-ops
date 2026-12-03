@@ -82,6 +82,12 @@ project uses [Semantic Versioning](https://semver.org/).
 - Finishing a chapter can earn you a promotion: in Career mode the Head of IT congratulates you on
   a card with your new rank, and "Back to work" (or Esc) returns you to the terminal. In Sandbox
   mode a note tells you your new rank.
+- At a large font size in a small window the game uses a compact layout: the terminal takes the
+  whole width, and F3 (or the "F3 Side panel" key hint) shows the side panel in its place; F1,
+  F2 and the toasts open it too. The key hints in the footer wrap into a second row, and toasts
+  scroll instead of covering the footer.
+- Screen readers announce a hint once: a hint of the `hint` command is read by the terminal, a
+  hint of F1 by the Tickets tab.
 - Type `help` in the terminal for an overview of the game commands, the keys and every command
   you can use, and `help ls` (or any other command) for what a command does. `hint` shows the
   ticket's next hint right in the terminal and in the Tickets tab; it counts together with F1.

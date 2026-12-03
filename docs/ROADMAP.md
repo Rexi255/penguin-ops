@@ -273,7 +273,9 @@ inventing it along the way.
         Sandbox mode (ADR 0120).
 - [x] M3.13 Sandbox free play unlock rules: the rules of both modes in one place, every chapter
       open and no mail in Sandbox mode (ADR 0121).
-- [ ] M3.14 Accessibility basics and automated axe checks; keyboard-only play test.
+- [x] M3.14 Accessibility basics and automated axe checks; keyboard-only play test (axe-core in
+      jsdom for every main screen and in the app window, a keyboard-only game, a hint announced
+      once, and a compact game screen for large font sizes; ADR 0122 to ADR 0124).
 - [ ] M3.15 Screenshot tests of all main screens and the styleguide page in both languages and
       all colour schemes.
 - [ ] M3.16 Developer mode UI (hidden) and a test that release builds disable it.
@@ -339,6 +341,10 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 - Mail senders as references to a list of characters in the world, once the story workshop has
   decided the characters, instead of a translated sender text per mail (ADR 0115).
 - A light colour scheme, such as Solarized light, with its own design pass (ADR 0111).
+- Fewer or smaller toasts at once in the compact layout of the game screen, where they cover
+  much of the terminal at 200 % (ADR 0124).
+- F3 could also move the focus between the terminal and the side panel in the wide layout
+  (ADR 0124).
 - A small preview of each colour scheme next to its choice in the settings (ADR 0111).
 - A Sounds section on the styleguide page with a button per UI sound, so that the owner can
   listen to each one and tune its recipe (ADR 0113).

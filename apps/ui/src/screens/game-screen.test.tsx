@@ -5,7 +5,9 @@
 // explanation after solving (ADR 0098), and the pause menu that Esc or the key hint opens and
 // closes, with the settings dialog in its place (ADR 0109). It plays the sound of every change in
 // the open ticket (ADR 0113). It delivers the mails of opened and solved tickets, shows them in the
-// Mail tab and marks an opened mail read (ADR 0115), in Story mode only (ADR 0121).
+// Mail tab and marks an opened mail read (ADR 0115), in Story mode only (ADR 0121). The ticket panel
+// announces a hint of F1 and the terminal one of `hint` (ADR 0123); the compact layout shows the
+// terminal or the side panel, switched with F3 (ADR 0124).
 import { type Content, MANDATORY_LANGUAGES, type MandatoryLanguage } from "@penguin-ops/content";
 import {
   GAME_START_TIME,
@@ -18,7 +20,7 @@ import {
 } from "@penguin-ops/gameplay";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { loadBundledContent } from "../content/bundled-content";
 import { TOAST_DURATION_MS } from "../toasts/toasts";
@@ -1807,5 +1809,325 @@ describe("GameScreen: the handbook (ADR 0117)", () => {
     await userEvent.type(search, "{Backspace}");
     expect(within(handbookPanel()).queryByRole("article")).toBeNull();
     expect(handbookCommands()).toEqual(["pwd", "ls", "cd"]);
+  });
+});
+
+describe("GameScreen: hints announced once (ADR 0123)", () => {
+  /** The ticket panel's region that announces a hint asked for with F1. */
+  function hintAnnouncement() {
+    const region = ticket().querySelector(".ticket__hint-announcement");
+    if (region === null) {
+      throw new Error("The ticket has no hint announcement.");
+    }
+    return region;
+  }
+
+  test("announces a hint of F1 in the ticket panel", async () => {
+    renderGameScreen();
+    await userEvent.keyboard("{F1}");
+    expect(hintAnnouncement().getAttribute("aria-live")).toBe("polite");
+    expect(hintAnnouncement().textContent).toContain("Hint 1 of 3");
+  });
+
+  test.each(MANDATORY_LANGUAGES)(
+    "leaves a hint of the game command hint to the terminal's log in %s",
+    async (language) => {
+      renderGameScreen(language);
+      const { hint } = TICKETS[language];
+      await userEvent.keyboard("hint{Enter}");
+      expect(hintLabels()).toEqual([hint(1)]);
+      expect(hintAnnouncement().textContent).toBe("");
+      // The terminal's log, a polite live region, says the hint where the player typed.
+      const log = screen.getByRole("log");
+      expect(log.textContent).toContain(hint(1));
+      // F1 asks in the panel again, which announces the next hint; `hint` quiets it again.
+      await userEvent.keyboard("{F1}");
+      expect(hintAnnouncement().textContent).toContain(hint(2));
+      await userEvent.keyboard("hint{Enter}");
+      expect(hintLabels()).toEqual([hint(1), hint(2), hint(3)]);
+      expect(hintAnnouncement().textContent).toBe("");
+    },
+  );
+
+  test("announces the hint of the F1 key hint like F1", async () => {
+    renderGameScreen();
+    await userEvent.keyboard("hint{Enter}");
+    await userEvent.click(screen.getByRole("button", { name: "F1 Hint" }));
+    expect(hintAnnouncement().textContent).toContain("Hint 2 of 3");
+  });
+});
+
+/** The widths that the compact layout tests give the game screen's frame and its probe. */
+const layout = { frame: 0, probe: 0 };
+
+/** A ResizeObserver that reports a resize when a test changes `layout`. */
+class FakeResizeObserver {
+  static readonly observers = new Set<FakeResizeObserver>();
+  readonly #callback: ResizeObserverCallback;
+
+  constructor(callback: ResizeObserverCallback) {
+    this.#callback = callback;
+  }
+
+  observe(): void {
+    FakeResizeObserver.observers.add(this);
+  }
+
+  unobserve(): void {
+    // The game screen never stops observing a single element.
+  }
+
+  disconnect(): void {
+    FakeResizeObserver.observers.delete(this);
+  }
+
+  resize(): void {
+    this.#callback([], this);
+  }
+}
+
+/** Gives the frame and the probe the widths `frame` and `probe`, and reports the resize. */
+function resizeLayout(frame: number, probe: number): void {
+  layout.frame = frame;
+  layout.probe = probe;
+  act(() => {
+    for (const observer of FakeResizeObserver.observers) {
+      observer.resize();
+    }
+  });
+}
+
+/** The side panel's area, which is the main content while it covers the terminal. */
+function sidePanelArea() {
+  const area = document.querySelector(".game-screen__side-panel");
+  if (!(area instanceof HTMLElement)) {
+    throw new Error("The game screen has no side panel.");
+  }
+  return area;
+}
+
+function terminalArea() {
+  const area = document.querySelector(".game-screen__terminal");
+  if (!(area instanceof HTMLElement)) {
+    throw new Error("The game screen has no terminal.");
+  }
+  return area;
+}
+
+/** The F3 key hint, which only the compact layout shows. */
+function sidePanelHint() {
+  return screen.queryByRole("button", { name: "F3 Side panel" });
+}
+
+describe("GameScreen: the compact layout (ADR 0124)", () => {
+  beforeEach(() => {
+    layout.frame = 0;
+    layout.probe = 0;
+    vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      let width = 0;
+      if (this.classList.contains("game-screen__frame")) {
+        width = layout.frame;
+      } else if (this.classList.contains("game-screen__layout-probe")) {
+        width = layout.probe;
+      }
+      return DOMRect.fromRect({ width, height: 0 });
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    FakeResizeObserver.observers.clear();
+  });
+
+  /** A game screen whose frame is narrower than the compact layout's limit. */
+  function renderCompact(language: MandatoryLanguage = "en") {
+    const result = renderGameScreen(language);
+    resizeLayout(800, 900);
+    return result;
+  }
+
+  test("keeps the wide layout while the frame is at least as wide as the limit", async () => {
+    renderGameScreen();
+    resizeLayout(900, 900);
+    expect(frame().getAttribute("data-layout")).toBe("wide");
+    expect(sidePanelHint()).toBeNull();
+    expect(screen.getByRole("complementary", { name: "Side panel" })).toBe(sidePanelArea());
+    expect(sidePanelArea().hasAttribute("inert")).toBe(false);
+    expect(terminalArea().hasAttribute("inert")).toBe(false);
+    // F3 does nothing in the wide layout.
+    await userEvent.keyboard("{F3}");
+    expect(document.activeElement).toBe(commandLine());
+  });
+
+  test("keeps the wide layout before the frame is measured", () => {
+    renderGameScreen();
+    resizeLayout(0, 900);
+    expect(frame().getAttribute("data-layout")).toBe("wide");
+  });
+
+  test.each([
+    [
+      "en",
+      "F3 Side panel",
+      ["F1 Hint", "F2 Handbook", "F3 Side panel", "Tab Complete", "Esc Menu"],
+    ],
+    [
+      "de",
+      "F3 Seitenleiste",
+      ["F1 Hinweis", "F2 Handbuch", "F3 Seitenleiste", "Tab Vervollständigen", "Esc Menü"],
+    ],
+  ] as const)(
+    "shows the terminal alone with a key hint for the side panel in %s",
+    (language, name, hints) => {
+      renderCompact(language);
+      expect(frame().getAttribute("data-layout")).toBe("compact");
+      const footer = screen.getByRole("contentinfo");
+      expect([...footer.querySelectorAll(".key-hint")].map((hint) => hint.textContent)).toEqual(
+        hints,
+      );
+      const hint = screen.getByRole("button", { name });
+      expect(hint.getAttribute("aria-keyshortcuts")).toBe("F3");
+      expect(hint.getAttribute("aria-expanded")).toBe("false");
+      expect(hint.getAttribute("aria-controls")).toBe(sidePanelArea().id);
+      expect(sidePanelArea().hasAttribute("inert")).toBe(true);
+      expect(terminalArea().hasAttribute("inert")).toBe(false);
+      expect(document.activeElement).toBe(screen.getByRole("textbox", { name: /./u }));
+    },
+  );
+
+  test("shows the side panel in the terminal's place with F3 and the terminal again", async () => {
+    renderCompact();
+    await userEvent.keyboard("{F3}");
+    expect(sidePanelArea().hasAttribute("inert")).toBe(false);
+    expect(terminalArea().hasAttribute("inert")).toBe(true);
+    // The side panel is the screen's main content now; the terminal is inert.
+    expect(screen.getByRole("main", { name: "Side panel" })).toBe(sidePanelArea());
+    expect(screen.queryByRole("complementary")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("tab", { name: "Tickets" }));
+    expect(sidePanelHint()?.getAttribute("aria-expanded")).toBe("true");
+    await userEvent.keyboard("{F3}");
+    expect(sidePanelArea().hasAttribute("inert")).toBe(true);
+    expect(terminalArea().hasAttribute("inert")).toBe(false);
+    expect(screen.getByRole("main", { name: "Terminal" })).toBe(terminalArea());
+    expect(document.activeElement).toBe(commandLine());
+    expect(sidePanelHint()?.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  test("switches between the terminal and the side panel with the key hint", async () => {
+    renderCompact();
+    const hint = sidePanelHint();
+    if (hint === null) {
+      throw new Error("The compact layout shows no F3 key hint.");
+    }
+    await userEvent.click(hint);
+    expect(document.activeElement).toBe(screen.getByRole("tab", { name: "Tickets" }));
+    await userEvent.click(hint);
+    expect(document.activeElement).toBe(commandLine());
+  });
+
+  test("shows the side panel with the hint and focuses the Tickets tab on F1", async () => {
+    renderCompact();
+    await userEvent.keyboard("{F1}");
+    expect(hintLabels()).toEqual(["Hint 1 of 3"]);
+    expect(sidePanelArea().hasAttribute("inert")).toBe(false);
+    const tickets = screen.getByRole("tab", { name: "Tickets", selected: true });
+    expect(document.activeElement).toBe(tickets);
+    // With the side panel shown, F1 leaves the focus where it is.
+    await userEvent.keyboard("{Tab}{F1}");
+    expect(hintLabels()).toEqual(["Hint 1 of 3", "Hint 2 of 3"]);
+    expect(document.activeElement).toBe(screen.getByRole("tabpanel", { name: "Tickets" }));
+  });
+
+  test("keeps the terminal for a hint of the game command hint", async () => {
+    renderCompact();
+    await userEvent.keyboard("hint{Enter}");
+    expect(hintLabels()).toEqual(["Hint 1 of 3"]);
+    expect(sidePanelArea().hasAttribute("inert")).toBe(true);
+    expect(document.activeElement).toBe(commandLine());
+  });
+
+  test("shows the handbook with the focus on its search on F2", async () => {
+    renderCompact();
+    await userEvent.keyboard("{F2}");
+    expect(sidePanelArea().hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(
+      screen.getByRole("searchbox", { name: "Search the handbook" }),
+    );
+  });
+
+  test("shows the handbook from the pause menu's Handbook entry", async () => {
+    renderCompact();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: "Handbook" }));
+    expect(sidePanelArea().hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(
+      screen.getByRole("searchbox", { name: "Search the handbook" }),
+    );
+  });
+
+  test("goes back to the terminal when the player opens a ticket", async () => {
+    renderCompact();
+    await userEvent.keyboard("{F3}");
+    await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
+    await userEvent.click(screen.getByRole("button", { name: "First steps In progress" }));
+    expect(sidePanelArea().hasAttribute("inert")).toBe(true);
+    expect(document.activeElement).toBe(commandLine());
+  });
+
+  test("shows the side panel for a toast's mail", async () => {
+    renderCompact();
+    await userEvent.click(
+      within(notifications()).getByRole("button", { name: /Welcome to the team!/u }),
+    );
+    expect(sidePanelArea().hasAttribute("inert")).toBe(false);
+    expect(document.activeElement).toBe(
+      within(mailPanel()).getByRole("heading", { name: "Welcome to the team!" }),
+    );
+  });
+
+  test("gives the side panel the focus of a dismissed toast while it covers the terminal", async () => {
+    renderCompact();
+    await userEvent.keyboard("{F3}");
+    await userEvent.click(within(notifications()).getByRole("button", { name: "Dismiss" }));
+    expect(document.activeElement).toBe(screen.getByRole("tab", { name: "Tickets" }));
+  });
+
+  test("shows the part that has the focus when the window becomes compact", async () => {
+    renderGameScreen();
+    resizeLayout(900, 900);
+    await userEvent.click(screen.getByRole("tab", { name: "Handbook" }));
+    resizeLayout(800, 900);
+    expect(sidePanelArea().hasAttribute("inert")).toBe(false);
+    expect(terminalArea().hasAttribute("inert")).toBe(true);
+    expect(document.activeElement).toBe(screen.getByRole("tab", { name: "Handbook" }));
+    // Wide again, both are shown; compact again with the focus in the terminal, the terminal.
+    resizeLayout(900, 900);
+    expect(sidePanelArea().hasAttribute("inert")).toBe(false);
+    expect(terminalArea().hasAttribute("inert")).toBe(false);
+    expect(screen.getByRole("complementary", { name: "Side panel" })).toBe(sidePanelArea());
+    expect(sidePanelHint()).toBeNull();
+    await userEvent.click(commandLine());
+    resizeLayout(800, 900);
+    expect(sidePanelArea().hasAttribute("inert")).toBe(true);
+    expect(terminalArea().hasAttribute("inert")).toBe(false);
+  });
+
+  test("follows a larger font size, which widens the probe", () => {
+    renderGameScreen();
+    resizeLayout(1000, 900);
+    expect(frame().getAttribute("data-layout")).toBe("wide");
+    resizeLayout(1000, 1800);
+    expect(frame().getAttribute("data-layout")).toBe("compact");
+  });
+
+  test("takes no F3 while the pause menu is open", async () => {
+    renderCompact();
+    await userEvent.keyboard("{Escape}{F3}");
+    expect(pauseMenu()).not.toBeNull();
+    expect(sidePanelArea().hasAttribute("inert")).toBe(true);
   });
 });

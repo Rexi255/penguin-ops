@@ -32,6 +32,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "keys.tab": [],
   /** The label of the F2 key in key hints (ADR 0117). */
   "keys.f2": [],
+  /** The label of the F3 key in key hints, only in the compact layout (ADR 0124). */
+  "keys.f3": [],
   /** The accessible name of the start screen's menu. */
   "start.menu": [],
   /** The menu entry that opens the save slot screen. */
@@ -160,7 +162,7 @@ export const UI_TEXT_PLACEHOLDERS = {
   "new-game.back": [],
   /** The game screen's level 1 heading, hidden from sight. */
   "game.title": [],
-  /** The accessible name of the side panel. */
+  /** The accessible name of the side panel, and the F3 key hint that shows it (ADR 0124). */
   "game.side-panel": [],
   /** The accessible name of the terminal area. */
   "game.terminal": [],

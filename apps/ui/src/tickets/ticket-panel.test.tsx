@@ -2,7 +2,7 @@
 // Tests of the ticket panel (ADR 0097, ADR 0098, ADR 0100) in both languages: the title that names
 // the ticket, the state row with its tape segments, the ticket's text, the extra goals with their
 // states, the messages with their labels, the hints the player asked for and the explanation after
-// solving.
+// solving. A hint asked for with F1 is announced, one of the game command `hint` is not (ADR 0123).
 import { MANDATORY_LANGUAGES, type MandatoryLanguage } from "@penguin-ops/content";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
@@ -83,6 +83,7 @@ function renderPanel(
   progress: TicketProgress,
   levelId = "switch-backup",
   language: MandatoryLanguage = "en",
+  announceHint = true,
 ) {
   const level = content.levels.get(levelId);
   return render(
@@ -92,9 +93,19 @@ function renderPanel(
         stepCount={level?.steps?.length ?? 0}
         extraGoals={level?.extraGoals ?? []}
         progress={progress}
+        announceHint={announceHint}
       />
     </TextsProvider>,
   );
+}
+
+/** The region that announces a hint asked for with F1. */
+function hintAnnouncement(container: HTMLElement): Element {
+  const region = container.querySelector(".ticket__hint-announcement");
+  if (region === null) {
+    throw new Error("The panel has no hint announcement.");
+  }
+  return region;
 }
 
 function segments(container: HTMLElement): string[] {
@@ -300,8 +311,56 @@ describe("TicketPanel", () => {
     const { container } = renderPanel({ ...TICKET_START, hintsShown: 1 }, "first-steps");
     const regions = [...container.querySelectorAll("[aria-live]")];
     expect(regions.map((region) => region.getAttribute("aria-live"))).toEqual(["polite", "polite"]);
+    expect(regions[0]).toBe(hintAnnouncement(container));
     expect(regions[0]?.textContent).toContain("Hint 1 of 3");
     expect(regions[1]?.textContent).toBe("");
+  });
+
+  test.each(MANDATORY_LANGUAGES)(
+    "announces only the newest hint asked for with F1, with its label, in %s",
+    (language) => {
+      const labels = LABELS[language];
+      const { container } = renderPanel(
+        { ...TICKET_START, hintsShown: 3 },
+        "first-steps",
+        language,
+      );
+      const region = hintAnnouncement(container);
+      expect(region.textContent).toBe(`${labels.hint(3)}${labels.solution}`);
+      expect(region.classList.contains("visually-hidden")).toBe(true);
+      // The visible hints are no live region, so a hint is announced once.
+      expect(container.querySelector(".ticket__message--hint")?.closest("[aria-live]")).toBeNull();
+    },
+  );
+
+  test("stays quiet about a hint of the game command hint, which the terminal announces", () => {
+    const texts = ticketTexts(content, "first-steps", "en");
+    const panel = (hintsShown: number, announceHint: boolean) => (
+      <TextsProvider texts={createTexts(content.uiCatalogs, "en")}>
+        <TicketPanel
+          texts={texts}
+          stepCount={0}
+          extraGoals={[]}
+          progress={{ ...TICKET_START, hintsShown }}
+          announceHint={announceHint}
+        />
+      </TextsProvider>
+    );
+    // No hint yet: the region is there and empty, so that the first hint is announced.
+    const view = render(panel(0, true));
+    const region = hintAnnouncement(view.container);
+    expect(region.textContent).toBe("");
+    // F1 asks for the first hint.
+    view.rerender(panel(1, true));
+    expect(region.textContent).toContain("Hint 1 of 3");
+    // `hint` asks for the second one: the region empties, which is not announced.
+    view.rerender(panel(2, false));
+    expect(hintAnnouncement(view.container)).toBe(region);
+    expect(region.textContent).toBe("");
+    expect(shownHints(view.container)).toHaveLength(2);
+    // F1 asks for the third one, which is announced again.
+    view.rerender(panel(3, true));
+    expect(region.textContent).toContain("Hint 3 of 3");
   });
 
   test("shows no explanation before the ticket is solved", () => {
@@ -353,6 +412,7 @@ describe("TicketPanel", () => {
           stepCount={0}
           extraGoals={[]}
           progress={{ ...TICKET_START, solved: true }}
+          announceHint
         />
       </TextsProvider>,
     );
@@ -368,7 +428,7 @@ describe("TicketPanel", () => {
     const texts = ticketTexts(content, "first-steps", "en");
     const panel = (progress: TicketProgress) => (
       <TextsProvider texts={createTexts(content.uiCatalogs, "en")}>
-        <TicketPanel texts={texts} stepCount={0} extraGoals={[]} progress={progress} />
+        <TicketPanel texts={texts} stepCount={0} extraGoals={[]} progress={progress} announceHint />
       </TextsProvider>
     );
     const view = render(panel(TICKET_START));
@@ -394,6 +454,7 @@ describe("TicketPanel", () => {
           stepCount={2}
           extraGoals={content.levels.get("switch-backup")?.extraGoals ?? []}
           progress={{ ...TICKET_START, messages: [{ kind: "tip", say: "tip-moved-config" }] }}
+          announceHint
         />
       </TextsProvider>,
     );

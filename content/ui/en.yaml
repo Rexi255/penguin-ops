@@ -5,6 +5,7 @@ keys:
   escape: Esc
   tab: Tab
   f2: F2
+  f3: F3
 start:
   menu: Main menu
   play: Play

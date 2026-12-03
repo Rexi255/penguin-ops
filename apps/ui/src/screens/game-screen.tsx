@@ -45,6 +45,12 @@
 // A promotion is a story moment (M3.12c, ADR 0120): when the player's rank rises, Story mode shows
 // the promotion's card over the game, which is paused while it is open, and Sandbox mode a toast.
 // The mode's rules (`modeRules`, ADR 0121) decide what the game opens and shows.
+//
+// A large font size in a small window gets the compact layout (M3.14, ADR 0124): the terminal
+// fills the width, and F3 or its key hint shows the side panel in its place and back. F1, F2, the
+// pause menu's Handbook entry and a toast show the side panel too; opening a ticket goes back to
+// the terminal. A hint asked for with F1 is announced by the ticket panel, one asked for with the
+// game command `hint` only by the terminal, where the player typed it (ADR 0123).
 
 import type { Content, ExtraGoal, RichTextInline } from "@penguin-ops/content";
 import { createGameClock } from "@penguin-ops/engine";
@@ -79,6 +85,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -113,6 +120,7 @@ import {
 } from "../tickets/ticket-progress";
 import { type TicketTexts, ticketTexts } from "../tickets/ticket-texts";
 import { type AchievementView, addToasts, removeToast, type Toast, Toasts } from "../toasts/toasts";
+import { useCompactLayout } from "./compact-layout";
 import { PauseMenu } from "./pause-menu";
 import { SidePanel, type SidePanelTab } from "./side-panel";
 
@@ -155,6 +163,12 @@ type GameMenu = "none" | "pause" | "settings" | "promotion";
 
 /** The extra goals of a level without any, one value so that the ticket panel keeps its props. */
 const NO_EXTRA_GOALS: readonly ExtraGoal[] = [];
+
+/**
+ * Who asked for the latest hint: the player with F1 or its key hint in the panel, or the game
+ * command `hint` in the terminal, whose log announces it (ADR 0123).
+ */
+type HintAsker = "panel" | "terminal";
 
 /** What the Tickets tab shows: the ticket being played, or the chapter inbox. */
 export type TicketsView = "ticket" | "inbox";
@@ -295,6 +309,17 @@ export function GameScreen({
   const handbookSearch = useRef<HTMLInputElement>(null);
   const [tab, setTab] = useState<SidePanelTab>("tickets");
   const [ticketsView, setTicketsView] = useState<TicketsView>("ticket");
+  const [hintAsker, setHintAsker] = useState<HintAsker>("terminal");
+  // The compact layout for a large font size in a small window (ADR 0124): whether it applies,
+  // and whether it shows the side panel in the terminal's place.
+  const frame = useRef<HTMLDivElement>(null);
+  const layoutProbe = useRef<HTMLDivElement>(null);
+  const compact = useCompactLayout(frame, layoutProbe);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const panelShown = !compact || panelOpen;
+  const terminalShown = !compact || !panelOpen;
+  const sidePanelArea = useRef<HTMLDivElement>(null);
+  const sidePanelId = `${useId()}-side-panel`;
   const terminalInput = useRef<HTMLTextAreaElement>(null);
   const currentRow = useRef<HTMLButtonElement>(null);
   const ticketsTop = useRef<HTMLDivElement>(null);
@@ -303,7 +328,13 @@ export function GameScreen({
   // the current ticket's row when they went back to the inbox, or the heading of a mail a toast
   // opened.
   const pendingFocus = useRef<
-    "terminal" | "current-row" | "mail" | "handbook-search" | "achievements" | undefined
+    | "terminal"
+    | "current-row"
+    | "mail"
+    | "handbook-search"
+    | "achievements"
+    | "side-panel"
+    | undefined
   >(undefined);
   // The element that had the focus when the pause menu opened; it gets the focus back.
   const focusBeforePause = useRef<HTMLElement | null>(null);
@@ -366,6 +397,7 @@ export function GameScreen({
   // field, where the focus goes back when the menu closes.
   const openHandbookFromMenu = useCallback(() => {
     setTab("handbook");
+    setPanelOpen(true);
     focusBeforePause.current = handbookSearch.current;
     setMenu("none");
   }, []);
@@ -389,9 +421,12 @@ export function GameScreen({
       );
       // The game command `hint` shows the hint in the ticket too, which comes to the front as
       // after F1 (ADR 0103).
+      // The terminal announces this hint, so the ticket panel stays quiet (ADR 0123). The compact
+      // layout keeps showing the terminal, where the hint is.
       if (events.some((event) => event.kind === "hint-requested")) {
         setTab("tickets");
         setTicketsView("ticket");
+        setHintAsker("terminal");
       }
     },
     [levelId],
@@ -538,14 +573,18 @@ export function GameScreen({
     setToasts((current) => removeToast(current, { kind: "mail", key }));
   }, []);
 
-  // A toast that goes away while it has the focus gives it to the terminal.
-  const dismissToast = useCallback((toast: Toast) => {
-    const active = document.activeElement;
-    if (active !== null && toastArea.current?.contains(active) === true) {
-      pendingFocus.current = "terminal";
-    }
-    setToasts((current) => removeToast(current, toast));
-  }, []);
+  // A toast that goes away while it has the focus gives it to the terminal, or to the side panel
+  // that the compact layout shows in the terminal's place.
+  const dismissToast = useCallback(
+    (toast: Toast) => {
+      const active = document.activeElement;
+      if (active !== null && toastArea.current?.contains(active) === true) {
+        pendingFocus.current = terminalShown ? "terminal" : "side-panel";
+      }
+      setToasts((current) => removeToast(current, toast));
+    },
+    [terminalShown],
+  );
 
   // A toast of a mail opens it in the Mail tab and gives the mail's heading the focus; a toast of
   // an achievement opens the Dossier tab with the focus on the achievements' heading.
@@ -561,6 +600,7 @@ export function GameScreen({
           }
           openMail(record.level, record.mail);
           setTab("mail");
+          setPanelOpen(true);
           pendingFocus.current = "mail";
           break;
         }
@@ -568,6 +608,7 @@ export function GameScreen({
         case "promotion":
           setToasts((current) => removeToast(current, toast));
           setTab("dossier");
+          setPanelOpen(true);
           pendingFocus.current = "achievements";
           break;
       }
@@ -603,6 +644,8 @@ export function GameScreen({
         );
       }
       setTicketsView("ticket");
+      // The player plays the ticket in the terminal, which the compact layout shows again.
+      setPanelOpen(false);
       pendingFocus.current = "terminal";
     },
     [levelId, opened.terminal, progress, content, resumeTerminal],
@@ -613,20 +656,49 @@ export function GameScreen({
     pendingFocus.current = "current-row";
   }, []);
 
-  // The hint appears with the ticket in the tickets panel, so that panel comes to the front.
+  // The hint appears with the ticket in the tickets panel, so that panel comes to the front and
+  // announces it (ADR 0123). The focus stays where it is, unless the compact layout covers the
+  // terminal with the side panel: then the chosen tab gets it (ADR 0124).
   const showHint = useCallback(() => {
     setProgress((current) =>
       new Map(current).set(levelId, showNextHint(current.get(levelId) ?? TICKET_START)),
     );
     setTab("tickets");
     setTicketsView("ticket");
-  }, [levelId]);
+    setHintAsker("panel");
+    if (!panelShown) {
+      setPanelOpen(true);
+      pendingFocus.current = "side-panel";
+    }
+  }, [levelId, panelShown]);
 
   // F2 or its key hint brings the handbook to the front with the focus in its search field.
   const showHandbook = useCallback(() => {
     setTab("handbook");
+    setPanelOpen(true);
     pendingFocus.current = "handbook-search";
   }, []);
+
+  // F3 or its key hint switches the compact layout between the terminal and the side panel, and
+  // the focus with it (ADR 0124).
+  const toggleSidePanel = useCallback(() => {
+    if (panelOpen) {
+      setPanelOpen(false);
+      pendingFocus.current = "terminal";
+    } else {
+      setPanelOpen(true);
+      pendingFocus.current = "side-panel";
+    }
+  }, [panelOpen]);
+
+  // A window that becomes compact shows the side panel if it has the focus, and the terminal
+  // otherwise, so that the focus is never in the part that is covered.
+  useLayoutEffect(() => {
+    if (compact) {
+      const active = document.activeElement;
+      setPanelOpen(active !== null && sidePanelArea.current?.contains(active) === true);
+    }
+  }, [compact]);
 
   const searchHandbook = useCallback((query: string) => {
     setHandbookQuery(query);
@@ -644,11 +716,15 @@ export function GameScreen({
   }, [ticketsView, levelId]);
 
   // The focus goes to its target after a render that shows it. A render that started before the
-  // change that set the target can commit first, with the target's panel still hidden; the
-  // target then waits for the next render instead of being lost.
+  // change that set the target can commit first, with the target's panel still hidden, or still
+  // covered in the compact layout; the target then waits for the next render instead of being
+  // lost.
   useEffect(() => {
     const element = pendingFocusElement(pendingFocus.current);
-    if (element === undefined || element?.closest("[hidden]") !== null) {
+    if (
+      element === undefined ||
+      element?.closest("[hidden], .game-screen__frame > [inert]") !== null
+    ) {
       return;
     }
     pendingFocus.current = undefined;
@@ -670,6 +746,11 @@ export function GameScreen({
         return handbookSearch.current;
       case "achievements":
         return achievementsHeading.current;
+      case "side-panel":
+        return (
+          sidePanelArea.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ??
+          null
+        );
       case undefined:
         return undefined;
     }
@@ -706,6 +787,7 @@ export function GameScreen({
             stepCount={stepCount}
             extraGoals={extraGoals}
             progress={ticketProgress}
+            announceHint={hintAsker === "panel"}
           />
           {ticketProgress.solved && <NextTicket next={next} onOpen={openTicket} />}
         </>
@@ -729,8 +811,9 @@ export function GameScreen({
     }
   }, [paused]);
 
-  // In the game, Esc opens the pause menu and F1 shows the next hint (ADR 0020); while the menu
-  // is open, it handles Esc and the game takes no keys. A held key acts once.
+  // In the game, Esc opens the pause menu, F1 shows the next hint (ADR 0020), F2 the handbook and,
+  // in the compact layout, F3 the side panel or the terminal (ADR 0124); while the menu is open,
+  // it handles Esc and the game takes no keys. A held key acts once.
   useEffect(() => {
     if (paused) {
       return;
@@ -748,18 +831,28 @@ export function GameScreen({
       } else if (event.key === "F2") {
         event.preventDefault();
         showHandbook();
+      } else if (event.key === "F3" && compact) {
+        event.preventDefault();
+        toggleSidePanel();
       }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [paused, openPauseMenu, showHint, showHandbook]);
+  }, [paused, compact, openPauseMenu, showHint, showHandbook, toggleSidePanel]);
 
   return (
     <div className="game-screen">
+      {/* As wide as the compact layout's limit, in cells that grow with the font size. */}
+      <div ref={layoutProbe} className="game-screen__layout-probe" aria-hidden="true" />
       {/* While the pause menu is open, the frame takes neither focus nor clicks. */}
-      <div className="game-screen__frame" inert={paused}>
+      <div
+        ref={frame}
+        className="game-screen__frame"
+        data-layout={compact ? "compact" : "wide"}
+        inert={paused}
+      >
         <header className="game-screen__top-bar">
           <h1 className="visually-hidden">
             <InlineText text={texts.rich("game.title")} textKey="game.title" />
@@ -772,7 +865,16 @@ export function GameScreen({
           />
           <CareerBar rank={rank} chapter={chapterProgress(chapter, solved)} xp={xp} />
         </header>
-        <aside className="game-screen__side-panel" aria-label={texts.plain("game.side-panel")}>
+        {/* The compact layout shows the side panel or the terminal; the other one is inert. The
+            side panel in the terminal's place is the screen's main content. */}
+        <div
+          ref={sidePanelArea}
+          id={sidePanelId}
+          className="game-screen__side-panel"
+          role={terminalShown ? "complementary" : "main"}
+          aria-label={texts.plain("game.side-panel")}
+          inert={!panelShown}
+        >
           <SidePanel
             tickets={ticketsPanel}
             mail={
@@ -813,8 +915,12 @@ export function GameScreen({
             selected={tab}
             onSelect={setTab}
           />
-        </aside>
-        <main className="game-screen__terminal" aria-label={texts.plain("game.terminal")}>
+        </div>
+        <main
+          className="game-screen__terminal"
+          aria-label={texts.plain("game.terminal")}
+          inert={!terminalShown}
+        >
           {/* Each ticket has a terminal of its own, which starts where the player left it. */}
           <Terminal
             key={levelId}
@@ -839,6 +945,21 @@ export function GameScreen({
             </kbd>{" "}
             <InlineText text={texts.rich("game.handbook")} textKey="game.handbook" />
           </button>
+          {compact && (
+            <button
+              type="button"
+              className="key-hint"
+              aria-keyshortcuts="F3"
+              aria-controls={sidePanelId}
+              aria-expanded={panelOpen}
+              onClick={toggleSidePanel}
+            >
+              <kbd className="key-hint__key">
+                <InlineText text={texts.rich("keys.f3")} textKey="keys.f3" />
+              </kbd>{" "}
+              <InlineText text={texts.rich("game.side-panel")} textKey="game.side-panel" />
+            </button>
+          )}
           {/* The terminal answers Tab itself, so its hint is no button (ADR 0096). */}
           <span className="key-hint key-hint--terminal">
             <kbd className="key-hint__key">

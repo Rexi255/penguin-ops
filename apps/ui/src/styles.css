@@ -744,6 +744,39 @@ pre {
   height: 100%;
 }
 
+/* The compact layout (ADR 0124): a game screen narrower than 90 cells, which a large font size in
+   a small window gives, has too few columns for the side panel and the terminal side by side. The
+   terminal then fills the width, and the side panel takes its place when the player shows it; the
+   game screen makes the other one inert, and an inert one is hidden. 90 cells keep at least about
+   44 columns for the terminal next to the side panel. The probe is as wide as the limit, in cells
+   that grow with the font size, so that the game screen can compare its width with it. Fixed,
+   because a fixed box wider than the window adds no scroll bar. */
+.game-screen__layout-probe {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--cell-inline) * 90);
+  block-size: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.game-screen__frame[data-layout="compact"] {
+  grid-template-areas:
+    "top-bar"
+    "terminal"
+    "footer";
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.game-screen__frame[data-layout="compact"] > .game-screen__side-panel {
+  grid-area: terminal;
+}
+
+.game-screen__frame[data-layout="compact"] > [inert] {
+  visibility: hidden;
+}
+
 .game-screen__top-bar {
   display: flex;
   grid-area: top-bar;
@@ -1419,7 +1452,11 @@ pre {
   align-self: start;
   justify-self: end;
   inline-size: min(calc(var(--cell-inline) * 40), calc(100% - var(--space-4) * 2));
+  /* A large font size makes the toasts taller than the terminal's area: the stack then scrolls
+     inside it instead of covering the footer's key hints (ADR 0124). */
+  max-block-size: calc(100% - var(--space-4) * 2);
   margin: var(--space-4);
+  overflow-y: auto;
   /* Clicks between the toasts reach the terminal. */
   pointer-events: none;
 }
@@ -1869,11 +1906,14 @@ pre {
   pointer-events: none;
 }
 
+/* The key hints wrap into a second row when a large font size makes them wider than the window;
+   each hint stays in one piece. */
 .game-screen__footer {
   display: flex;
+  flex-wrap: wrap;
   grid-area: footer;
   align-items: center;
-  gap: var(--space-4);
+  gap: 0 var(--space-4);
   min-block-size: calc(var(--cell-block) * 2);
   padding: 0 var(--space-4);
   border-block-start: var(--border-width-rule) solid var(--color-rule);
@@ -1883,6 +1923,7 @@ pre {
    a button, so the mouse can use it too. */
 .key-hint {
   padding: var(--space-1) var(--space-2);
+  white-space: nowrap;
   border: none;
   border-radius: var(--radius-corner);
   background: transparent;

@@ -646,7 +646,13 @@ toasts (`src/toasts/toasts.tsx`) show new mails and new achievements. A rank tha
 promotion (ADR 0120): in Story mode the game screen shows `src/career/promotion-card.tsx`, a
 modal dialog like the pause menu with the text `promotions.<rank>`; in Sandbox mode a toast. F1 or its key hint adds the next hint to that progress
 (ADR 0098), and so does the game command `hint`, whose `hint-requested` event also brings the
-Tickets tab to the front (ADR 0103). The Tickets tab shows the ticket below "Back to the inbox", with the next ticket after
+Tickets tab to the front (ADR 0103). The game screen keeps who asked for the latest hint, so that
+the ticket panel announces a hint of F1 and leaves one of `hint` to the terminal's log (ADR 0123).
+Below 90 cells of width the game screen uses the compact layout (ADR 0124):
+`src/screens/compact-layout.ts` compares the frame with a hidden probe element as wide as the limit
+in the stylesheet (`useCompactLayout`, with a `ResizeObserver`) and the frame's `data-layout` tells
+the stylesheet; the terminal fills the width, and F3 or its key hint, which only this layout shows,
+puts the side panel in its place as the main landmark, the other part being `inert` and hidden. The Tickets tab shows the ticket below "Back to the inbox", with the next ticket after
 solving, or the chapter inbox (ADR 0099). Esc opens
 `src/screens/pause-menu.tsx`, a modal dialog (Continue, Settings, Main menu) over the game, whose
 frame is `inert` while it is open; the pause state lives in the game screen (ADR 0092), which shows
@@ -718,6 +724,14 @@ hint icon; it measures the cell width of the monospace face for the terminal's w
 `src/terminal/game-line.tsx` writes the texts of the game commands (ADR 0103): `help`'s overview
 with `COMMAND_NAMES`, a command's description (`help-topics.<name>`), and the ticket's hint with
 its number, which the terminal model gives each `hint` after the hints seen so far.
+
+Accessibility (ADR 0122): `src/accessibility.test.tsx` runs axe-core in jsdom on every main
+screen and visible state of the whole app (colour contrast excepted, which the token tests and the
+end-to-end tests cover) and plays two tickets with the keyboard alone in both languages, checking
+where the focus is at every step; `src/focus-styles.test.ts` checks the stylesheet's focus ring.
+The desktop's end-to-end tests run axe-core with contrast in the app window
+(`apps/desktop/e2e/axe.ts`) and check that the focus shows at every step of a keyboard-only game
+(`apps/desktop/e2e/focus.ts`, `accessibility.spec.ts`).
 
 Design tokens (ADR 0082): `src/tokens.css` defines every token as a CSS custom property on
 `:root`, named by purpose (colours, the terminal's character cell, spacing in quarter cells,
