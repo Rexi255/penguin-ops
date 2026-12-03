@@ -7,6 +7,7 @@
 import type { Content } from "@penguin-ops/content";
 import type { GameClock } from "@penguin-ops/engine";
 
+import { achievementsInContent, gameStats, unlockAchievements } from "./achievements";
 import { isTicketOpen, openChapters } from "./inbox";
 import { type LevelSession, type LevelSetup, startLevel } from "./level-session";
 import { deliverMails, mailsInContent } from "./mail";
@@ -32,12 +33,15 @@ export function newTicketRecord(level: string): TicketRecord {
  *   added to the tickets if the player never opened it;
  * - a mail whose level or ticket is dropped, or that its level no longer has, is dropped, and a
  *   mail that the content now sends for an opened or solved ticket is delivered at the save's
- *   game time (ADR 0115), so a save of format version 1 gets the mails of its tickets.
+ *   game time (ADR 0115), so a save of format version 1 gets the mails of its tickets;
+ * - an unlocked achievement that the content no longer has is dropped, and an achievement whose
+ *   condition the save meets is unlocked at the save's game time (ADR 0119), so a save of format
+ *   version 2 gets the achievements its tickets have earned.
  *
  * A save that fits already comes back equal, with the same tickets in the same order.
  */
 export function fitSaveToContent(
-  content: Pick<Content, "chapters" | "levels">,
+  content: Pick<Content, "chapters" | "levels" | "achievements">,
   save: SaveGame,
 ): SaveGame {
   const inChapter = new Set(content.chapters.flatMap((chapter) => chapter.levels));
@@ -76,11 +80,18 @@ export function fitSaveToContent(
     ? tickets
     : [...tickets, newTicketRecord(currentTicket)];
   const keptMails = mailsInContent(content.levels, opened, save.mails);
+  const stats = gameStats(content, fittedTickets, save.commandsUsed);
   return {
     ...save,
     currentTicket,
     tickets: fittedTickets,
     mails: deliverMails(content.levels, fittedTickets, keptMails, save.gameTime),
+    achievements: unlockAchievements(
+      content.achievements,
+      stats,
+      achievementsInContent(content.achievements, save.achievements),
+      save.gameTime,
+    ),
   };
 }
 

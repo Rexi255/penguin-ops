@@ -52,6 +52,8 @@ export {
   chaptersSchema,
 } from "./chapters-schema";
 export {
+  achievementTextKey,
+  type AchievementTextField,
   chapterTitleKey,
   CONTENT_TEXT_GROUPS,
   rankNameKey,
@@ -77,6 +79,9 @@ export {
   type PartialHandbookCatalog,
 } from "./handbook";
 export {
+  type Achievement,
+  type AchievementCondition,
+  ACHIEVEMENT_CONDITIONS,
   type Progression,
   PROGRESSION_FORMAT_VERSION,
   progressionSchema,

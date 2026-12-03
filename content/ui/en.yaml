@@ -80,6 +80,7 @@ game:
   tickets: Tickets
   mail: Mail
   handbook: Handbook
+  dossier: Dossier
   mail-empty: No mail yet.
   mail-unread: "{count, plural, one {# unread mail} other {# unread mails}}"
   handbook-empty: The commands you learn will appear here.
@@ -93,6 +94,17 @@ career:
   rank: "Rank: {rank}"
   chapter: "{solved} of {count} tickets of this chapter solved"
   xp: "{xp, number} XP"
+dossier:
+  rank: Rank
+  xp: XP
+  tickets: Tickets solved
+  achievements: Achievements
+  unlocked-count: "{unlocked} of {count} unlocked"
+  unlocked: "Unlocked {time}"
+  locked: Not yet
+toasts:
+  dismiss: Dismiss
+  achievement: Achievement
 ticket:
   step: "Step {current} of {count}"
   solved: Solved
@@ -125,7 +137,6 @@ mail:
   received: "Received {date}"
   back: Back to the mail
   new: New mail
-  dismiss: Dismiss
 handbook:
   search: Search the handbook
   title: Commands
@@ -269,3 +280,19 @@ ranks:
   trainee: Trainee
   admin: Admin
   senior-admin: Senior Admin
+achievements:
+  first-ticket:
+    title: First ticket closed
+    description: Solve your first ticket.
+  not-a-pet:
+    title: Not a pet
+    description: Read a file with `cat`.
+  above-and-beyond:
+    title: Above and beyond
+    description: Reach two extra goals.
+  settled-in:
+    title: Settled in
+    description: Complete every ticket of a chapter.
+  half-a-kilo:
+    title: Half a kilo of XP
+    description: Earn 500 XP.

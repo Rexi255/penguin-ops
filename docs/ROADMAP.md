@@ -267,8 +267,8 @@ inventing it along the way.
   - [x] M3.12a XP and ranks: ranks in `content/progression.yaml`, a chapter's promotion, XP and
         rank derived from the tickets, the top bar's rank, chapter segments and XP, and the rank
         on the save slots (ADR 0118).
-  - [ ] M3.12b Achievements: definitions with counter and command conditions, unlocked and kept
-        in save format 3, a toast, and the Personnel file tab with rank, XP and achievements.
+  - [x] M3.12b Achievements: definitions with counter and command conditions, unlocked and kept
+        in save format 3, a toast, and the Dossier tab with rank, XP and achievements (ADR 0119).
   - [ ] M3.12c Promotions as story moments: a card over the game in Story mode, a toast in
         Sandbox mode.
 - [ ] M3.13 Sandbox free play unlock rules.
@@ -327,6 +327,10 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
+- More achievement conditions: "used N different commands" (ADR 0018) and level rules such as
+  "found the hidden note" (ADR 0119).
+- Keep a mail's toast on screen when several achievements unlock at once, for example by
+  merging them into one toast "3 achievements unlocked" (ADR 0119).
 - A generated JSON Schema for the handbook files in `content/handbook/`, like the level and world
   schemas, so editors complete and check them (ADR 0117).
 - Rename the Linux user of a save that a later world locks because its user name is now

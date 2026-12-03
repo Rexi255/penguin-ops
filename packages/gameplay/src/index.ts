@@ -12,6 +12,15 @@ export {
   type StepStatus,
 } from "./developer-mode";
 export {
+  achievementsInContent,
+  addCommandsUsed,
+  conditionHolds,
+  gameStats,
+  type GameStats,
+  type StatsContent,
+  unlockAchievements,
+} from "./achievements";
+export {
   checkHandbook,
   formatHandbookProblem,
   type HandbookProblem,
@@ -91,6 +100,7 @@ export {
 } from "./reference-solutions";
 export { fitSaveToContent, newTicketRecord, resumeTicket } from "./resume";
 export {
+  type AchievementRecord,
   HINT_COUNT,
   type MailRecord,
   migrateSave,

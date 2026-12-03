@@ -9,8 +9,9 @@
 // (`content/handbook/commands.yaml` and its catalogs, ADR 0117) is checked the same way, and every
 // command that a level teaches must have an entry in it. `content/progression.yaml` names the
 // ranks (ADR 0118): every chapter's promotion is one of them, the promotions rise in the order of
-// the chapters, and every rank has a name in the UI catalogs. All problems of all files are
-// reported together. Like the level loader, this module never reads files (ADR 0006).
+// the chapters, and every rank has a name in the UI catalogs. It also lists the achievements (ADR
+// 0119): each has a title and a description in the UI catalogs, and a command it waits for has a
+// handbook entry. All problems of all files are reported together. Like the level loader, this module never reads files (ADR 0006).
 
 import type { z } from "zod";
 
@@ -50,7 +51,7 @@ import {
 import { type ContentProblem, type LoadResult, sortProblems } from "./content-problem";
 import { readYaml } from "./level-loader";
 import { type Level, levelSchema } from "./level-schema";
-import { progressionSchema } from "./progression-schema";
+import { type Achievement, progressionSchema } from "./progression-schema";
 import { type BaseWorld, baseWorldSchema, DEFAULT_WORLD_ID } from "./world-schema";
 import { textLocale } from "./message";
 import { sourceProblem, type YamlSource } from "./yaml-source";
@@ -69,7 +70,7 @@ export interface ContentFile {
 export interface ContentFiles {
   /** `content/chapters.yaml`. */
   readonly chapters: ContentFile;
-  /** `content/progression.yaml`: the ranks (ADR 0118). */
+  /** `content/progression.yaml`: the ranks and the achievements (ADR 0118, ADR 0119). */
   readonly progression: ContentFile;
   /** Every `content/levels/<level-id>/level.yaml`, in any order. */
   readonly levels: readonly ContentFile[];
@@ -101,6 +102,8 @@ export interface Content {
   readonly chapters: readonly Chapter[];
   /** The rank IDs from the lowest to the highest; a new game starts at the first (ADR 0118). */
   readonly ranks: readonly string[];
+  /** The achievements in the order the Personnel file lists them (ADR 0119). */
+  readonly achievements: readonly Achievement[];
   /** Every level by its ID, in the order of the chapters. */
   readonly levels: ReadonlyMap<string, Level>;
   /** The text catalogs of every level by the level's ID, in the order of the chapters. */
@@ -259,6 +262,34 @@ export function loadContent(files: ContentFiles): LoadResult<Content> {
         uiCatalogs.en,
         ui.sources.get("en"),
       ),
+      ...contentTextProblems(
+        {
+          group: ACHIEVEMENT_TEXT_GROUP,
+          text: "an achievement's texts",
+          noun: "texts",
+          what: "achievement",
+          fields: ACHIEVEMENT_TEXT_FIELDS,
+          ids: progression.result.value.achievements.map((achievement, index) => [
+            achievement.id,
+            ["achievements", index, "id"],
+          ]),
+          file: files.progression.file,
+          source: progression.source,
+        },
+        uiCatalogs.en,
+        ui.sources.get("en"),
+      ),
+    );
+  }
+  if (progression.result.ok && handbook.commands !== undefined) {
+    problems.push(
+      ...achievementCommandProblems(
+        progression.result.value.achievements,
+        files.progression.file,
+        progression.source,
+        handbook.commands,
+        files.handbook.file,
+      ),
     );
   }
 
@@ -288,6 +319,7 @@ export function loadContent(files: ContentFiles): LoadResult<Content> {
     value: {
       chapters: chapters.result.value.chapters,
       ranks: progression.result.value.ranks,
+      achievements: progression.result.value.achievements,
       levels: orderedLevels,
       levelCatalogs: orderedCatalogs,
       uiCatalogs,
@@ -856,22 +888,74 @@ export function rankNameKey(rankId: string): string {
 /** The group of the UI catalogs that holds the rank names by rank ID. */
 const RANK_NAME_GROUP = "ranks";
 
-/**
- * The groups of the UI catalogs whose texts belong to the content, not to the UI's code: each
- * holds one text per ID of the content.
- */
-export const CONTENT_TEXT_GROUPS: readonly string[] = [CHAPTER_TITLE_GROUP, RANK_NAME_GROUP];
+/** The UI text key of an achievement's text `field`, `title` or `description` (ADR 0119). */
+export function achievementTextKey(achievementId: string, field: AchievementTextField): string {
+  return `${ACHIEVEMENT_TEXT_GROUP}.${achievementId}.${field}`;
+}
 
-/** A group of UI texts that holds one text for each ID that a content file lists. */
+/** The texts of an achievement in the UI catalogs. */
+export type AchievementTextField = "title" | "description";
+
+const ACHIEVEMENT_TEXT_FIELDS: readonly AchievementTextField[] = ["title", "description"];
+
+/** The group of the UI catalogs that holds the texts of the achievements by achievement ID. */
+const ACHIEVEMENT_TEXT_GROUP = "achievements";
+
+/**
+ * The groups of the UI catalogs whose texts belong to the content, not to the UI's code: the
+ * chapter titles, the rank names and the texts of the achievements.
+ */
+export const CONTENT_TEXT_GROUPS: readonly string[] = [
+  CHAPTER_TITLE_GROUP,
+  RANK_NAME_GROUP,
+  ACHIEVEMENT_TEXT_GROUP,
+];
+
+/**
+ * Checks that every command of a `command_used` condition has an entry in the handbook (ADR
+ * 0119): the handbook's content test runs every entry in the engine, so the command exists, and
+ * the player can read about it.
+ */
+function achievementCommandProblems(
+  achievements: readonly Achievement[],
+  progressionFile: string,
+  progressionSource: YamlSource | undefined,
+  commands: HandbookCommands,
+  handbookFile: string,
+): ContentProblem[] {
+  const known = new Set(commands.commands.map((entry) => entry.command));
+  return achievements.flatMap((achievement, index) =>
+    achievement.when.kind === "command_used" && !known.has(achievement.when.command)
+      ? [
+          located(
+            progressionFile,
+            progressionSource,
+            ["achievements", index, "when", "command_used"],
+            `the handbook has no entry for the command "${achievement.when.command}" (add it to ${handbookFile})`,
+          ),
+        ]
+      : [],
+  );
+}
+
+/**
+ * A group of UI texts that holds one text for each ID that a content file lists, or with
+ * `fields` one group of texts per ID with exactly those texts.
+ */
 interface ContentTextGroup {
   /** The group's name, the first part of its keys. */
   readonly group: string;
-  /** What one text of the group is, for messages, for example "a chapter title". */
+  /**
+   * What one entry of the group is, for messages, for example "a chapter title" or "an
+   * achievement's texts".
+   */
   readonly text: string;
-  /** What an ID has in the group, for messages, for example "title". */
+  /** What an ID has in the group without `fields`, for messages, for example "title". */
   readonly noun: string;
   /** What an ID names, for messages, for example "chapter". */
   readonly what: string;
+  /** The texts that every ID has, such as `title` and `description`; none for a single text. */
+  readonly fields?: readonly string[];
   /** The IDs with the path of each in the content file. */
   readonly ids: readonly (readonly [string, readonly PropertyKey[]])[];
   /** The content file that lists the IDs, and its source if it could be read. */
@@ -881,49 +965,65 @@ interface ContentTextGroup {
 
 /**
  * Checks a group of content texts against the IDs that a content file lists (ADR 0099, ADR
- * 0118): every ID has a text in the English UI catalog, and every text of the group there
- * belongs to an ID and is a text, not a group. The completeness checks of the UI catalogs carry
- * this over to German and further languages.
+ * 0118, ADR 0119): every ID has its text, or each of its `fields`, in the English UI catalog,
+ * and every text of the group there belongs to an ID and has the right shape. Each wrong entry
+ * is reported once. The completeness checks of the UI catalogs carry this over to German and
+ * further languages.
  */
 function contentTextProblems(
-  { group, text, noun, what, ids, file, source }: ContentTextGroup,
+  { group, text, noun, what, fields, ids, file, source }: ContentTextGroup,
   english: UiCatalog,
   englishSource: YamlSource | undefined,
 ): ContentProblem[] {
   const problems: ContentProblem[] = [];
   for (const [id, path] of ids) {
-    const key = `${group}.${id}`;
-    if (!english.has(key)) {
-      problems.push(
-        located(
-          file,
-          source,
-          path,
-          `the ${what} "${id}" has no ${noun}: the UI catalog ui/en.yaml needs "${key}"`,
-        ),
-      );
+    const needed: readonly (readonly [string, string])[] =
+      fields === undefined
+        ? [[noun, `${group}.${id}`]]
+        : fields.map((field) => [field, `${group}.${id}.${field}`]);
+    for (const [name, key] of needed) {
+      if (!english.has(key)) {
+        problems.push(
+          located(
+            file,
+            source,
+            path,
+            `the ${what} "${id}" has no ${name}: the UI catalog ui/en.yaml needs "${key}"`,
+          ),
+        );
+      }
     }
   }
+  if (englishSource === undefined) {
+    return problems;
+  }
   const known = new Set(ids.map(([id]) => id));
-  const prefix = `${group}.`;
-  const groups = new Set<string>();
+  const reported = new Set<string>();
+  const report = (path: readonly string[], message: string) => {
+    const at = path.join(".");
+    if (!reported.has(at)) {
+      reported.add(at);
+      problems.push(sourceProblem(englishSource, path, message));
+    }
+  };
   for (const key of english.keys()) {
-    if (!key.startsWith(prefix) || englishSource === undefined) {
+    const path = key.split(".");
+    const [first, id = "", field = ""] = path;
+    if (first !== group) {
       continue;
     }
-    const path = key.split(".");
-    const id = key.slice(prefix.length);
-    if (path.length > 2) {
-      const subgroup = path.slice(0, 2).join(".");
-      if (groups.has(subgroup)) {
-        continue;
+    if (!known.has(id)) {
+      report(path.slice(0, 2), `there is no ${what} "${id}" in ${file}`);
+    } else if (fields === undefined) {
+      if (path.length > 2) {
+        report(path.slice(0, 2), `${text} is a text, not a group of texts`);
       }
-      groups.add(subgroup);
-      problems.push(
-        sourceProblem(englishSource, path.slice(0, 2), `${text} is a text, not a group of texts`),
-      );
-    } else if (!known.has(id)) {
-      problems.push(sourceProblem(englishSource, path, `there is no ${what} "${id}" in ${file}`));
+    } else if (path.length === 2) {
+      report(path, `${text} are a group of the texts ${fields.join(" and ")}, not one text`);
+    } else if (!fields.includes(field)) {
+      report(path.slice(0, 3), `${text} are only ${fields.join(" and ")}`);
+    } else if (path.length > 3) {
+      report(path.slice(0, 3), `the ${field} of the ${what} is a text, not a group of texts`);
     }
   }
   return problems;

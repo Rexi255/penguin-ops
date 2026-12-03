@@ -24,7 +24,7 @@ import { checkUserName } from "./user-name";
 export const SAVE_FORMAT_NAME = "penguin-ops-save";
 
 /** The save format version that this game writes and reads after migrating older files. */
-export const SAVE_FORMAT_VERSION = 2;
+export const SAVE_FORMAT_VERSION = 3;
 
 /** Every level has exactly three hints: a tip, a concrete tip and the solution (ADR 0018). */
 export const HINT_COUNT = 3;
@@ -59,6 +59,14 @@ export interface MailRecord {
   readonly read: boolean;
 }
 
+/** What a game keeps of an achievement the player has unlocked (ADR 0119). */
+export interface AchievementRecord {
+  /** The achievement's ID in `content/progression.yaml`. */
+  readonly id: string;
+  /** The game time when it was unlocked, in milliseconds since 1970 (UTC). */
+  readonly unlocked: number;
+}
+
 /** A game as a save slot keeps it. */
 export interface SaveGame extends NewGame {
   /**
@@ -76,6 +84,13 @@ export interface SaveGame extends NewGame {
   readonly tickets: readonly TicketRecord[];
   /** Every mail delivered to the player, in the order delivered; each mail once (ADR 0115). */
   readonly mails: readonly MailRecord[];
+  /**
+   * The commands the player has run in any ticket, each once, in the order first run (ADR 0119).
+   * Achievements for a command need it, because no ticket keeps its commands.
+   */
+  readonly commandsUsed: readonly string[];
+  /** Every achievement unlocked, in the order unlocked; each once (ADR 0119). */
+  readonly achievements: readonly AchievementRecord[];
 }
 
 /**
@@ -127,6 +142,10 @@ export const SAVE_MIGRATIONS: readonly SaveMigration[] = [
   // Version 2 keeps the mails delivered to the player (ADR 0115). A game of version 1 has none;
   // the game delivers the mails of its opened and solved tickets when it resumes.
   { from: 1, migrate: (save) => ({ ...save, mails: [] }) },
+  // Version 3 keeps the commands the player has run and the achievements unlocked (ADR 0119). A
+  // game of version 2 has neither; the game unlocks the achievements its tickets have earned when
+  // it resumes, and those for a command once the player runs it again.
+  { from: 2, migrate: (save) => ({ ...save, commandsUsed: [], achievements: [] }) },
 ];
 
 /**
@@ -144,6 +163,8 @@ export function newSaveGame(game: NewGame, firstTicket: string, playedAt: number
     currentTicket: firstTicket,
     tickets: [{ level: firstTicket, solved: false, hintsShown: 0, reachedExtraGoals: [] }],
     mails: [],
+    commandsUsed: [],
+    achievements: [],
   };
 }
 
@@ -175,6 +196,11 @@ export function serializeSave(save: SaveGame): string {
       mail: mail.mail,
       received: mail.received,
       read: mail.read,
+    })),
+    commandsUsed: [...save.commandsUsed],
+    achievements: save.achievements.map((achievement) => ({
+      id: achievement.id,
+      unlocked: achievement.unlocked,
     })),
   } satisfies SaveFile;
   return `${JSON.stringify(file, undefined, 2)}\n`;
@@ -280,6 +306,18 @@ const mailRecordSchema = z.strictObject({
   read: z.boolean(),
 });
 
+const achievementRecordSchema = z.strictObject({
+  id: idSchema("an achievement ID"),
+  unlocked: millisecondsSchema.min(GAME_START_TIME, {
+    error: "an achievement cannot be unlocked before the game's start time",
+  }),
+});
+
+/** A command name as the shell looks it up: no slash, no white space, not empty. */
+const commandNameSchema = z
+  .string()
+  .regex(/^[^\s/]+$/u, { error: "a command name has no slash and no white space" });
+
 /** Schema of a save file of the current format version. */
 const saveFileSchema = z
   .strictObject({
@@ -325,6 +363,17 @@ const saveFileSchema = z
         (index) => [index, "mail"],
       );
     }),
+    commandsUsed: z.array(commandNameSchema).superRefine((commands, context) => {
+      reportDuplicates(commands, "the command", context, (index) => [index]);
+    }),
+    achievements: z.array(achievementRecordSchema).superRefine((achievements, context) => {
+      reportDuplicates(
+        achievements.map((achievement) => achievement.id),
+        "the achievement",
+        context,
+        (index) => [index, "id"],
+      );
+    }),
   })
   .superRefine((save, context) => {
     const opened = new Set(save.tickets.map((ticket) => ticket.level));
@@ -348,6 +397,15 @@ const saveFileSchema = z
           code: "custom",
           path: ["mails", index, "received"],
           message: "a mail cannot arrive after the game time",
+        });
+      }
+    });
+    save.achievements.forEach((achievement, index) => {
+      if (achievement.unlocked > save.gameTime) {
+        context.addIssue({
+          code: "custom",
+          path: ["achievements", index, "unlocked"],
+          message: "an achievement cannot be unlocked after the game time",
         });
       }
     });
@@ -391,5 +449,7 @@ function toSaveGame(file: SaveFile): SaveGame {
       reachedExtraGoals: ticket.reachedExtraGoals,
     })),
     mails: file.mails,
+    commandsUsed: file.commandsUsed,
+    achievements: file.achievements,
   };
 }

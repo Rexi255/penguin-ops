@@ -74,6 +74,10 @@ project uses [Semantic Versioning](https://semver.org/).
   every ticket of a chapter can promote you. Next to the rank, one strip per ticket shows how far
   you are in the chapter, then your XP: every solved ticket gives its XP and every extra goal its
   bonus, and asking for hints never costs any. A save slot shows the game's rank too.
+- Achievements: solving your first ticket, finishing a chapter, reaching extra goals, collecting
+  XP or trying a command can unlock one. It prints out as a yellow note over the terminal; click it
+  to open the new Dossier tab, which shows your rank, your XP, your solved tickets and every
+  achievement, with when you unlocked it or "Not yet".
 - Type `help` in the terminal for an overview of the game commands, the keys and every command
   you can use, and `help ls` (or any other command) for what a command does. `hint` shows the
   ticket's next hint right in the terminal and in the Tickets tab; it counts together with F1.

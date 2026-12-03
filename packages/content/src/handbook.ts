@@ -29,7 +29,7 @@ import { sourceProblem, type YamlSource } from "./yaml-source";
 export const HANDBOOK_FORMAT_VERSION = 1;
 
 /** A command as level.yaml's `teaches` names it. */
-const COMMAND_PATTERN = /^[a-z][a-z0-9._+-]*$/u;
+export const COMMAND_PATTERN = /^[a-z][a-z0-9._+-]*$/u;
 
 /** An option as the player types it: `-a`, `-R` or `--all`. */
 const OPTION_PATTERN = /^(?:-[A-Za-z0-9]|--[a-z0-9][a-z0-9-]*)$/u;

@@ -76,7 +76,7 @@ function readFile(file: StoredFile): ReadFile {
  */
 export function readSlot(
   stored: StoredSlot,
-  content: Pick<Content, "chapters" | "levels">,
+  content: Pick<Content, "chapters" | "levels" | "achievements">,
   reservedUserNames: ReadonlySet<string>,
 ): SlotReading {
   const locked = (lock: SlotLock): SlotReading => ({
@@ -128,7 +128,7 @@ export function readSlot(
  */
 export async function loadSlots(
   files: Pick<SaveFilesApi, "readSlots" | "restoreBackup" | "writeSlot">,
-  content: Pick<Content, "chapters" | "levels">,
+  content: Pick<Content, "chapters" | "levels" | "achievements">,
   reservedUserNames: ReadonlySet<string>,
   onError: (error: unknown) => void,
   read: typeof readSlot = readSlot,
@@ -181,7 +181,7 @@ export type ImportReading =
 /** Reads a file the player chose to import (`readSlot` reads a slot's files the same way). */
 export function readImport(
   file: StoredFile,
-  content: Pick<Content, "chapters" | "levels">,
+  content: Pick<Content, "chapters" | "levels" | "achievements">,
   reservedUserNames: ReadonlySet<string>,
 ): ImportReading {
   const problem = (code: ImportProblem): ImportReading => ({ kind: "problem", problem: code });

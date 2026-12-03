@@ -80,6 +80,7 @@ game:
   tickets: Tickets
   mail: Mails
   handbook: Handbuch
+  dossier: Akte
   mail-empty: Noch keine Mails.
   mail-unread: "{count, plural, one {# ungelesene Mail} other {# ungelesene Mails}}"
   handbook-empty: Hier erscheinen die Befehle, die du lernst.
@@ -93,6 +94,17 @@ career:
   rank: "Rang: {rank}"
   chapter: "{solved} von {count} Tickets dieses Kapitels gelöst"
   xp: "{xp, number} XP"
+dossier:
+  rank: Rang
+  xp: XP
+  tickets: Gelöste Tickets
+  achievements: Erfolge
+  unlocked-count: "{unlocked} von {count} freigeschaltet"
+  unlocked: "Freigeschaltet {time}"
+  locked: Noch nicht
+toasts:
+  dismiss: Ausblenden
+  achievement: Erfolg
 ticket:
   step: "Schritt {current} von {count}"
   solved: Gelöst
@@ -125,7 +137,6 @@ mail:
   received: "Eingegangen {date}"
   back: Zurück zu den Mails
   new: Neue Mail
-  dismiss: Ausblenden
 handbook:
   search: Handbuch durchsuchen
   title: Befehle
@@ -269,3 +280,19 @@ ranks:
   trainee: Azubi
   admin: Admin
   senior-admin: Senior Admin
+achievements:
+  first-ticket:
+    title: Erstes Ticket erledigt
+    description: Löse dein erstes Ticket.
+  not-a-pet:
+    title: Kein Haustier
+    description: Lies eine Datei mit `cat`.
+  above-and-beyond:
+    title: Mehr als verlangt
+    description: Erreiche zwei Extraziele.
+  settled-in:
+    title: Angekommen
+    description: Löse jedes Ticket eines Kapitels.
+  half-a-kilo:
+    title: Ein Pfund XP
+    description: Sammle 500 XP.

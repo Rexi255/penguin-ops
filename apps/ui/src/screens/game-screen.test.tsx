@@ -21,7 +21,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
 import { loadBundledContent } from "../content/bundled-content";
-import { TOAST_DURATION_MS } from "../mail/mail-toasts";
+import { TOAST_DURATION_MS } from "../toasts/toasts";
 import { type PlaySound, SoundsProvider } from "../sounds/sounds-context";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
@@ -280,7 +280,7 @@ describe("GameScreen", () => {
     const panel = screen.getByRole("complementary", { name: sidePanel });
     const tab = screen.getByRole("tab", { name: tickets, selected: true });
     expect(panel.contains(tab)).toBe(true);
-    expect(screen.getAllByRole("tab")).toHaveLength(3);
+    expect(screen.getAllByRole("tab")).toHaveLength(4);
   });
 
   test("leaves the terminal for the inbox button, the ticket and the tabs with Shift+Tab", async () => {
@@ -1088,6 +1088,114 @@ describe("GameScreen: rank and XP (ADR 0118)", () => {
   });
 });
 
+describe("GameScreen: achievements and the dossier (ADR 0119)", () => {
+  function dossierPanel(name = "Dossier") {
+    return screen.getByRole("tabpanel", { name });
+  }
+
+  function toastNames() {
+    return within(notifications())
+      .queryAllByRole("button")
+      .filter((button) => button.classList.contains("toast__open"))
+      .map((button) => button.textContent);
+  }
+
+  test("unlocks the achievements of solving the first ticket with toasts and no extra sound", async () => {
+    const { onProgress, play } = renderGameScreen();
+    // The welcome mail of the new game played the notification.
+    play.mockClear();
+    await userEvent.keyboard("cd welcome{Enter}");
+    expect(toastNames()).toEqual([
+      "Achievement Settled in Complete every ticket of a chapter.",
+      "Achievement First ticket closed Solve your first ticket.",
+      "New mail Head of IT Welcome to the team!",
+    ]);
+    expect(play.mock.calls).toEqual([["solved"]]);
+    const { achievements, gameTime } = lastAutosave(onProgress);
+    expect(achievements).toEqual([
+      { id: "first-ticket", unlocked: gameTime },
+      { id: "settled-in", unlocked: gameTime },
+    ]);
+  });
+
+  test("unlocks an achievement for a command with the rising figure", async () => {
+    const { onProgress, play } = renderGameScreen();
+    play.mockClear();
+    await userEvent.keyboard("cat ~/welcome/checklist.txt{Enter}");
+    expect(toastNames()[0]).toBe("Achievement Not a pet Read a file with cat.");
+    expect(play.mock.calls).toEqual([["goal"]]);
+    expect(lastAutosave(onProgress)).toMatchObject({
+      commandsUsed: ["cat"],
+      achievements: [{ id: "not-a-pet" }],
+    });
+    expect(document.activeElement).toBe(commandLine());
+  });
+
+  test("collects the commands of every ticket the player opens", async () => {
+    const { onProgress } = renderGameScreen("en", "first-steps", "sandbox");
+    await userEvent.keyboard("pwd{Enter}");
+    await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
+    await userEvent.click(screen.getByRole("button", { name: /^New project folders/u }));
+    await userEvent.keyboard("ls{Enter}pwd{Enter}");
+    expect(lastAutosave(onProgress).commandsUsed).toEqual(["pwd", "ls"]);
+  });
+
+  test("opens the dossier from an achievement's toast with the focus on its achievements", async () => {
+    renderGameScreen();
+    await userEvent.keyboard("cat ~/welcome/checklist.txt{Enter}");
+    await userEvent.click(within(notifications()).getByRole("button", { name: /Not a pet/u }));
+    expect(screen.getByRole("tab", { name: "Dossier", selected: true })).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Achievements" })).toBe(document.activeElement);
+    expect(toastNames()).toEqual(["New mail Head of IT Welcome to the team!"]);
+  });
+
+  test.each([
+    [
+      "en",
+      "Dossier",
+      "RankInternXP0 XPTickets solved0Achievements1 of 5 unlocked",
+      "Not yet",
+      "Unlocked",
+    ],
+    [
+      "de",
+      "Akte",
+      "RangPraktikantXP0 XPGelöste Tickets0Erfolge1 von 5 freigeschaltet",
+      "Noch nicht",
+      "Freigeschaltet",
+    ],
+  ] as const)(
+    "lists every achievement in the dossier with its state in words in %s",
+    async (language, tabName, head, locked, unlocked) => {
+      renderGameScreen(language);
+      await userEvent.keyboard("cat ~/welcome/checklist.txt{Enter}");
+      await userEvent.click(screen.getByRole("tab", { name: tabName }));
+      const panel = dossierPanel(tabName);
+      const list = within(panel).getByRole("list");
+      expect(panel.textContent.startsWith(head)).toBe(true);
+      const states = within(list)
+        .getAllByRole("listitem")
+        .map((item) => item.querySelector(".achievement__state")?.textContent);
+      expect(states).toHaveLength(5);
+      expect(states[1]?.startsWith(`${unlocked} `)).toBe(true);
+      expect(states.filter((state) => state === locked)).toHaveLength(4);
+    },
+  );
+
+  test("shows the achievements of a resumed game without toasts", async () => {
+    const save: SaveGame = {
+      ...withWelcome(newGame()),
+      commandsUsed: ["cat"],
+      achievements: [{ id: "not-a-pet", unlocked: GAME_START_TIME }],
+    };
+    const { play } = renderGameScreen("en", "first-steps", "story", save);
+    expect(toastNames()).toEqual([]);
+    expect(play).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("tab", { name: "Dossier" }));
+    expect(dossierPanel().querySelectorAll(".achievement--unlocked")).toHaveLength(1);
+  });
+});
+
 describe("GameScreen: saves (ADR 0106)", () => {
   test("asks to save a new game as soon as it appears", () => {
     const { onProgress } = renderGameScreen();
@@ -1097,6 +1205,8 @@ describe("GameScreen: saves (ADR 0106)", () => {
         currentTicket: "first-steps",
         tickets: [ticketRecord("first-steps")],
         mails: [WELCOME],
+        commandsUsed: [],
+        achievements: [],
       },
       autosave: true,
     });
@@ -1104,6 +1214,10 @@ describe("GameScreen: saves (ADR 0106)", () => {
 
   test("reports the game time of an input without asking for an autosave", async () => {
     const { onProgress } = renderGameScreen();
+    // The first pwd adds a command the player has used, which is saved (ADR 0119); the second
+    // changes nothing but the game time.
+    await userEvent.keyboard("pwd{Enter}");
+    expect(lastAutosave(onProgress).commandsUsed).toEqual(["pwd"]);
     await userEvent.keyboard("pwd{Enter}");
     const { progress, autosave } = lastReport(onProgress);
     expect(autosave).toBe(false);
@@ -1145,6 +1259,8 @@ describe("GameScreen: saves (ADR 0106)", () => {
       currentTicket: "project-folders",
       tickets: [ticketRecord("first-steps"), ticketRecord("project-folders")],
       mails: [WELCOME],
+      commandsUsed: [],
+      achievements: [],
     });
   });
 
@@ -1278,6 +1394,10 @@ describe("GameScreen: sounds (ADR 0113)", () => {
         ticketRecord("project-folders", { checkpoint: "folders" }),
       ],
       mails: [WELCOME],
+      achievements: [
+        { id: "first-ticket", unlocked: GAME_START_TIME },
+        { id: "settled-in", unlocked: GAME_START_TIME },
+      ],
     };
     const { play } = renderGameScreen("en", "first-steps", "sandbox", save);
     await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
@@ -1378,7 +1498,17 @@ describe("GameScreen: toasts for new mail (ADR 0116)", () => {
   });
 
   test("keeps the player typing while a mail arrives", async () => {
-    const { play } = renderGameScreen("en", "printer-floor2", "sandbox");
+    // The achievements that solving the ticket unlocks are unlocked already, so the mail's toast
+    // is the only one.
+    const save: SaveGame = {
+      ...newGame("printer-floor2", "sandbox"),
+      commandsUsed: ["cat"],
+      achievements: ["first-ticket", "not-a-pet", "settled-in"].map((id) => ({
+        id,
+        unlocked: GAME_START_TIME,
+      })),
+    };
+    const { play } = renderGameScreen("en", "printer-floor2", "sandbox", save);
     await userEvent.keyboard("cat ~/tickets/printer-floor2.txt{Enter}pwd{Enter}");
     expect(
       within(notifications()).getByRole("button", { name: /Re: The printer does not print/u }),

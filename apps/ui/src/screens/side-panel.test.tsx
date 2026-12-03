@@ -25,6 +25,7 @@ const EXPECTED: Readonly<
       tickets: string;
       mail: string;
       handbook: string;
+      dossier: string;
       mailUnread: string;
     }
   >
@@ -34,6 +35,7 @@ const EXPECTED: Readonly<
     tickets: "Tickets",
     mail: "Mail",
     handbook: "Handbook",
+    dossier: "Dossier",
     mailUnread: "2 unread mails",
   },
   de: {
@@ -41,6 +43,7 @@ const EXPECTED: Readonly<
     tickets: "Tickets",
     mail: "Mails",
     handbook: "Handbuch",
+    dossier: "Akte",
     mailUnread: "2 ungelesene Mails",
   },
 };
@@ -53,6 +56,7 @@ function StatefulSidePanel({ unreadMails }: { readonly unreadMails: number }) {
       tickets={<p>The printer on the second floor prints blank pages.</p>}
       mail={<p>The coffee machine is back.</p>}
       handbook={<p>Use ls to look around.</p>}
+      dossier={<p>Intern, 0 XP.</p>}
       unreadMails={unreadMails}
       selected={selected}
       onSelect={setSelected}
@@ -85,14 +89,15 @@ describe("tabAfterKey", () => {
   test("moves left and right and wraps around at the ends", () => {
     expect(tabAfterKey("ArrowRight", 0)).toBe("mail");
     expect(tabAfterKey("ArrowRight", 1)).toBe("handbook");
-    expect(tabAfterKey("ArrowRight", 2)).toBe("tickets");
+    expect(tabAfterKey("ArrowRight", 2)).toBe("dossier");
+    expect(tabAfterKey("ArrowRight", 3)).toBe("tickets");
     expect(tabAfterKey("ArrowLeft", 2)).toBe("mail");
-    expect(tabAfterKey("ArrowLeft", 0)).toBe("handbook");
+    expect(tabAfterKey("ArrowLeft", 0)).toBe("dossier");
   });
 
   test("goes to the first tab with Home and the last with End", () => {
     expect(tabAfterKey("Home", 2)).toBe("tickets");
-    expect(tabAfterKey("End", 0)).toBe("handbook");
+    expect(tabAfterKey("End", 0)).toBe("dossier");
   });
 
   test("leaves every other key alone", () => {
@@ -103,7 +108,7 @@ describe("tabAfterKey", () => {
 });
 
 describe("SidePanel", () => {
-  test.each(MANDATORY_LANGUAGES)("shows the three tabs in a named tab list in %s", (language) => {
+  test.each(MANDATORY_LANGUAGES)("shows the four tabs in a named tab list in %s", (language) => {
     renderSidePanel(language);
     const expected = EXPECTED[language];
     const tabList = screen.getByRole("tablist", { name: expected.tabs });
@@ -112,6 +117,7 @@ describe("SidePanel", () => {
       expected.tickets,
       expected.mail,
       expected.handbook,
+      expected.dossier,
     ]);
     for (const element of tabs) {
       expect(tabList.contains(element)).toBe(true);
@@ -121,7 +127,7 @@ describe("SidePanel", () => {
   });
 
   test.each(MANDATORY_LANGUAGES)(
-    "shows the mail and the handbook it gets in %s",
+    "shows the mail, the handbook and the dossier it gets in %s",
     async (language) => {
       renderSidePanel(language);
       const expected = EXPECTED[language];
@@ -129,6 +135,8 @@ describe("SidePanel", () => {
       expect(visiblePanel().textContent).toBe("The coffee machine is back.");
       await userEvent.click(tab(expected.handbook));
       expect(visiblePanel().textContent).toBe("Use ls to look around.");
+      await userEvent.click(tab(expected.dossier));
+      expect(visiblePanel().textContent).toBe("Intern, 0 XP.");
     },
   );
 
@@ -173,9 +181,9 @@ describe("SidePanel", () => {
 
   test("keeps only the chosen tab in the tab order", async () => {
     renderSidePanel();
-    expect(screen.getAllByRole("tab").map((element) => element.tabIndex)).toEqual([0, -1, -1]);
+    expect(screen.getAllByRole("tab").map((element) => element.tabIndex)).toEqual([0, -1, -1, -1]);
     await userEvent.click(tab("Handbook"));
-    expect(screen.getAllByRole("tab").map((element) => element.tabIndex)).toEqual([-1, -1, 0]);
+    expect(screen.getAllByRole("tab").map((element) => element.tabIndex)).toEqual([-1, -1, 0, -1]);
   });
 
   test("chooses a tab and shows only its panel when the player clicks it", async () => {
@@ -196,15 +204,15 @@ describe("SidePanel", () => {
     await userEvent.keyboard("{ArrowRight}");
     expect(tab("Mail")).toBe(document.activeElement);
     expect(tab("Mail").getAttribute("aria-selected")).toBe("true");
-    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}");
     expect(tab("Tickets")).toBe(document.activeElement);
-    await userEvent.keyboard("{ArrowLeft}");
+    await userEvent.keyboard("{ArrowLeft}{ArrowLeft}");
     expect(tab("Handbook")).toBe(document.activeElement);
     expect(visiblePanel().textContent).toBe("Use ls to look around.");
     await userEvent.keyboard("{Home}");
     expect(tab("Tickets")).toBe(document.activeElement);
     await userEvent.keyboard("{End}");
-    expect(tab("Handbook")).toBe(document.activeElement);
+    expect(tab("Dossier")).toBe(document.activeElement);
   });
 
   test("ignores the arrow keys together with a modifier", async () => {
@@ -228,7 +236,12 @@ describe("SidePanel", () => {
     "goes from the chosen tab to its panel with Tab when %s is chosen",
     async (chosen) => {
       renderSidePanel();
-      const names = { tickets: "Tickets", mail: "Mail", handbook: "Handbook" } as const;
+      const names = {
+        tickets: "Tickets",
+        mail: "Mail",
+        handbook: "Handbook",
+        dossier: "Dossier",
+      } as const;
       await userEvent.click(tab(names[chosen]));
       await userEvent.tab();
       expect(visiblePanel()).toBe(document.activeElement);
@@ -243,6 +256,7 @@ describe("SidePanel", () => {
           tickets={<p>Tickets</p>}
           mail={<p>No mail yet.</p>}
           handbook={<p>Handbook</p>}
+          dossier={<p>Dossier</p>}
           unreadMails={0}
           selected="mail"
           onSelect={onSelect}
@@ -256,10 +270,11 @@ describe("SidePanel", () => {
     expect(tab("Mail").getAttribute("aria-selected")).toBe("true");
   });
 
-  test("marks every tab with the cable colour of its kind of work", () => {
+  test("marks every tab with the cable colour of its kind of work, the dossier with the XP's", () => {
     renderSidePanel();
     expect(tab("Tickets").classList.contains("side-panel__tab--ticket")).toBe(true);
     expect(tab("Mail").classList.contains("side-panel__tab--mail")).toBe(true);
     expect(tab("Handbook").classList.contains("side-panel__tab--handbook")).toBe(true);
+    expect(tab("Dossier").classList.contains("side-panel__tab--dossier")).toBe(true);
   });
 });

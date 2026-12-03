@@ -89,6 +89,7 @@ Use these terms consistently in all texts.
 | Tipp (bei typischen Fehlern) | tip |
 | Extraziel | extra goal |
 | Erfolg | achievement |
+| Akte (Tab mit Rang, XP und Erfolgen) | dossier |
 | Rang, Beförderung | rank, promotion |
 | Handbuch | handbook |
 | Spielstand, Speicherplatz | save, save slot |

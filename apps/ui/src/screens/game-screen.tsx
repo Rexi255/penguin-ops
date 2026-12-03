@@ -35,13 +35,21 @@
 // fanfare when it is solved, a rising figure for a reached extra goal, and a notification for a
 // completed step, a message or a hint. A new mail plays the notification, unless the change that
 // delivered it already played a sound of the ticket.
+//
+// The game screen keeps the achievements (M3.12b, ADR 0119): it collects the commands the player
+// runs in every terminal, unlocks every achievement whose condition the game meets at the game
+// time, shows a toast for each one unlocked while the player plays, with the rising figure unless
+// the change already played a sound, and lists them in the Dossier tab with the rank and the XP.
 
 import type { Content, ExtraGoal, RichTextInline } from "@penguin-ops/content";
 import { createGameClock } from "@penguin-ops/engine";
 import {
+  type AchievementRecord,
+  addCommandsUsed,
   chapterOf,
   chapterProgress,
   deliverMails,
+  gameStats,
   gameXp,
   type GameEvent,
   type GameMode,
@@ -58,6 +66,7 @@ import {
   type SaveGame,
   type TicketRecord,
   ticketState,
+  unlockAchievements,
   unreadMailCount,
 } from "@penguin-ops/gameplay";
 import {
@@ -71,12 +80,12 @@ import {
 } from "react";
 
 import { CareerBar } from "../career/career-bar";
+import { DossierPanel } from "../career/dossier-panel";
 import { HandbookPanel } from "../handbook/handbook-panel";
 import { handbookViews } from "../handbook/handbook-texts";
 import { Icon } from "../icons/icon";
 import { MailPanel } from "../mail/mail-panel";
 import { mailKey, mailTexts } from "../mail/mail-texts";
-import { addToasts, type MailToast, MailToasts, removeToast } from "../mail/mail-toasts";
 import { useSounds } from "../sounds/sounds-context";
 import { ticketSound } from "../sounds/ticket-sound";
 import { Terminal } from "../terminal/terminal";
@@ -96,11 +105,15 @@ import {
   ticketRecordOf,
 } from "../tickets/ticket-progress";
 import { type TicketTexts, ticketTexts } from "../tickets/ticket-texts";
+import { type AchievementView, addToasts, removeToast, type Toast, Toasts } from "../toasts/toasts";
 import { PauseMenu } from "./pause-menu";
 import { SidePanel, type SidePanelTab } from "./side-panel";
 
 /** What a save keeps of the game being played; the save slot adds the rest. */
-export type GameProgress = Pick<SaveGame, "gameTime" | "currentTicket" | "tickets" | "mails">;
+export type GameProgress = Pick<
+  SaveGame,
+  "gameTime" | "currentTicket" | "tickets" | "mails" | "commandsUsed" | "achievements"
+>;
 
 export interface GameScreenProps {
   /** The loaded content: the chapters and levels the game offers. */
@@ -237,10 +250,31 @@ export function GameScreen({
   const mailViews = useMemo(() => mailTexts(content, language), [content, language]);
   // The toasts of the mails that arrived while the player plays, oldest first (ADR 0116). The
   // mails of the save arrived before, so they are known and get no toast.
-  const [toasts, setToasts] = useState<readonly MailToast[]>([]);
+  const [toasts, setToasts] = useState<readonly Toast[]>([]);
   const knownMails = useRef(new Set(save.mails.map((mail) => mailKey(mail.level, mail.mail))));
   const toastArea = useRef<HTMLElement>(null);
   const mailHeading = useRef<HTMLHeadingElement>(null);
+  // The commands the player has run in any ticket, and the achievements unlocked (ADR 0119).
+  const [commandsUsed, setCommandsUsed] = useState<readonly string[]>(save.commandsUsed);
+  const [achievements, setAchievements] = useState<readonly AchievementRecord[]>(save.achievements);
+  const latestCommands = useRef(commandsUsed);
+  const latestAchievements = useRef(achievements);
+  // The achievements of the save were unlocked before, so they are known and get no toast.
+  const knownAchievements = useRef(new Set(save.achievements.map((record) => record.id)));
+  const achievementViews = useMemo(
+    () =>
+      new Map<string, AchievementView>(
+        content.achievements.map((achievement) => [
+          achievement.id,
+          {
+            title: texts.achievementText(achievement.id, "title"),
+            description: texts.achievementText(achievement.id, "description"),
+          },
+        ]),
+      ),
+    [content, texts],
+  );
+  const achievementsHeading = useRef<HTMLHeadingElement>(null);
   // The handbook's search and the command whose entry is open (ADR 0117).
   const [handbookQuery, setHandbookQuery] = useState("");
   const [openedEntry, setOpenedEntry] = useState<string | undefined>(undefined);
@@ -255,9 +289,9 @@ export function GameScreen({
   // Where the focus goes after the next render: the terminal of a ticket the player opened, or
   // the current ticket's row when they went back to the inbox, or the heading of a mail a toast
   // opened.
-  const pendingFocus = useRef<"terminal" | "current-row" | "mail" | "handbook-search" | undefined>(
-    undefined,
-  );
+  const pendingFocus = useRef<
+    "terminal" | "current-row" | "mail" | "handbook-search" | "achievements" | undefined
+  >(undefined);
   // The element that had the focus when the pause menu opened; it gets the focus back.
   const focusBeforePause = useRef<HTMLElement | null>(null);
 
@@ -357,6 +391,8 @@ export function GameScreen({
       currentTicket: current,
       tickets: [...tickets].map(([id, ticket]) => ticketRecordOf(levelOf(content, id), ticket)),
       mails: delivered,
+      commandsUsed: latestCommands.current,
+      achievements: latestAchievements.current,
     }),
     [content],
   );
@@ -364,6 +400,7 @@ export function GameScreen({
   const onTerminalChange = useCallback(
     (state: TerminalState) => {
       terminals.current.set(levelId, state);
+      setCommandsUsed((current) => addCommandsUsed(current, state.session.commandsUsed));
       if (state.time > gameTime.current) {
         gameTime.current = state.time;
         onProgress(gameProgress(levelId, latestProgress.current, latestMails.current), false);
@@ -378,13 +415,26 @@ export function GameScreen({
     setMails((current) => deliverMails(content.levels, tickets, current, gameTime.current));
   }, [progress, content]);
 
-  // Every change of the progress, the mails or the open ticket is saved at once (ADR 0013), the
-  // first one when the game appears, so that a save fitted to the content is written back.
+  // A change of the progress or of the commands used unlocks the achievements whose condition
+  // the game now meets, at the game time (ADR 0119).
+  useEffect(() => {
+    const tickets = [...progress].map(([level, ticket]) => ({ level, ...ticket }));
+    const stats = gameStats(content, tickets, commandsUsed);
+    setAchievements((current) =>
+      unlockAchievements(content.achievements, stats, current, gameTime.current),
+    );
+  }, [progress, commandsUsed, content]);
+
+  // Every change of the progress, the mails, the commands used, the achievements or the open
+  // ticket is saved at once (ADR 0013), the first one when the game appears, so that a save
+  // fitted to the content is written back.
   useEffect(() => {
     latestProgress.current = progress;
     latestMails.current = mails;
+    latestCommands.current = commandsUsed;
+    latestAchievements.current = achievements;
     onProgress(gameProgress(levelId, progress, mails), true);
-  }, [progress, mails, levelId, onProgress, gameProgress]);
+  }, [progress, mails, commandsUsed, achievements, levelId, onProgress, gameProgress]);
 
   // A mail that arrives while the player plays shows a toast and plays the notification, unless
   // the change that delivered it already played the ticket's sound (ADR 0116). The toast never
@@ -399,39 +449,80 @@ export function GameScreen({
     for (const key of arrived) {
       knownMails.current.add(key);
     }
-    setToasts((current) => addToasts(current, arrived));
+    setToasts((current) =>
+      addToasts(
+        current,
+        arrived.map((key) => ({ kind: "mail", key })),
+      ),
+    );
     if (!heard.current.sounded) {
       playSound("notification");
     }
   }, [mails, playSound]);
+
+  // An achievement unlocked while the player plays shows a toast and plays the rising figure,
+  // unless the change that unlocked it already played the ticket's sound (ADR 0119).
+  useEffect(() => {
+    const unlocked = achievements
+      .map((record) => record.id)
+      .filter((id) => !knownAchievements.current.has(id));
+    if (unlocked.length === 0) {
+      return;
+    }
+    for (const id of unlocked) {
+      knownAchievements.current.add(id);
+    }
+    setToasts((current) =>
+      addToasts(
+        current,
+        unlocked.map((key) => ({ kind: "achievement", key })),
+      ),
+    );
+    if (!heard.current.sounded) {
+      playSound("goal");
+    }
+  }, [achievements, playSound]);
 
   // Opening a mail shows it, marks it read and removes its toast.
   const openMail = useCallback((level: string, mail: string) => {
     const key = mailKey(level, mail);
     setOpenedMail(key);
     setMails((current) => markMailRead(current, level, mail));
-    setToasts((current) => removeToast(current, key));
+    setToasts((current) => removeToast(current, { kind: "mail", key }));
   }, []);
 
   // A toast that goes away while it has the focus gives it to the terminal.
-  const dismissToast = useCallback((key: string) => {
+  const dismissToast = useCallback((toast: Toast) => {
     const active = document.activeElement;
     if (active !== null && toastArea.current?.contains(active) === true) {
       pendingFocus.current = "terminal";
     }
-    setToasts((current) => removeToast(current, key));
+    setToasts((current) => removeToast(current, toast));
   }, []);
 
-  // A toast opens its mail in the Mail tab and gives the mail's heading the focus.
+  // A toast of a mail opens it in the Mail tab and gives the mail's heading the focus; a toast of
+  // an achievement opens the Dossier tab with the focus on the achievements' heading.
   const openToast = useCallback(
-    (key: string) => {
-      const record = latestMails.current.find((mail) => mailKey(mail.level, mail.mail) === key);
-      if (record === undefined) {
-        throw new Error(`The mail "${key}" of the toast was not delivered.`);
+    (toast: Toast) => {
+      switch (toast.kind) {
+        case "mail": {
+          const record = latestMails.current.find(
+            (mail) => mailKey(mail.level, mail.mail) === toast.key,
+          );
+          if (record === undefined) {
+            throw new Error(`The mail "${toast.key}" of the toast was not delivered.`);
+          }
+          openMail(record.level, record.mail);
+          setTab("mail");
+          pendingFocus.current = "mail";
+          break;
+        }
+        case "achievement":
+          setToasts((current) => removeToast(current, toast));
+          setTab("dossier");
+          pendingFocus.current = "achievements";
+          break;
       }
-      openMail(record.level, record.mail);
-      setTab("mail");
-      pendingFocus.current = "mail";
     },
     [openMail],
   );
@@ -529,6 +620,8 @@ export function GameScreen({
         return mailHeading.current;
       case "handbook-search":
         return handbookSearch.current;
+      case "achievements":
+        return achievementsHeading.current;
       case undefined:
         return undefined;
     }
@@ -539,6 +632,7 @@ export function GameScreen({
     throw new Error(`The content has no level "${levelId}".`);
   }
   const chapter = chapterOf(chapters, levelId);
+  const rank = rankOf(content, solved);
   const chapterTitle = texts.chapterTitle(chapter.id);
   const next = ticketProgress.solved
     ? nextTicketOffer(content, mode, solved, started, levelId, titles, texts.chapterTitle)
@@ -629,11 +723,7 @@ export function GameScreen({
             stepCount={stepCount}
             progress={ticketProgress}
           />
-          <CareerBar
-            rank={rankOf(content, solved)}
-            chapter={chapterProgress(chapter, solved)}
-            xp={xp}
-          />
+          <CareerBar rank={rank} chapter={chapterProgress(chapter, solved)} xp={xp} />
         </header>
         <aside className="game-screen__side-panel" aria-label={texts.plain("game.side-panel")}>
           <SidePanel
@@ -658,6 +748,17 @@ export function GameScreen({
                 onOpen={setOpenedEntry}
                 onBack={showHandbookList}
                 searchRef={handbookSearch}
+              />
+            }
+            dossier={
+              <DossierPanel
+                rank={rank}
+                xp={xp}
+                ticketsSolved={solved.size}
+                achievements={content.achievements}
+                unlocked={achievements}
+                views={achievementViews}
+                headingRef={achievementsHeading}
               />
             }
             unreadMails={unreadMailCount(mails)}
@@ -721,10 +822,11 @@ export function GameScreen({
             )}
           </p>
         </footer>
-        <MailToasts
+        <Toasts
           ref={toastArea}
           toasts={toasts}
-          views={mailViews}
+          mailViews={mailViews}
+          achievementViews={achievementViews}
           paused={paused}
           onOpen={openToast}
           onDismiss={dismissToast}

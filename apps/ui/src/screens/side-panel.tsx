@@ -1,12 +1,13 @@
 // The side panel of the workplace layout (ROADMAP M3.4, ADR 0020, ADR 0096): a row of tabs for
-// the tickets, the mail and the handbook, each marked with the cable colour of its kind of work,
+// the tickets, the mail, the handbook and the dossier, each marked with the cable colour of its kind of work,
 // and one panel per tab. The tabs follow the WAI-ARIA tabs pattern with automatic activation:
 // only the chosen tab is in the tab order, the arrow keys, Home and End move between the tabs
 // and choose the tab they reach.
 //
 // The panels show what the game screen gives them: the ticket being played (M3.5a, ADR 0097), the
-// mail (M3.11a, ADR 0115), whose tab counts the unread mails, and the handbook (M3.11c,
-// ADR 0117). The game screen keeps the chosen tab, because F1 brings the tickets panel and F2 the
+// mail (M3.11a, ADR 0115), whose tab counts the unread mails, the handbook (M3.11c, ADR 0117) and
+// the player's dossier with rank, XP and achievements (M3.12b, ADR 0119), whose cable run is the
+// yellow of the XP tape, because it holds the player's progress, not a kind of work. The game screen keeps the chosen tab, because F1 brings the tickets panel and F2 the
 // handbook to the front (ADR 0098).
 
 import { type KeyboardEvent, type ReactNode, useId, useRef } from "react";
@@ -16,10 +17,10 @@ import { InlineText } from "../texts/inline-text";
 import { useTexts } from "../texts/texts-context";
 
 /** The labels of the tabs, texts without placeholders. */
-type TabLabelKey = "game.tickets" | "game.mail" | "game.handbook";
+type TabLabelKey = "game.tickets" | "game.mail" | "game.handbook" | "game.dossier";
 
 /** The tabs of the side panel, in their order. */
-export const SIDE_PANEL_TABS = ["tickets", "mail", "handbook"] as const;
+export const SIDE_PANEL_TABS = ["tickets", "mail", "handbook", "dossier"] as const;
 
 export type SidePanelTab = (typeof SIDE_PANEL_TABS)[number];
 
@@ -29,7 +30,7 @@ const TAB_LOOKS: Readonly<
     SidePanelTab,
     {
       readonly icon: IconName;
-      readonly cable: "ticket" | "mail" | "handbook";
+      readonly cable: "ticket" | "mail" | "handbook" | "dossier";
       readonly label: TabLabelKey;
     }
   >
@@ -37,6 +38,7 @@ const TAB_LOOKS: Readonly<
   tickets: { icon: "ticket", cable: "ticket", label: "game.tickets" },
   mail: { icon: "mail", cable: "mail", label: "game.mail" },
   handbook: { icon: "handbook", cable: "handbook", label: "game.handbook" },
+  dossier: { icon: "user", cable: "dossier", label: "game.dossier" },
 };
 
 /**
@@ -65,6 +67,7 @@ function panelContent(
   tickets: ReactNode,
   mail: ReactNode,
   handbook: ReactNode,
+  dossier: ReactNode,
 ): ReactNode {
   switch (tab) {
     case "tickets":
@@ -73,6 +76,8 @@ function panelContent(
       return mail;
     case "handbook":
       return handbook;
+    case "dossier":
+      return dossier;
   }
 }
 
@@ -102,6 +107,8 @@ export interface SidePanelProps {
   readonly mail: ReactNode;
   /** The content of the handbook panel: the commands the player has learned. */
   readonly handbook: ReactNode;
+  /** The content of the dossier panel: the rank, the XP and the achievements (ADR 0119). */
+  readonly dossier: ReactNode;
   /** How many mails the player has not read; the mail tab shows the number from 1. */
   readonly unreadMails: number;
   /** The chosen tab, whose panel is shown. */
@@ -114,6 +121,7 @@ export function SidePanel({
   tickets,
   mail,
   handbook,
+  dossier,
   unreadMails,
   selected,
   onSelect,
@@ -187,7 +195,7 @@ export function SidePanel({
           // text (WAI-ARIA tabs pattern).
           tabIndex={0}
         >
-          {panelContent(tab, tickets, mail, handbook)}
+          {panelContent(tab, tickets, mail, handbook, dossier)}
         </div>
       ))}
     </div>

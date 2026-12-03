@@ -868,7 +868,8 @@ pre {
   align-items: center;
   gap: var(--space-1);
   margin-block-end: calc(-1 * var(--border-width-rule));
-  padding: var(--space-1) var(--space-2) calc(var(--space-1) - var(--border-width-cable));
+  /* A quarter cell on each side, so the four tabs fit in one row of the side panel (ADR 0119). */
+  padding: var(--space-1) var(--space-1) calc(var(--space-1) - var(--border-width-cable));
   border: none;
   border-block-end: var(--border-width-cable) solid transparent;
   border-start-start-radius: var(--radius-corner);
@@ -906,6 +907,12 @@ pre {
 
 .side-panel__tab--handbook[aria-selected="true"] {
   border-block-end-color: var(--color-cable-handbook);
+}
+
+/* The dossier holds the player's progress, not a kind of work: its cable run is the yellow of the
+   XP tape (ADR 0119). */
+.side-panel__tab--dossier[aria-selected="true"] {
+  border-block-end-color: var(--color-tape-primary);
 }
 
 /* The number of unread mails on the mail tab: a short strip of violet mail tape with the number
@@ -1467,13 +1474,21 @@ pre {
   gap: var(--space-1);
   padding: 0 var(--space-1);
   border-radius: var(--radius-corner);
-  background: var(--color-cable-mail);
   color: var(--color-tape-ink);
   font-family: var(--font-tape);
   font-size: var(--text-tape-size);
   font-weight: var(--font-weight-strong);
   line-height: var(--text-tape-leading);
   text-transform: uppercase;
+}
+
+.toast__tape--mail {
+  background: var(--color-cable-mail);
+}
+
+/* An unlocked achievement prints on the yellow tape of the XP (ADR 0119). */
+.toast__tape--achievement {
+  background: var(--color-tape-primary);
 }
 
 .toast__from {
@@ -2023,6 +2038,82 @@ pre {
   font-size: var(--text-hint-size);
   font-weight: var(--font-weight-control);
   line-height: var(--text-hint-leading);
+}
+
+/* The dossier (ADR 0119): the rank, XP and solved tickets as a list of facts, then the
+   achievements, each with its icon, title, description and state in words. */
+.dossier__facts {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-4);
+}
+
+.dossier__fact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dossier__fact dt {
+  color: var(--color-text-muted);
+}
+
+.dossier__fact dd {
+  margin: 0;
+  font-weight: var(--font-weight-control);
+}
+
+.dossier__heading {
+  margin: 0;
+  font-size: var(--text-heading-size);
+  line-height: var(--text-heading-leading);
+}
+
+.dossier__count {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-hint-size);
+  line-height: var(--text-hint-leading);
+}
+
+.achievements {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.achievement {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.achievement__text > * {
+  margin: 0;
+}
+
+.achievement__title {
+  font-weight: var(--font-weight-strong);
+}
+
+.achievement--locked .achievement__title {
+  color: var(--color-text-muted);
+}
+
+.achievement__description,
+.achievement__state {
+  color: var(--color-text-muted);
+  font-size: var(--text-hint-size);
+  line-height: var(--text-hint-leading);
+}
+
+/* An unlocked achievement takes the colour of success, like a solved ticket. */
+.achievement--unlocked .icon,
+.achievement--unlocked .achievement__state {
+  color: var(--color-cable-handbook);
 }
 
 /* Text for screen readers only, such as the heading of a screen whose areas name themselves. */

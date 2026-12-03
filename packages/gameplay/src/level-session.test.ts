@@ -312,7 +312,7 @@ describe("startLevel: checkpoints", () => {
       "alice",
       "find-logs",
     );
-    expect(game.session).toMatchObject({ shownTips: [], reachedExtraGoals: [] });
+    expect(game.session).toMatchObject({ shownTips: [], reachedExtraGoals: [], commandsUsed: [] });
   });
 
   test("throws for an unknown step and a step the reference solution misses", () => {
@@ -329,6 +329,44 @@ describe("startLevel: checkpoints", () => {
     expect(() => start(CD_GOAL, "alice", "find-logs")).toThrow(
       new LevelSetupError('the level "test-level" has no step "find-logs"'),
     );
+  });
+});
+
+describe("runInput: the commands used (ADR 0119)", () => {
+  test("a new session has used no command", () => {
+    expect(start(CD_GOAL).session.commandsUsed).toEqual([]);
+  });
+
+  test("keeps every command that ran once, in the order first run", () => {
+    const game = start(CD_GOAL);
+    play(game, "ls");
+    play(game, "cd /var && ls | head -n 1");
+    play(game, "pwd; ls");
+    expect(game.session.commandsUsed).toEqual(["ls", "cd", "head", "pwd"]);
+  });
+
+  test("counts a command whatever its exit status, and the game commands", () => {
+    const game = start(CD_GOAL);
+    play(game, "cat /missing");
+    play(game, "hint");
+    expect(game.session.commandsUsed).toEqual(["cat", "hint"]);
+  });
+
+  test("counts no command that bash cannot find, that did not run or did not parse", () => {
+    const game = start(CD_GOAL);
+    play(game, "nano notes.txt");
+    play(game, "false && ls");
+    play(game, "ls )");
+    play(game, "echo $(ls)");
+    expect(game.session.commandsUsed).toEqual([]);
+  });
+
+  test("keeps the same list when an input uses no new command", () => {
+    const game = start(CD_GOAL);
+    play(game, "ls");
+    const before = game.session.commandsUsed;
+    play(game, "ls /");
+    expect(game.session.commandsUsed).toBe(before);
   });
 });
 

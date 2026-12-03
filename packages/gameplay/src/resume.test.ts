@@ -162,9 +162,56 @@ function save(fields: Partial<SaveGame>): SaveGame {
     currentTicket: "single",
     tickets: [record("single")],
     mails: [],
+    commandsUsed: [],
+    achievements: [],
     ...fields,
   };
 }
+
+describe("fitSaveToContent: achievements (ADR 0119)", () => {
+  const ACHIEVEMENTS: Content["achievements"] = [
+    { id: "first", when: { kind: "tickets_solved", count: 1 } },
+    { id: "lister", when: { kind: "command_used", command: "ls" } },
+    { id: "chapter", when: { kind: "chapters_completed", count: 1 } },
+  ];
+  const content = { ...CONTENT, achievements: ACHIEVEMENTS };
+  const LATER = GAME_START_TIME + 60_000;
+
+  test("unlocks at the save's game time what the tickets and commands have earned", () => {
+    const fitted = fitSaveToContent(
+      content,
+      save({
+        gameTime: LATER,
+        tickets: [record("single", { solved: true })],
+        commandsUsed: ["ls"],
+      }),
+    );
+    expect(fitted.achievements).toEqual([
+      { id: "first", unlocked: LATER },
+      { id: "lister", unlocked: LATER },
+    ]);
+  });
+
+  test("keeps the time of an achievement unlocked before, and drops one the content lacks", () => {
+    const fitted = fitSaveToContent(
+      content,
+      save({
+        gameTime: LATER,
+        tickets: [record("single", { solved: true })],
+        achievements: [
+          { id: "gone", unlocked: GAME_START_TIME },
+          { id: "first", unlocked: GAME_START_TIME },
+        ],
+      }),
+    );
+    expect(fitted.achievements).toEqual([{ id: "first", unlocked: GAME_START_TIME }]);
+  });
+
+  test("keeps an unlocked achievement whose condition no longer holds", () => {
+    const fitting = save({ achievements: [{ id: "chapter", unlocked: GAME_START_TIME }] });
+    expect(fitSaveToContent(content, fitting).achievements).toEqual(fitting.achievements);
+  });
+});
 
 describe("newTicketRecord", () => {
   test("is an unsolved ticket without hints, checkpoint or extra goals", () => {

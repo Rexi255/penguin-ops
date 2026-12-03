@@ -72,6 +72,12 @@ export interface LevelSession {
   readonly shownTips: readonly number[];
   /** The IDs of the extra goals reached so far, in the order reached. */
   readonly reachedExtraGoals: readonly string[];
+  /**
+   * The names of the commands that ran in this session, each once, in the order first run
+   * (ADR 0119): a simulated command or builtin that the shell found, whatever its exit status. A
+   * command that bash cannot find is not one.
+   */
+  readonly commandsUsed: readonly string[];
 }
 
 /** What the terminal shows for an input: the shell's events, or syntax the game lacks. */
@@ -174,6 +180,7 @@ export function startLevel(setup: LevelSetup, clock: GameClock, checkpoint?: str
     solved: false,
     shownTips: [],
     reachedExtraGoals: [],
+    commandsUsed: [],
   };
   return checkpoint === undefined ? session : restoreCheckpoint(session, checkpoint, clock);
 }
@@ -192,7 +199,8 @@ export function startLevel(setup: LevelSetup, clock: GameClock, checkpoint?: str
  *
  * Then the rules are evaluated against the world, the shell and the output of the input (see
  * `evaluate`), and the game events are returned, after a `hint-requested` event for every game
- * command `hint` that showed its output.
+ * command `hint` that showed its output. Every command that the shell found and ran joins
+ * `commandsUsed` (ADR 0119).
  */
 export function runInput(session: LevelSession, input: string, options: InputOptions): InputResult {
   const parsed = parse(input);
@@ -200,25 +208,36 @@ export function runInput(session: LevelSession, input: string, options: InputOpt
     return { kind: "incomplete", missing: parsed.error.missing };
   }
   const shell = recordHistory(session.shell, input);
-  const ran = parsed.ok
+  const ran: string[] = [];
+  const recording: CommandLookup = (name) => {
+    const command = COMMAND_LOOKUP(name);
+    if (command !== undefined) {
+      ran.push(name);
+    }
+    return command;
+  };
+  const result = parsed.ok
     ? runScript({
         world: session.world,
         session: shell,
         script: parsed.script,
-        commands: COMMAND_LOOKUP,
+        commands: recording,
         clock: options.clock,
         terminal: options.terminal,
       })
     : rejectInput(session.world, shell, parsed.error, options.clock);
-  const shellEvents = ran.events.filter((event) => event.kind !== "syntax-unsupported");
+  const shellEvents = result.events.filter((event) => event.kind !== "syntax-unsupported");
+  const newCommands = [...new Set(ran)].filter((name) => !session.commandsUsed.includes(name));
+  const commandsUsed =
+    newCommands.length === 0 ? session.commandsUsed : [...session.commandsUsed, ...newCommands];
   const { session: evaluated, game } = evaluate(
-    { ...session, world: ran.world, shell: ran.session },
+    { ...session, world: result.world, shell: result.session, commandsUsed },
     terminalOutput(shellEvents),
   );
   const hints = shellEvents
     .filter((event) => event.kind === "game-output" && event.output.kind === "hint")
     .map((): GameEvent => ({ kind: "hint-requested" }));
-  return { kind: "ran", session: evaluated, terminal: ran.events, game: [...hints, ...game] };
+  return { kind: "ran", session: evaluated, terminal: result.events, game: [...hints, ...game] };
 }
 
 /** The primary prompt of the player's shell (Debian 13's `PS1`, see `primaryPrompt`). */
@@ -384,7 +403,7 @@ function inStartDirectory(world: World, shell: Session, cwd: string): Session {
 
 /**
  * Plays the level's first reference solution from the start until the step `checkpoint` is
- * completed, then clears the history, the tips and the extra goals of the replay.
+ * completed, then clears the history, the tips, the extra goals and the commands of the replay.
  */
 function restoreCheckpoint(
   start: LevelSession,
@@ -408,6 +427,7 @@ function restoreCheckpoint(
         shell: { ...session.shell, history: clearHistory(session.shell.history) },
         shownTips: [],
         reachedExtraGoals: [],
+        commandsUsed: [],
       };
     }
   }

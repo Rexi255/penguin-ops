@@ -58,6 +58,11 @@ const SAVE: SaveGame = {
       read: false,
     },
   ],
+  commandsUsed: ["ls", "cd", "mkdir"],
+  achievements: [
+    { id: "first-ticket", unlocked: GAME_START_TIME + 60_000 },
+    { id: "not-a-pet", unlocked: GAME_START_TIME + 120_000 },
+  ],
 };
 
 /** The save file of `SAVE` as a JSON object, to break one field at a time. */
@@ -107,6 +112,8 @@ describe("newSaveGame", () => {
       currentTicket: "first-steps",
       tickets: [{ level: "first-steps", solved: false, hintsShown: 0, reachedExtraGoals: [] }],
       mails: [],
+      commandsUsed: [],
+      achievements: [],
     });
   });
 
@@ -134,6 +141,11 @@ describe("serializeSave", () => {
 
   test("gives the same text for saves with fields in another order", () => {
     const reordered: SaveGame = {
+      achievements: SAVE.achievements.map((achievement) => ({
+        unlocked: achievement.unlocked,
+        id: achievement.id,
+      })),
+      commandsUsed: SAVE.commandsUsed,
       mails: SAVE.mails.map((mail) => ({
         read: mail.read,
         received: mail.received,
@@ -258,6 +270,26 @@ describe("parseSave", () => {
       withFirstMail({ received: GAME_START_TIME - 1 }),
       "mails.0.received",
     ],
+    ["no list of commands", { ...saveFile(), commandsUsed: undefined }, "commandsUsed"],
+    ["a command with a slash", { ...saveFile(), commandsUsed: ["/bin/ls"] }, "commandsUsed.0"],
+    ["an empty command", { ...saveFile(), commandsUsed: [""] }, "commandsUsed.0"],
+    ["a command used twice", { ...saveFile(), commandsUsed: ["ls", "ls"] }, "commandsUsed.1"],
+    ["no list of achievements", { ...saveFile(), achievements: undefined }, "achievements"],
+    [
+      "an achievement ID that is no ID",
+      { ...saveFile(), achievements: [{ id: "First", unlocked: GAME_START_TIME }] },
+      "achievements.0.id",
+    ],
+    [
+      "an achievement unlocked before the game's start",
+      { ...saveFile(), achievements: [{ id: "first", unlocked: GAME_START_TIME - 1 }] },
+      "achievements.0.unlocked",
+    ],
+    [
+      "an unknown achievement field",
+      { ...saveFile(), achievements: [{ id: "first", unlocked: GAME_START_TIME, xp: 5 }] },
+      "achievements.0",
+    ],
   ])("reports %s as invalid at its path", (_name, value, path) => {
     expect(problemOf(value)).toMatchObject({ code: "invalid", path });
   });
@@ -286,6 +318,26 @@ describe("parseSave", () => {
       code: "invalid",
       path: "mails.0.received",
       message: "a mail cannot arrive after the game time",
+    });
+  });
+
+  test("reports an achievement unlocked twice at its second entry", () => {
+    const file = saveFile();
+    const achievements = file["achievements"] as unknown[];
+    expect(problemOf({ ...file, achievements: [...achievements, achievements[0]] })).toEqual({
+      code: "invalid",
+      path: "achievements.2.id",
+      message: 'the achievement "first-ticket" is listed twice',
+    });
+  });
+
+  test("reports an achievement unlocked after the game time", () => {
+    expect(
+      problemOf({ ...saveFile(), achievements: [{ id: "first", unlocked: SAVE.gameTime + 1 }] }),
+    ).toEqual({
+      code: "invalid",
+      path: "achievements.0.unlocked",
+      message: "an achievement cannot be unlocked after the game time",
     });
   });
 
@@ -376,6 +428,13 @@ describe("the save format's history (ADR 0013)", () => {
 
   test("a save of version 1 has no mails yet", () => {
     expect(expectSave(parseSave(FIXTURES["v1.json"] ?? "")).mails).toEqual([]);
+  });
+
+  test("a save of version 2 keeps its mails and has no commands and achievements yet", () => {
+    const save = expectSave(parseSave(FIXTURES["v2.json"] ?? ""));
+    expect(save.mails).toHaveLength(2);
+    expect(save.commandsUsed).toEqual([]);
+    expect(save.achievements).toEqual([]);
   });
 
   test("writes the example save of the current version byte for byte as it is stored", () => {

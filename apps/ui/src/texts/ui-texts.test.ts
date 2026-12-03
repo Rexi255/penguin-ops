@@ -1,4 +1,5 @@
 import {
+  achievementTextKey,
   chapterTitleKey,
   CONTENT_TEXT_GROUPS,
   MANDATORY_LANGUAGES,
@@ -142,6 +143,47 @@ describe("rankName", () => {
     expect(() =>
       createTexts(catalogs({ "ranks.long": "One\n\nTwo" }), "en").rankName("long"),
     ).toThrow('The UI text "ranks.long" must be one paragraph.');
+  });
+});
+
+describe("achievementText", () => {
+  const { achievements } = loadBundledContent();
+
+  test.each(MANDATORY_LANGUAGES)(
+    "holds a title and a description for every achievement and nothing else in %s",
+    (language) => {
+      const keys = [...uiCatalogs[language].keys()].filter((key) =>
+        key.startsWith("achievements."),
+      );
+      expect(keys).toEqual(
+        achievements.flatMap((achievement) => [
+          achievementTextKey(achievement.id, "title"),
+          achievementTextKey(achievement.id, "description"),
+        ]),
+      );
+      const texts = createTexts(uiCatalogs, language);
+      for (const achievement of achievements) {
+        expect(texts.achievementText(achievement.id, "title").length).toBeGreaterThan(0);
+        expect(texts.achievementText(achievement.id, "description").length).toBeGreaterThan(0);
+      }
+    },
+  );
+
+  test("gives the text in the chosen language with its markup", () => {
+    expect(createTexts(uiCatalogs, "de").achievementText("not-a-pet", "title")).toEqual([
+      { type: "text", text: "Kein Haustier" },
+    ]);
+    expect(createTexts(uiCatalogs, "en").achievementText("not-a-pet", "description")).toEqual([
+      { type: "text", text: "Read a file with " },
+      { type: "code", text: "cat" },
+      { type: "text", text: "." },
+    ]);
+  });
+
+  test("throws for an achievement without the text", () => {
+    expect(() => createTexts(uiCatalogs, "en").achievementText("missing", "title")).toThrow(
+      'The UI catalog "en" has no title of the achievement "missing".',
+    );
   });
 });
 

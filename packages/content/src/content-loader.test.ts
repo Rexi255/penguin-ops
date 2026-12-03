@@ -962,6 +962,170 @@ describe("loadContent: ranks and promotions", () => {
   });
 });
 
+describe("loadContent: achievements", () => {
+  /** A progression file with the rank `intern` and the achievement lines `lines`. */
+  function progressionWith(...lines: string[]): ContentFile {
+    return {
+      file: PROGRESSION.file,
+      text: yaml("format: 1", "ranks: [intern]", "achievements:", ...lines),
+    };
+  }
+
+  /** UI catalogs for the chapter `a` with the achievement text lines `lines`. */
+  function achievementsUi(...lines: string[]): ContentFile[] {
+    const text = yaml(
+      "chapters:",
+      "  a: Chapter a",
+      ...RANK_NAMES,
+      ...(lines.length > 0 ? ["achievements:", ...lines] : []),
+    );
+    return [
+      { file: "content/ui/en.yaml", text },
+      { file: "content/ui/de.yaml", text },
+    ];
+  }
+
+  const TEXTS = (id: string) => [
+    `  ${id}:`,
+    `    title: ${id} title`,
+    `    description: ${id} text`,
+  ];
+
+  test("returns the achievements with their conditions in order", () => {
+    const result = load({
+      chapters: chaptersFile(["a", "x"]),
+      levels: [levelFile("x")],
+      progression: progressionWith(
+        "  - { id: one, when: { tickets_solved: 1 } }",
+        "  - { id: two, when: { extra_goals_reached: 2 } }",
+        "  - { id: three, when: { chapters_completed: 3 } }",
+        "  - { id: four, when: { xp: 400 } }",
+        "  - { id: five, when: { command_used: cat } }",
+      ),
+      uiCatalogs: achievementsUi(
+        ...["one", "two", "three", "four", "five"].flatMap((id) => TEXTS(id)),
+      ),
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(result.value.achievements).toEqual([
+      { id: "one", when: { kind: "tickets_solved", count: 1 } },
+      { id: "two", when: { kind: "extra_goals_reached", count: 2 } },
+      { id: "three", when: { kind: "chapters_completed", count: 3 } },
+      { id: "four", when: { kind: "xp", xp: 400 } },
+      { id: "five", when: { kind: "command_used", command: "cat" } },
+    ]);
+  });
+
+  test("a progression file without achievements has none", () => {
+    const result = load({ chapters: chaptersFile(["a", "x"]), levels: [levelFile("x")] });
+    expect(result.ok && result.value.achievements).toEqual([]);
+  });
+
+  test("reports conditions that are missing, doubled, unknown or not a positive number", () => {
+    expect(
+      problemsOf({
+        chapters: chaptersFile(["a", "x"]),
+        levels: [levelFile("x")],
+        progression: progressionWith(
+          "  - { id: none, when: {} }",
+          "  - { id: both, when: { xp: 1, tickets_solved: 1 } }",
+          "  - { id: odd, when: { ran: ls } }",
+          "  - { id: zero, when: { xp: 0 } }",
+          "  - { id: half, when: { tickets_solved: 1.5 } }",
+          "  - { id: path, when: { command_used: /bin/ls } }",
+        ),
+      }),
+    ).toEqual([
+      "content/progression.yaml:4:17: achievements[0].when: an achievement needs one condition: tickets_solved, extra_goals_reached, chapters_completed, xp, command_used",
+      "content/progression.yaml:5:17: achievements[1].when: an achievement has exactly one condition, not tickets_solved and xp",
+      'content/progression.yaml:6:24: achievements[2].when.ran: unknown condition "ran"; the conditions are tickets_solved, extra_goals_reached, chapters_completed, xp, command_used',
+      "content/progression.yaml:7:25: achievements[3].when.xp: the number must be at least 1",
+      "content/progression.yaml:8:25: achievements[4].when.tickets_solved: the number must be a whole number",
+      "content/progression.yaml:9:25: achievements[5].when.command_used: not a valid command name",
+    ]);
+    expect(
+      problemsOf({
+        chapters: chaptersFile(["a", "x"]),
+        levels: [levelFile("x")],
+        progression: progressionWith(
+          "  - { id: twice, when: { xp: 1 } }",
+          "  - { id: twice, when: { xp: 2 } }",
+        ),
+      }),
+    ).toEqual([
+      'content/progression.yaml:5:7: achievements[1].id: the achievement ID "twice" is repeated',
+    ]);
+  });
+
+  test("a command_used condition needs a handbook entry of its command", () => {
+    expect(
+      problemsOf({
+        chapters: chaptersFile(["a", "x"]),
+        levels: [levelFile("x")],
+        progression: progressionWith("  - { id: hunt, when: { command_used: grep } }"),
+        uiCatalogs: achievementsUi(...TEXTS("hunt")),
+      }),
+    ).toEqual([
+      'content/progression.yaml:4:25: achievements[0].when.command_used: the handbook has no entry for the command "grep" (add it to content/handbook/commands.yaml)',
+    ]);
+  });
+
+  test("an achievement without a title or a description is reported at its ID", () => {
+    expect(
+      problemsOf({
+        chapters: chaptersFile(["a", "x"]),
+        levels: [levelFile("x")],
+        progression: progressionWith(
+          "  - { id: one, when: { xp: 1 } }",
+          "  - { id: two, when: { xp: 2 } }",
+        ),
+        uiCatalogs: achievementsUi("  one:", "    title: One"),
+      }),
+    ).toEqual([
+      'content/progression.yaml:4:7: achievements[0].id: the achievement "one" has no description: the UI catalog ui/en.yaml needs "achievements.one.description"',
+      'content/progression.yaml:5:7: achievements[1].id: the achievement "two" has no description: the UI catalog ui/en.yaml needs "achievements.two.description"',
+      'content/progression.yaml:5:7: achievements[1].id: the achievement "two" has no title: the UI catalog ui/en.yaml needs "achievements.two.title"',
+    ]);
+  });
+
+  test("texts of unknown achievements, a single text, unknown texts and groups are reported once", () => {
+    expect(
+      problemsOf({
+        chapters: chaptersFile(["a", "x"]),
+        levels: [levelFile("x")],
+        progression: progressionWith(
+          "  - { id: one, when: { xp: 1 } }",
+          "  - { id: two, when: { xp: 2 } }",
+          "  - { id: three, when: { xp: 3 } }",
+        ),
+        uiCatalogs: achievementsUi(
+          ...TEXTS("one"),
+          "    hint: Hint",
+          "    note: Note",
+          "  two: Two",
+          ...TEXTS("three").slice(0, 2),
+          "    description:",
+          "      short: S",
+          "      long: L",
+          ...TEXTS("gone"),
+        ),
+      }),
+    ).toEqual([
+      'content/progression.yaml:5:7: achievements[1].id: the achievement "two" has no description: the UI catalog ui/en.yaml needs "achievements.two.description"',
+      'content/progression.yaml:5:7: achievements[1].id: the achievement "two" has no title: the UI catalog ui/en.yaml needs "achievements.two.title"',
+      'content/progression.yaml:6:7: achievements[2].id: the achievement "three" has no description: the UI catalog ui/en.yaml needs "achievements.three.description"',
+      "content/ui/en.yaml:9:5: achievements.one.hint: an achievement's texts are only title and description",
+      "content/ui/en.yaml:10:5: achievements.one.note: an achievement's texts are only title and description",
+      "content/ui/en.yaml:11:3: achievements.two: an achievement's texts are a group of the texts title and description, not one text",
+      "content/ui/en.yaml:14:5: achievements.three.description: the description of the achievement is a text, not a group of texts",
+      'content/ui/en.yaml:17:3: achievements.gone: there is no achievement "gone" in content/progression.yaml',
+    ]);
+  });
+});
+
 describe("loadContent: worlds", () => {
   /** A world file at `file` with the ID `id` and one host per name. */
   function worldFile(file: string, id: string, ...hosts: string[]): ContentFile {

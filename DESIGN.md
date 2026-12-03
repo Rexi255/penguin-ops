@@ -135,7 +135,8 @@ ring), and a test proves it for every pair (ADR 0082).
 ### Tertiary
 
 The cable colours, one per kind of work. They appear as a 3 px cable run on tabs, as the tape of
-typed toasts (with tape ink) and as state text. Never as large fills. All four share about the
+typed toasts (with tape ink) and as state text. The Dossier tab and the toast of an achievement
+hold the player's progress, not a kind of work, and use the yellow XP tape instead (ADR 0119). Never as large fills. All four share about the
 same lightness, so no kind of work looks louder than another, and each one is readable as text
 on every surface.
 

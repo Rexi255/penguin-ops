@@ -6,6 +6,8 @@
 // chapters (ADR 0099).
 
 import {
+  type AchievementTextField,
+  achievementTextKey,
   chapterTitleKey,
   formatText,
   rankNameKey,
@@ -169,6 +171,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "game.mail": [],
   /** The side panel tab of the handbook. */
   "game.handbook": [],
+  /** The side panel tab of the player's dossier: rank, XP and achievements (ADR 0119). */
+  "game.dossier": [],
   /** The mail panel while no mail has arrived. */
   "game.mail-empty": [],
   /** How many mails the player has not read, after the mail tab's label; `count` is a number. */
@@ -193,6 +197,20 @@ export const UI_TEXT_PLACEHOLDERS = {
   "career.chapter": ["solved", "count"],
   /** The XP of the game; `xp` is a number. */
   "career.xp": ["xp"],
+  /** The dossier's label of the rank (ADR 0119). */
+  "dossier.rank": [],
+  /** The dossier's label of the XP. */
+  "dossier.xp": [],
+  /** The dossier's label of the solved tickets. */
+  "dossier.tickets": [],
+  /** The heading of the dossier's achievements. */
+  "dossier.achievements": [],
+  /** How many achievements are unlocked; both are numbers. */
+  "dossier.unlocked-count": ["unlocked", "count"],
+  /** The state of an unlocked achievement; `time` is the game's weekday and time. */
+  "dossier.unlocked": ["time"],
+  /** The state of an achievement that is not unlocked yet. */
+  "dossier.locked": [],
   /** Where the player is in a ticket with steps; `current` counts from 1, `count` is the total. */
   "ticket.step": ["current", "count"],
   /** The state of a solved ticket. */
@@ -252,7 +270,9 @@ export const UI_TEXT_PLACEHOLDERS = {
   /** The tape of a toast that announces a new mail (ADR 0116). */
   "mail.new": [],
   /** The accessible name of a toast's button that dismisses it. */
-  "mail.dismiss": [],
+  "toasts.dismiss": [],
+  /** The tape of a toast that announces an unlocked achievement (ADR 0119). */
+  "toasts.achievement": [],
   /** The label of the handbook's search field (ADR 0117). */
   "handbook.search": [],
   /** The heading of the handbook's list of learned commands. */
@@ -499,6 +519,14 @@ export interface Texts {
    * every rank has one.
    */
   readonly rankName: (rankId: string) => string;
+  /**
+   * The title or description of the achievement `achievementId`, one paragraph (ADR 0119). The
+   * content loader makes sure that every achievement has both.
+   */
+  readonly achievementText: (
+    achievementId: string,
+    field: AchievementTextField,
+  ) => readonly RichTextInline[];
 }
 
 /** The UI texts of the loaded catalogs in a language. */
@@ -530,6 +558,16 @@ export function createTexts(catalogs: UiCatalogs, language: MandatoryLanguage): 
         throw new Error(`The UI catalog "${language}" has no name of the rank "${rankId}".`);
       }
       return plainText(paragraphOf(formatText(text), key));
+    },
+    achievementText: (achievementId, field) => {
+      const key = achievementTextKey(achievementId, field);
+      const text = texts.get(key);
+      if (text === undefined) {
+        throw new Error(
+          `The UI catalog "${language}" has no ${field} of the achievement "${achievementId}".`,
+        );
+      }
+      return paragraphOf(formatText(text), key);
     },
   };
 }

@@ -353,8 +353,11 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   (`chapterTitleKey`, ADR 0099). It also reads `content/progression.yaml` (`progressionSchema`,
   `src/progression-schema.ts`, ADR 0118): the rank IDs in order; a chapter's optional
   `promotion` must be one of them, not the first, and higher than the promotions before it, and
-  every rank has a name `ranks.<id>` in the English UI catalog (`rankNameKey`). Both name groups
-  are checked by one function, and `CONTENT_TEXT_GROUPS` lists them for the UI's text tests. It
+  every rank has a name `ranks.<id>` in the English UI catalog (`rankNameKey`). The file's
+  achievements (ADR 0119) have one condition each (`AchievementCondition`), a `command_used`
+  command needs a handbook entry, and each has a title and a description
+  (`achievementTextKey`). The chapter titles, rank names and achievement texts are checked by one
+  function, and `CONTENT_TEXT_GROUPS` lists their groups for the UI's text tests. It
   returns the chapters, the ranks and the levels by ID in chapter order, or all problems of all
   files. The caller
   finds and reads the files; `sortContentFiles` (`src/content-files.ts`, ADR 0090) sorts files
@@ -494,7 +497,13 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   reached extra goals, `gameXp` adds them up, `rankOf` is the highest rank that a completed
   chapter (`isChapterComplete`, `completedChapters`) promotes to, or the first rank, and
   `chapterProgress` counts a chapter's solved tickets.
-- Progress, still planned: achievements (M3.12b) and promotions as story moments (M3.12c).
+- Achievements (`src/achievements.ts`, ADR 0119): the level session records the commands that
+  ran (`commandsUsed`, through a recording command lookup). `gameStats` measures a game,
+  `conditionHolds` tests a condition, `unlockAchievements` unlocks what holds at a game time (the
+  same list when nothing is new), `achievementsInContent` drops records the content lacks and
+  `addCommandsUsed` gathers commands across tickets. Save format 3 keeps `commandsUsed` and
+  `achievements`; `fitSaveToContent` unlocks what a save has earned.
+- Progress, still planned: promotions as story moments (M3.12c).
 - Settings format (`src/settings.ts`, ADR 0013, ADR 0108): `Settings` holds the global settings
   (language, volumes, fullscreen, font size, colour scheme, effects, reduce motion) and
   `DEFAULT_SETTINGS` their defaults. `serializeSettings` writes them as JSON of format version
@@ -626,7 +635,10 @@ The terminal reports the game events of every input (`onGameEvents`), and the ga
 them up to the ticket's progress, which the ticket panel and the top bar's guide words (chapter,
 ticket, step or state) show (ADR 0097). At the top bar's end, `src/career/career-bar.tsx` shows the
 rank on white tape, the open ticket's chapter as one tape segment per ticket and the game's XP,
-which the game screen derives from the progress (ADR 0118). F1 or its key hint adds the next hint to that progress
+which the game screen derives from the progress (ADR 0118). The game screen also gathers the
+commands of every terminal, unlocks achievements after every change of the progress or the
+commands, and shows them in the Dossier tab (`src/career/dossier-panel.tsx`, ADR 0119); the
+toasts (`src/toasts/toasts.tsx`) show new mails and new achievements. F1 or its key hint adds the next hint to that progress
 (ADR 0098), and so does the game command `hint`, whose `hint-requested` event also brings the
 Tickets tab to the front (ADR 0103). The Tickets tab shows the ticket below "Back to the inbox", with the next ticket after
 solving, or the chapter inbox (ADR 0099). Esc opens

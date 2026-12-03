@@ -23,7 +23,7 @@
 ```
 content/
   chapters.yaml                 order of chapters and their levels, promotions
-  progression.yaml              the ranks
+  progression.yaml              the ranks and the achievements
   levels/<level-id>/
     level.yaml                  data: world, goal, tips, extra goals, solutions
     de.yaml                     German texts
@@ -110,9 +110,10 @@ a chapter opens when every ticket of the chapters before it is solved. Inside an
 tickets can be solved in any order. Sandbox mode opens every chapter at once (ADR 0017,
 ADR 0099).
 
-## Ranks: `content/progression.yaml`
+## Ranks and achievements: `content/progression.yaml`
 
-The progression file lists the ranks of the game from the lowest to the highest (ADR 0118). A new
+The progression file lists the ranks of the game from the lowest to the highest (ADR 0118) and
+the achievements (ADR 0119). A new
 game starts at the first rank; a chapter's `promotion` names the rank that completing it gives.
 The rank of a game is the highest rank that a completed chapter promotes to. XP never changes the
 rank: a solved level gives its `xp`, and every reached extra goal gives its bonus XP (ADR 0018).
@@ -126,6 +127,31 @@ ranks: [intern, trainee, admin, senior-admin]
 |---|---|---|
 | `format` | yes | Progression file format version, currently `1`. |
 | `ranks` | yes | Stable kebab-case rank IDs from the lowest to the highest, at least one, each once. |
+| `achievements` | no | List of `{ id, when }` in the order the Dossier shows them (default: none). |
+| `achievements[].id` | yes | Stable kebab-case achievement ID, unique; stored in save files. |
+| `achievements[].when` | yes | Exactly one condition, see below. |
+
+An achievement unlocks once, at the game time when its condition first holds, and stays
+unlocked. The conditions:
+
+| Condition | Value | Holds when |
+|---|---|---|
+| `tickets_solved` | whole number from 1 | at least this many tickets are solved |
+| `extra_goals_reached` | whole number from 1 | at least this many extra goals are reached |
+| `chapters_completed` | whole number from 1 | at least this many chapters have every ticket solved |
+| `xp` | whole number from 1 | the game has at least this many XP |
+| `command_used` | a command name | the player has run the command at least once, in any ticket, whatever its exit status |
+
+```yaml
+achievements:
+  - id: not-a-pet
+    when: { command_used: cat }
+  - id: half-a-kilo
+    when: { xp: 500 }
+```
+
+The command of `command_used` needs an entry in the handbook. Each achievement has the UI texts
+`achievements.<id>.title` and `achievements.<id>.description`, one paragraph each.
 
 Each rank's name is the UI text `ranks.<rank-id>`, one paragraph without placeholders (see "UI
 texts" below). The loader reports a rank without a name in the English UI catalog and a name of a
@@ -518,6 +544,16 @@ catalogs:
 ranks:
   intern: Intern
   trainee: Trainee
+```
+
+The group `achievements` holds a title and a description per achievement of
+`content/progression.yaml` (ADR 0119), and nothing else:
+
+```yaml
+achievements:
+  not-a-pet:
+    title: Not a pet
+    description: Read a file with `cat`.
 ```
 
 ## The handbook: `content/handbook/`
