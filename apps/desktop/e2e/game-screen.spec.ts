@@ -268,8 +268,11 @@ test("restarts the game in the new language after the player confirmed it", asyn
   await page.keyboard.press("Enter");
   await expect(page.getByRole("banner")).toContainText("Solved");
   // Esc first closes the promotion's card (ADR 0120), then opens the pause menu.
+  const promotion = page.getByRole("dialog", { name: "Promotion Trainee" });
+  await expect(promotion.getByRole("button", { name: "Back to work" })).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: "Promotion Trainee" })).toHaveCount(0);
+  await expect(promotion).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Command line" })).toBeFocused();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Settings" }).click();
   // English keeps the game's language, so the game does not ask; German does.

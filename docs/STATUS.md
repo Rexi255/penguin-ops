@@ -8,7 +8,8 @@ _Last updated: 2026-12-03_
   mode ("Promotion", the new rank in display size, the Head of IT's text `promotions.<rank>`,
   "Back to work" or Esc); Sandbox mode shows a toast that opens the dossier. The loader requires
   a text for every promotion. The four tabs now fit in one row in English too, and the card lies
-  above the toasts (ADR 0120). The end-to-end tests close the card after the first ticket.
+  above the toasts (ADR 0120). The end-to-end tests close the card after the first ticket and wait
+  for it before they press Esc.
 - M3.12b Achievements: `content/progression.yaml` lists achievements with one condition each
   (tickets solved, extra goals reached, chapters completed, XP, a command used), with title and
   description in the UI catalogs. The level session records the commands that ran; save format 3
