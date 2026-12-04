@@ -332,6 +332,11 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
+- Make the first end-to-end test on Windows independent of Electron's cold start: in CI run
+  47290835556 the start screen of the very first test (`accessibility.spec.ts`, keyboard-only
+  play) did not appear within 5 s, while the same code passed in the runs before and after. The
+  app fixture could wait for the start screen once with a longer timeout before handing over the
+  page.
 - Draw the approved screenshots in the cloud with the same Chromium as CI (for example in
   Playwright's Docker image), so that a cloud session can update them without a CI run
   (ADR 0125).
