@@ -309,6 +309,8 @@ export const UI_TEXT_PLACEHOLDERS = {
    * simulate yet, and the input stopped there. `command` is the command name as the player wrote
    * it, `option` and `variable` what the command met; all three are code values.
    */
+  /** The command notice `command-not-simulated` (ADR 0130). */
+  "notices.command-not-simulated": ["command"],
   /** The command notice `option-not-simulated`. */
   "notices.option-not-simulated": ["command", "option"],
   /** The command notice `variable-not-simulated`. */

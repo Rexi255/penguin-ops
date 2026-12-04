@@ -132,3 +132,6 @@ project uses [Semantic Versioning](https://semver.org/).
 - After you remove the directory you are standing in, `cd ..` takes you to its parent directory
   as on Linux, and `ls ..` or `cat ../file` work too. Before, the terminal said "No such file or
   directory" and only `cd` or an absolute path helped.
+- A real Linux command that the game does not simulate yet, such as `rmdir`, `wc` or `export`,
+  no longer claims "command not found". The terminal now says that PenguinOps does not simulate
+  the command yet, as it already does for options.

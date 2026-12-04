@@ -1,6 +1,8 @@
 # 0047. Shell execution of lists, pipelines and assignments
 
-- Status: Accepted
+- Status: Accepted; partly superseded by
+  [0130](0130-a-game-notice-for-real-commands-that-the-game-does-not-simulate.md) (the command not
+  found message for real commands)
 - Date: 2026-11-17
 - Supersedes: [0043](0043-game-clock-and-world-builder.md) (only who advances the game clock)
 

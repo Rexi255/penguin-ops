@@ -424,6 +424,40 @@ describe("runScript: command not found", () => {
   });
 });
 
+describe("runScript: real commands that the game does not simulate (ADR 0130)", () => {
+  const notice = {
+    kind: "notice",
+    command: "rmdir",
+    notice: { key: "command-not-simulated" },
+  } as const;
+
+  test("stop the input with a game notice instead of command not found", () => {
+    const result = run("say a; rmdir docs; say b");
+    expect(result.events).toEqual([stdout("a\n"), notice]);
+    expect(result.session.exitStatus).toBe(1);
+  });
+
+  test("bash builtins count as real commands", () => {
+    expect(run("export X=1").events).toEqual([
+      { kind: "notice", command: "export", notice: { key: "command-not-simulated" } },
+    ]);
+  });
+
+  test("assignments before the command are not kept", () => {
+    const result = run("X=1 rmdir docs");
+    expect(result.session.variables.has("X")).toBe(false);
+    expect(result.session.exitStatus).toBe(1);
+  });
+
+  test("stop the whole pipeline", () => {
+    const result = run("say a | wc -l; say b");
+    expect(result.events).toEqual([
+      { kind: "notice", command: "wc", notice: { key: "command-not-simulated" } },
+    ]);
+    expect(result.session.exitStatus).toBe(1);
+  });
+});
+
 describe("runScript: pipelines", () => {
   test("the standard output of a command is the standard input of the next", () => {
     expect(run("say hello | upper").events).toEqual([stdout("HELLO\n")]);
@@ -760,6 +794,14 @@ describe("runScript: output redirections", () => {
       content: "a\nb\n",
       mtime: NOW + TIME_PER_INPUT,
     });
+  });
+
+  test("a real command that the game does not simulate keeps the files its redirections opened", () => {
+    const result = runFiles("rmdir docs > out.txt");
+    expect(result.events).toEqual([
+      { kind: "notice", command: "rmdir", notice: { key: "command-not-simulated" } },
+    ]);
+    expect(contentOf(result.world, "/home/alice/out.txt")).toBe("");
   });
 
   test("the output of a command that is not found goes to the redirected standard error", () => {

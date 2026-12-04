@@ -11,6 +11,7 @@ import type { Clock, GameClock } from "./clock";
 import { expandAssignment, expandWords, type UnsupportedParameter } from "./expand";
 import { openForReading, readOpenFile } from "./fs-read";
 import { writeFile, type WriteError, writeToOpenFile } from "./fs-write";
+import { KNOWN_COMMANDS } from "./known-commands";
 import type { AndOrList, Assignment, Pipeline, Redirection, Script, SimpleCommand } from "./parser";
 import { type Session, setVariable } from "./session";
 import type { World } from "./world";
@@ -163,7 +164,16 @@ export interface GameOutputNotSimulated {
   readonly key: "game-output-not-simulated";
 }
 
+/**
+ * A real command that bash on Debian 13 would run, but that the game does not simulate
+ * (`KNOWN_COMMANDS`, ADR 0130). The notice's `command` is its name.
+ */
+export interface CommandNotSimulated {
+  readonly key: "command-not-simulated";
+}
+
 export type CommandNotice =
+  | CommandNotSimulated
   | OptionNotSimulated
   | VariableNotSimulated
   | InvalidUtf8NotSimulated
@@ -700,6 +710,11 @@ class Runner {
       return withExitStatus({ world, session: state.session }, REDIRECTION_FAILED);
     }
     const implementation = this.commands(name);
+    if (implementation === undefined && KNOWN_COMMANDS.has(name)) {
+      const world = streams.flush(opened, this.clock);
+      this.lastState = { world, session: state.session };
+      throw new Abort({ kind: "notice", command: name, notice: { key: "command-not-simulated" } });
+    }
     if (implementation === undefined) {
       streams.write("stderr", `bash: ${name}: command not found\n`);
       const world = streams.flush(opened, this.clock);

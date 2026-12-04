@@ -156,6 +156,7 @@ terminal:
   input: Command line
   no-more-hints: You have seen all three hints for this ticket. They stay in the Tickets tab.
 notices:
+  command-not-simulated: PenguinOps does not simulate the command {command} yet, so the input stopped here.
   option-not-simulated: PenguinOps does not simulate the option {option} of {command} yet, so the input stopped here.
   variable-not-simulated: PenguinOps does not simulate the effect of the variable {variable} on {command} yet, so the input stopped here.
   invalid-utf8-not-simulated: "{command} would write bytes that are not valid UTF-8 text. Files and the terminal hold only text in PenguinOps, so the input stopped here."

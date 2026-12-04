@@ -99,6 +99,7 @@ export {
   type CommandExit,
   type CommandLookup,
   type CommandNotice,
+  type CommandNotSimulated,
   type CommandResult,
   type CommandStop,
   type CommandTerminal,

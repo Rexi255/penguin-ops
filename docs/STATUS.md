@@ -5,7 +5,9 @@ _Last updated: 2026-12-04_
 ## Recently completed
 
 - Code review of the core: from a removed working directory, `cd ..` and every relative path
-  leave through `..` like on Linux (ADR 0129, partly supersedes ADR 0053).
+  leave through `..` like on Linux (ADR 0129, partly supersedes ADR 0053). Real Debian commands
+  that the game does not simulate (`rmdir`, `wc`, `export`, …) give the notice
+  `command-not-simulated` instead of `command not found` (ADR 0130, partly supersedes ADR 0047).
 - M3.17 `/playtest` skill (M3 complete): `npm run playtest -- <play-file.json>` builds the
   renderer, opens a level on the developer bench in Playwright's Chromium in both languages, does
   the play file's actions (input lines, keys, hints, reference solutions, restarts) and writes a
@@ -27,8 +29,7 @@ _Last updated: 2026-12-04_
 
 ## In progress
 
-- Fixes 2 and 3 of the code review of 2026-12-04: a game notice for real Linux commands the
-  game does not simulate, and no loss of a save's backup when restoring it fails.
+- Fix 3 of the code review of 2026-12-04: no loss of a save's backup when restoring it fails.
 
 ## Next 3 steps
 

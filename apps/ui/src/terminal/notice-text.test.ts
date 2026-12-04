@@ -15,6 +15,7 @@ const content = loadBundledContent();
 
 /** An input that stops with each notice, by the notice's text key. */
 const INPUTS: Readonly<Record<string, string>> = {
+  "notices.command-not-simulated": "rmdir docs",
   "notices.option-not-simulated": "ls -Z",
   "notices.variable-not-simulated": "HISTTIMEFORMAT=%F history",
   "notices.invalid-utf8-not-simulated": "echo -e '\\xff'",

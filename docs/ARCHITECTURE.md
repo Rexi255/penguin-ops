@@ -231,8 +231,10 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
     `CommandDiscard`, which ends the rest of the input like bash's `DISCARD` (only the subshell
     inside a pipeline, ADR 0057). The
     result has `ShellEvent`s: output, and game notices for unsupported features (`unsupported`)
-    and from commands (`notice`), which stop the rest of the input. Unknown commands give
-    bash's `command not found` and exit status 127. `ScriptRun.terminal` carries the
+    and from commands (`notice`), which stop the rest of the input. A real command that the
+    game does not simulate (`KNOWN_COMMANDS` in `src/known-commands.ts`) stops the input with
+    the notice `command-not-simulated` (ADR 0130); other unknown commands give bash's
+    `command not found` and exit status 127. `ScriptRun.terminal` carries the
     terminal's width from the UI; a command gets it as `CommandContext.terminal` only if its
     standard output is neither piped nor redirected to a file, like `isatty(1)` (ADR 0054).
     That `CommandTerminal` can also clear the screen, which gives a `clear-screen` event at

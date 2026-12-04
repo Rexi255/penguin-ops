@@ -49,6 +49,7 @@ function commandNoticeText(
         command,
         variable: { code: notice.variable },
       });
+    case "command-not-simulated":
     case "invalid-utf8-not-simulated":
     case "terminal-input-not-simulated":
     case "game-output-not-simulated":
