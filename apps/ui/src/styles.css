@@ -583,6 +583,9 @@ pre {
    is never the only sign: the raised surface, the full text colour and a bar at its start in the
    text colour (a category is no kind of work, so it takes no cable colour). */
 .settings-nav {
+  /* The containing block of visually hidden texts, so that they scroll with the list instead of
+     stretching the page (like .settings-frame__panel). */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -963,6 +966,10 @@ pre {
 }
 
 .side-panel__panel {
+  /* The containing block of visually hidden texts, such as the labels of the ticket's messages,
+     so that they scroll with the panel instead of stretching the page (like
+     .settings-frame__panel). */
+  position: relative;
   flex: 1;
   min-block-size: 0;
   padding: var(--space-4);
@@ -1444,6 +1451,9 @@ pre {
    out like a strip of label tape, at the label maker's steady speed; "reduce motion" shows it at
    once. Its tape is violet mail tape with tape ink. */
 .toasts {
+  /* The containing block of visually hidden texts, so that they scroll with the stack instead of
+     stretching the page (like .settings-frame__panel). */
+  position: relative;
   z-index: 1;
   display: flex;
   flex-direction: column;
