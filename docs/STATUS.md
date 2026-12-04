@@ -35,8 +35,8 @@ _Last updated: 2026-12-04_
 ## Next 3 steps
 
 1. ROADMAP M4.1: story workshop with the owner, part 2.
-2. ROADMAP M4.2: engine additions for chapters 0–2.
-3. ROADMAP M4.3: chapter 0 "First day".
+2. ROADMAP M4.D1: design direction for the game look (decision record and mockup).
+3. ROADMAP M4.D2: start screen as a scene.
 
 ## Blockers and open questions
 

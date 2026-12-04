@@ -290,6 +290,35 @@ restart; all main screens are covered by screenshot tests.
 
 - [ ] M4.1 Story workshop with the owner: company, characters, host names, ranks, the
       predecessor mystery, running gags → `docs/STORY.md`.
+
+Game look (design pass): the owner finds the current screens too plain to look like a real game.
+The design pass comes after the story workshop, because portraits, badges and the chapter map
+need the characters, ranks and places, and before chapter 0, because its UI tour explains the
+screens and every visual change redraws the approved screenshots. Each package is shown as a
+mockup with before and after images before it is built.
+
+- [ ] M4.D1 Design direction: a decision record that supersedes the parts of the flat, quiet
+      design rules that stand in the way (the Flat Rack Rule, the One Motion Rule, no images),
+      an updated `DESIGN.md`, and a mockup of the start screen and of a solved ticket.
+- [ ] M4.D2 Start screen as a scene: the Gnomefield IT office at night with a server rack whose
+      LEDs blink, garden gnomes and the penguin at a desk, the menu on top and a "Continue"
+      button for the last save.
+- [ ] M4.D3 Game feel: a "done" stamp on a solved ticket, XP counting up, tape flying out, toasts
+      that ease in, small idle animations (rack LEDs, the logo penguin blinking); all off with
+      "reduce motion".
+- [ ] M4.D4 Office objects as controls: buttons and F-key hints as key caps that press down, the
+      side panel as a clipboard or ticket board, the dossier as a real file with a tab, and the
+      terminal inside a monitor bezel.
+- [ ] M4.D5 Character portraits: own SVG portraits of Kai Brenner, Jana Petersen and Herbert
+      Zwerg in mail, tickets and promotions.
+- [ ] M4.D6 Save slots as employee ID badges (portrait or avatar, rank, Gnomefield logo), and the
+      promotion as a full-screen moment in which a new badge prints.
+- [ ] M4.D7 Atmosphere: some depth (soft shadows, a vignette or a fine metal texture), the time of
+      day in the top bar (`Mon 09:14 · it-pc03`) with a ground that warms from morning to
+      evening, and the penguin as a companion that appears briefly with hints.
+- [ ] M4.D8 Chapter map: a floor plan of the Gnomefield building in which each chapter is a room
+      or floor that unlocks; built together with the chapters' places (M4.3 to M4.5).
+
 - [ ] M4.2 Engine additions for chapters 0–2: full-screen program mechanism and `less`; `wc`;
       `rmdir`; `ls -l` details; glob brackets `[ ]`.
 - [ ] M4.3 Chapter 0 "First day": tutorial tickets including the UI tour, review ticket,
