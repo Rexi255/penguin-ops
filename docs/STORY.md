@@ -1,9 +1,10 @@
 # Story bible
 
-> **Status: part 1 of the story workshop done.** The setting and the characters are decided
-> ([ADR 0131](decisions/0131-story-workshop-part-1-gnomefield-its-it-team-and-functional-host-names.md)).
-> Part 2 of the workshop (ROADMAP M4.1) decides the mystery, the ranks and the running gags;
-> until then, entries marked "working idea" are not binding. Read this file before writing any
+> **Status: story workshop done.** The setting and the characters
+> ([ADR 0131](decisions/0131-story-workshop-part-1-gnomefield-its-it-team-and-functional-host-names.md)),
+> the mystery, the ranks and the running gags
+> ([ADR 0132](decisions/0132-story-workshop-part-2-bernds-cafe-a-linux-career-ladder-and-rare-promotions.md)) are decided.
+> Entries marked "working idea" or "open" are not binding. Read this file before writing any
 > player-facing text. Reasons: [ADR 0023](decisions/0023-story-and-tone.md).
 
 ## Premise
@@ -11,10 +12,18 @@
 The player starts as an intern in the two-person IT department of Gnomefield GmbH, a
 mid-sized manufacturer of garden gnomes, and grows into an admin by solving tickets. A quiet mystery runs through the chapters.
 
-Working idea for the mystery (part 2 of the workshop): the previous admin, Bernd Klausmann,
-left suddenly. His notes are scattered across the servers, and odd things happen in the logs. The player uncovers what happened step by
-step, using exactly the skills of each chapter (reading logs, `grep`, `ssh`, checking
-permissions). Resolved in chapter 14.
+The mystery: the previous admin, Bernd Klausmann, left suddenly. The player uncovers what
+happened step by step, using exactly the skills of each chapter (reading logs, `grep`, `ssh`,
+checking permissions).
+
+- **What really happened** (the player learns it only late): Bernd built and ran everything
+  alone for years, documented nothing, burned out and quit to open a café. He is not a villain
+  and nothing dark happened; the mystery is relaxed and a little reflective.
+- **His traces:** a login greeting he left behind, which sometimes changes and gives hints, and
+  an old cron job that still tidies folders at night, so that files vanish and nobody knows why.
+  More traces (hidden notes, scripts) are added when chapters are written.
+- **Open:** when and how the player finds out about the café, and whether the player ever meets
+  Bernd. It comes well after chapter 14; the game aims at about 50 chapters for version 1.0.
 
 ## Tone and humour
 
@@ -45,17 +54,23 @@ permissions). Resolved in chapter 14.
 | The player | chosen by the player | Starts as an intern ("Praktikant") in the IT department. |
 | Trainer (guides chapter 0, gives the hints) | Kai Brenner (`kai`) | Chaotic all-rounder: can fix anything, finds nothing. His desk is a running gag waiting to happen. Never mean. |
 | Colleague in IT | Jana Petersen (`jana`) | Over-correct and orderly: everything documented, labelled and backed up twice. Kai's counterpart; at home in chapter 2 "Tidying up". |
-| The predecessor | Bernd Klausmann (`bernd`) | Brilliant loner, the third person in IT until he left suddenly. Built everything alone and documented nothing, except in hidden notes and scripts. His account is still on the servers. Why he left: part 2 of the workshop. |
+| The predecessor | Bernd Klausmann (`bernd`) | Brilliant loner, the third person in IT until he left suddenly. Built everything alone and documented nothing, except in hidden notes and scripts. His account is still on the servers. He burned out and opened a café (see Premise). |
 | Managing director ("Geschäftsführer"), the IT's boss | Herbert Zwerg (`herbert`) | Tech enthusiast without a clue: reads trade magazines, wants "something with AI" and to print the internet. Warm, likes to praise. Sends the management mails. The name stays the same in English; "Zwerg" is a joke for German players. |
 | Ticket senders (office staff) | named per ticket | Each gets a name and a line here when their ticket is written (M4.3 to M4.5). |
 
-## Running gags (ideas)
+## Running gags
+
+Fixed:
 
 - The coffee machine has an IP address and is the most stable server in the building.
-- The boss wants to print "the internet" for a meeting.
+- "It's always DNS." Kai says it about every problem, and now and then he is right.
+- The printer on the second floor is always broken, whatever anyone does.
+- Herbert wants to print "the internet" for a meeting. Use it only very rarely: it wears off
+  quickly.
+
+Ideas:
+
 - A colleague asks whether the cloud must be switched off when it rains.
-- "It's always DNS."
-- The printer on the second floor.
 
 ## Owner's real-life anecdotes
 
@@ -64,18 +79,25 @@ tells one.
 
 - (none yet)
 
-## Ranks (provisional)
+## Ranks
 
 The ranks live in `content/progression.yaml`, their names in the UI catalogs (`ranks.<id>`), and
-each chapter in `content/chapters.yaml` names the rank it promotes to (ADR 0118). For now
-`first-day` promotes to trainee, `left-behind` to admin and `tidying-up` to senior admin.
+a chapter in `content/chapters.yaml` may name the rank it promotes to (ADR 0118, [ADR 0132](decisions/0132-story-workshop-part-2-bernds-cafe-a-linux-career-ladder-and-rare-promotions.md)).
+A realistic Linux career:
 
-| German | English |
-|---|---|
-| Praktikant | Intern |
-| Azubi | Trainee |
-| Admin | Admin |
-| Senior Admin | Senior Admin |
+| ID | German | English |
+|---|---|---|
+| `intern` | Praktikant | Intern |
+| `trainee` | Azubi | Trainee |
+| `junior-linux-admin` | Junior Linux-Admin | Junior Linux Admin |
+| `linux-admin` | Linux-Admin | Linux Admin |
+| `senior-linux-admin` | Senior Linux-Admin | Senior Linux Admin |
+| `lead-linux-engineer` | Lead Linux Engineer | Lead Linux Engineer |
+
+Promotions are rare story moments: about one every 10 to 20 chapters. Completing chapter 2
+"Tidying up" promotes the intern to trainee, so that version 0.1 ends with a promotion; the
+promotion to junior Linux admin comes at about chapter 20, and the later ones are placed when
+their chapters are planned. Until M4.3 the prototype's `first-day` still promotes to trainee.
 
 ## Glossary (German ↔ English)
 

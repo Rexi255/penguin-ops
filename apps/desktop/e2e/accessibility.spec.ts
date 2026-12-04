@@ -79,7 +79,8 @@ test("plays two tickets with the keyboard alone and always shows the focus", asy
   ).toBeVisible();
   await expectVisibleFocus(page);
   await typeInputs(page, ["cat ~/tickets/handover.txt", "cat ~/tickets/printer-floor2.txt"]);
-  await closePromotion(page, "Admin");
+  // Chapter 1 promotes nobody (ADR 0132), so no promotion's card covers the game.
+  await expect(page.locator(".promotion")).toHaveCount(0);
   await expect(page.locator(".ticket__state")).toHaveText("Solved");
   await expectVisibleFocus(page);
   // The side panel's tabs, one after the other, then back to the terminal.

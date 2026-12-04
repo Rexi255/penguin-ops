@@ -2,7 +2,7 @@
 # game starts at the first rank; a chapter in chapters.yaml names the rank that completing it
 # promotes the player to. The rank names live in the UI catalogs (content/ui/<language>.yaml).
 format: 1
-ranks: [intern, trainee, admin, senior-admin]
+ranks: [intern, trainee, junior-linux-admin, linux-admin, senior-linux-admin, lead-linux-engineer]
 # The achievements in the order the Personnel file lists them (ADR 0119). Each has one condition;
 # its title and description live in the UI catalogs (achievements.<id>.title, .description).
 achievements:

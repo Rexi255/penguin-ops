@@ -219,8 +219,8 @@ describe("keyboard-only play", () => {
       await userEvent.keyboard("{Enter}");
       expect(focused()).toBe(screen.getByRole("textbox", { name: expected.input }));
       await solve("printer-floor2");
-      expect(focused()).toBe(screen.getByRole("button", { name: expected.backToWork }));
-      await userEvent.keyboard("{Escape}");
+      // Chapter 1 promotes nobody (ADR 0132): no card, the input line keeps the focus.
+      expect(screen.queryByRole("dialog")).toBeNull();
       expect(focused()).toBe(screen.getByRole("textbox", { name: expected.input }));
       expect(screen.getByRole("status").textContent).toBe(expected.solved);
       await expectNoViolations();

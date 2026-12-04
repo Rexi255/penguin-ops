@@ -1,6 +1,8 @@
 # 0118. Ranks from content/progression.yaml, promotions at the end of a chapter and XP derived from the tickets
 
-- Status: Accepted
+- Status: Accepted; partly superseded by
+  [0132](0132-story-workshop-part-2-bernds-cafe-a-linux-career-ladder-and-rare-promotions.md) (the
+  ranks and promotions of the prototype content)
 - Date: 2026-12-03
 - Supersedes: –
 

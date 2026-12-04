@@ -176,10 +176,10 @@ describe("Toasts", () => {
   });
 
   test.each([
-    ["en", "Promotion You are now Admin."],
-    ["de", "Beförderung Du bist jetzt Admin."],
+    ["en", "Promotion You are now Linux Admin."],
+    ["de", "Beförderung Du bist jetzt Linux-Admin."],
   ] as const)("shows a promotion on yellow tape with the new rank in %s", (language, name) => {
-    renderToasts([{ kind: "promotion", key: "admin" }], { language });
+    renderToasts([{ kind: "promotion", key: "linux-admin" }], { language });
     expect(
       screen.getByRole("button", { name }).querySelector(".toast__tape--achievement"),
     ).not.toBeNull();

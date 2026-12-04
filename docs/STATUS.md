@@ -4,6 +4,13 @@ _Last updated: 2026-12-04_
 
 ## Recently completed
 
+- M4.1 Story workshop, part 2 (M4.1 complete): Bernd burned out and opened a café; his traces
+  are a changing login greeting and a nightly clean-up cron job, and the solution comes well
+  after chapter 14, which is no longer a finale (about 50 chapters are the target for v1.0).
+  Six Linux ranks from intern to lead Linux engineer replace the provisional four; promotions
+  come about every 10 to 20 chapters, the first after chapter 2. Fixed running gags: the coffee
+  machine with an IP, "It's always DNS", the printer on the second floor, and rarely Herbert
+  printing the internet (ADR 0132).
 - M4.1 Story workshop, part 1: the company is Gnomefield GmbH, a manufacturer of garden gnomes,
   with the domain `gnomefield.internal` and purely functional host names (the player's
   workstation is `it-pc03`). The player starts as an intern; the trainer Kai Brenner and the
@@ -21,22 +28,15 @@ _Last updated: 2026-12-04_
   screenshot after every action and a transcript per language to `playtest-results/`. The skill
   plans a player's way from the ticket and the hints, checks hints, tips, rules, texts and layout
   and reports the findings in German (ADR 0128).
-- M3.16 Developer mode UI: `npm run dev:developer` starts a build with the hidden developer mode,
-  whose main menu opens the developer bench. It plays any level from any step, in either language
-  and as either reference player, plays reference solutions in the terminal, shows the next hint
-  and the state of every check rule after every input. Only a build that is not packaged turns it
-  on; an end-to-end test proves that the packaged app ignores `--developer-mode` (ADR 0127).
-
 ## In progress
 
-- ROADMAP M4.1: part 2 of the story workshop is open: the predecessor mystery (why Bernd left),
-  ranks and promotions, running gags and the owner's anecdotes.
+- Nothing.
 
 ## Next 3 steps
 
-1. ROADMAP M4.1: story workshop with the owner, part 2.
-2. ROADMAP M4.D1: design direction for the game look (decision record and mockup).
-3. ROADMAP M4.D2: start screen as a scene.
+1. ROADMAP M4.D1: design direction for the game look (decision record and mockup).
+2. ROADMAP M4.D2: start screen as a scene.
+3. ROADMAP M4.D3: game feel.
 
 ## Blockers and open questions
 
@@ -51,9 +51,11 @@ _Last updated: 2026-12-04_
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
 - The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8
   (ADR 0121).
-- The ranks, the chapters' promotions, the rank names, the three promotion texts and the five
-  achievements are provisional test content (ADR 0118 to ADR 0120); the story workshop (M4.1)
-  and M4.6 decide them.
+- The trainee promotion still follows chapter 0 with the provisional "Head of IT" text, and the
+  new-game text says the player starts as a trainee; M4.3 moves the promotion to chapter 2 and
+  fixes both (ADR 0132). The five achievements are provisional test content; M4.6 decides them.
+- "Junior Linux Admin from about level 20": recorded as about chapter 20; confirm with the owner
+  when later chapters are planned. The owner's real-life anecdotes are still to come.
 - The owner chose "Personalakte" for the new tab; it is "Akte"/"Dossier" so that four tabs fit in
   one row (ADR 0119). Confirm the name.
 - The texts of the five prototype levels and their two mails (senders "Head of IT" and "Office,

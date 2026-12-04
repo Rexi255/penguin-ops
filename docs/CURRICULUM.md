@@ -34,7 +34,10 @@ optional side tickets (ADR 0017). Chapters 6–13 are the core of system integra
 | 11 | Software and updates | `apt` (`update`, `upgrade`, `install`, `remove`, `search`), `dpkg -l` | An update that brings half the company to a halt |
 | 12 | Archives and backup | `tar`, `gzip`, `zip`, backups with `rsync`, restore | Data recovery after an `rm -rf` |
 | 13 | Bash scripts | shebang, variables, `$1`, `if` and `test`, `for` and `while`, exit codes, functions, automation with `cron` | The predecessor hid his work in scripts |
-| 14 | Finale | everything combined across several servers | The mystery about the predecessor is solved |
+| 14 | Putting it together | everything combined across several servers | Open (chapter 14 is no longer a finale, ADR 0132) |
+
+The game aims at about 50 chapters for version 1.0; the chapters after chapter 13 are planned
+later, and the mystery about the predecessor is solved only then (ADR 0132).
 
 ## MVP (version 0.1): chapters 0–2
 

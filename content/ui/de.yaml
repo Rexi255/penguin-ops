@@ -285,12 +285,12 @@ chapters:
 ranks:
   intern: Praktikant
   trainee: Azubi
-  admin: Admin
-  senior-admin: Senior Admin
+  junior-linux-admin: Junior Linux-Admin
+  linux-admin: Linux-Admin
+  senior-linux-admin: Senior Linux-Admin
+  lead-linux-engineer: Lead Linux Engineer
 promotions:
   trainee: "Die IT-Leitung kommt an deinem Platz vorbei: „Dein erster Tag lief besser als gedacht. Willkommen an Bord, ab jetzt als Azubi!“"
-  admin: "Die IT-Leitung nickt deinem Bildschirm zu: „Du hast aufgeräumt, was andere liegen ließen. Ab heute bist du Admin. Ja, das heißt mehr Tickets.“"
-  senior-admin: "Die IT-Leitung bringt zwei Tassen Kaffee: „Die Platte hat wieder Platz, das Backup ist sicher, die Ordner sind aufgeräumt. Senior Admin steht dir.“"
 achievements:
   first-ticket:
     title: Erstes Ticket erledigt

@@ -121,7 +121,7 @@ rank: a solved level gives its `xp`, and every reached extra goal gives its bonu
 
 ```yaml
 format: 1
-ranks: [intern, trainee, admin, senior-admin]
+ranks: [intern, trainee, junior-linux-admin, linux-admin, senior-linux-admin, lead-linux-engineer]
 ```
 
 | Field | Required | Meaning |

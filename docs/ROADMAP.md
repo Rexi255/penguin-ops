@@ -288,7 +288,7 @@ restart; all main screens are covered by screenshot tests.
 
 ## M4 Content: chapters 0–2
 
-- [ ] M4.1 Story workshop with the owner: company, characters, host names, ranks, the
+- [x] M4.1 Story workshop with the owner: company, characters, host names, ranks, the
       predecessor mystery, running gags → `docs/STORY.md`.
 
 Game look (design pass): the owner finds the current screens too plain to look like a real game.
@@ -322,7 +322,9 @@ mockup with before and after images before it is built.
 - [ ] M4.2 Engine additions for chapters 0–2: full-screen program mechanism and `less`; `wc`;
       `rmdir`; `ls -l` details; glob brackets `[ ]`.
 - [ ] M4.3 Chapter 0 "First day": tutorial tickets including the UI tour, review ticket,
-      incident.
+      incident. Moves the trainee promotion from `first-day` to `tidying-up` with a new text from
+      Herbert Zwerg and its tests and screenshots, and fixes the new-game text that says the
+      player starts as a trainee (ADR 0132).
 - [ ] M4.4 Chapter 1 "What others left behind": tickets, review, side tickets, incident.
 - [ ] M4.5 Chapter 2 "Tidying up": tickets, review, side tickets, incident "Disk full!".
 - [ ] M4.6 Extra goals and achievements for chapters 0–2.
@@ -360,6 +362,11 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 - Background music (owner chooses tracks), screen reader support.
 
 ## Ideas (not planned)
+
+- Plan the chapters after chapter 13 towards about 50 chapters for version 1.0, with the
+  promotions every 10 to 20 chapters and the solution of the mystery about Bernd (ADR 0132).
+- A login greeting (message of the day) that Bernd left behind and that changes now and then,
+  as an engine addition for the chapter that first needs it (ADR 0132).
 
 - Make the first end-to-end test on Windows independent of Electron's cold start: in CI run
   47290835556 the start screen of the very first test (`accessibility.spec.ts`, keyboard-only

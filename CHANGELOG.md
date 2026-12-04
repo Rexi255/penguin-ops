@@ -8,6 +8,11 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- A Linux career with six ranks: Intern, Trainee, Junior Linux Admin, Linux Admin, Senior Linux
+  Admin and Lead Linux Engineer (Praktikant, Azubi, Junior Linux-Admin, Linux-Admin, Senior
+  Linux-Admin, Lead Linux Engineer). Promotions are rare: chapters 1 and 2 of the test content no
+  longer promote you to Admin and Senior Admin.
+
 - The game opens on a start screen with the PenguinOps logo, a main menu and the version. The
   menu has Play, Settings and Quit; Play has the keyboard focus, so Enter works at once. The game
   is in German when the system's language is German and in English otherwise, until you choose a
