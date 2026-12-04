@@ -141,8 +141,12 @@ Commands are defined only as npm scripts in `package.json`. Existing:
   `npm run package`.
 - `npm run styleguide`: serve the styleguide page of the design tokens with hot reload and open
   it in the browser.
-- `npm run styleguide:test`: run the styleguide's Playwright tests with axe-core in Playwright's
-  Chromium (needs `npx playwright install chromium` once).
+- `npm run styleguide:test`: run the styleguide's Playwright tests with axe-core and, on Linux, the
+  screenshot tests in Playwright's Chromium (needs `npx playwright install chromium` once).
+- `npm run screenshots`: run only the screenshot tests of the game's screens and the styleguide
+  page against the approved images in `apps/styleguide/screenshots/` (Linux only, ADR 0125).
+- `npm run screenshots:update`: write the images of new screenshot tests and of tests whose image
+  changed; show the user before/after images before committing them (Linux only, ADR 0125).
 - `npm run check:docs-duty`: check that the unpushed commits update `docs/STATUS.md` if they
   change code or content (CI runs it for every push and pull request).
 - `npm run adr:new -- "Title"`: create the next decision record from the template; options
