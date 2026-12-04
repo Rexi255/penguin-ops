@@ -4,6 +4,11 @@ _Last updated: 2026-12-04_
 
 ## Recently completed
 
+- M3.16 Developer mode UI: `npm run dev:developer` starts a build with the hidden developer mode,
+  whose main menu opens the developer bench. It plays any level from any step, in either language
+  and as either reference player, plays reference solutions in the terminal, shows the next hint
+  and the state of every check rule after every input. Only a build that is not packaged turns it
+  on; an end-to-end test proves that the packaged app ignores `--developer-mode` (ADR 0127).
 - M3.15 Screenshot tests: 300 approved images (37 scenes of the game's screens in both languages
   and four colour schemes, among them the compact layout at 200 %, and the styleguide page in
   four schemes) of the built renderer in Playwright's Chromium with a desktop API stub, without
@@ -24,12 +29,6 @@ _Last updated: 2026-12-04_
   Sandbox mode now delivers no mail, as ADR 0017 asks: its Mail tab says why, a Sandbox save
   drops its mails, and the Sandbox card of the new game screen mentions it (ADR 0121). The mail
   tests of the game screen use Story games; the end-to-end Sandbox save has no mail.
-- M3.12c Promotions (M3.12 complete): a rank that rises opens a card over the game in Story
-  mode ("Promotion", the new rank in display size, the Head of IT's text `promotions.<rank>`,
-  "Back to work" or Esc); Sandbox mode shows a toast that opens the dossier. The loader requires
-  a text for every promotion. The four tabs now fit in one row in English too, and the card lies
-  above the toasts (ADR 0120). The end-to-end tests close the card after the first ticket and wait
-  for it before they press Esc.
 
 ## In progress
 
@@ -37,9 +36,9 @@ _Last updated: 2026-12-04_
 
 ## Next 3 steps
 
-1. ROADMAP M3.16: developer mode UI (hidden) and a test that release builds disable it.
-2. ROADMAP M3.17: `/playtest` skill.
-3. ROADMAP M4.1: story workshop with the owner.
+1. ROADMAP M3.17: `/playtest` skill.
+2. ROADMAP M4.1: story workshop with the owner.
+3. ROADMAP M4.2: engine additions for chapters 0–2.
 
 ## Blockers and open questions
 
@@ -77,6 +76,8 @@ _Last updated: 2026-12-04_
   `sendInputEvent`.
 - Steam release is assumed to be "maybe later" (ADR 0002); confirm with the owner when it
   becomes relevant.
+- The developer bench (ADR 0127) has not run in Electron on Windows yet; `npm run dev:developer`
+  and the bench need the owner's first try. Its labels are English only.
 - The compact game screen (ADR 0124) needs the owner's review on Windows: F3 as its key, Esc
   staying with the pause menu, and the limit of 90 cells. At 200 % toasts still cover much of
   the terminal for 8 seconds, and the top bar's titles wrap (ROADMAP ideas).

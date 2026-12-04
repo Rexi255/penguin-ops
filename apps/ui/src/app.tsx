@@ -20,6 +20,9 @@
 // The app root plays the UI sounds (ROADMAP M3.10, ADR 0113) at the volumes of the latest
 // settings: it gives the screens the function that plays them, and it listens on the whole page
 // for the controls that click when they are worked.
+//
+// In the hidden developer mode (ADR 0127), which only a build that is not packaged turns on, the
+// main menu opens the developer bench, which plays any level without a save game.
 import type { Content } from "@penguin-ops/content";
 import {
   gameLanguage,
@@ -49,6 +52,7 @@ import {
   type SlotState,
 } from "./saves/save-slots";
 import { type GameProgress, GameScreen } from "./screens/game-screen";
+import { DeveloperScreen } from "./developer/developer-screen";
 import { NewGameScreen } from "./screens/new-game-screen";
 import { type PendingImport, SaveSlotScreen, type SlotMessage } from "./screens/save-slot-screen";
 import { SettingsDialog } from "./screens/settings-dialog";
@@ -67,6 +71,8 @@ export type Screen =
   /** `focusedEntry` has the focus when the screen appears; Play by default. */
   | { readonly name: "start"; readonly focusedEntry?: "play" | "settings" }
   | { readonly name: "settings" }
+  /** The developer bench of the hidden developer mode (ADR 0127). */
+  | { readonly name: "developer" }
   /** `focusedSlot` has the focus when the screen appears. */
   | { readonly name: "save-slots"; readonly focusedSlot: number }
   | { readonly name: "new-game"; readonly slot: number }
@@ -339,6 +345,13 @@ export function App({
             setScreen({ name: "settings" });
           }}
           onQuit={onQuit}
+          onDeveloperMode={
+            info.developerMode
+              ? () => {
+                  setScreen({ name: "developer" });
+                }
+              : undefined
+          }
           focusedEntry={screen.focusedEntry ?? "play"}
         />
       );
@@ -352,6 +365,17 @@ export function App({
           saveFailed={settingsSaveFailed}
           onBack={() => {
             setScreen({ name: "start", focusedEntry: "settings" });
+          }}
+        />
+      );
+      break;
+    case "developer":
+      shown = (
+        <DeveloperScreen
+          content={content}
+          language={language}
+          onBack={() => {
+            setScreen({ name: "start" });
           }}
         />
       );

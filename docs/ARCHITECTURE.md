@@ -465,8 +465,9 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   at the checkpoint before it), `autoPlay` submits every line of a reference solution and
   returns each result, and `inspectRules` gives the state of the goal or each step, each tip
   and each extra goal with the state of every rule inside `all`, `any` and `not`. Unknown
-  levels, steps and solutions throw a `DeveloperModeError`. The developer mode UI (M3.16)
-  builds on it.
+  levels, steps and solutions throw a `DeveloperModeError`. The developer bench of the UI
+  (M3.16, ADR 0127) builds on it; `runInput` returns the output the rules saw (`output`), which
+  the bench's live view of the rules passes to `inspectRules`.
 - Chapter inbox (`src/inbox.ts`, ADR 0017, ADR 0099): pure functions over the content's chapters
   and the levels started and solved (`CampaignProgress`). `openChapters` gives the open chapters
   (every chapter in Sandbox mode; in Story mode the first and each one whose earlier chapters
@@ -555,6 +556,16 @@ document's `lang`; it asks the desktop to set the window's fullscreen whenever t
 changes (the first request shows the window) and stores a change that F11 or the system made,
 which the desktop reports. A new language during a game saves the game and starts it again with a
 new game screen (`run` in the `Screen` member `game`), every ticket from its checkpoint.
+
+Developer bench (`src/developer/`, ROADMAP M3.16, ADR 0127): when the desktop reports
+`developerMode` in the app info, the start screen's menu has an entry "Developer mode" that opens
+`DeveloperScreen`. It plays any level without a save game: `developer-bench.ts` starts a level at a
+step for a language and a reference player (`startAtStep`), starts it again in another language
+from its checkpoint (`resumeTicket`) and plays a reference solution by typing its lines into the
+terminal model; the screen shows the ticket panel and the terminal in the chosen language and the
+state of every rule after every input (`inspectRules` with `TerminalState.output`,
+`rule-text.ts` writes each rule as the level file does). Its own labels are English and not in
+the catalogs, because players never see it.
 
 Saves (`src/saves/save-slots.ts`, ADR 0105, ADR 0106): `readSlot` decides from a slot's stored save
 and backup whether it is empty, holds a game (fitted to the content) or is locked (`damaged`,
@@ -811,6 +822,9 @@ apps/desktop/
                             writes without a backup, one operation at a time (ADR 0108)
   src/main/stored-files.ts  reading a stored text with a size limit, atomic writes and copies
                             through a temporary file, rename retries on Windows (ADR 0105)
+  src/main/developer-mode.ts  turns the hidden developer mode on only in a build that is not
+                            packaged and was started with `--developer-mode`; the app info
+                            reports it (ADR 0127)
   src/main/timers.ts        replaceable timers for the guards' timeouts
   src/main/window.ts        the main window, hidden until the renderer sets fullscreen; it
                             answers the fullscreen requests of its own page
@@ -820,7 +834,10 @@ apps/desktop/
   src/shared/ipc-channels.ts  IPC channel names used by main and preload
   e2e/                      Playwright tests (*.spec.ts); the app is started with a fixed locale
                             (`--lang`, default en-US) and a new empty user data folder per test
-                            (`--user-data-dir`); start-screen.spec.ts runs axe-core
+                            (`--user-data-dir`); start-screen.spec.ts runs axe-core;
+                            developer-mode.spec.ts proves that the packaged app ignores
+                            `--developer-mode`, and the built app's bench plays a level
+                            (developer-bench.spec.ts, left out of the packaged project)
 ```
 
 - `apps/desktop` may import only types from `@penguin-ops/ui` (the preload contract); ESLint

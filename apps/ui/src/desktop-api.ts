@@ -9,6 +9,11 @@ export interface AppInfo {
   readonly name: string;
   /** The app version from the desktop package, for example "0.1.0". */
   readonly version: string;
+  /**
+   * Whether the hidden developer mode for reviews is on (ADR 0015, ADR 0127): only in a build that
+   * is not packaged and was started with `--developer-mode`, never in an installed app.
+   */
+  readonly developerMode: boolean;
 }
 
 /** A file of a save slot or the settings file as the desktop read it. */

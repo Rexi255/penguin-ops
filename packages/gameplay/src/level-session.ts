@@ -122,6 +122,11 @@ export type InputResult =
       readonly session: LevelSession;
       readonly terminal: readonly TerminalEvent[];
       readonly game: readonly GameEvent[];
+      /**
+       * The output of the input as the rules saw it (`terminalOutput`), for the developer mode's
+       * live view of the rules (`inspectRules`, ADR 0079, ADR 0127).
+       */
+      readonly output: string;
     };
 
 /** What running an input needs besides the session. */
@@ -230,14 +235,21 @@ export function runInput(session: LevelSession, input: string, options: InputOpt
   const newCommands = [...new Set(ran)].filter((name) => !session.commandsUsed.includes(name));
   const commandsUsed =
     newCommands.length === 0 ? session.commandsUsed : [...session.commandsUsed, ...newCommands];
+  const output = terminalOutput(shellEvents);
   const { session: evaluated, game } = evaluate(
     { ...session, world: result.world, shell: result.session, commandsUsed },
-    terminalOutput(shellEvents),
+    output,
   );
   const hints = shellEvents
     .filter((event) => event.kind === "game-output" && event.output.kind === "hint")
     .map((): GameEvent => ({ kind: "hint-requested" }));
-  return { kind: "ran", session: evaluated, terminal: result.events, game: [...hints, ...game] };
+  return {
+    kind: "ran",
+    session: evaluated,
+    terminal: result.events,
+    game: [...hints, ...game],
+    output,
+  };
 }
 
 /** The primary prompt of the player's shell (Debian 13's `PS1`, see `primaryPrompt`). */

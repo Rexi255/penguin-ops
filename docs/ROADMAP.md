@@ -278,7 +278,8 @@ inventing it along the way.
       once, and a compact game screen for large font sizes; ADR 0122 to ADR 0124).
 - [x] M3.15 Screenshot tests of all main screens and the styleguide page in both languages and
       all colour schemes (300 approved images drawn by CI's Chromium; ADR 0125).
-- [ ] M3.16 Developer mode UI (hidden) and a test that release builds disable it.
+- [x] M3.16 Developer mode UI (hidden) and a test that release builds disable it (the developer
+      bench behind `--developer-mode` in builds that are not packaged; ADR 0127).
 - [ ] M3.17 `/playtest` skill.
 
 **Done when:** the five test levels are playable end to end in both languages; saves survive a

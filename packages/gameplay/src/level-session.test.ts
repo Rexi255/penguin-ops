@@ -203,6 +203,26 @@ describe("runInput: the shell", () => {
     expect(game.session.shell.exitStatus).toBe(1);
   });
 
+  test("returns the output that the rules saw, stdout and stderr, without the notices", () => {
+    const game = start(CD_GOAL);
+    const run = (input: string) => {
+      const result = runInput(game.session, input, {
+        clock: game.clock,
+        terminal: { columns: 80 },
+      });
+      if (result.kind !== "ran") {
+        throw new Error(`the input ${JSON.stringify(input)} is incomplete`);
+      }
+      game.session = result.session;
+      return result.output;
+    };
+    expect(run("echo a; ls /nowhere")).toBe(
+      "a\nls: cannot access '/nowhere': No such file or directory\n",
+    );
+    expect(run("cd /var/log &")).toBe("");
+    expect(run("cd")).toBe("");
+  });
+
   test("the world changes with the commands", () => {
     const game = start({ goal: { dir_exists: "~/reports" } });
     play(game, "mkdir reports");

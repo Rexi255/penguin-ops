@@ -43,6 +43,7 @@ export async function openGame(page: Page, options: GameOptions): Promise<readon
   await page.clock.pauseAt(REAL_TIME);
   await page.addInitScript(installDesktopStub, {
     version: "0.1.0",
+    developerMode: false,
     settings: settingsFile(options),
     slots: options.slots ?? EMPTY_SLOTS,
     importedFile: STORY_SAVE,

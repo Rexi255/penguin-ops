@@ -106,6 +106,8 @@ interface AppOptions {
   readonly settings?: Settings;
   /** The operating system's locale; `en-US` by default. */
   readonly locale?: string;
+  /** Whether the developer mode is on (ADR 0127); off by default. */
+  readonly developerMode?: boolean;
 }
 
 function renderApp(slots: readonly SlotState[] = EMPTY, options: AppOptions = {}) {
@@ -120,7 +122,7 @@ function renderApp(slots: readonly SlotState[] = EMPTY, options: AppOptions = {}
   let closeHandler: (() => Promise<void>) | undefined;
   const view = render(
     <App
-      info={{ name: "PenguinOps", version: "1.2.3" }}
+      info={{ name: "PenguinOps", version: "1.2.3", developerMode: options.developerMode ?? false }}
       content={content}
       locale={options.locale ?? "en-US"}
       settings={options.settings ?? { ...DEFAULT_SETTINGS, language: "en", fullscreen: false }}
@@ -1004,5 +1006,43 @@ describe("App: sounds (ADR 0113)", () => {
     render(<button type="button">Elsewhere</button>);
     await userEvent.click(screen.getByRole("button", { name: "Elsewhere" }));
     expect(sounds.play).not.toHaveBeenCalled();
+  });
+});
+
+describe("App: the developer mode (ADR 0127)", () => {
+  test("the main menu has no developer entry when the developer mode is off", () => {
+    renderApp();
+    const menu = screen.getByRole("navigation", { name: "Main menu" });
+    expect(
+      within(menu)
+        .getAllByRole("button")
+        .map((entry) => entry.textContent),
+    ).toEqual(["Play", "Settings", "Quit"]);
+  });
+
+  test("the main menu opens the developer bench, which returns to it, without a save", async () => {
+    const { saveFiles } = renderApp(EMPTY, { developerMode: true });
+    const menu = screen.getByRole("navigation", { name: "Main menu" });
+    expect(
+      within(menu)
+        .getAllByRole("button")
+        .map((entry) => entry.textContent),
+    ).toEqual(["Play", "Settings", "Developer mode", "Quit"]);
+    await userEvent.click(within(menu).getByRole("button", { name: "Developer mode" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Developer mode" })).toBeDefined();
+    await userEvent.keyboard("cd welcome{Enter}");
+    await userEvent.click(screen.getByRole("button", { name: "Main menu" }));
+    expect(screen.getByRole("navigation", { name: "Main menu" })).toBeDefined();
+    expect(saveFiles.written.size).toBe(0);
+  });
+
+  test("the bench starts in the game's language", async () => {
+    renderApp(EMPTY, {
+      developerMode: true,
+      settings: { ...DEFAULT_SETTINGS, language: "de", fullscreen: false },
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Developer mode" }));
+    expect(screen.getByLabelText<HTMLSelectElement>("Language").value).toBe("de");
+    expect(screen.getByRole("heading", { name: "Erste Schritte" })).toBeDefined();
   });
 });

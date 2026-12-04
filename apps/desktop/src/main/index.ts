@@ -24,6 +24,7 @@ import {
 import { isAllowedRequest, isTrustedSender, type AppLocation } from "./security";
 import { checkSettingsText, createSettingsStore, type SettingsStore } from "./settings-store";
 import { NODE_FILE_SYSTEM } from "./stored-files";
+import { isDeveloperModeOn } from "./developer-mode";
 import { createMainWindow } from "./window";
 
 /** The development server URL is only trusted in a development build, never when installed. */
@@ -37,6 +38,9 @@ function resolveAppLocation(): AppLocation {
 }
 
 const location = resolveAppLocation();
+
+// The hidden developer mode for reviews (ADR 0127): never in an installed app.
+const developerMode = isDeveloperModeOn(app.isPackaged, process.argv);
 
 // Every renderer runs in Chromium's sandbox (ADR 0014).
 app.enableSandbox();
@@ -123,6 +127,7 @@ function registerIpcHandlers(saves: SaveStore, settings: SettingsStore): void {
   handleFromApp(IPC_CHANNELS.getAppInfo, (): AppInfo => ({
     name: app.getName(),
     version: app.getVersion(),
+    developerMode,
   }));
   handleFromApp(IPC_CHANNELS.readSlots, () => saves.readSlots());
   handleFromApp(IPC_CHANNELS.writeSlot, (slot, text) => {

@@ -1,6 +1,7 @@
 // The start screen (ROADMAP M3.1a, M3.1b): the logo, the main menu and the version. The menu
 // holds only entries whose screens exist: Play opens the save slot screen, Settings the settings
-// screen (ADR 0109), Quit closes the game.
+// screen (ADR 0109), Quit closes the game. In the hidden developer mode (ADR 0127), an entry before
+// Quit opens the developer bench; players never see it.
 
 import { useEffect, useRef } from "react";
 
@@ -17,6 +18,11 @@ export interface StartScreenProps {
   readonly onSettings: () => void;
   /** Closes the game. */
   readonly onQuit: () => void;
+  /**
+   * Opens the developer bench; only in the developer mode (ADR 0127). Without it, the menu has no
+   * entry for the developer mode.
+   */
+  readonly onDeveloperMode?: (() => void) | undefined;
   /** The entry that has the focus when the screen appears: Settings on the way back from them. */
   readonly focusedEntry?: "play" | "settings";
 }
@@ -26,6 +32,7 @@ export function StartScreen({
   onPlay,
   onSettings,
   onQuit,
+  onDeveloperMode,
   focusedEntry = "play",
 }: StartScreenProps) {
   const texts = useTexts();
@@ -71,6 +78,20 @@ export function StartScreen({
                 <InlineText text={texts.rich("start.settings")} textKey="start.settings" />
               </button>
             </li>
+            {onDeveloperMode !== undefined && (
+              <li>
+                {/* Only developers see this entry, so its label is not in the UI catalogs. */}
+                <button
+                  type="button"
+                  className="button menu__entry"
+                  onClick={() => {
+                    onDeveloperMode();
+                  }}
+                >
+                  Developer mode
+                </button>
+              </li>
+            )}
             <li>
               <button
                 type="button"

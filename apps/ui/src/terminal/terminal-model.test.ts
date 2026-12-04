@@ -307,6 +307,25 @@ describe("the game events of an input", () => {
   });
 });
 
+describe("the output of the last input", () => {
+  test("is empty before the first input", () => {
+    expect(terminal().output).toBe("");
+  });
+
+  test("is what the input that ran last wrote, as the rules see it", () => {
+    const listed = run(terminal(), "cat notes.txt; cat nothing");
+    expect(listed.output).toBe("hello\ncat: nothing: No such file or directory\n");
+    expect(run(listed, "cd").output).toBe("");
+  });
+
+  test("stays while an input is incomplete or interrupted", () => {
+    const listed = run(terminal(), "cat notes.txt");
+    const waiting = run(listed, 'echo "');
+    expect(waiting.output).toBe("hello\n");
+    expect(interrupt(waiting).output).toBe("hello\n");
+  });
+});
+
 describe("the game commands", () => {
   test("help shows its overview and descriptions as lines of the game", () => {
     const state = run(terminal(), "echo -n partial; help; help ls nano");

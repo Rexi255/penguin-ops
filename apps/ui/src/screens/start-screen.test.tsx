@@ -130,4 +130,29 @@ describe("StartScreen", () => {
     ).toThrow("useTexts needs a TextsProvider above the component.");
     consoleError.mockRestore();
   });
+
+  test("has an entry for the developer mode before Quit only when it gets one (ADR 0127)", async () => {
+    const onDeveloperMode = vi.fn<() => void>();
+    render(
+      <TextsProvider texts={createTexts(uiCatalogs, "de")}>
+        <StartScreen
+          version="1.2.3"
+          onPlay={vi.fn()}
+          onSettings={vi.fn()}
+          onQuit={vi.fn()}
+          onDeveloperMode={onDeveloperMode}
+        />
+      </TextsProvider>,
+    );
+    const menu = screen.getByRole("navigation", { name: MENU.de.name });
+    const entries = within(menu).getAllByRole("button");
+    expect(entries.map((entry) => entry.textContent)).toEqual([
+      "Spielen",
+      "Einstellungen",
+      "Developer mode",
+      "Beenden",
+    ]);
+    await userEvent.click(within(menu).getByRole("button", { name: "Developer mode" }));
+    expect(onDeveloperMode).toHaveBeenCalledOnce();
+  });
 });

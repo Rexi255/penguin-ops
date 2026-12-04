@@ -2,7 +2,8 @@
 // browser download is needed, because Playwright drives Electron's own Chromium. Two projects run
 // the same tests:
 // - "built": the built app in out/ with the development Electron (`npm run e2e` builds it first);
-// - "packaged": the unpacked app that `npm run package` leaves in release/ (`npm run e2e:packaged`).
+// - "packaged": the unpacked app that `npm run package` leaves in release/ (`npm run e2e:packaged`),
+//   without the test of the developer bench, which a packaged app does not have (ADR 0127).
 import { defineConfig } from "@playwright/test";
 
 import type { AppOptions } from "./e2e/app";
@@ -21,6 +22,6 @@ export default defineConfig<AppOptions>({
   outputDir: "test-results",
   projects: [
     { name: "built", use: { packaged: false } },
-    { name: "packaged", use: { packaged: true } },
+    { name: "packaged", use: { packaged: true }, testIgnore: "**/developer-bench.spec.ts" },
   ],
 });

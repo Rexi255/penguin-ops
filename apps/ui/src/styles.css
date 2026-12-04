@@ -2258,3 +2258,161 @@ pre {
   block-size: var(--cell-block);
   vertical-align: top;
 }
+
+/* The developer bench of the hidden developer mode (ADR 0127): a row of controls on the ground,
+   then the ticket on the panel's surface, the terminal, and the state of the level's rules. Only
+   developers see it, so it reuses the game's parts and tokens without a design of its own. */
+.developer-screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100%;
+}
+
+.developer-screen__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-block-end: var(--border-width-rule) solid var(--color-rule);
+}
+
+.developer-screen__title {
+  align-self: center;
+  margin: 0;
+  font-size: var(--text-heading-size);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--text-heading-leading);
+}
+
+.developer-screen__back {
+  margin-inline-start: auto;
+}
+
+.developer-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.developer-field__label {
+  color: var(--color-text-muted);
+  font-size: var(--text-hint-size);
+  font-weight: var(--font-weight-control);
+  line-height: var(--text-hint-leading);
+}
+
+.developer-field__select {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width-rule) solid var(--color-control-border);
+  border-radius: var(--radius-corner);
+  background: var(--color-surface-panel);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-leading);
+  font-variant-ligatures: none;
+}
+
+.developer-field__select:disabled {
+  color: var(--color-text-muted);
+}
+
+.developer-screen__body {
+  display: grid;
+  grid-template-columns:
+    min(calc(var(--cell-inline) * 40), 30%) minmax(0, 1fr)
+    min(calc(var(--cell-inline) * 45), 35%);
+  min-block-size: 0;
+}
+
+/* The ticket and the rules scroll on their own; each is the containing block of the visually
+   hidden texts inside it (like .side-panel__panel). */
+.developer-screen__ticket,
+.developer-screen__rules {
+  position: relative;
+  min-block-size: 0;
+  padding: var(--space-4);
+  overflow-y: auto;
+  background: var(--color-surface-panel);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-leading);
+}
+
+.developer-screen__terminal {
+  min-inline-size: 0;
+  min-block-size: 0;
+  background: var(--color-surface-terminal);
+}
+
+.developer-rules__heading {
+  margin: var(--space-4) 0 var(--space-1);
+  font-size: var(--text-body-size);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--text-body-leading);
+}
+
+.developer-rules__heading:first-child {
+  margin-block-start: 0;
+}
+
+.developer-rules__solved,
+.developer-rules__name,
+.developer-rules__none {
+  margin: 0;
+}
+
+.developer-rules__none {
+  color: var(--color-text-muted);
+}
+
+.developer-rules__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+
+.developer-rules__tree {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  list-style: none;
+}
+
+.developer-rules__list > li > .developer-rules__tree,
+.developer-rules__heading + .developer-rules__tree {
+  padding-inline-start: 0;
+}
+
+.developer-rule {
+  font-size: var(--text-hint-size);
+  line-height: var(--text-hint-leading);
+}
+
+/* Whether a rule holds is written out; the muted colour of a rule that fails only repeats it (the
+   rules of ui.md). */
+.developer-rule__state {
+  display: inline-block;
+  inline-size: 5ch;
+  font-weight: var(--font-weight-control);
+}
+
+.developer-rule[data-holds="true"] > .developer-rule__state {
+  color: var(--color-text);
+}
+
+.developer-rule[data-holds="false"] > .developer-rule__state {
+  color: var(--color-text-muted);
+}
+
+.developer-rules__output {
+  margin: 0;
+  padding: var(--space-2);
+  overflow-x: auto;
+  position: relative;
+  background: var(--color-surface-terminal);
+  font-size: var(--text-hint-size);
+  line-height: var(--text-hint-leading);
+  white-space: pre-wrap;
+}

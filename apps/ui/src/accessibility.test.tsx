@@ -70,7 +70,7 @@ function renderApp(
   const settings: Settings = { ...DEFAULT_SETTINGS, language, fullscreen: false };
   return render(
     <App
-      info={{ name: "PenguinOps", version: "1.2.3" }}
+      info={{ name: "PenguinOps", version: "1.2.3", developerMode: false }}
       content={content}
       locale="en-US"
       settings={settings}

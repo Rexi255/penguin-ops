@@ -29,6 +29,8 @@ export interface TestOptions {
    * tests fix it, so that they do not depend on the language of the system they run on.
    */
   readonly appLocale: string;
+  /** Further command-line arguments of the app, such as `--developer-mode`; none by default. */
+  readonly appArguments: readonly string[];
 }
 
 interface AppFixtures {
@@ -60,13 +62,14 @@ function packagedExecutable(): string {
 export const test = base.extend<AppFixtures & TestOptions, AppOptions>({
   packaged: [false, { option: true, scope: "worker" }],
   appLocale: ["en-US", { option: true }],
+  appArguments: [[], { option: true }],
   // The folder name shows the test's locale, which helps when a failed test leaves it behind.
   userDataDir: async ({ appLocale }, use) => {
     const folder = await mkdtemp(join(tmpdir(), `penguin-ops-e2e-${appLocale}-`));
     await use(folder);
     await rm(folder, { recursive: true, force: true });
   },
-  electronApp: async ({ packaged, appLocale, userDataDir }, use) => {
+  electronApp: async ({ packaged, appLocale, appArguments, userDataDir }, use) => {
     // ELECTRON_RUN_AS_NODE (set for example by VS Code extension hosts) would start Electron as
     // plain Node.js without a window.
     const env = Object.fromEntries(
@@ -82,11 +85,11 @@ export const test = base.extend<AppFixtures & TestOptions, AppOptions>({
       if (!existsSync(executablePath)) {
         throw new Error(`${executablePath} does not exist. Run "npm run package" first.`);
       }
-      app = await electron.launch({ executablePath, args, env });
+      app = await electron.launch({ executablePath, args: [...args, ...appArguments], env });
     } else {
       // Electron starts the "main" file of the app folder's package.json (the built main process).
-      // Chromium switches come before the app folder.
-      app = await electron.launch({ args: [...args, appFolder], env });
+      // Chromium switches come before the app folder, the app's own arguments after it.
+      app = await electron.launch({ args: [...args, appFolder, ...appArguments], env });
     }
     await use(app);
     await app.close();

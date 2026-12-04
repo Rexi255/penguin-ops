@@ -689,5 +689,7 @@ explanation:
 5. Add tips for typical mistakes.
 6. Add the level to `content/chapters.yaml`.
 7. Add a handbook entry for every new command in `teaches` to `content/handbook/`.
-8. Run `npm run check`; play it once with the developer mode.
+8. Run `npm run check`; play it once with the developer mode: `npm run dev:developer`, then
+   "Developer mode" in the main menu jumps to the level and its steps in both languages, plays
+   its reference solutions and shows which rule holds after every input (ADR 0127).
 9. Update `docs/STORY.md` if new characters, places or terms appear.

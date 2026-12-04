@@ -124,6 +124,11 @@ export interface TerminalState {
    * change keeps it.
    */
   readonly gameEvents: readonly GameEvent[];
+  /**
+   * The output of the last input that ran as the rules saw it ("" before the first one), for the
+   * developer mode's live view of the rules (ADR 0127).
+   */
+  readonly output: string;
 }
 
 /**
@@ -154,6 +159,7 @@ export function createTerminal(session: LevelSession, time: number): TerminalSta
     tabUnchanged: false,
     question: undefined,
     gameEvents: [],
+    output: "",
   };
 }
 
@@ -369,6 +375,7 @@ export function submit(state: TerminalState, columns: number, hintsShown = 0): T
         pending: undefined,
         // A copy, so that every input that runs has a list of its own (see `gameEvents`).
         gameEvents: [...result.game],
+        output: result.output,
       };
   }
 }

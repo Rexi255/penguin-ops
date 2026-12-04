@@ -10,6 +10,7 @@
   "main": "out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
+    "dev:developer": "electron-vite dev -- --developer-mode",
     "build": "electron-vite build",
     "e2e": "electron-vite build && playwright test --project built",
     "package": "electron-vite build && electron-builder --config electron-builder.config.ts",

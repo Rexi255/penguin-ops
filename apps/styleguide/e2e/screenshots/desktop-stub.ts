@@ -9,6 +9,8 @@ import type { DesktopApi, StoredFile, StoredSlot } from "@penguin-ops/ui";
 export interface DesktopStubOptions {
   /** The app version that the start screen shows. */
   readonly version: string;
+  /** Whether the developer mode is on (ADR 0127); off in the screenshot tests. */
+  readonly developerMode: boolean;
   /** The settings file as the desktop would read it. */
   readonly settings: StoredFile;
   /** The files of the three save slots. */
@@ -25,7 +27,12 @@ export interface DesktopStubOptions {
 export function installDesktopStub(options: DesktopStubOptions): void {
   const done = (): Promise<void> => Promise.resolve();
   const api: DesktopApi = {
-    getAppInfo: () => Promise.resolve({ name: "PenguinOps", version: options.version }),
+    getAppInfo: () =>
+      Promise.resolve({
+        name: "PenguinOps",
+        version: options.version,
+        developerMode: options.developerMode,
+      }),
     quit: () => undefined,
     setCloseHandler: () => undefined,
     saves: {
