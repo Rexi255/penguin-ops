@@ -280,7 +280,8 @@ inventing it along the way.
       all colour schemes (300 approved images drawn by CI's Chromium; ADR 0125).
 - [x] M3.16 Developer mode UI (hidden) and a test that release builds disable it (the developer
       bench behind `--developer-mode` in builds that are not packaged; ADR 0127).
-- [ ] M3.17 `/playtest` skill.
+- [x] M3.17 `/playtest` skill: `npm run playtest` plays a JSON play file on the developer bench in
+      both languages and writes screenshots and transcripts that the skill checks (ADR 0128).
 
 **Done when:** the five test levels are playable end to end in both languages; saves survive a
 restart; all main screens are covered by screenshot tests.

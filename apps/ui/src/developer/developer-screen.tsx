@@ -370,12 +370,14 @@ function RulesPanel({
           ))}
         </ol>
       )}
-      <h3 className="developer-rules__heading">Output of the last input</h3>
-      {output === "" ? (
-        <p className="developer-rules__none">none</p>
-      ) : (
-        <pre className="developer-rules__output">{output}</pre>
-      )}
+      <div className="developer-rules__last-output">
+        <h3 className="developer-rules__heading">Output of the last input</h3>
+        {output === "" ? (
+          <p className="developer-rules__none">none</p>
+        ) : (
+          <pre className="developer-rules__output">{output}</pre>
+        )}
+      </div>
     </section>
   );
 }

@@ -2352,7 +2352,7 @@ pre {
   line-height: var(--text-body-leading);
 }
 
-.developer-rules__heading:first-child {
+.developer-screen__rules > .developer-rules__heading:first-child {
   margin-block-start: 0;
 }
 

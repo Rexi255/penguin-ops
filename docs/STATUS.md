@@ -4,6 +4,12 @@ _Last updated: 2026-12-04_
 
 ## Recently completed
 
+- M3.17 `/playtest` skill (M3 complete): `npm run playtest -- <play-file.json>` builds the
+  renderer, opens a level on the developer bench in Playwright's Chromium in both languages, does
+  the play file's actions (input lines, keys, hints, reference solutions, restarts) and writes a
+  screenshot after every action and a transcript per language to `playtest-results/`. The skill
+  plans a player's way from the ticket and the hints, checks hints, tips, rules, texts and layout
+  and reports the findings in German (ADR 0128).
 - M3.16 Developer mode UI: `npm run dev:developer` starts a build with the hidden developer mode,
   whose main menu opens the developer bench. It plays any level from any step, in either language
   and as either reference player, plays reference solutions in the terminal, shows the next hint
@@ -23,12 +29,6 @@ _Last updated: 2026-12-04_
   announced only by the terminal, one of F1 by the ticket panel (ADR 0123). Below 90 cells of
   width the game screen is compact: the terminal fills the width and F3 shows the side panel in
   its place (ADR 0124). Toasts scroll instead of covering the footer.
-- M3.13 Sandbox free play unlock rules: `modeRules(mode)` in `packages/gameplay` says in one
-  place what a mode opens and shows (chapters one after another or all open, mail or none, a
-  promotion as a card or a toast); the inbox, the resume of a save and the game screen ask it.
-  Sandbox mode now delivers no mail, as ADR 0017 asks: its Mail tab says why, a Sandbox save
-  drops its mails, and the Sandbox card of the new game screen mentions it (ADR 0121). The mail
-  tests of the game screen use Story games; the end-to-end Sandbox save has no mail.
 
 ## In progress
 
@@ -36,9 +36,9 @@ _Last updated: 2026-12-04_
 
 ## Next 3 steps
 
-1. ROADMAP M3.17: `/playtest` skill.
-2. ROADMAP M4.1: story workshop with the owner.
-3. ROADMAP M4.2: engine additions for chapters 0–2.
+1. ROADMAP M4.1: story workshop with the owner.
+2. ROADMAP M4.2: engine additions for chapters 0–2.
+3. ROADMAP M4.3: chapter 0 "First day".
 
 ## Blockers and open questions
 
@@ -77,7 +77,8 @@ _Last updated: 2026-12-04_
 - Steam release is assumed to be "maybe later" (ADR 0002); confirm with the owner when it
   becomes relevant.
 - The developer bench (ADR 0127) has not run in Electron on Windows yet; `npm run dev:developer`
-  and the bench need the owner's first try. Its labels are English only.
+  and the bench need the owner's first try. Its labels are English only. The play test (ADR 0128)
+  sees only the bench: mail, the inbox, the career and the game modes are outside it.
 - The compact game screen (ADR 0124) needs the owner's review on Windows: F3 as its key, Esc
   staying with the pause menu, and the limit of 90 cells. At 200 % toasts still cover much of
   the terminal for 8 seconds, and the top bar's titles wrap (ROADMAP ideas).

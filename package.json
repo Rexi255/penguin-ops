@@ -35,6 +35,7 @@
     "check:docs-duty": "node scripts/check-docs-duty.ts",
     "adr:new": "node scripts/new-adr.ts",
     "brand:rasters": "node scripts/generate-brand-rasters.ts",
+    "playtest": "node scripts/playtest.ts",
     "check": "npm run format:check && npm run typecheck && npm run lint && npm run test:coverage && npm run check:licenses"
   },
   "engines": {

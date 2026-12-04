@@ -927,7 +927,12 @@ end-to-end tests in `apps/desktop/e2e/` (`*.spec.ts`).
 - `CLAUDE.md`: rules for every session; imports `docs/STATUS.md`.
 - `.claude/rules/`: path-scoped rules (`engine.md`, `content.md`, `ui.md`) that load only when
   matching files are read.
-- `.claude/skills/`: `/next`, `/wrap-up`, `/adr`, `/new-level`; more are planned in the roadmap. `/adr` runs
+- `.claude/skills/`: `/next`, `/wrap-up`, `/adr`, `/new-level`, `/playtest`; `/release` is planned
+  in the roadmap. `/playtest` (ADR 0128) runs `npm run playtest` (`scripts/playtest.ts`, its play
+  file and transcript in `scripts/playtest/`): it builds the renderer, opens it in Playwright's
+  Chromium with a stub of the desktop that turns the developer mode on, plays a JSON play file's
+  actions on the developer bench in each language and writes a screenshot after every action and
+  a transcript per language to `playtest-results/`, which git ignores. `/adr` runs
   `npm run adr:new` (`scripts/new-adr.ts`, logic in `scripts/adr/`), which creates the next
   record from the template and updates the status lines of superseded records (ADR 0038).
 - `.claude/skills/impeccable/`: the third-party design skill impeccable, a byte-for-byte copy
