@@ -88,13 +88,17 @@ jobs:
       # (ADR 0083, ADR 0125).
       - run: npx playwright install --with-deps chromium
       - run: npm run styleguide:test
-      # The actual and diff images of failed screenshot tests, drawn by CI's Chromium: to review a
-      # failure, and the source of new approved images (ADR 0125).
+      # The images that failed screenshot tests drew with CI's Chromium: to review a failure, and
+      # the source of new approved images (ADR 0125). Playwright writes a missing image to its
+      # place in screenshots/ and every drawn image of a failed test as <name>-actual.png in
+      # test-results/; the artifact keeps both folders as they are below apps/styleguide/.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: browser-test-results
-          path: apps/styleguide/test-results/
+          path: |
+            apps/styleguide/screenshots/
+            apps/styleguide/test-results/
           retention-days: 7
 
   documentation-duty:
