@@ -4,6 +4,12 @@ _Last updated: 2026-12-04_
 
 ## Recently completed
 
+- M3.15 Screenshot tests: 300 approved images (37 scenes of the game's screens in both languages
+  and four colour schemes, among them the compact layout at 200 %, and the styleguide page in
+  four schemes) of the built renderer in Playwright's Chromium with a desktop API stub, without
+  any tolerance; the styleguide CI job runs them, and a failed run keeps the drawn images as an
+  artifact (ADR 0125). The images were drawn by CI's Chromium. Visually hidden texts no longer
+  make the page scroll by 20 px and cut off the top bar.
 - M3.14 Accessibility basics: axe-core checks every main screen and visible state in jsdom as part
   of `npm run check` (contrast excepted, which the token tests and the end-to-end tests cover), a
   keyboard-only test plays two tickets in both languages, and new end-to-end tests run axe-core
@@ -23,40 +29,28 @@ _Last updated: 2026-12-04_
   a text for every promotion. The four tabs now fit in one row in English too, and the card lies
   above the toasts (ADR 0120). The end-to-end tests close the card after the first ticket and wait
   for it before they press Esc.
-- M3.12b Achievements: `content/progression.yaml` lists achievements with one condition each
-  (tickets solved, extra goals reached, chapters completed, XP, a command used), with title and
-  description in the UI catalogs. The level session records the commands that ran; save format 3
-  keeps the commands used and the unlocked achievements (a v2 save gets what its tickets earned).
-  A new achievement prints out as a yellow toast that opens the new Dossier tab ("Akte") with
-  rank, XP, solved tickets and every achievement's state (ADR 0119). The end-to-end test save is
-  now format 3.
 
 ## In progress
 
-- M3.15 Screenshot tests: the harness (ADR 0125, 300 screenshots of the built renderer in
-  Playwright's Chromium with a desktop API stub, run by the styleguide CI job), a fix of a 20 px
-  page scroll caused by visually hidden texts in scrolling panels, and the commands in
-  `CLAUDE.md` are on the branch `claude/hopeful-tesla-2anzr7` (temporary pull request
-  Rexi255/penguin-ops#4, never to be merged). CI's Chromium drew the approved images into the
-  artifact `browser-test-results` of run 47234903325; the cloud cannot download it yet because
-  the network policy blocks `productionresultssa5.blob.core.windows.net`. Next: download the
-  images, review them, commit harness and images to `main`, close the pull request.
+- Nothing.
 
 ## Next 3 steps
 
-1. ROADMAP M3.15: screenshot tests of all main screens.
-2. ROADMAP M3.16: developer mode UI (hidden) and a test that release builds disable it.
-3. ROADMAP M3.17: `/playtest` skill.
+1. ROADMAP M3.16: developer mode UI (hidden) and a test that release builds disable it.
+2. ROADMAP M3.17: `/playtest` skill.
+3. ROADMAP M4.1: story workshop with the owner.
 
 ## Blockers and open questions
 
 - The owner has not heard the UI sounds yet (Claude cannot listen); their recipes in
   `apps/ui/src/sounds/ui-sounds.ts` may need tuning after the first game on Windows (ADR 0113).
-- The start, save slot, new game, settings and game screens, the pause menu, the slot menu and
-  dialogs, the terminal, the ticket panel, the inbox, the mail panel, the toasts, the handbook,
-  the top bar's career, the dossier, the promotion card and the compact layout have no
-  screenshot tests yet; the screenshot test setup for all screens, languages and the four colour
-  schemes (and the two effects, ADR 0112) is ROADMAP M3.15.
+- The cloud's Chromium (158) draws a few pixels differently from CI's (159), so the screenshot
+  tests fail in the cloud. A visual change made in a cloud session gets its new images from the
+  artifact `browser-test-results` of a failed CI run on a temporary pull request (ADR 0125); the
+  cloud environment allows `productionresultssa5.blob.core.windows.net` to download it, and GitHub
+  may use another storage host next time.
+- At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
+  at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
 - The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8
   (ADR 0121).
 - The ranks, the chapters' promotions, the rank names, the three promotion texts and the five
@@ -85,8 +79,6 @@ _Last updated: 2026-12-04_
 - The compact game screen (ADR 0124) needs the owner's review on Windows: F3 as its key, Esc
   staying with the pause menu, and the limit of 90 cells. At 200 % toasts still cover much of
   the terminal for 8 seconds, and the top bar's titles wrap (ROADMAP ideas).
-- The new end-to-end accessibility tests (`apps/desktop/e2e/accessibility.spec.ts`) were written
-  in the cloud, where Electron does not start; CI gives them their first run in Electron.
 - Electron's default application menu stays, hidden: Ctrl+R reloads the page and Ctrl+Plus or
   Ctrl+Minus zoom in the game (ROADMAP ideas). Whether the game keeps it needs a decision.
 - A save whose user name a later world reserves is locked (ADR 0106); the player can only delete

@@ -276,8 +276,8 @@ inventing it along the way.
 - [x] M3.14 Accessibility basics and automated axe checks; keyboard-only play test (axe-core in
       jsdom for every main screen and in the app window, a keyboard-only game, a hint announced
       once, and a compact game screen for large font sizes; ADR 0122 to ADR 0124).
-- [ ] M3.15 Screenshot tests of all main screens and the styleguide page in both languages and
-      all colour schemes.
+- [x] M3.15 Screenshot tests of all main screens and the styleguide page in both languages and
+      all colour schemes (300 approved images drawn by CI's Chromium; ADR 0125).
 - [ ] M3.16 Developer mode UI (hidden) and a test that release builds disable it.
 - [ ] M3.17 `/playtest` skill.
 
@@ -330,6 +330,9 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
+- Draw the approved screenshots in the cloud with the same Chromium as CI (for example in
+  Playwright's Docker image), so that a cloud session can update them without a CI run
+  (ADR 0125).
 - More achievement conditions: "used N different commands" (ADR 0018) and level rules such as
   "found the hidden note" (ADR 0119).
 - Keep a mail's toast on screen when several achievements unlock at once, for example by
