@@ -8,6 +8,8 @@ _Last updated: 2026-12-04_
   leave through `..` like on Linux (ADR 0129, partly supersedes ADR 0053). Real Debian commands
   that the game does not simulate (`rmdir`, `wc`, `export`, …) give the notice
   `command-not-simulated` instead of `command not found` (ADR 0130, partly supersedes ADR 0047).
+  A slot whose backup cannot be restored at the start is locked as damaged, so that no save
+  writes over the good backup (ADR 0105).
 - M3.17 `/playtest` skill (M3 complete): `npm run playtest -- <play-file.json>` builds the
   renderer, opens a level on the developer bench in Playwright's Chromium in both languages, does
   the play file's actions (input lines, keys, hints, reference solutions, restarts) and writes a
@@ -29,7 +31,7 @@ _Last updated: 2026-12-04_
 
 ## In progress
 
-- Fix 3 of the code review of 2026-12-04: no loss of a save's backup when restoring it fails.
+- Nothing.
 
 ## Next 3 steps
 
@@ -71,6 +73,10 @@ _Last updated: 2026-12-04_
   with `STYLEGUIDE_CHROMIUM_PATH` set to the preinstalled Chromium. Playwright's keyboard does
   not reach Electron's `before-input-event`, so the end-to-end tests press F11 with
   `sendInputEvent`.
+- Open findings of the code review of 2026-12-04: `commandsUsed` also counts a command that
+  stopped with a notice (for example `rm -i`), which can unlock achievements; the main process
+  answers `app:close-ready` without checking the sender; a new game is written only at the first
+  autosave or when the window closes.
 - Steam release is assumed to be "maybe later" (ADR 0002); confirm with the owner when it
   becomes relevant.
 - The developer bench (ADR 0127) has not run in Electron on Windows yet; `npm run dev:developer`

@@ -36,6 +36,9 @@ export type SlotState =
 /** A slot without a game. */
 export const EMPTY_SLOT: SlotState = { kind: "empty" };
 
+/** A slot whose save the game cannot play now. */
+const DAMAGED_SLOT: SlotState = { kind: "locked", lock: "damaged" };
+
 /** What reading a slot's files found, and how the files need to be repaired. */
 export interface SlotReading {
   readonly state: SlotState;
@@ -124,7 +127,10 @@ export function readSlot(
 /**
  * Reads every save slot from the desktop and repairs what `read` (`readSlot` by default) found:
  * restores backups and writes migrated saves in the current version. A repair that fails goes to
- * `onError`; the slot still shows the game it read. Rejects if the slots cannot be read at all.
+ * `onError`. A slot whose backup could not be restored is locked as `damaged` for this run: the
+ * next save would copy the broken save over the good backup (ADR 0105), and the next start tries
+ * the restore again. A slot whose migrated save could not be written still shows its game.
+ * Rejects if the slots cannot be read at all.
  */
 export async function loadSlots(
   files: Pick<SaveFilesApi, "readSlots" | "restoreBackup" | "writeSlot">,
@@ -142,15 +148,20 @@ export async function loadSlots(
   return Promise.all(
     stored.map(async (slot, index) => {
       const reading = read(slot, content, reservedUserNames);
-      try {
-        if (reading.restoreBackup) {
+      if (reading.restoreBackup) {
+        try {
           await files.restoreBackup(index);
+        } catch (error) {
+          onError(error);
+          return DAMAGED_SLOT;
         }
-        if (reading.rewrite && reading.state.kind === "game") {
+      }
+      if (reading.rewrite && reading.state.kind === "game") {
+        try {
           await files.writeSlot(index, serializeSave(reading.state.save));
+        } catch (error) {
+          onError(error);
         }
-      } catch (error) {
-        onError(error);
       }
       return reading.state;
     }),

@@ -148,12 +148,32 @@ describe("loadSlots", () => {
     expect(files.writeSlot).toHaveBeenCalledExactlyOnceWith(2, serializeSave(GAME));
   });
 
-  test("passes a failed repair on and still shows the game", async () => {
+  test("locks a slot whose backup cannot be restored, so no save writes over the backup", async () => {
     const files = fakeFiles([slot(BROKEN, saved(OLDER)), slot(MISSING), slot(MISSING)]);
     files.restoreBackup.mockRejectedValue(new Error("disk full"));
     const onError = vi.fn();
     const slots = await loadSlots(files, content, NO_NAMES, onError);
-    expect(slots[0]).toEqual({ kind: "game", save: OLDER });
+    expect(slots[0]).toEqual({ kind: "locked", lock: "damaged" });
+    expect(onError).toHaveBeenCalledExactlyOnceWith(new Error("disk full"));
+  });
+
+  test("does not write a migrated backup whose restore failed", async () => {
+    const files = fakeFiles([slot(BROKEN, saved(OLDER)), slot(MISSING), slot(MISSING)]);
+    files.restoreBackup.mockRejectedValue(new Error("disk full"));
+    const fromBackup = (stored: StoredSlot): SlotReading =>
+      stored.save === BROKEN ? { ...game(OLDER, true), rewrite: true } : read(stored);
+    await loadSlots(files, content, NO_NAMES, vi.fn(), fromBackup);
+    expect(files.writeSlot).not.toHaveBeenCalled();
+  });
+
+  test("passes a failed rewrite on and still shows the game", async () => {
+    const files = fakeFiles([slot(saved(GAME)), slot(MISSING), slot(MISSING)]);
+    files.writeSlot.mockRejectedValue(new Error("disk full"));
+    const migrated = (stored: StoredSlot): SlotReading =>
+      stored.save.kind === "text" ? { ...game(GAME), rewrite: true } : read(stored);
+    const onError = vi.fn();
+    const slots = await loadSlots(files, content, NO_NAMES, onError, migrated);
+    expect(slots[0]).toEqual({ kind: "game", save: GAME });
     expect(onError).toHaveBeenCalledExactlyOnceWith(new Error("disk full"));
   });
 

@@ -574,8 +574,10 @@ the catalogs, because players never see it.
 Saves (`src/saves/save-slots.ts`, ADR 0105, ADR 0106): `readSlot` decides from a slot's stored save
 and backup whether it is empty, holds a game (fitted to the content) or is locked (`damaged`,
 `too-new`, `user-name-taken`), and whether the backup must be restored or a migrated save written
-again; `loadSlots` reads every slot through the desktop API and does those repairs. `readImport`
-reads a file the player imports the same way, and `exportFileName` names an export.
+again; `loadSlots` reads every slot through the desktop API and does those repairs. A slot whose
+backup cannot be restored is locked as `damaged` until the next start, so that no save writes
+over the good backup. `readImport` reads a file the player imports the same way, and
+`exportFileName` names an export.
 
 Settings (`src/settings/settings-file.ts`, ADR 0108): `loadSettings` reads the settings file
 through the desktop API at start and parses it with the gameplay package; a missing file gives the

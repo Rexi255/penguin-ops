@@ -135,3 +135,6 @@ project uses [Semantic Versioning](https://semver.org/).
 - A real Linux command that the game does not simulate yet, such as `rmdir`, `wc` or `export`,
   no longer claims "command not found". The terminal now says that PenguinOps does not simulate
   the command yet, as it already does for options.
+- When a save slot's file is broken and its backup cannot be put back in its place, the slot is
+  shown as damaged until the next start instead of being played. Before, the next save could
+  write the broken file over the good backup.
