@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-03_
+_Last updated: 2026-12-04_
 
 ## Recently completed
 
@@ -33,7 +33,14 @@ _Last updated: 2026-12-03_
 
 ## In progress
 
-- Nothing.
+- M3.15 Screenshot tests: the harness (ADR 0125, 300 screenshots of the built renderer in
+  Playwright's Chromium with a desktop API stub, run by the styleguide CI job), a fix of a 20 px
+  page scroll caused by visually hidden texts in scrolling panels, and the commands in
+  `CLAUDE.md` are on the branch `claude/hopeful-tesla-2anzr7` (temporary pull request
+  Rexi255/penguin-ops#4, never to be merged). CI's Chromium drew the approved images into the
+  artifact `browser-test-results` of run 47234903325; the cloud cannot download it yet because
+  the network policy blocks `productionresultssa5.blob.core.windows.net`. Next: download the
+  images, review them, commit harness and images to `main`, close the pull request.
 
 ## Next 3 steps
 
