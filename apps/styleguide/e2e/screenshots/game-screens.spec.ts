@@ -182,6 +182,8 @@ const SCENES: readonly Scene[] = [
     name: "game-solved",
     reach: async (page) => {
       await solveFirstTicket(page, "story");
+      // Enter reaches "Back to work" only once the card has moved the focus to it.
+      await expect(page.locator(".promotion__dialog button")).toBeFocused();
       await page.keyboard.press("Enter");
       await expect(page.locator(".promotion")).toHaveCount(0);
       await waitForToasts(page);

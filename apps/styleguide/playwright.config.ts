@@ -59,6 +59,13 @@ if (process.platform === "linux") {
     testMatch: "screenshots/**/*.spec.ts",
     use: {
       ...chromium,
+      // Grayscale text antialiasing: Chromium otherwise picks subpixel (LCD) antialiasing for
+      // some layers and not for others depending on compositing, so that the coloured fringes
+      // of a few glyphs changed from one CI run to the next (ADR 0126).
+      launchOptions: {
+        ...(executablePath === undefined ? {} : { executablePath }),
+        args: ["--disable-lcd-text"],
+      },
       // The window size of a new game window (apps/desktop/src/main/window.ts); tests of the
       // smallest window set their own size.
       viewport: { width: 1280, height: 800 },

@@ -8,7 +8,8 @@ _Last updated: 2026-12-04_
   and four colour schemes, among them the compact layout at 200 %, and the styleguide page in
   four schemes) of the built renderer in Playwright's Chromium with a desktop API stub, without
   any tolerance; the styleguide CI job runs them, and a failed run keeps the drawn images as an
-  artifact (ADR 0125). The images were drawn by CI's Chromium. Visually hidden texts no longer
+  artifact (ADR 0125). The images were drawn by CI's Chromium, with grayscale text antialiasing
+  after subpixel fringes changed between two CI runs (ADR 0126). Visually hidden texts no longer
   make the page scroll by 20 px and cut off the top bar.
 - M3.14 Accessibility basics: axe-core checks every main screen and visible state in jsdom as part
   of `npm run check` (contrast excepted, which the token tests and the end-to-end tests cover), a
