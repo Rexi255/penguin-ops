@@ -133,6 +133,8 @@ Commands are defined only as npm scripts in `package.json`. Existing:
 - Single steps of `check`: `npm run format:check`, `npm run typecheck`, `npm run lint`,
   `npm test` (without coverage), `npm run test:coverage`, `npm run check:licenses`.
 - `npm run dev`: start the game in development mode with hot reload.
+- `npm run dev:developer`: the same with the hidden developer mode on: "Developer mode" in the
+  main menu opens the developer bench for reviews of levels (ADR 0127).
 - `npm run build`: build the app into `apps/desktop/out`.
 - `npm run e2e`: build the app and run the Playwright end-to-end tests against Electron.
 - `npm run package`: build the app and its installer for the current platform (NSIS installer
@@ -149,6 +151,9 @@ Commands are defined only as npm scripts in `package.json`. Existing:
   changed; show the user before/after images before committing them (Linux only, ADR 0125).
 - `npm run check:docs-duty`: check that the unpushed commits update `docs/STATUS.md` if they
   change code or content (CI runs it for every push and pull request).
+- `npm run playtest -- <play-file.json> [--out <folder>]`: play a level's actions on the developer
+  bench in Playwright's Chromium in both languages and write screenshots and transcripts to
+  `playtest-results/` (used by `/playtest`, ADR 0128).
 - `npm run adr:new -- "Title"`: create the next decision record from the template; options
   `--supersedes <number>` and `--partly "<number>:<scope>"` (used by `/adr`).
 - `npm run brand:rasters`: draw every raster brand file (app icons, favicon, Apple touch icon,
@@ -203,4 +208,6 @@ Update this section whenever a script is added.
 - `/impeccable`: third-party design skill, pinned to one release (ADR 0039, ADR 0080). Never use
   its live mode, `/impeccable hooks on`, `npx impeccable install` or `npx impeccable update`;
   an update is a deliberate work package.
-- Planned: `/playtest` (M3.17), `/release` (M5.5).
+- `/playtest`: play levels as a player on the developer bench in both languages and report the
+  findings in German (ADR 0128).
+- Planned: `/release` (M5.5).
