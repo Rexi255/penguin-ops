@@ -21,6 +21,8 @@
     "e2e:packaged": "npm run e2e:packaged -w @penguin-ops/desktop",
     "styleguide": "npm run dev -w @penguin-ops/styleguide",
     "styleguide:test": "npm run test -w @penguin-ops/styleguide",
+    "screenshots": "npm run screenshots -w @penguin-ops/styleguide",
+    "screenshots:update": "npm run screenshots:update -w @penguin-ops/styleguide",
     "typecheck": "tsc --build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

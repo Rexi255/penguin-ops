@@ -1,0 +1,139 @@
+// The settings and saves that the screenshot tests hand to the desktop stub (ADR 0125). They are
+// written in the stored file formats (ADR 0104, ADR 0108), like the saves of the desktop
+// end-to-end tests, and fit the content: the tests check that the game reads every save.
+import type { StoredFile, StoredSlot } from "@penguin-ops/ui";
+
+/** The languages of the game (ADR 0012). */
+export const LANGUAGES = ["en", "de"] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+/** The colour schemes of the settings (ADR 0111). */
+export const COLOR_SCHEMES = ["default", "retro-crt", "solarized", "high-contrast"] as const;
+export type ColorScheme = (typeof COLOR_SCHEMES)[number];
+
+/** The game start time of ADR 0095: 2026-01-05, 08:00 UTC. */
+const GAME_START_TIME = 1_767_600_000_000;
+const MINUTE = 60_000;
+
+/**
+ * The real time of every screenshot test: 2026-11-30, 18:00 UTC. The page's clock stands still at
+ * it, so the play time and "last played" of a game started in a test never change.
+ */
+export const REAL_TIME = 1_796_061_600_000;
+
+/** The page settings that a screenshot test chooses. */
+export interface PageSettings {
+  readonly language: Language;
+  readonly colorScheme: ColorScheme;
+  /** Glow and scanlines (ADR 0112); they need "reduce motion" off. */
+  readonly effects?: boolean;
+}
+
+/**
+ * The settings file of `settings`. "Reduce motion" is on, so that nothing moves (ADR 0110),
+ * except with the effects, which it would turn off; Playwright stops the animations then.
+ */
+export function settingsFile({ language, colorScheme, effects = false }: PageSettings): StoredFile {
+  const file = {
+    format: "penguin-ops-settings",
+    version: 1,
+    language,
+    volumes: { master: 0, music: 0, effects: 0 },
+    fullscreen: false,
+    fontSize: 100,
+    colorScheme,
+    effects: { glow: effects, scanlines: effects },
+    reduceMotion: effects ? "off" : "on",
+  };
+  return { kind: "text", text: `${JSON.stringify(file, undefined, 2)}\n` };
+}
+
+function saveFile(save: Record<string, unknown>): StoredFile {
+  return {
+    kind: "text",
+    text: `${JSON.stringify({ format: "penguin-ops-save", version: 3, ...save }, undefined, 2)}\n`,
+  };
+}
+
+/**
+ * Grace in Story mode after the first two chapters, in the multi-step ticket "project-folders"
+ * with its first step done and one hint shown; one of her two mails is unread.
+ */
+export const STORY_SAVE = saveFile({
+  playerName: "Grace Hopper",
+  userName: "grace",
+  mode: "story",
+  gameTime: GAME_START_TIME + 95 * MINUTE,
+  playTime: 5_400_000,
+  lastPlayed: REAL_TIME - 26 * 60 * MINUTE,
+  currentTicket: "project-folders",
+  tickets: [
+    { level: "first-steps", solved: true, hintsShown: 0, reachedExtraGoals: [] },
+    { level: "printer-floor2", solved: true, hintsShown: 1, reachedExtraGoals: [] },
+    {
+      level: "project-folders",
+      solved: false,
+      checkpoint: "folders",
+      hintsShown: 1,
+      reachedExtraGoals: [],
+    },
+  ],
+  mails: [
+    { level: "first-steps", mail: "welcome", received: GAME_START_TIME, read: true },
+    {
+      level: "printer-floor2",
+      mail: "printer-thanks",
+      received: GAME_START_TIME + 70 * MINUTE,
+      read: false,
+    },
+  ],
+  commandsUsed: ["pwd", "ls", "cd", "cat", "mkdir"],
+  achievements: [
+    { id: "first-ticket", unlocked: GAME_START_TIME + 10 * MINUTE },
+    { id: "settled-in", unlocked: GAME_START_TIME + 10 * MINUTE },
+    { id: "not-a-pet", unlocked: GAME_START_TIME + 60 * MINUTE },
+  ],
+});
+
+/** Ada in Sandbox mode after the first ticket (the save of the desktop end-to-end tests). */
+export const SANDBOX_SAVE = saveFile({
+  playerName: "Ada Lovelace",
+  userName: "ada",
+  mode: "sandbox",
+  gameTime: GAME_START_TIME + 60 * MINUTE,
+  playTime: 4_500_000,
+  lastPlayed: REAL_TIME - 9 * 24 * 60 * MINUTE,
+  currentTicket: "project-folders",
+  tickets: [
+    { level: "first-steps", solved: true, hintsShown: 0, reachedExtraGoals: [] },
+    {
+      level: "project-folders",
+      solved: false,
+      checkpoint: "folders",
+      hintsShown: 1,
+      reachedExtraGoals: [],
+    },
+  ],
+  mails: [],
+  commandsUsed: ["pwd", "ls", "cd", "mkdir"],
+  achievements: [
+    { id: "first-ticket", unlocked: GAME_START_TIME + 10 * MINUTE },
+    { id: "settled-in", unlocked: GAME_START_TIME + 10 * MINUTE },
+  ],
+});
+
+/** A file that is no save: a slot with it as save and backup is locked as damaged. */
+const BROKEN_FILE: StoredFile = { kind: "text", text: "This is not a save.\n" };
+
+/** A slot without files. */
+export const EMPTY_SLOT: StoredSlot = { save: { kind: "missing" }, backup: { kind: "missing" } };
+
+/** Three empty slots. */
+export const EMPTY_SLOTS: readonly StoredSlot[] = [EMPTY_SLOT, EMPTY_SLOT, EMPTY_SLOT];
+
+/** A Story game, a Sandbox game and a damaged slot. */
+export const FULL_SLOTS: readonly StoredSlot[] = [
+  { save: STORY_SAVE, backup: { kind: "missing" } },
+  { save: SANDBOX_SAVE, backup: { kind: "missing" } },
+  { save: BROKEN_FILE, backup: BROKEN_FILE },
+];

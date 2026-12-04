@@ -25,8 +25,9 @@ const BOUNDARIES = [
   { folder: "apps/ui", allowed: ["engine", "content", "gameplay"], typeOnly: [], node: false },
   { folder: "apps/desktop", allowed: [], typeOnly: ["ui"], node: true },
   // Development server and browser tests of the styleguide page; the page itself is in apps/ui
-  // (ADR 0083).
-  { folder: "apps/styleguide", allowed: [], typeOnly: [], node: true },
+  // (ADR 0083). The screenshot tests type their stub of the desktop with the preload contract of
+  // apps/ui (ADR 0125).
+  { folder: "apps/styleguide", allowed: [], typeOnly: ["ui"], node: true },
   // The content tests read content/ from disk and play it (ADR 0078).
   { folder: "tests/content", allowed: ["engine", "content", "gameplay"], typeOnly: [], node: true },
 ];

@@ -37,7 +37,9 @@ Commands (defined in `package.json`):
 | `npm run package` | Build the installer for the current platform (Windows: NSIS installer, Linux: AppImage) into `apps/desktop/release` |
 | `npm run e2e:packaged` | Run the end-to-end tests against the app from the last `npm run package` |
 | `npm run styleguide` | Open the styleguide page that shows every design token, with hot reload |
-| `npm run styleguide:test` | Run the styleguide's browser tests with an accessibility check (run `npx playwright install chromium` once first) |
+| `npm run styleguide:test` | Run the styleguide's browser tests with an accessibility check, and on Linux the screenshot tests (run `npx playwright install chromium` once first) |
+| `npm run screenshots` | Run only the screenshot tests of the game's screens and the styleguide page (Linux only) |
+| `npm run screenshots:update` | Write the screenshots of new tests and of tests whose image changed; show the before/after images before committing them (Linux only) |
 | `npm run check:docs-duty` | Check that your commits update `docs/STATUS.md` if they change code or content; CI runs it too |
 | `npm run adr:new -- "Title"` | Create the next decision record in `docs/decisions/` from the template; `--supersedes <number>` and `--partly "<number>:<scope>"` mark replaced records |
 

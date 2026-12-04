@@ -1,0 +1,341 @@
+// Screenshot tests of the game's screens (ROADMAP M3.15, ADR 0125): every main screen and its
+// visible states in both languages and all four colour schemes, compared pixel by pixel with the
+// approved images in apps/styleguide/screenshots/. The game runs as the built renderer with a stub
+// of the desktop (desktop-stub.ts) in Playwright's Chromium.
+//
+// A new screen or visible state gets a scene here (.claude/rules/ui.md). Approved images change
+// only for intentional changes, after the owner saw them (ADR 0027).
+import { expect, type Page, test } from "@playwright/test";
+
+import { COLOR_SCHEMES, EMPTY_SLOT, FULL_SLOTS, LANGUAGES, SANDBOX_SAVE } from "./game-data";
+import {
+  chooseSettingsCategory,
+  chooseTab,
+  continueGame,
+  expectLanguageFocused,
+  type GameOptions,
+  openGame,
+  openNewGame,
+  openSettings,
+  openSlots,
+  run,
+  startNewGame,
+  waitForToasts,
+} from "./game-page";
+
+/** The smallest window of the game (apps/desktop/src/main/window.ts). */
+const SMALL_WINDOW = { width: 960, height: 600 };
+
+/** A screen or state of the game and the way to it from the start screen. */
+interface Scene {
+  /** The name of the approved images, followed by the language and the colour scheme. */
+  readonly name: string;
+  /** What the desktop holds; three empty slots by default. */
+  readonly game?: Pick<GameOptions, "slots" | "effects">;
+  /** The smallest window instead of the window size of a new game window. */
+  readonly small?: boolean;
+  /** Goes from the start screen to the state and checks that it is there. */
+  readonly reach: (page: Page) => Promise<void>;
+}
+
+/** Opens the menu of the first slot with the keyboard. */
+async function openSlotMenu(page: Page): Promise<void> {
+  await openSlots(page);
+  await page.locator(".slot-menu__button").first().press("ArrowDown");
+  await expect(page.locator(".slot-menu__entry").first()).toBeFocused();
+}
+
+/** Chooses the entry of the open slot menu at `index` (0: export, 1: import, 2: delete). */
+async function chooseSlotMenuEntry(page: Page, index: number): Promise<void> {
+  await page.locator(".slot-menu__entry").nth(index).press("Enter");
+}
+
+/** Plays the first ticket of a new game in `mode` to its solution. */
+async function solveFirstTicket(page: Page, mode: "story" | "sandbox"): Promise<void> {
+  await startNewGame(page, mode);
+  await waitForToasts(page);
+  await run(page, "cd welcome");
+  await expect(page.locator(".ticket__solved")).toBeAttached();
+}
+
+/** Continues the Story game of the full slots and runs a few commands. */
+async function terminalWithOutput(page: Page): Promise<void> {
+  await continueGame(page);
+  await run(page, "pwd");
+  await run(page, "ls -l");
+  await run(page, "cd projets");
+  await run(page, "ls projects");
+}
+
+/** Continues the Story game of the full slots in its ticket with two steps and an extra goal. */
+async function ticketWithSteps(page: Page): Promise<void> {
+  await continueGame(page);
+  await expect(page.locator(".ticket__segment")).toHaveCount(2);
+}
+
+const SCENES: readonly Scene[] = [
+  {
+    name: "start",
+    reach: async (page) => {
+      await expect(page.locator(".menu__entry").first()).toBeFocused();
+    },
+  },
+  { name: "slots-empty", reach: openSlots },
+  {
+    name: "slots",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await openSlots(page);
+      // The Story and the Sandbox game were read; only the third slot is damaged.
+      await expect(page.locator(".save-slot--locked")).toHaveCount(1);
+      await expect(page.locator(".save-slot__details")).toHaveCount(2);
+    },
+  },
+  { name: "slot-menu", game: { slots: FULL_SLOTS }, reach: openSlotMenu },
+  {
+    name: "slot-exported",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await openSlotMenu(page);
+      await chooseSlotMenuEntry(page, 0);
+      await expect(page.locator(".save-slot-screen__message")).not.toBeEmpty();
+    },
+  },
+  {
+    name: "slot-import-dialog",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await openSlotMenu(page);
+      await chooseSlotMenuEntry(page, 1);
+      await expect(page.locator(".dialog")).toBeVisible();
+    },
+  },
+  {
+    name: "slot-delete-dialog",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await openSlotMenu(page);
+      await chooseSlotMenuEntry(page, 2);
+      await expect(page.locator(".dialog")).toBeVisible();
+    },
+  },
+  {
+    name: "new-game",
+    reach: async (page) => {
+      await openNewGame(page);
+      await page.keyboard.type("Ada Lovelace");
+      await expect(page.locator(".field__input").nth(1)).toHaveValue("ada-lovelace");
+    },
+  },
+  {
+    name: "new-game-problem",
+    reach: async (page) => {
+      await openNewGame(page);
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".field__problem").first()).not.toBeEmpty();
+    },
+  },
+  { name: "settings-general", reach: openSettings },
+  {
+    name: "settings-display",
+    reach: async (page) => {
+      await openSettings(page);
+      await chooseSettingsCategory(page, 1);
+    },
+  },
+  {
+    name: "settings-sound",
+    reach: async (page) => {
+      await openSettings(page);
+      await chooseSettingsCategory(page, 2);
+    },
+  },
+  {
+    name: "game-new-mail",
+    reach: async (page) => {
+      await startNewGame(page, "story");
+      // The welcome mail of the first ticket arrives with a toast (ADR 0115, ADR 0116).
+      await expect(page.locator(".toast")).toHaveCount(1);
+    },
+  },
+  {
+    name: "game-hint",
+    reach: async (page) => {
+      await startNewGame(page, "story");
+      await waitForToasts(page);
+      await page.keyboard.type("cd wel");
+      await page.keyboard.press("F1");
+      await expect(page.locator(".ticket__hint-label")).toHaveCount(1);
+    },
+  },
+  {
+    name: "game-promotion",
+    reach: async (page) => {
+      await solveFirstTicket(page, "story");
+      await expect(page.locator(".promotion__dialog button")).toBeFocused();
+    },
+  },
+  {
+    name: "game-solved",
+    reach: async (page) => {
+      await solveFirstTicket(page, "story");
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".promotion")).toHaveCount(0);
+      await waitForToasts(page);
+      await expect(page.locator(".next-ticket")).toBeVisible();
+    },
+  },
+  {
+    name: "game-sandbox-toasts",
+    reach: async (page) => {
+      // In Sandbox mode the achievements and the promotion print out as toasts (ADR 0120).
+      await solveFirstTicket(page, "sandbox");
+      await expect(page.locator(".toast")).toHaveCount(3);
+    },
+  },
+  { name: "game-terminal", game: { slots: FULL_SLOTS }, reach: terminalWithOutput },
+  {
+    // Glow and scanlines (ADR 0112) are only in the terminal; one scene covers them.
+    name: "game-effects",
+    game: { slots: FULL_SLOTS, effects: true },
+    reach: async (page) => {
+      await terminalWithOutput(page);
+      await expect(page.locator("html")).toHaveAttribute("data-glow", "on");
+      await expect(page.locator("html")).toHaveAttribute("data-scanlines", "on");
+    },
+  },
+  {
+    name: "game-steps",
+    game: { slots: FULL_SLOTS },
+    reach: ticketWithSteps,
+  },
+  {
+    name: "inbox",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await continueGame(page);
+      await page.locator(".back-button").press("Enter");
+      await expect(page.locator(".inbox")).toBeVisible();
+    },
+  },
+  {
+    name: "mail-list",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await continueGame(page);
+      await chooseTab(page, 1);
+      await expect(page.locator(".mail-row")).toHaveCount(2);
+    },
+  },
+  {
+    name: "mail-open",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await continueGame(page);
+      await chooseTab(page, 1);
+      await page.locator(".mail-row--unread").press("Enter");
+      await expect(page.locator(".mail__subject")).toBeFocused();
+    },
+  },
+  {
+    name: "mail-sandbox",
+    game: { slots: [{ save: SANDBOX_SAVE, backup: { kind: "missing" } }, EMPTY_SLOT, EMPTY_SLOT] },
+    reach: async (page) => {
+      await continueGame(page);
+      await chooseTab(page, 1);
+      await expect(page.locator(".side-panel__empty")).toBeVisible();
+    },
+  },
+  {
+    name: "handbook",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await continueGame(page);
+      await page.keyboard.press("F2");
+      await expect(page.locator(".handbook-tab .field__input")).toBeFocused();
+    },
+  },
+  {
+    name: "handbook-entry",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await continueGame(page);
+      await page.keyboard.press("F2");
+      await page.locator(".handbook-row").first().press("Enter");
+      await expect(page.locator(".handbook-entry__command")).toBeFocused();
+    },
+  },
+  {
+    name: "dossier",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await continueGame(page);
+      await chooseTab(page, 3);
+      await expect(page.locator(".achievement--unlocked")).toHaveCount(3);
+    },
+  },
+  {
+    name: "pause",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await continueGame(page);
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".pause-menu .menu__entry").first()).toBeFocused();
+    },
+  },
+  {
+    name: "game-settings",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await continueGame(page);
+      await page.keyboard.press("Escape");
+      await page.locator(".pause-menu .menu__entry").nth(1).press("Enter");
+      await expectLanguageFocused(page);
+    },
+  },
+  // The smallest window, for the screens whose layout is tightest there.
+  {
+    name: "small-slots",
+    small: true,
+    game: { slots: FULL_SLOTS },
+    reach: openSlots,
+  },
+  {
+    name: "small-settings-display",
+    small: true,
+    reach: async (page) => {
+      await openSettings(page);
+      await chooseSettingsCategory(page, 1);
+    },
+  },
+  {
+    name: "small-game-terminal",
+    small: true,
+    game: { slots: FULL_SLOTS },
+    reach: terminalWithOutput,
+  },
+  {
+    name: "small-game-steps",
+    small: true,
+    game: { slots: FULL_SLOTS },
+    reach: ticketWithSteps,
+  },
+];
+
+for (const scene of SCENES) {
+  test.describe(scene.name, () => {
+    if (scene.small === true) {
+      test.use({ viewport: SMALL_WINDOW });
+    }
+    for (const language of LANGUAGES) {
+      for (const colorScheme of COLOR_SCHEMES) {
+        test(`${language}, ${colorScheme}`, async ({ page }) => {
+          const errors = await openGame(page, { ...scene.game, language, colorScheme });
+          await scene.reach(page);
+          await expect(page).toHaveScreenshot(`${scene.name}-${language}-${colorScheme}.png`);
+          expect(errors).toEqual([]);
+        });
+      }
+    }
+  });
+}

@@ -12,6 +12,7 @@ const WORKSPACES = [
   "packages/gameplay",
   "apps/ui",
   "apps/desktop",
+  "apps/styleguide",
 ] as const;
 type Workspace = (typeof WORKSPACES)[number];
 
@@ -77,6 +78,9 @@ describe("package boundaries (ADR 0006)", () => {
     ["apps/desktop", 'import { DesktopApi } from "@penguin-ops/ui";', "forbidden"],
     ["apps/desktop", 'export * from "@penguin-ops/ui";', "forbidden"],
     ["apps/desktop", 'export * from "@penguin-ops/engine";', "forbidden"],
+    ["apps/styleguide", 'import type { DesktopApi } from "@penguin-ops/ui";', "allowed"],
+    ["apps/styleguide", 'import { DesktopApi } from "@penguin-ops/ui";', "forbidden"],
+    ["apps/styleguide", 'export * from "@penguin-ops/gameplay";', "forbidden"],
   ];
   for (const [workspace, statement, expected] of cases) {
     test(`${workspace}: ${statement} is ${expected}`, async () => {

@@ -2,14 +2,17 @@
   "name": "@penguin-ops/styleguide",
   "version": "0.0.0",
   "private": true,
-  "description": "Development server and browser tests of the styleguide page of apps/ui. Never packaged.",
+  "description": "Development server and browser tests of the styleguide page of apps/ui, and the screenshot tests of the game's screens. Never packaged.",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite --open /styleguide.html",
-    "test": "playwright test"
+    "test": "playwright test",
+    "screenshots": "playwright test --project=screenshots",
+    "screenshots:update": "playwright test --project=screenshots --update-snapshots=changed"
   },
   "devDependencies": {
+    "@penguin-ops/ui": "0.0.0",
     "@playwright/test": "^1.65.1",
     "@vitejs/plugin-react": "^6.3.0",
     "axe-core": "^4.14.1",

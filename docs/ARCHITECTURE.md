@@ -44,7 +44,8 @@ penguin-ops/
   apps/
     ui/          React renderer
     desktop/     Electron main process, preload, packaging config
-    styleguide/  development server and browser tests of the styleguide page (ADR 0083)
+    styleguide/  development server and browser tests of the styleguide page, screenshot
+                 tests of the game's screens (ADR 0083, ADR 0125)
   content/       data only
     schemas/     generated JSON Schemas for editors (level.schema.json, world.schema.json)
     chapters.yaml
@@ -74,8 +75,9 @@ penguin-ops/
 ```
 
 Allowed dependencies: `engine` ← `content` ← `gameplay` ← `ui` ← `desktop`. The engine
-depends on nothing project-internal (ADR 0006). `apps/styleguide` imports no workspace; it serves
-the styleguide page of `apps/ui` by path (ADR 0083).
+depends on nothing project-internal (ADR 0006). `apps/styleguide` imports only types of the preload
+contract from `apps/ui`, for its stub of the desktop (ADR 0125); it serves the styleguide page and
+builds the renderer of `apps/ui` by path (ADR 0083).
 
 ## TypeScript setup
 
@@ -830,19 +832,31 @@ apps/desktop/
   `tsconfig.tooling.json`); they skip checking third-party declaration files because Electron's
   and electron-vite's declarations are not self-contained.
 
-## Styleguide (`apps/styleguide`)
+## Styleguide and screenshot tests (`apps/styleguide`)
 
-Development-only workspace, never packaged (ADR 0083):
+Development-only workspace, never packaged (ADR 0083, ADR 0125):
 
 ```
 apps/styleguide/
   vite.config.ts        Vite server with root apps/ui on port 5190 (`npm run styleguide`)
-  playwright.config.ts  starts that server and runs the tests in Playwright's Chromium
+  vite.renderer.config.ts  builds apps/ui/index.html like the app's renderer into out/renderer
+                        and serves it with `vite preview` on port 5191
+  playwright.config.ts  starts both servers; project `styleguide` (the checks below) and, on
+                        Linux only, project `screenshots`, in Playwright's Chromium
   e2e/styleguide.spec.ts  every token shown with its value and colour, every font face loaded,
                         the type scale on quarter cells, every icon at one cell in its text or
                         cable colour and hidden from screen readers, the logo files on the
                         surfaces and the signet sizes, keyboard focus, motion,
                         no console errors, axe-core with no violations at 1280 and 360 px
+  e2e/screenshots/
+    desktop-stub.ts     `DesktopApi` stub installed with `page.addInitScript`: fixed app facts,
+                        settings and save slots, writes forgotten
+    game-data.ts        settings files and saves in the stored formats, the fixed real time
+    game-page.ts        opens the built game (paused fake clock, fonts loaded) and the steps to
+                        its screens, by keyboard and class names
+    game-screens.spec.ts  every scene × English and German × four colour schemes
+    styleguide-page.spec.ts  the whole styleguide page in every colour scheme
+  screenshots/          approved images: <test file>/<scene>-<language>-<scheme>-linux.png
 ```
 
 axe-core is injected from `axe-core/axe.min.js`; `@axe-core/playwright` is not used (license
@@ -867,14 +881,16 @@ end-to-end tests in `apps/desktop/e2e/` (`*.spec.ts`).
   for each test (project `built`); no browser download is needed. `npm run e2e:packaged` runs
   the same tests against the unpacked app from the last `npm run package` (project
   `packaged`). Neither is part of `npm run check`. `npm run styleguide:test` runs the
-  styleguide's browser tests in Playwright's own Chromium (ADR 0083); it is not part of
-  `npm run check` either.
+  styleguide's browser tests and, on Linux, the screenshot tests in Playwright's own Chromium
+  (ADR 0083, ADR 0125); it is not part of `npm run check` either. The screenshot tests compare
+  every pixel with the approved images (`npm run screenshots`, `npm run screenshots:update`).
 - CI (ADR 0036): `.github/workflows/ci.yml` runs on every push to `main` and every pull
   request. The Linux job runs `npm run check`, the end-to-end tests (under `xvfb-run`), builds
   the AppImage and tests the packaged app. The Windows job runs `npm test`, the end-to-end
   tests, builds the installer and tests the packaged app. The documentation duty job runs
   `npm run check:docs-duty` (`scripts/check-docs-duty.ts`, rule in `scripts/docs-duty/`).
-  The styleguide job installs Playwright's Chromium and runs `npm run styleguide:test`.
+  The styleguide job installs Playwright's Chromium and runs `npm run styleguide:test`, the
+  screenshot tests included.
   Dependabot (`.github/dependabot.yml`) proposes grouped weekly updates.
 - Packaging (ADR 0034): `npm run package` builds the app and runs electron-builder for the
   current platform: NSIS installer wizard on Windows, AppImage on Linux, both in

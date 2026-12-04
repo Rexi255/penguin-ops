@@ -1,5 +1,7 @@
-// The styleguide's development server and browser tests (ADR 0083). They run in Node.js (Vite and
-// Playwright load them); the tests contain functions that run in the page, so they see the DOM.
+// The styleguide's development server and browser tests and the screenshot tests (ADR 0083,
+// ADR 0125). They run in Node.js (Vite and Playwright load them); the tests contain functions that
+// run in the page, so they see the DOM. From apps/ui they only import the types of the preload
+// contract, for the stub of the desktop.
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
@@ -11,7 +13,9 @@
   },
   "include": [
     "${configDir}/vite.config.ts",
+    "${configDir}/vite.renderer.config.ts",
     "${configDir}/playwright.config.ts",
     "${configDir}/e2e"
-  ]
+  ],
+  "references": [{ "path": "../ui/tsconfig.lib.json" }]
 }

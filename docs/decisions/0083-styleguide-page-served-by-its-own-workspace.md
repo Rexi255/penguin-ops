@@ -1,6 +1,8 @@
 # 0083. Styleguide page served by its own workspace
 
-- Status: Accepted
+- Status: Accepted; partly superseded by
+  [0125](0125-screenshot-tests-of-the-built-renderer-in-playwrights-chromium-with-a-stub-of-the-desktop.md)
+  (the rule that apps/styleguide imports no workspace and only serves the styleguide page)
 - Date: 2026-11-19
 - Supersedes: –
 
