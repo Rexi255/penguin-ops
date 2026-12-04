@@ -297,15 +297,15 @@ need the characters, ranks and places, and before chapter 0, because its UI tour
 screens and every visual change redraws the approved screenshots. Each package is shown as a
 mockup with before and after images before it is built.
 
-- [ ] M4.D1 Design direction: a decision record that supersedes the parts of the flat, quiet
+- [x] M4.D1 Design direction: a decision record that supersedes the parts of the flat, quiet
       design rules that stand in the way (the Flat Rack Rule, the One Motion Rule, no images),
       an updated `DESIGN.md`, and a mockup of the start screen and of a solved ticket.
 - [ ] M4.D2 Start screen as a scene: the Gnomefield IT office at night with a server rack whose
       LEDs blink, garden gnomes and the penguin at a desk, the menu on top and a "Continue"
       button for the last save.
-- [ ] M4.D3 Game feel: a "done" stamp on a solved ticket, XP counting up, tape flying out, toasts
-      that ease in, small idle animations (rack LEDs, the logo penguin blinking); all off with
-      "reduce motion".
+- [ ] M4.D3 Game feel: a "done" stamp on a solved ticket, XP counting up, a window of the
+      building lighting up, toasts that ease in, small idle animations (rack LEDs, the logo
+      penguin blinking); all off with "reduce motion".
 - [ ] M4.D4 Office objects as controls: buttons and F-key hints as key caps that press down, the
       side panel as a clipboard or ticket board, the dossier as a real file with a tab, and the
       terminal inside a monitor bezel.

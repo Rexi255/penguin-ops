@@ -1,6 +1,7 @@
 # 0084. Barlow Condensed, Inter and JetBrains Mono as the typefaces
 
-- Status: Accepted
+- Status: Accepted; partly superseded by [0133](0133-gnomefield-at-night-as-the-visual-world.md)
+  (the face for label tape)
 - Date: 2026-11-19
 - Supersedes: –
 

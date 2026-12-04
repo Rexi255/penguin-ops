@@ -680,8 +680,10 @@ the settings dialog that the app supplies (`settingsDialog`) in place of the men
 font size and reduce motion, ADR 0109, ADR 0110); `src/screens/settings-screen.tsx` shows them as a screen of the main menu and
 `src/screens/settings-dialog.tsx` as a dialog in the game, which asks before a new language
 restarts the tickets. The styles of all
-screens are in `src/styles.css`. The visual world is "Label Tape & Patch Cable" (ADR 0081,
-`DESIGN.md`); the workplace screen's direction contract is the impeccable surface brief
+screens are in `src/styles.css`. The visual world is "Gnomefield at Night" (ADR 0133,
+`DESIGN.md`, mockup `docs/mockups/design-direction.html`); until ROADMAP M4.D2 to M4.D7 rebuild
+the screens, the code still carries the tokens and styles of the earlier "Label Tape & Patch
+Cable" (ADR 0081). The workplace screen's direction contract is the impeccable surface brief
 `.impeccable/surfaces/src-app-tsx.md`, and `.impeccable/design.json` is impeccable's sidecar to
 `DESIGN.md`.
 

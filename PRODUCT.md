@@ -72,12 +72,14 @@ and enjoyed getting there.
 - Visual style commitments (ADR 0020): a modern dark base style; selectable terminal colour
   schemes (default, retro CRT, Solarized, high contrast) and optional effects (glow,
   scanlines). Colour schemes must only swap token values, never require changes to screens.
-- Fonts per ADR 0084: Barlow Condensed for label tape, Inter for the interface and JetBrains
-  Mono for the terminal, all SIL OFL 1.1 and bundled.
+- Fonts per ADR 0084: Inter for the interface and JetBrains Mono for the terminal, all SIL OFL
+  1.1 and bundled; Barlow Condensed for label tape leaves with the tape (ADR 0133).
+- Visual world (ADR 0133): "Gnomefield at Night", with own SVG illustrations whose colours are
+  design tokens; no third-party art.
 - Audio: UI sounds generated in code; calm background music later (ADR 0020).
 - Every dependency, font, image and sound must pass the license policy (ADR 0005).
-- Undecided: company name, internal domain, characters and other setting details are decided
-  in the story workshop (ROADMAP M4.1, `docs/STORY.md`).
+- Setting (ADR 0131, ADR 0132, `docs/STORY.md`): Gnomefield GmbH, a maker of garden gnomes,
+  with the domain `gnomefield.internal`; the player starts as an intern at `it-pc03`.
 
 ## Brand Commitments
 

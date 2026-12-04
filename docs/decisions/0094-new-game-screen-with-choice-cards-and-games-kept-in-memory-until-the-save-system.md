@@ -2,7 +2,8 @@
 
 - Status: Accepted; partly superseded by
   [0095](0095-terminal-component-on-a-pure-terminal-model-with-debians-prompt-and-readlines-keys.md)
-  (the uses of fibre orange)
+  (the uses of fibre orange) and [0133](0133-gnomefield-at-night-as-the-visual-world.md) (the colour
+  of the player's choice)
 - Date: 2026-11-19
 - Supersedes: [0081](0081-label-tape-and-patch-cables-as-the-visual-world.md) (only the uses of
   fibre orange)

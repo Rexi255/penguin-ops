@@ -1,0 +1,1027 @@
+<!doctype html>
+<!--
+  Mockup of the visual world "Gnomefield at Night" (ROADMAP M4.D1, ADR 0133).
+  A static design reference, not game code: it shows the start screen as a scene and the
+  workplace right after a solved ticket, with the motion the world allows. The game builds these
+  screens from design tokens in ROADMAP M4.D2 to M4.D7. Open the file in a browser; it uses the
+  game's bundled fonts and needs no network.
+-->
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PenguinOps · Gnomefield bei Nacht · Mockup</title>
+    <style>
+      @font-face {
+        font-family: "Inter";
+        src: url("../../apps/ui/src/fonts/inter/inter-variable.woff2") format("woff2");
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("../../apps/ui/src/fonts/jetbrains-mono/jetbrains-mono-regular.woff2")
+          format("woff2");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("../../apps/ui/src/fonts/jetbrains-mono/jetbrains-mono-bold.woff2") format("woff2");
+        font-weight: 700;
+      }
+
+      /* Proposed tokens of the world. Names say the purpose; the game's tokens.css takes them over
+         in M4.D2 to M4.D7. */
+      :root {
+        --night-ground: #17183a;
+        --night-panel: #1e1f4a;
+        --night-raised: #282a62;
+        --night-rule: #34367a;
+        --night-deep: #0e0f26;
+        --terminal-ground: #0b0c1e;
+        --paper: #f4efe6;
+        --paper-shade: #e8e1d3;
+        --paper-ink: #22233d;
+        --paper-ink-muted: #5c5b78;
+        --text: #f4efe6;
+        --text-muted: #aeacd0;
+        --lamp: #f2a541; /* the player's light: active ticket, current step, lit windows */
+        --lamp-bright: #ffd27a;
+        --screen-light: #6fd3c7; /* monitor glow, decorative */
+        --kind-ticket: #6b9cf0;
+        --kind-mail: #b48cf0;
+        --kind-handbook: #5bb56d;
+        --kind-incident: #ee6a52;
+        --stamp-ink: #1f6b44;
+        --lamp-on-paper: #a65d08; /* the active ticket's outline on paper (3:1) */
+        --prompt-user: #8ae234;
+        --prompt-directory: #729fcf;
+        --shadow-soft: 0 12px 28px rgb(0 0 0 / 45%);
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        --motion-reward: 700ms;
+        --motion-ease-in: 420ms;
+        --motion-idle: 4s;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html {
+        background: #0a0a18;
+        color: var(--text);
+        font:
+          16px/24px Inter,
+          sans-serif;
+      }
+      ::selection {
+        background: var(--night-rule);
+      }
+      .page {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 24px 20px 48px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 24px;
+        align-items: center;
+        margin: 0 0 18px;
+        color: var(--text-muted);
+        font-size: 14px;
+      }
+      .controls h1 {
+        font-size: 20px;
+        color: var(--text);
+        margin-right: auto;
+      }
+      .controls button,
+      .controls label {
+        font:
+          500 14px Inter,
+          sans-serif;
+        color: var(--text);
+        background: var(--night-raised);
+        border: 0;
+        border-radius: 8px;
+        padding: 6px 12px;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--lamp-bright);
+        outline-offset: 2px;
+      }
+      h2.cap {
+        font-size: 15px;
+        color: var(--text-muted);
+        font-weight: 500;
+        margin: 30px 0 10px;
+      }
+      .viewport {
+        width: 100%;
+        aspect-ratio: 1440 / 900;
+        position: relative;
+        overflow: hidden;
+        border-radius: 6px;
+        box-shadow: 0 0 0 1px #2a2b55;
+      }
+      .frame {
+        width: 1440px;
+        height: 900px;
+        position: absolute;
+        left: 0;
+        top: 0;
+        transform-origin: 0 0;
+        background: var(--night-ground);
+        overflow: hidden;
+      }
+
+      /* ---------- Start screen ---------- */
+      .scene {
+        position: absolute;
+        inset: 0;
+      }
+      .menu {
+        position: absolute;
+        left: 72px;
+        top: 96px;
+        width: 400px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .logo {
+        font:
+          700 44px/52px "JetBrains Mono",
+          monospace;
+        letter-spacing: -0.02em;
+        margin-bottom: 4px;
+      }
+      .logo i {
+        font-style: normal;
+        color: var(--lamp);
+      }
+      .tagline {
+        color: var(--text-muted);
+        margin-bottom: 30px;
+      }
+      .btn {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+        padding: 14px 18px;
+        border: 0;
+        border-radius: 12px;
+        background: rgb(30 31 74 / 88%);
+        color: var(--text);
+        font:
+          500 17px/24px Inter,
+          sans-serif;
+        text-align: left;
+        box-shadow: 0 5px 0 var(--night-deep);
+      }
+      .btn.primary {
+        background: var(--paper);
+        color: var(--paper-ink);
+        box-shadow:
+          0 5px 0 #b9ae98,
+          var(--shadow-soft);
+        padding: 16px 18px;
+      }
+      .btn.primary b {
+        display: block;
+        font-size: 19px;
+      }
+      .btn.primary small {
+        display: block;
+        color: var(--paper-ink-muted);
+        font-size: 14px;
+      }
+      .btn .key {
+        margin-left: auto;
+      }
+      .key {
+        display: inline-block;
+        min-width: 30px;
+        padding: 1px 7px;
+        border-radius: 6px;
+        background: var(--night-raised);
+        color: var(--text);
+        font:
+          600 13px/20px Inter,
+          sans-serif;
+        text-align: center;
+        box-shadow: 0 3px 0 var(--night-deep);
+      }
+      .btn.primary .key {
+        background: var(--paper-shade);
+        color: var(--paper-ink);
+        box-shadow: 0 3px 0 #b9ae98;
+      }
+      .start-foot {
+        position: absolute;
+        left: 72px;
+        bottom: 36px;
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+
+      /* Idle motion: rack LEDs, the monitor's glow, the penguin's blink. */
+      .led {
+        animation: led var(--motion-idle) steps(1) infinite;
+      }
+      .led:nth-of-type(2n) {
+        animation-duration: 5.3s;
+        animation-delay: -1.7s;
+      }
+      .led:nth-of-type(3n) {
+        animation-duration: 3.1s;
+        animation-delay: -0.6s;
+      }
+      @keyframes led {
+        0%,
+        70% {
+          opacity: 1;
+        }
+        71%,
+        78% {
+          opacity: 0.25;
+        }
+        79% {
+          opacity: 1;
+        }
+      }
+      .glow {
+        animation: glow 6s ease-in-out infinite alternate;
+      }
+      @keyframes glow {
+        from {
+          opacity: 0.55;
+        }
+        to {
+          opacity: 0.75;
+        }
+      }
+      .lid {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: blink 7s infinite;
+      }
+      @keyframes blink {
+        0%,
+        94%,
+        100% {
+          transform: scaleY(0);
+        }
+        96% {
+          transform: scaleY(1);
+        }
+      }
+
+      /* ---------- Workplace ---------- */
+      .top {
+        height: 96px;
+        display: flex;
+        background: var(--night-ground);
+        border-bottom: 1px solid var(--night-rule);
+      }
+      .where {
+        width: 432px;
+        padding: 20px 24px;
+      }
+      .where b {
+        display: block;
+        font:
+          700 20px/28px "JetBrains Mono",
+          monospace;
+      }
+      .where b i {
+        font-style: normal;
+        color: var(--lamp);
+      }
+      .where span {
+        color: var(--text-muted);
+        font-size: 13px;
+        line-height: 18px;
+      }
+      .building {
+        flex: 1;
+        padding: 12px 0;
+      }
+      .status {
+        width: 300px;
+        padding: 18px 24px;
+        text-align: right;
+      }
+      .status .time {
+        font:
+          700 22px/28px "JetBrains Mono",
+          monospace;
+      }
+      .status .host {
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+      .rank {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        margin-top: 6px;
+        padding: 2px 4px 2px 12px;
+        border-radius: 14px;
+        background: var(--night-raised);
+        font-size: 13px;
+      }
+      .rank .xp {
+        padding: 0 8px;
+        border-radius: 10px;
+        background: var(--lamp);
+        color: var(--paper-ink);
+        font:
+          700 13px/20px "JetBrains Mono",
+          monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .main {
+        display: flex;
+        height: 756px;
+      }
+      .side {
+        flex: none;
+        width: 432px;
+        padding: 24px;
+        background: var(--night-panel);
+        border-right: 1px solid var(--night-rule);
+        display: flex;
+        flex-direction: column;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+      }
+      .tab {
+        flex: 1;
+        padding: 8px 0 6px;
+        text-align: center;
+        border-radius: 12px 12px 0 0;
+        background: var(--night-raised);
+        color: var(--text-muted);
+        font-size: 14px;
+        font-weight: 500;
+        border-top: 3px solid var(--kind);
+      }
+      .tab.on {
+        background: var(--paper);
+        color: var(--paper-ink);
+      }
+      .board {
+        flex: 1;
+        background: var(--paper);
+        color: var(--paper-ink);
+        border-radius: 0 0 16px 16px;
+        padding: 30px 18px 18px;
+        position: relative;
+        box-shadow: var(--shadow-soft);
+      }
+      .clip {
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        width: 104px;
+        height: 18px;
+        margin-left: -52px;
+        border-radius: 6px;
+        background: #9a9cc4;
+        box-shadow: 0 3px 0 #6f7199;
+      }
+      .row {
+        position: relative;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        background: var(--paper-shade);
+        font-size: 15px;
+      }
+      .row .id {
+        font:
+          13px "JetBrains Mono",
+          monospace;
+        color: var(--paper-ink-muted);
+      }
+      .row.done {
+        padding-right: 112px;
+      }
+      .row.active {
+        box-shadow: inset 0 0 0 3px var(--lamp-on-paper);
+      }
+      .stamp {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        padding: 0 8px;
+        border: 3px solid var(--stamp-ink);
+        border-radius: 6px;
+        color: var(--stamp-ink);
+        font:
+          800 13px/20px Inter,
+          sans-serif;
+        letter-spacing: 0.1em;
+        transform: translateY(-50%) rotate(-8deg);
+        mix-blend-mode: multiply;
+      }
+      .ticket h3 {
+        font-size: 20px;
+        line-height: 24px;
+        margin: 18px 0 6px;
+      }
+      .ticket p {
+        font-size: 15px;
+        color: #45465f;
+      }
+      code {
+        font:
+          14px "JetBrains Mono",
+          monospace;
+      }
+      .steps {
+        display: flex;
+        gap: 6px;
+        margin: 14px 0;
+      }
+      .steps i {
+        width: 30px;
+        height: 12px;
+        border-radius: 3px;
+        background: var(--stamp-ink);
+      }
+      .reward {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: var(--night-ground);
+        color: var(--text);
+      }
+      .reward b {
+        font:
+          700 24px "JetBrains Mono",
+          monospace;
+        color: var(--lamp);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .reward span {
+        font-size: 14px;
+        line-height: 20px;
+      }
+      .term {
+        flex: 1;
+        padding: 24px 36px;
+        display: flex;
+        position: relative;
+      }
+      .bezel {
+        flex: 1;
+        border-radius: 18px;
+        padding: 14px 14px 30px;
+        background: #14153a;
+        box-shadow:
+          inset 0 0 0 2px var(--night-rule),
+          0 18px 40px rgb(0 0 0 / 50%);
+        position: relative;
+      }
+      .bezel::after {
+        content: "";
+        position: absolute;
+        right: 22px;
+        bottom: 11px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--kind-handbook);
+      }
+      .screen {
+        height: 100%;
+        border-radius: 10px;
+        padding: 18px 20px;
+        background: var(--terminal-ground);
+        font:
+          16px/24px "JetBrains Mono",
+          monospace;
+        color: #e3e5f2;
+        white-space: nowrap;
+      }
+      .u {
+        color: var(--prompt-user);
+        font-weight: 700;
+      }
+      .d {
+        color: var(--prompt-directory);
+        font-weight: 700;
+      }
+      .cursor {
+        background: #e3e5f2;
+      }
+      .toast {
+        position: absolute;
+        right: 64px;
+        bottom: 76px;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        padding: 14px 20px 14px 14px;
+        border-radius: 14px;
+        background: var(--paper);
+        color: var(--paper-ink);
+        box-shadow: var(--shadow-soft);
+      }
+      .toast small {
+        display: block;
+        color: var(--paper-ink-muted);
+        font-size: 13px;
+        line-height: 18px;
+      }
+      .foot {
+        height: 48px;
+        display: flex;
+        gap: 24px;
+        align-items: center;
+        padding: 0 24px;
+        background: var(--night-deep);
+        border-top: 1px solid var(--night-rule);
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+      .foot .key {
+        margin-right: 6px;
+      }
+
+      /* The reward moment, played when the ticket is solved. */
+      .solving .stamp-new {
+        animation: stamp var(--motion-reward) var(--ease-out) both;
+      }
+      @keyframes stamp {
+        0% {
+          opacity: 0;
+          transform: translateY(-50%) rotate(-20deg) scale(2.2);
+        }
+        55% {
+          opacity: 1;
+          transform: translateY(-50%) rotate(-8deg) scale(0.94);
+        }
+        100% {
+          transform: translateY(-50%) rotate(-8deg) scale(1);
+        }
+      }
+      .solving .window-new {
+        animation: light var(--motion-reward) 300ms ease-out both;
+      }
+      @keyframes light {
+        from {
+          fill: #3a3c7a;
+        }
+        to {
+          fill: var(--lamp-bright);
+        }
+      }
+      .solving .toast {
+        animation: ease-in var(--motion-ease-in) 500ms var(--ease-out) both;
+      }
+      @keyframes ease-in {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      .reduced *,
+      .reduced *::before,
+      .reduced *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+        }
+      }
+      .notes {
+        margin-top: 12px;
+        color: var(--text-muted);
+        font-size: 14px;
+        max-width: 72ch;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page" id="page">
+      <div class="controls">
+        <h1>PenguinOps · Gnomefield bei Nacht</h1>
+        <button type="button" id="replay">Ticket-Lösung abspielen</button>
+        <label><input type="checkbox" id="reduce" /> Bewegung reduzieren</label>
+      </div>
+
+      <h2 class="cap">1 · Startbildschirm: das IT-Büro von Gnomefield am Abend</h2>
+      <div class="viewport">
+        <div class="frame">
+          <svg class="scene" viewBox="0 0 1440 900" aria-hidden="true">
+            <!-- room: back wall, floor, side walls of a cut-away dollhouse room -->
+            <rect width="1440" height="900" fill="#17183a" />
+            <polygon points="560,90 1380,90 1380,640 560,640" fill="#1f2150" />
+            <polygon points="480,0 560,90 560,640 480,720" fill="#191a44" />
+            <polygon points="1440,0 1380,90 1380,640 1440,720" fill="#191a44" />
+            <polygon points="480,720 560,640 1380,640 1440,720 1440,900 480,900" fill="#232454" />
+            <g stroke="#2a2c62" stroke-width="2">
+              <line x1="560" y1="700" x2="1440" y2="700" />
+              <line x1="520" y1="780" x2="1440" y2="780" />
+              <line x1="480" y1="870" x2="1440" y2="870" />
+            </g>
+            <!-- window with night sky and the factory hall outside -->
+            <rect
+              x="620"
+              y="140"
+              width="300"
+              height="220"
+              rx="6"
+              fill="#0e0f2e"
+              stroke="#34367a"
+              stroke-width="8"
+            />
+            <line x1="770" y1="140" x2="770" y2="360" stroke="#34367a" stroke-width="6" />
+            <circle cx="860" cy="190" r="22" fill="#f4efe6" opacity="0.9" />
+            <circle cx="850" cy="184" r="22" fill="#0e0f2e" />
+            <g fill="#f4efe6" opacity="0.7">
+              <circle cx="660" cy="180" r="2" />
+              <circle cx="720" cy="210" r="1.5" />
+              <circle cx="800" cy="170" r="1.5" />
+              <circle cx="690" cy="240" r="1.5" />
+            </g>
+            <path
+              d="M624 356 V300 h70 l30 -24 v24 l30 -24 v24 l30 -24 v24 h132 v56z"
+              fill="#232454"
+            />
+            <rect x="650" y="320" width="16" height="12" fill="#f2a541" opacity="0.8" />
+            <rect x="830" y="320" width="16" height="12" fill="#f2a541" opacity="0.5" />
+            <!-- shelf with garden gnomes -->
+            <rect x="1000" y="250" width="300" height="12" rx="3" fill="#3a3c7a" />
+            <g>
+              <polygon points="1040,248 1056,190 1072,248" fill="#ee6a52" />
+              <rect x="1042" y="214" width="28" height="34" rx="8" fill="#5bb56d" />
+              <circle cx="1056" cy="216" r="10" fill="#f4d7b8" />
+              <polygon points="1046,222 1056,240 1066,222" fill="#f4efe6" />
+            </g>
+            <g>
+              <polygon points="1130,248 1150,176 1170,248" fill="#ee6a52" />
+              <rect x="1132" y="208" width="36" height="40" rx="10" fill="#6b9cf0" />
+              <circle cx="1150" cy="210" r="12" fill="#f4d7b8" />
+              <polygon points="1138,218 1150,240 1162,218" fill="#f4efe6" />
+            </g>
+            <g>
+              <polygon points="1230,248 1244,200 1258,248" fill="#f2a541" />
+              <rect x="1231" y="220" width="26" height="28" rx="7" fill="#b48cf0" />
+              <circle cx="1244" cy="222" r="9" fill="#f4d7b8" />
+            </g>
+            <!-- server rack with LEDs -->
+            <rect
+              x="1170"
+              y="300"
+              width="170"
+              height="380"
+              rx="8"
+              fill="#101129"
+              stroke="#34367a"
+              stroke-width="4"
+            />
+            <g fill="#1d1e46">
+              <rect x="1186" y="320" width="138" height="40" rx="3" />
+              <rect x="1186" y="370" width="138" height="40" rx="3" />
+              <rect x="1186" y="420" width="138" height="40" rx="3" />
+              <rect x="1186" y="470" width="138" height="40" rx="3" />
+              <rect x="1186" y="520" width="138" height="60" rx="3" />
+              <rect x="1186" y="590" width="138" height="40" rx="3" />
+            </g>
+            <g>
+              <circle class="led" cx="1200" cy="340" r="4" fill="#5bb56d" />
+              <circle class="led" cx="1214" cy="340" r="4" fill="#5bb56d" />
+              <circle class="led" cx="1200" cy="390" r="4" fill="#5bb56d" />
+              <circle class="led" cx="1214" cy="390" r="4" fill="#f2a541" />
+              <circle class="led" cx="1200" cy="440" r="4" fill="#5bb56d" />
+              <circle class="led" cx="1214" cy="440" r="4" fill="#5bb56d" />
+              <circle class="led" cx="1200" cy="490" r="4" fill="#5bb56d" />
+              <circle class="led" cx="1214" cy="490" r="4" fill="#6fd3c7" />
+              <circle class="led" cx="1200" cy="610" r="4" fill="#5bb56d" />
+              <circle class="led" cx="1214" cy="610" r="4" fill="#5bb56d" />
+            </g>
+            <!-- coffee machine with its IP sticker -->
+            <rect x="590" y="470" width="90" height="120" rx="8" fill="#3a3c7a" />
+            <rect x="604" y="486" width="62" height="26" rx="3" fill="#0b0c1e" />
+            <text
+              x="635"
+              y="504"
+              fill="#6fd3c7"
+              font-family="JetBrains Mono"
+              font-size="11"
+              text-anchor="middle"
+            >
+              10.0.4.2
+            </text>
+            <rect x="610" y="540" width="50" height="38" rx="4" fill="#232454" />
+            <rect x="624" y="556" width="22" height="20" rx="3" fill="#f4efe6" />
+            <rect x="560" y="590" width="150" height="14" rx="3" fill="#4a3a6a" />
+            <!-- desk, monitor and the penguin -->
+            <rect x="760" y="560" width="380" height="18" rx="4" fill="#6a4a3a" />
+            <rect x="780" y="578" width="14" height="110" fill="#4a3428" />
+            <rect x="1106" y="578" width="14" height="110" fill="#4a3428" />
+            <polygon
+              class="glow"
+              points="860,420 1060,420 1140,560 780,560"
+              fill="#6fd3c7"
+              opacity="0.6"
+              style="mix-blend-mode: soft-light"
+            />
+            <rect
+              x="880"
+              y="420"
+              width="180"
+              height="120"
+              rx="8"
+              fill="#0b0c1e"
+              stroke="#34367a"
+              stroke-width="6"
+            />
+            <g font-family="JetBrains Mono" font-size="12" fill="#8ae234">
+              <text x="894" y="446">player@it-pc03:~$</text>
+              <text x="894" y="464" fill="#e3e5f2">ls tickets/</text>
+              <text x="894" y="482" fill="#729fcf">handover.txt</text>
+              <text x="894" y="500">player@it-pc03:~$ _</text>
+            </g>
+            <rect x="958" y="540" width="24" height="20" fill="#34367a" />
+            <!-- the penguin, slim and upright, beak as the prompt's ">" -->
+            <g transform="translate(790 410)">
+              <ellipse cx="40" cy="96" rx="40" ry="62" fill="#0e0f26" />
+              <ellipse cx="50" cy="104" rx="24" ry="48" fill="#f4efe6" />
+              <circle cx="46" cy="40" r="30" fill="#0e0f26" />
+              <polyline
+                points="70,34 86,42 70,50"
+                fill="none"
+                stroke="#f2a541"
+                stroke-width="6"
+                stroke-linejoin="miter"
+              />
+              <circle cx="56" cy="34" r="5" fill="#f4efe6" />
+              <circle cx="57" cy="34" r="2.5" fill="#0e0f26" />
+              <rect class="lid" x="50" y="28" width="12" height="12" fill="#0e0f26" />
+              <rect x="22" y="152" width="22" height="8" rx="4" fill="#f2a541" />
+              <rect x="50" y="152" width="22" height="8" rx="4" fill="#f2a541" />
+            </g>
+            <!-- desk lamp, the warm light of the scene -->
+            <polygon points="1040,560 1092,478 1150,560" fill="#f2a541" opacity="0.14" />
+            <line x1="1128" y1="560" x2="1110" y2="478" stroke="#3a3c7a" stroke-width="6" />
+            <polygon points="1078,476 1118,466 1104,494" fill="#f2a541" />
+            <!-- printer, it is always the printer -->
+            <rect x="1180" y="700" width="140" height="70" rx="6" fill="#3a3c7a" />
+            <rect x="1196" y="690" width="108" height="14" rx="3" fill="#f4efe6" />
+            <circle class="led" cx="1302" cy="740" r="5" fill="#ee6a52" />
+            <!-- darkening toward the menu side so the menu reads -->
+            <defs>
+              <linearGradient id="shade" x1="0" x2="1">
+                <stop offset="0.25" stop-color="#17183a" />
+                <stop offset="0.55" stop-color="#17183a" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="900" fill="url(#shade)" />
+          </svg>
+          <div class="menu">
+            <div class="logo">Penguin<i>&gt;_</i>Ops</div>
+            <div class="tagline">IT-Abteilung, Gnomefield GmbH</div>
+            <button class="btn primary" type="button">
+              <span
+                ><b>Weiterspielen</b
+                ><small>Kapitel 1 · Was andere hinterlassen · Praktikant</small></span
+              ><span class="key">↵</span>
+            </button>
+            <button class="btn" type="button">Neues Spiel</button>
+            <button class="btn" type="button">Spielstände</button>
+            <button class="btn" type="button">Einstellungen</button>
+            <button class="btn" type="button">Beenden</button>
+          </div>
+          <div class="start-foot">v0.1 · Spielstand 1 · zuletzt gespielt heute, 18:42</div>
+        </div>
+      </div>
+
+      <h2 class="cap">2 · Arbeitsplatz: Ticket gelöst</h2>
+      <div class="viewport">
+        <div class="frame" id="workplace">
+          <div class="top">
+            <div class="where">
+              <b>Penguin<i>&gt;_</i>Ops</b
+              ><span>Kapitel 1 · Was andere hinterlassen · Ticket 2 von 4</span>
+            </div>
+            <div class="building">
+              <svg
+                viewBox="0 0 700 72"
+                width="700"
+                height="72"
+                aria-label="Gnomefield-Gebäude: 3 von 12 Räumen erleuchtet"
+              >
+                <rect y="64" width="700" height="8" fill="#101129" />
+                <rect x="40" y="10" width="420" height="56" rx="4" fill="#2a2c62" />
+                <polygon points="30,12 250,0 470,12" fill="#34367a" />
+                <g fill="#3a3c7a">
+                  <rect x="56" y="18" width="34" height="16" rx="2" />
+                  <rect x="102" y="18" width="34" height="16" rx="2" />
+                  <rect x="148" y="18" width="34" height="16" rx="2" />
+                  <rect x="194" y="18" width="34" height="16" rx="2" />
+                  <rect x="240" y="18" width="34" height="16" rx="2" />
+                  <rect x="286" y="18" width="34" height="16" rx="2" />
+                  <rect x="332" y="18" width="34" height="16" rx="2" />
+                  <rect x="378" y="18" width="34" height="16" rx="2" />
+                  <rect x="194" y="42" width="34" height="16" rx="2" />
+                  <rect x="240" y="42" width="34" height="16" rx="2" />
+                  <rect x="332" y="42" width="34" height="16" rx="2" />
+                  <rect x="378" y="42" width="34" height="16" rx="2" />
+                </g>
+                <g fill="#f2a541">
+                  <rect x="56" y="42" width="34" height="16" rx="2" />
+                  <rect x="102" y="42" width="34" height="16" rx="2" />
+                </g>
+                <rect
+                  class="window-new"
+                  x="148"
+                  y="42"
+                  width="34"
+                  height="16"
+                  rx="2"
+                  fill="#ffd27a"
+                />
+                <rect
+                  x="145"
+                  y="39"
+                  width="40"
+                  height="22"
+                  rx="3"
+                  fill="none"
+                  stroke="#ffd27a"
+                  stroke-width="2"
+                />
+                <rect x="286" y="42" width="34" height="16" rx="2" fill="#6fd3c7" opacity="0.6" />
+                <g fill="#ee6a52">
+                  <polygon points="494,62 500,44 506,62" />
+                  <polygon points="524,62 530,46 536,62" />
+                </g>
+                <circle cx="640" cy="18" r="9" fill="#f4efe6" opacity="0.85" />
+              </svg>
+            </div>
+            <div class="status">
+              <div class="time">Di 18:42</div>
+              <div class="host">it-pc03</div>
+              <div class="rank">Praktikant <span class="xp" id="xp">340 XP</span></div>
+            </div>
+          </div>
+          <div class="main">
+            <div class="side">
+              <div class="tabs">
+                <div class="tab on" style="--kind: var(--kind-ticket)">Tickets</div>
+                <div class="tab" style="--kind: var(--kind-mail)">Mail</div>
+                <div class="tab" style="--kind: var(--kind-handbook)">Handbuch</div>
+                <div class="tab" style="--kind: var(--lamp)">Akte</div>
+              </div>
+              <div class="board">
+                <div class="clip"></div>
+                <div class="row done">
+                  <span class="id">#1001</span>Übergabe lesen<span class="stamp">ERLEDIGT</span>
+                </div>
+                <div class="row done active">
+                  <span class="id">#1002</span>Der Drucker im zweiten Stock<span
+                    class="stamp stamp-new"
+                    >ERLEDIGT</span
+                  >
+                </div>
+                <div class="row"><span class="id">#1003</span>Wer hat die Logs gelöscht?</div>
+                <div class="ticket">
+                  <h3>Der Drucker im zweiten Stock</h3>
+                  <p>
+                    Das Büro ruft an: Der Drucker im zweiten Stock druckt nicht. Mal wieder. Lies
+                    die Übergabe mit
+                    <code>cat</code> und finde die IP-Adresse des Druckers.
+                  </p>
+                  <div class="steps" aria-label="3 von 3 Schritten erledigt">
+                    <i></i><i></i><i></i>
+                  </div>
+                  <div class="reward">
+                    <b id="gain">+60 XP</b
+                    ><span
+                      >Im zweiten Stock geht ein Licht an.<br />Nächstes Ticket wartet schon.</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="term">
+              <div class="bezel">
+                <div class="screen">
+                  <div>
+                    <span class="u">player@it-pc03</span>:<span class="d">~/tickets</span>$ cat
+                    handover.txt
+                  </div>
+                  <div>Handover</div>
+                  <div>&nbsp;</div>
+                  <div>Everything about the printer on the second floor is in</div>
+                  <div>printer-floor2.txt in this folder.</div>
+                  <div>A restart usually helps. Actually, a restart always helps.</div>
+                  <div>
+                    <span class="u">player@it-pc03</span>:<span class="d">~/tickets</span>$ cat
+                    printer-floor2.txt
+                  </div>
+                  <div>name:&nbsp;&nbsp;&nbsp;&nbsp; PRN-2OG-01</div>
+                  <div>ip:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 10.20.2.40</div>
+                  <div>location: 2nd floor, next to the coffee machine</div>
+                  <div>
+                    <span class="u">player@it-pc03</span>:<span class="d">~/tickets</span>$
+                    <span class="cursor">&nbsp;</span>
+                  </div>
+                </div>
+              </div>
+              <div class="toast" role="status">
+                <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+                  <circle cx="20" cy="20" r="20" fill="#1f6b44" />
+                  <polyline
+                    points="11,21 17,27 29,14"
+                    fill="none"
+                    stroke="#f4efe6"
+                    stroke-width="4"
+                  />
+                </svg>
+                <div>
+                  <b>Ticket gelöst</b
+                  ><small>Jana: „Danke! Ich sag dem zweiten Stock Bescheid.“</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="foot">
+            <span><span class="key">F1</span>Tipp</span
+            ><span><span class="key">F2</span>Handbuch</span
+            ><span><span class="key">Tab</span>Vervollständigen</span
+            ><span><span class="key">Esc</span>Menü</span>
+          </div>
+        </div>
+      </div>
+      <p class="notes">
+        Alle Farben sind Vorschläge für Tokens; die Illustrationen sind eigene SVGs und bekommen
+        ihre Farben in M4.D2 aus den Tokens, damit Farbschemata sie mittauschen. „Bewegung
+        reduzieren“ zeigt jeden Zustand sofort.
+      </p>
+    </div>
+    <script>
+      // Scales the 1440 × 900 frames to the page width and plays the solve sequence.
+      const frames = document.querySelectorAll(".frame");
+      const fit = () =>
+        frames.forEach((f) => {
+          f.style.transform = `scale(${f.parentElement.clientWidth / 1440})`;
+        });
+      window.addEventListener("resize", fit);
+      fit();
+
+      const page = document.getElementById("page");
+      const workplace = document.getElementById("workplace");
+      const xp = document.getElementById("xp");
+      const reduce = document.getElementById("reduce");
+      reduce.addEventListener("change", () => page.classList.toggle("reduced", reduce.checked));
+
+      function playSolve() {
+        workplace.classList.remove("solving");
+        void workplace.offsetWidth;
+        workplace.classList.add("solving");
+        const still = reduce.checked || matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (still) {
+          xp.textContent = "340 XP";
+          return;
+        }
+        const from = 280;
+        const to = 340;
+        const start = performance.now() + 300;
+        const step = (now) => {
+          const t = Math.min(Math.max((now - start) / 700, 0), 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          xp.textContent = `${Math.round(from + (to - from) * eased)} XP`;
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+      document.getElementById("replay").addEventListener("click", playSolve);
+      playSolve();
+    </script>
+  </body>
+</html>

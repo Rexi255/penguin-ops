@@ -1,29 +1,30 @@
 ---
 name: PenguinOps
-description: The IT office labelled the way admins label it, with label-maker tape and patch cable colours.
+description: Gnomefield GmbH at night, its building as a cut-away dollhouse, where every solved ticket switches on a light.
 colors:
-  surface-ground: "#16191d"
-  surface-panel: "#1d2126"
-  surface-raised: "#23282e"
-  surface-terminal: "#0f1114"
-  surface-selection: "#353d47"
-  rule: "#2e343b"
-  control-border: "#6b737c"
-  text: "#e8e6e1"
-  text-muted: "#a3a8ae"
-  player: "#e0701a"
+  night-ground: "#17183a"
+  night-panel: "#1e1f4a"
+  night-raised: "#282a62"
+  night-deep: "#0e0f26"
+  rule: "#34367a"
+  surface-terminal: "#0b0c1e"
+  text: "#f4efe6"
+  text-muted: "#aeacd0"
+  paper: "#f4efe6"
+  paper-shade: "#e8e1d3"
+  paper-ink: "#22233d"
+  paper-ink-muted: "#5c5b78"
+  player: "#f2a541"
+  player-bright: "#ffd27a"
+  player-on-paper: "#a65d08"
+  screen-light: "#6fd3c7"
+  kind-ticket: "#6b9cf0"
+  kind-mail: "#b48cf0"
+  kind-handbook: "#5bb56d"
+  kind-incident: "#ee6a52"
+  stamp-ink: "#1f6b44"
   prompt-user: "#8ae234"
   prompt-directory: "#729fcf"
-  terminal-cursor: "#e8e6e1"
-  terminal-scanline: "#1b1e24"
-  focus: "#e8e6e1"
-  tape-primary: "#f2c230"
-  tape-secondary: "#f1ede4"
-  tape-ink: "#141414"
-  cable-ticket: "#4392ea"
-  cable-mail: "#a17aec"
-  cable-handbook: "#3fa35a"
-  cable-incident: "#f35e51"
 typography:
   display:
     fontFamily: "Inter, system-ui, sans-serif"
@@ -55,14 +56,10 @@ typography:
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: "1.5rem"
-  tape:
-    fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
-    fontSize: "0.9375rem"
-    fontWeight: 700
-    lineHeight: "1.125rem"
-    letterSpacing: "0.04em"
 rounded:
-  corner: "2px"
+  control: "12px"
+  paper: "16px"
+  small: "6px"
 spacing:
   "1": "6px"
   "2": "12px"
@@ -70,167 +67,163 @@ spacing:
   "4": "24px"
   "6": "36px"
   "8": "48px"
+motion:
+  reward: "700ms"
+  ease-in: "420ms"
+  press: "120ms"
+  idle-min: "3s"
 ---
 
 # Design System: PenguinOps
 
-The tokens live in `apps/ui/src/tokens.css` as CSS custom properties (ADR 0082); the frontmatter
-above mirrors their default values. Product truth lives in `PRODUCT.md`; the workplace screen's
-direction contract lives in `apps/ui/.impeccable/surfaces/src-app-tsx.md`. The typefaces
-(ADR 0084) are bundled with the app and the type scale is in the tokens (ADR 0085). The icons are
-the game's own, drawn under the icon rules below (ADR 0086).
+The visual world is "Gnomefield at Night" (ADR 0133, which supersedes ADR 0081). Product truth
+lives in `PRODUCT.md`; the workplace screen's direction contract lives in
+`apps/ui/.impeccable/surfaces/src-app-tsx.md`. The approved mockup of the start screen and of a
+solved ticket is `docs/mockups/design-direction.html`.
+
+**Transition.** This file describes the target. The frontmatter holds the proposed token values;
+`apps/ui/src/tokens.css` (ADR 0082) still carries the tokens of the old label-tape world until
+ROADMAP M4.D2 to M4.D7 rebuild the screens one by one. Each package moves its tokens and then
+updates this file from the code, so that the two agree again at the end of the design pass.
+Until then, a screen not yet rebuilt follows the old rules recorded in ADR 0081.
 
 ## Overview
 
-**Creative North Star: "Label Tape & Patch Cable"**
+**Creative North Star: "Gnomefield at Night"**
 
-PenguinOps looks like the IT department it is set in. Admins label everything: switch ports,
-cables, servers, shelves, with printed label-maker tape, and they sort cables by colour so that
-anyone can see what a line is for. The game takes exactly these two habits as its visual
-system. Names and IDs that matter are printed on tape; each kind of work has its own cable
-colour; everything else is matte rack metal that stays quiet so the terminal can be the main
-stage.
+The game is set in a place: Gnomefield GmbH, a maker of garden gnomes, and its small IT
+department. The world draws the company's building as a cut-away dollhouse, seen in the evening:
+a deep night-indigo sky, warm lamp light in the windows, the cool glow of monitors, a server rack
+whose LEDs blink, garden gnomes on the shelf, the coffee machine with its own IP address and the
+printer on the second floor. Every chapter is a room or a floor of the building, and every
+solved ticket switches on a light. Playing the game means lighting up Gnomefield.
 
-The world lends the interface four things only: palette, type, density and one signature move.
-Layout, navigation and controls stay the familiar ones of a modern desktop game (ADR 0020): a
-top bar, a side panel with tabs, a large terminal and a key-hint footer. Someone who has played
-any coding game knows where everything is before they notice the tape.
+The world reaches the screens in two strengths:
 
-The signature move: new tickets, mails, ranks and achievements print out as a strip of tape.
-It is the only thing that moves on its own.
+- **Scenes** (the start screen, promotions, the chapter map, the building strip in the top bar)
+  are illustrations at full colour. They are where the game looks like a game.
+- **The workplace** stays a working screen (ADR 0020): a top bar, a side panel with tabs, a large
+  terminal and a key-hint footer. There the world lends palette, type, density, office objects as
+  skins of standard controls, and the signature moves. Someone who has played any coding game
+  knows where everything is before they notice the clipboard.
 
-**The One Motion Rule.** The tape strip prints out at the steady speed of a label maker (480 ms,
-linear). State changes on hover, focus and press answer within 120 ms with an exponential
-ease-out. Nothing else moves, and "reduce motion" sets both to zero.
+**The signature moves.** When a ticket is solved, a "done" stamp lands on it, its XP count up
+and a window of the building lights up. Solved tickets stay in the list, stamped, instead of
+disappearing.
 
 **Key Characteristics:**
 
-- Dark, matte rack-metal ground with hairline rules; no glow, no gradients, no glass.
-- Label tape (yellow and white, black condensed caps) for ticket IDs, panel names, the rank and
-  toasts.
-- Cable colours carry the kind of work: tickets, mail, handbook, incidents.
-- Fibre orange belongs to the player: their active ticket and current step.
-- The terminal's prompt and cursor keep Debian's colours, so it looks like the real system.
+- Night indigo grounds and panels, never neutral grey; paper objects with dark ink lie on them.
+- Lamp amber is the player's light: the active ticket, the current step, lit windows, XP.
+- Each kind of work has its colour on tab edges and states: tickets, mail, handbook, incidents.
+- Own flat-vector illustrations whose colours all come from tokens.
+- Soft depth: paper and the monitor lie above the ground with soft, offset shadows.
+- Calm motion: short rewards, eased toasts, slow idle details inside illustrations only.
+- The terminal keeps Debian's prompt colours and never moves, so it looks like the real system.
 - One grid: every size is a multiple of the terminal's character cell.
 
 ## Colors
 
-A restrained neutral ground with a full set of meaningful cable colours; colour always means
-something. Every text and background pair meets WCAG AA (4.5:1 for text, 3:1 for the focus
-ring), and a test proves it for every pair (ADR 0082).
+A committed night palette with warm light as the player's colour; colour always means
+something outside the illustrations. Every text and background pair meets WCAG AA (4.5:1 for
+text, 3:1 for the focus ring and control boundaries), and a test proves it for every pair
+(ADR 0082).
 
 ### Primary
 
-- **Fibre Orange** (`player`): the player's own colour, the logo's prompt orange. Only the
-  outline of the active ticket, the current step and the frame of the player's choice on a
-  choice card (ADR 0094, ADR 0095, ADR 0101).
+- **Lamp Amber** (`player`): the player's light. The outline of the active ticket, the current
+  step, the frame of the player's choice, XP, and the lit windows of the building. **Bright
+  Lamp** (`player-bright`) marks the light that has just been switched on. On paper, lamp amber is too light for a 3:1
+  boundary, so the active ticket's outline on the clipboard uses **Lamp on Paper**
+  (`player-on-paper`).
 
-### Secondary
+### Grounds
 
-- **Label Tape Yellow** (`tape-primary`) with **Tape Ink** (`tape-ink`): printed tape for ticket
-  IDs, the product name and highlights such as XP segments.
-- **Label Tape White** (`tape-secondary`) with Tape Ink: secondary tape, such as the rank and
-  waiting tickets.
+- **Night Ground** (`night-ground`): the page ground and the top bar.
+- **Night Panel** (`night-panel`) and **Night Raised** (`night-raised`): the side panel; inactive
+  tabs, key caps and raised controls.
+- **Night Deep** (`night-deep`): the footer, and the under-edge of key caps.
+- **Terminal Ground** (`surface-terminal`): the terminal's screen, the darkest surface.
+- **Rule** (`rule`): hairline dividers and the monitor bezel's edge; decorative, without a
+  contrast minimum.
 
-### Tertiary
+### Paper
 
-The cable colours, one per kind of work. They appear as a 3 px cable run on tabs, as the tape of
-typed toasts (with tape ink) and as state text. The Dossier tab and the toast of an achievement
-hold the player's progress, not a kind of work, and use the yellow XP tape instead (ADR 0119). Never as large fills. All four share about the
-same lightness, so no kind of work looks louder than another, and each one is readable as text
-on every surface.
+- **Paper** (`paper`) with **Paper Ink** (`paper-ink`) and **Muted Ink** (`paper-ink-muted`): the
+  objects the player reads like printed paper: the ticket clipboard, toasts, the primary button
+  and later the dossier and the employee badges. **Paper Shade** (`paper-shade`) is a row on
+  paper.
+- **Stamp Ink** (`stamp-ink`): the "done" stamp and completed steps on paper.
 
-- **Ticket Cable Blue** (`cable-ticket`): tickets.
-- **Mail Cable Violet** (`cable-mail`): mail.
-- **Handbook Cable Green** (`cable-handbook`): the handbook and success.
-- **Incident Cable Red** (`cable-incident`): incidents and real errors.
+### Kinds of work
+
+One colour per kind of work, on the top edge of its tab, on its toasts and in state text. All
+four have about the same lightness, so no kind of work looks louder than another. Never as large
+fills, and never alone: each comes with a label or an icon.
+
+- **Ticket Blue** (`kind-ticket`), **Mail Violet** (`kind-mail`), **Handbook Green**
+  (`kind-handbook`, also success), **Incident Red** (`kind-incident`, also real errors).
 
 ### Terminal
 
-The prompt keeps the colours of Debian's `/etc/skel/.bashrc`, because the terminal shows the real
-system (ADR 0095). They appear nowhere else.
+The prompt keeps the colours of Debian's `/etc/skel/.bashrc` (ADR 0095): **Prompt Green**
+(`prompt-user`) for `user@host` and **Prompt Blue** (`prompt-directory`) for the working
+directory, both bold. They appear nowhere else. The cursor is drawn in the terminal's text
+colour and does not blink (ADR 0101). Glow and scanlines stay optional terminal effects
+(ADR 0112).
 
-- **Prompt Green** (`prompt-user`): `user@host` in the prompt, bold.
-- **Prompt Blue** (`prompt-directory`): the working directory in the prompt, bold.
+### Illustration colours
 
-Both are the bright Tango colours that GNOME Terminal shows for bold text; Tango's plain blue
-would not meet 4.5:1 on the terminal ground.
+Scenes use the palette above plus their own illustration tokens (gnome red, moss, wood, sky,
+skin tones of the characters). They are decorative, so they have no contrast minimum, but they
+are tokens too, so that every colour scheme swaps them. Monitor cyan (`screen-light`) is the
+glow of screens in scenes.
 
-- **Terminal Cursor** (`terminal-cursor`): the block cursor in the terminal's text colour, with
-  the character under it in the terminal ground's colour, as GNOME Terminal draws it by default
-  (ADR 0101).
-- **Terminal Scanline** (`terminal-scanline`): the stripes of the optional scanlines behind the
-  terminal's text, lighter than the terminal ground in most schemes and darker in Solarized; every
-  colour shown on the terminal meets its minimum on them (ADR 0112).
+### Carried over
 
-### Neutral
-
-- **Rack Black** (`surface-ground`): the page ground, the top bar and the footer.
-- **Panel Metal** (`surface-panel`) and **Raised Metal** (`surface-raised`): the side panel, and
-  the active row and pressed controls.
-- **Terminal Ground** (`surface-terminal`): the terminal, one step darker than the ground.
-- **Selection Metal** (`surface-selection`): selected text.
-- **Rule** (`rule`): hairline dividers between areas that their surfaces already tell apart. It
-  is decorative and the only colour without a contrast minimum.
-- **Control Boundary** (`control-border`): the boundary of text fields and choice cards and the
-  ring of a choice marker, with 3:1 against every surface, because it identifies the control.
-- **Paper Text** (`text`) and **Muted Text** (`text-muted`): body and secondary text.
-- **Focus** (`focus`): the keyboard focus ring, neutral so that it never competes with fibre
-  orange.
+The tokens for the focus ring (`focus`), the boundary of text fields and choice cards
+(`control-border`), selected text (`surface-selection`), the terminal's cursor
+(`terminal-cursor`) and its optional scanlines (`terminal-scanline`) keep their roles; each D
+package gives them night values with their contrast pairs. The focus ring needs 3:1 on every
+ground it can appear on, paper included.
 
 ### Named Rules
 
-**The Quarantine Rule.** Colour lives only on tape and cable runs, and in the terminal's prompt.
-Grounds, panels and text stay neutral. If a colour appears somewhere else, it needs a meaning.
+**The Light Rule.** Lamp amber marks only the player's own light: what they are doing now and
+what they have achieved. It never decorates a control.
 
-**The Fibre Rule.** Fibre orange marks only what the player is doing right now. It never
-decorates.
+**The Meaning Rule.** Outside illustrations, every colour has a job: a kind of work, the
+player's light, paper, or a state. A colour that appears without a job needs one or goes.
 
-**The Scheme Rule.** Every colour is a semantic token named by its purpose, so the colour schemes
-(retro CRT, Solarized, high contrast; ADR 0111) only swap values, pass the same contrast pairs and
-never require a screen change. Each scheme is one `:root[data-color-scheme]` rule in `tokens.css`
-that redefines every colour token. High contrast needs 7:1 for text and visible dividers.
-
-**The Optional Effects Rule.** Glow and scanlines (ADR 0112) are off by default, only in the
-terminal, and "reduce motion" turns them off. They are effect tokens that the root's `data-glow`
-and `data-scanlines` turn on. The glow lights only the terminal's text colour, and the text keeps
-its contrast minimum on the ground the glow lights; the scanlines' stripes are a colour token with
-contrast pairs for everything shown on the terminal.
+**The Scheme Rule.** Every colour, illustration colours included, is a semantic token, so the
+colour schemes (retro CRT, Solarized, high contrast; ADR 0111) only swap values and never
+require a screen change. High contrast needs 7:1 for text and visible dividers and may flatten
+scenes to fewer colours.
 
 **The Pair Rule.** A new colour token comes with the pairs it appears in, or with the reason why
 it is decorative.
 
 ## Typography
 
-**Display/Tape Font:** Barlow Condensed Bold, a condensed grotesque, in caps with slight
-tracking, for tape strips only.
-**Body Font:** Inter, a workhorse UI sans, for running text, headings, tabs, buttons, menus and
-key hints.
-**Mono Font:** JetBrains Mono for the terminal, commands, paths, file names and data, always with
-ligatures turned off, so that the player sees every character they type.
+**Interface:** Inter, for running text, headings, tabs, buttons, menus, key hints and the stamp.
+**Mono:** JetBrains Mono for the terminal, commands, paths, file names and data such as XP and
+the clock, always with ligatures turned off. Both are bundled under the SIL OFL 1.1
+(ADR 0084, ADR 0085).
 
-All three are under the SIL OFL 1.1 and are bundled with the app as WOFF2 files in
-`apps/ui/src/fonts/` (ADR 0084, ADR 0085). Weights: Inter 400 for running text, 500 for controls
-and key hints, 600 for headings; JetBrains Mono 400 and 700 for bold terminal output; Barlow
-Condensed 700 only.
+Label tape and its face, Barlow Condensed, leave the screens during M4.D2 to M4.D7; the face is
+removed with the last tape. A display face for scenes and big moments is still open.
 
 **Scale:** one size and line height per role, in the tokens `--text-<role>-size` and
-`--text-<role>-leading`. Every line height is a whole number of quarter cells (6 px), so text
-lines up with the terminal's lines:
+`--text-<role>-leading`. Every line height is a whole number of quarter cells (6 px):
 
 | Role | Size | Line height | Face and weight |
 |---|---|---|---|
-| Display: the start screen, rank-ups | 40 px | 48 px | Inter 600 |
+| Display: the start screen, promotions | 40 px | 48 px | Inter 600 |
 | Title: screen titles | 28 px | 36 px | Inter 600 |
 | Heading: side panel headings, ticket titles | 20 px | 24 px | Inter 600 |
 | Body: running text | 16 px | 24 px | Inter 400 |
 | Terminal | 16 px | 24 px, one cell | JetBrains Mono 400 |
-| Tape | 15 px | 18 px | Barlow Condensed 700, caps |
 | Hint: key hints, the footer, meta data | 13 px | 18 px | Inter 500 |
-
-**Character:** The tape face is loud but small, like a real label; the UI face stays quiet and
-readable; the mono face is reserved for real code, terminal output and data such as version
-numbers.
 
 ### Named Rules
 
@@ -238,97 +231,131 @@ numbers.
 never as a "technical" costume for labels or headings. Conversely, commands, paths and user names
 are always monospace, also inside running text, because Inter draws `I` and `l` alike.
 
-**The Label Rule.** Tape type is set in caps and only on tape. Running text is never in caps.
+**The Stamp Rule.** Capitals with tracking only on stamps ("done"), which are short and printed.
+Running text, buttons and headings are never in capitals.
 
 ## Layout
 
-The workplace layout of ADR 0020: a top bar, a side panel of about 430 px with tabs, the
-terminal filling the rest, and a footer with F-key hints. The top bar names where the player is
-(chapter, ticket, step), like the guide words at the head of a dictionary page.
+The workplace layout of ADR 0020: a top bar, a side panel of 432 px with tabs, the terminal
+filling the rest inside a monitor bezel, and a footer with key hints. The top bar names where
+the player is (chapter, ticket), shows the building strip with its lights, and on the right the
+in-game time, the host name and the rank with XP.
 
 Every size and gap snaps to the terminal's character cell: one line of terminal text (1.5rem,
 24 px at the default size) by one column (0.6rem, 9.6 px). The spacing scale is quarter steps of
-the line: 6, 12, 18, 24, 36 and 48 px, so gaps line up with the terminal's lines. The side panel
-is 45 columns wide (432 px). Density is medium: tight space within a group (6 to 12 px), generous
-space between groups (24 px) and between areas (48 px).
+the line: 6, 12, 18, 24, 36 and 48 px. Density is medium: tight space within a group (6 to
+12 px), generous space between groups (24 px) and between areas (48 px).
+
+The start screen puts the menu on the left over the darkened edge of the scene, with
+"Continue" as the first, paper-coloured button for the last save; the scene fills the rest.
 
 ### Settings
 
-The settings use the whole window, like the workplace (ADR 0114): a top bar with the title, a
-vertical list of categories on a panel-coloured strip at the left (30 columns wide, at most 40 %
-of the window), the chosen category's settings on the ground, and a footer with Back. The groups
-of a category stand side by side in columns of at least 45 columns, each group at most 60
-columns wide; only the settings scroll, so Back never leaves the screen. The chosen category is
-marked by the raised surface, the full text colour and a bar in the text colour, not by a cable
-colour, because a category is no kind of work.
+The settings use the whole window (ADR 0114): a top bar with the title, a vertical list of
+categories at the left (30 columns wide, at most 40 % of the window), the chosen category's
+settings on the ground, and a footer with Back. The groups of a category stand side by side in
+columns of at least 45 columns, each group at most 60 columns wide; only the settings scroll.
+The chosen category is marked by the raised surface, the full text colour and a bar in the text
+colour, not by a kind-of-work colour, because a category is no kind of work.
 
 ## Elevation & Depth
 
-Flat. Depth comes from tonal steps of the rack-metal neutrals (terminal, ground, panel, raised)
-and hairline rules, not from shadows. Only floating elements that cover other content (toasts,
-menus, dialogs) get one soft, offset shadow (`0 6px 18px` of black at half opacity).
+Soft depth. Grounds are flat; objects that lie on them cast one soft, offset shadow
+(`0 12px 28px` of black at 45 %): paper (the clipboard, toasts, the primary button), the monitor
+bezel, and floating elements (menus, dialogs). Key caps and buttons stand on a short under-edge
+(`0 3px 0` to `0 5px 0` in a darker shade) that disappears when they are pressed.
 
 ### Named Rules
 
-**The Flat Rack Rule.** Panels sit flush like units in a rack. No card shadows, no glow, no
-nested cards.
+**The Desk Rule.** Only things that would lie on a desk or float above it cast a shadow. No
+nested shadows, no glass, no glow (the optional terminal glow excepted), no hard offset shadows.
 
 ## Shapes
 
-Nearly square corners (2 px) on panels, rows, buttons and keys. Lines come in three widths: the
-1 px hairline rule, the 3 px cable run on tabs and the 2 px focus ring, set 2 px off the control.
-Tape strips have slightly slanted cut ends, like a real strip from a label maker. Progress (XP,
-ticket steps) is drawn as tape segments whose number and length are the exact count, never as
-rings or smooth bars.
+Friendly, rounded corners: 12 px on controls, rows and tabs (tabs only at the top), 16 px on
+paper, 6 px on small things like key caps and the stamp. Lines come in three widths: the 1 px
+hairline rule, the 3 px top edge of tabs in their kind's colour, and the 2 px focus ring, set
+2 px off the control. Progress is exact: ticket steps are fixed boxes, filled when done; the
+building strip has one window per ticket of the chapter.
+
+## Motion
+
+Motion is calm and earned. Three kinds, with duration tokens:
+
+- **Reward moments**, once per event, at most `reward` (700 ms): the stamp lands, XP counts up,
+  a window lights up, a promotion prints a new badge.
+- **Ease-ins** of toasts and panels, at most `ease-in` (420 ms), with an exponential ease-out,
+  from a state that is already readable.
+- **Idle loops** only inside illustrations: the rack's LEDs, the penguin blinking, the glow of a
+  monitor in a scene. Slow (one cycle `idle-min`, 3 s, or longer) and small.
+
+Presses and hovers answer within `press` (120 ms).
+
+### Named Rules
+
+**The Quiet Terminal Rule.** Typing never triggers motion, nothing moves inside the terminal,
+and the cursor does not blink.
+
+**The Still Rule.** "Reduce motion" shows every end state at once and stops every idle loop.
+Screenshot tests run with motion off, so every screenshot is deterministic.
+
+## Illustrations
+
+Own illustrations drawn for the game, no third-party art. Flat vector shapes without outlines,
+simple geometry, a cut-away dollhouse view for rooms and an elevation or isometric view for the
+building. The cast: the penguin (slim and upright, its beak the `>` of a prompt, ADR 0040), the
+characters of `docs/STORY.md` (portraits in M4.D5), garden gnomes, the server rack, the coffee
+machine with its IP, the printer on the second floor.
+
+- Every colour is a token (see Illustration colours), so the colour schemes swap it.
+- Illustrations are decorative and hidden from screen readers; a picture that carries
+  information, such as the lit windows of the building strip, has a text alternative.
+- Scenes are static SVG with CSS animation; no canvas or WebGL, so they stay light on older PCs.
+- Text over a scene sits on a part the scene keeps dark on purpose.
 
 ## Icons
 
-Own outline icons, drawn for this office (ADR 0086); no third-party icon set. Where the office
-has its own object, the icon draws it: a ticket is a strip of label tape with slanted cut ends,
-the handbook is a ring binder with a spine label, the terminal shows a prompt.
+Own outline icons (ADR 0086). The ticket icon, today a strip of label tape, is redrawn when the
+tape leaves the screens (M4.D4).
 
 - **Grid:** one SVG per icon, `viewBox="0 0 24 24"`, drawn on whole-pixel coordinates; strokes
   and miter tips stay at least 1 unit inside the edge.
-- **Size:** one cell (`--cell-block`, 24 px at the default size), never a fraction of a cell,
-  because smaller icons blur at 100 % display scaling.
+- **Size:** one cell (`--cell-block`, 24 px at the default size), never a fraction of a cell.
 - **Stroke:** outlines only, 2 units, `currentColor`, no fill. Dots are 2 × 2 butt-capped
   strokes.
 - **Corners:** square caps and miter joins; arcs only where the object is round.
-- **Files:** one file per icon in `apps/ui/src/icons/`, in a fixed SVG form that the `Icon`
-  component draws; tests check every rule above for every file (ADR 0087). The styleguide shows
-  each icon at one cell and three times enlarged on its grid.
+- **Files:** one file per icon in `apps/ui/src/icons/`; tests check every rule above
+  (ADR 0087).
 
 ### Named Rules
 
 **The Labelled Icon Rule.** An icon never stands alone: it sits next to a visible text label, or
 its control has an accessible name. The icon itself is hidden from screen readers.
 
-**The Icon Colour Rule.** An icon has the colour of its text. It takes its cable colour only
-where it marks a kind of work or a state, such as a ticket row's kind or a solved ticket.
+**The Icon Colour Rule.** An icon has the colour of its text. It takes its kind's colour only
+where it marks a kind of work or a state.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** print ticket IDs, the product name, the rank and toast titles on tape.
-- **Do** give each kind of work its cable colour, consistently, on tabs, toasts and states.
-- **Do** keep fibre orange for the player's active ticket, current step and current choice only.
-- **Do** keep Debian's prompt colours in the terminal, and only there, and draw the terminal's
-  cursor in its text colour (`terminal-cursor`, ADR 0101).
-- **Do** build every screen from the tokens in `apps/ui/src/tokens.css`; a missing value becomes
-  a new token, not a literal.
-- **Do** let the one motion be the tape printing out, and show it at once when "reduce motion"
-  is on.
-- **Do** keep every control a standard, recognisable one: tabs, buttons, lists, inputs.
+- **Do** draw scenes for the moments that should feel like a game: the start screen, promotions,
+  the chapter map.
+- **Do** let a solved ticket stay in the list with its stamp, and switch on its light.
+- **Do** keep lamp amber for the player's own light.
+- **Do** keep every control a standard, recognisable one, even when it wears an office object.
+- **Do** build every screen and illustration from the tokens in `apps/ui/src/tokens.css`; a
+  missing value becomes a new token, not a literal.
+- **Do** keep Debian's prompt colours in the terminal, and only there.
 
 ### Don't:
 
 - **Don't** use the hacker cliché: green on black, matrix rain, neon glow, scanlines as the
-  default look (scanlines stay an optional effect, ADR 0020). The green of Debian's prompt is the
-  real system's, not a costume, and stays on `user@host`.
+  default look. The green of Debian's prompt is the real system's, not a costume.
 - **Don't** fall back to the category standard of charcoal rounded cards with one blue accent.
-- **Don't** put tape on running text, buttons or every row; tape is for names and IDs.
-- **Don't** use gradients, glass, glow or hard offset shadows; the optional glow and scanlines of
-  the terminal are the only exceptions (ADR 0112).
+- **Don't** move anything in the terminal, or animate while the player types.
+- **Don't** use glass, glow or hard offset shadows; gradients only inside illustrations and for
+  the ground's time of day.
 - **Don't** write a colour, a gap or a duration directly in a component.
-- **Don't** convey a state by colour alone; every cable colour comes with a label or icon.
+- **Don't** convey a state by colour alone; every kind-of-work colour comes with a label or icon.
+- **Don't** use third-party art, icon sets or illustrations.

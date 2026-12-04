@@ -1,9 +1,16 @@
 # Status
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-05_
 
 ## Recently completed
 
+- M4.D1 Design direction: the owner chose an entirely new visual world, "Gnomefield at Night":
+  the company building as a cut-away dollhouse in which every solved ticket switches on a light,
+  night-indigo grounds, paper objects, lamp amber as the player's light, own SVG illustrations
+  whose colours are tokens, soft depth, and a calm motion grammar (rewards, ease-ins, idle loops
+  only in illustrations, nothing in the terminal). It supersedes "Label Tape & Patch Cable"
+  (ADR 0133); `DESIGN.md` is rewritten as the target, and the approved mockup of the start screen
+  and a solved ticket is `docs/mockups/design-direction.html`.
 - M4.1 Story workshop, part 2 (M4.1 complete): Bernd burned out and opened a café; his traces
   are a changing login greeting and a nightly clean-up cron job, and the solution comes well
   after chapter 14, which is no longer a finale (about 50 chapters are the target for v1.0).
@@ -22,23 +29,24 @@ _Last updated: 2026-12-04_
   `command-not-simulated` instead of `command not found` (ADR 0130, partly supersedes ADR 0047).
   A slot whose backup cannot be restored at the start is locked as damaged, so that no save
   writes over the good backup (ADR 0105).
-- M3.17 `/playtest` skill (M3 complete): `npm run playtest -- <play-file.json>` builds the
-  renderer, opens a level on the developer bench in Playwright's Chromium in both languages, does
-  the play file's actions (input lines, keys, hints, reference solutions, restarts) and writes a
-  screenshot after every action and a transcript per language to `playtest-results/`. The skill
-  plans a player's way from the ticket and the hints, checks hints, tips, rules, texts and layout
-  and reports the findings in German (ADR 0128).
+
 ## In progress
 
 - Nothing.
 
 ## Next 3 steps
 
-1. ROADMAP M4.D1: design direction for the game look (decision record and mockup).
-2. ROADMAP M4.D2: start screen as a scene.
-3. ROADMAP M4.D3: game feel.
+1. ROADMAP M4.D2: start screen as a scene.
+2. ROADMAP M4.D3: game feel.
+3. ROADMAP M4.D4: office objects as controls.
 
 ## Blockers and open questions
+
+- The design pass is in transition (ADR 0133): `DESIGN.md` describes "Gnomefield at Night",
+  while `tokens.css`, `styles.css` and impeccable's sidecar `apps/ui/.impeccable/design.json`
+  still carry "Label Tape & Patch Cable" until M4.D2 to M4.D7 rebuild the screens; the sidecar
+  is regenerated with `/impeccable document` at the end. Open: the logo's orange versus lamp
+  amber (M4.D2), a display face, and the new tokens' values in the colour schemes.
 
 - The owner has not heard the UI sounds yet (Claude cannot listen); their recipes in
   `apps/ui/src/sounds/ui-sounds.ts` may need tuning after the first game on Windows (ADR 0113).
