@@ -26,12 +26,15 @@ import {
 /** The smallest window of the game (apps/desktop/src/main/window.ts). */
 const SMALL_WINDOW = { width: 960, height: 600 };
 
+/** The largest font size of the settings (`FONT_SIZE_MAX` in packages/gameplay). */
+const LARGEST_FONT = 200;
+
 /** A screen or state of the game and the way to it from the start screen. */
 interface Scene {
   /** The name of the approved images, followed by the language and the colour scheme. */
   readonly name: string;
   /** What the desktop holds; three empty slots by default. */
-  readonly game?: Pick<GameOptions, "slots" | "effects">;
+  readonly game?: Pick<GameOptions, "slots" | "effects" | "fontSize">;
   /** The smallest window instead of the window size of a new game window. */
   readonly small?: boolean;
   /** Goes from the start screen to the state and checks that it is there. */
@@ -320,7 +323,56 @@ const SCENES: readonly Scene[] = [
     game: { slots: FULL_SLOTS },
     reach: ticketWithSteps,
   },
+  // The largest font size in the smallest window: the compact layout of the game screen
+  // (ADR 0124) and the menu screens with the least room.
+  {
+    name: "large-game-terminal",
+    small: true,
+    game: { slots: FULL_SLOTS, fontSize: LARGEST_FONT },
+    reach: async (page) => {
+      await terminalWithOutput(page);
+      await expect(page.locator(".game-screen__frame")).toHaveAttribute("data-layout", "compact");
+      await expect(page.locator(".game-screen__side-panel")).toHaveAttribute("inert");
+    },
+  },
+  {
+    name: "large-game-panel",
+    small: true,
+    game: { slots: FULL_SLOTS, fontSize: LARGEST_FONT },
+    reach: async (page) => {
+      await continueGame(page);
+      await expect(page.locator(".game-screen__frame")).toHaveAttribute("data-layout", "compact");
+      await page.keyboard.press("F3");
+      await expect(page.locator(".game-screen__terminal")).toHaveAttribute("inert");
+      await expect(page.locator(".game-screen__side-panel")).not.toHaveAttribute("inert");
+    },
+  },
+  {
+    name: "large-new-game",
+    small: true,
+    game: { fontSize: LARGEST_FONT },
+    reach: async (page) => {
+      await openNewGame(page);
+      await page.keyboard.type("Ada Lovelace");
+      await expect(page.locator(".field__input").nth(1)).toHaveValue("ada-lovelace");
+    },
+  },
+  {
+    name: "large-settings-display",
+    small: true,
+    game: { fontSize: LARGEST_FONT },
+    reach: async (page) => {
+      await openSettings(page);
+      await chooseSettingsCategory(page, 1);
+    },
+  },
 ];
+
+test("every scene has a name of its own, apart from the styleguide page's images", () => {
+  const names = SCENES.map((scene) => scene.name);
+  expect(new Set(names).size).toBe(names.length);
+  expect(names.filter((name) => name.startsWith("styleguide"))).toEqual([]);
+});
 
 for (const scene of SCENES) {
   test.describe(scene.name, () => {

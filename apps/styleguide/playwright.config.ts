@@ -81,8 +81,10 @@ export default defineConfig({
   timeout: 30_000,
   reporter: [["list"]],
   outputDir: "test-results",
-  // The approved screenshots, one folder per test file, named by the test and the platform.
-  snapshotPathTemplate: "{testDir}/../screenshots/{testFileName}/{arg}-{platform}{ext}",
+  // The approved screenshots in one folder, named by the screenshot and the platform. One folder
+  // keeps the way from an image that CI drew (`<name>-actual.png` in test-results) to its
+  // approved image (`screenshots/<name>-linux.png`) short; the names are unique (ADR 0125).
+  snapshotPathTemplate: "{testDir}/../screenshots/{arg}-{platform}{ext}",
   expect: {
     toHaveScreenshot: {
       // Every pixel must match exactly (ADR 0125): the approved images are drawn by the same

@@ -856,7 +856,8 @@ apps/styleguide/
                         its screens, by keyboard and class names
     game-screens.spec.ts  every scene × English and German × four colour schemes
     styleguide-page.spec.ts  the whole styleguide page in every colour scheme
-  screenshots/          approved images: <test file>/<scene>-<language>-<scheme>-linux.png
+  screenshots/          approved images, drawn by CI: <scene>-<language>-<scheme>-linux.png and
+                        styleguide-<scheme>-linux.png
 ```
 
 axe-core is injected from `axe-core/axe.min.js`; `@axe-core/playwright` is not used (license

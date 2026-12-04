@@ -27,20 +27,27 @@ export interface PageSettings {
   readonly colorScheme: ColorScheme;
   /** Glow and scanlines (ADR 0112); they need "reduce motion" off. */
   readonly effects?: boolean;
+  /** The font size in percent (ADR 0110); 100 by default. */
+  readonly fontSize?: number;
 }
 
 /**
  * The settings file of `settings`. "Reduce motion" is on, so that nothing moves (ADR 0110),
  * except with the effects, which it would turn off; Playwright stops the animations then.
  */
-export function settingsFile({ language, colorScheme, effects = false }: PageSettings): StoredFile {
+export function settingsFile({
+  language,
+  colorScheme,
+  effects = false,
+  fontSize = 100,
+}: PageSettings): StoredFile {
   const file = {
     format: "penguin-ops-settings",
     version: 1,
     language,
     volumes: { master: 0, music: 0, effects: 0 },
     fullscreen: false,
-    fontSize: 100,
+    fontSize,
     colorScheme,
     effects: { glow: effects, scanlines: effects },
     reduceMotion: effects ? "off" : "on",

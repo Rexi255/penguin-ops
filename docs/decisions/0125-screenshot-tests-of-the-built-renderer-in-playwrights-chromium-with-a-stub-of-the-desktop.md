@@ -47,19 +47,27 @@ Constraints:
   page). `npm run styleguide:test` runs both, so the existing CI job runs the screenshot tests.
   `npm run screenshots` runs only the screenshot tests, `npm run screenshots:update` writes the
   images of new tests and of tests whose image changed.
-- **Approved images** are stored in the repository under
-  `apps/styleguide/screenshots/<test file>/<scene>-<language>-<scheme>-linux.png`. They are drawn
-  and compared only on Linux: the `screenshots` project exists only there, and Linux is where CI
-  runs them. The images are approved only when they are drawn by the same Chromium as CI uses
-  (Playwright's pinned build on Ubuntu 24.04), because another build of Chromium can draw single
-  pixels differently.
+- **Approved images** are stored in the repository in one folder,
+  `apps/styleguide/screenshots/<scene>-<language>-<scheme>-linux.png` and
+  `apps/styleguide/screenshots/styleguide-<scheme>-linux.png`; a test checks that the scene names
+  are unique. They are drawn and compared only on Linux: the `screenshots` project exists only
+  there, and Linux is where CI runs them.
+- **CI draws the approved images.** Another build of Chromium can draw single pixels differently,
+  so the images are approved only when Playwright's pinned Chromium in CI (Ubuntu 24.04) drew them.
+  When the styleguide job fails, CI keeps `apps/styleguide/screenshots/` and
+  `apps/styleguide/test-results/` as the artifact `browser-test-results` for 7 days. A missing
+  image is written to its place in `screenshots/` and as `<name>-actual.png` in `test-results/`;
+  a changed one only as `<name>-actual.png`, next to `<name>-expected.png` and `<name>-diff.png`.
+  New or changed images are copied from the artifact into the repository after the owner saw
+  them.
 - **No tolerance.** Every pixel must match (`threshold: 0`, `maxDiffPixels: 0`). The same browser
   draws the same page identically every time, and a tolerance would hide exactly what the tests are
   for, such as a colour token that changed slightly.
 - **Determinism.**
   - The viewport is 1280 × 800 CSS pixels, the size of a new game window, with
     `deviceScaleFactor` 1; scenes marked small use the smallest window, 960 × 600
-    (`apps/desktop/src/main/window.ts`).
+    (`apps/desktop/src/main/window.ts`). The font size is 100 %, except in the scenes of the
+    largest font size, 200 %.
   - The page's clock is Playwright's fake clock, paused at a fixed real time: "last played", the
     play time and every timer stand still. Toasts stay until a test runs the clock past their time.
     The game clock comes from the saves and the new game's start time (ADR 0104).
@@ -77,9 +85,11 @@ Constraints:
   new mail's toast, a hint, the promotion card, the solved ticket, the Sandbox toasts, terminal
   output, terminal output with the effects, and a ticket with steps; the inbox; the mail list, an
   open mail and the Mail tab of Sandbox mode; the handbook and a handbook entry; the dossier; the
-  pause menu; the settings dialog of the game; and in the smallest window the save slots, the
-  display settings, terminal output and the ticket with steps. That is 33 scenes, 264 images, and
-  4 images of the styleguide page, one per scheme (the page is English only).
+  pause menu; the settings dialog of the game; in the smallest window the save slots, the
+  display settings, terminal output and the ticket with steps; and in the smallest window at the
+  largest font size the compact game screen (ADR 0124) with terminal output and with the side
+  panel shown by F3, the new game screen and the display settings. That is 37 scenes, 296 images,
+  and 4 images of the styleguide page, one per scheme (the page is English only), 300 in all.
 
 ## Alternatives considered
 
@@ -106,16 +116,17 @@ Constraints:
 
 - A new screen or visible state needs a scene in `game-screens.spec.ts` and eight new approved
   images; a change of the UI's look changes many images at once, which the owner sees before they
-  are committed (ADR 0027). The images take about 17 MB; every approved change adds to the
+  are committed (ADR 0027). The images take about 25 MB; every approved change adds to the
   repository's history.
-- The images must be drawn by CI's Chromium. A cloud container whose preinstalled Chromium is
-  another build than Playwright's (Chrome 158 in December 2026, while Playwright 1.65.1 pins
-  Chrome 159) cannot draw the approved images itself; it can only check that its own runs are
-  identical. The actual and diff images of a failed run in CI are the way to new approved images,
-  which needs CI to keep them as an artifact (a workflow change for the owner to approve).
+- A cloud container whose preinstalled Chromium is another build than Playwright's (Chrome 158 in
+  December 2026, while Playwright 1.65.1 pins Chrome 159) cannot draw the approved images itself;
+  it can check that its own runs are identical and look at the images, and it takes the approved
+  ones from CI's artifact. A change of the look turns the CI job red until its images are
+  approved and committed.
 - On Windows `npm run styleguide:test` runs only the styleguide's checks, and
   `npm run screenshots` finds no project.
 - An update of Playwright brings a new Chromium and may change many images at once; it is a work
   package of its own.
-- M3.14 changes the layout for large font sizes and the focus styles; the approved images are
-  drawn after it, and a scene for a large font size can follow.
+- The screenshot tests found that the side panel, the settings' category list and the toast
+  stack did not position their visually hidden texts, which made the page scroll and cut off the
+  top bar; a test of the stylesheet now requires every scroll container to be positioned.
