@@ -4,6 +4,11 @@ _Last updated: 2026-12-04_
 
 ## Recently completed
 
+- M4.1 Story workshop, part 1: the company is Gnomefield GmbH, a manufacturer of garden gnomes,
+  with the domain `gnomefield.internal` and purely functional host names (the player's
+  workstation is `it-pc03`). The player starts as an intern; the trainer Kai Brenner and the
+  colleague Jana Petersen run the IT, the predecessor Bernd Klausmann left, and the managing
+  director Herbert Zwerg is the IT's boss (ADR 0131, `docs/STORY.md`).
 - Code review of the core: from a removed working directory, `cd ..` and every relative path
   leave through `..` like on Linux (ADR 0129, partly supersedes ADR 0053). Real Debian commands
   that the game does not simulate (`rmdir`, `wc`, `export`, …) give the notice
@@ -21,21 +26,15 @@ _Last updated: 2026-12-04_
   and as either reference player, plays reference solutions in the terminal, shows the next hint
   and the state of every check rule after every input. Only a build that is not packaged turns it
   on; an end-to-end test proves that the packaged app ignores `--developer-mode` (ADR 0127).
-- M3.15 Screenshot tests: 300 approved images (37 scenes of the game's screens in both languages
-  and four colour schemes, among them the compact layout at 200 %, and the styleguide page in
-  four schemes) of the built renderer in Playwright's Chromium with a desktop API stub, without
-  any tolerance; the styleguide CI job runs them, and a failed run keeps the drawn images as an
-  artifact (ADR 0125). The images were drawn by CI's Chromium, with grayscale text antialiasing
-  after subpixel fringes changed between two CI runs (ADR 0126). Visually hidden texts no longer
-  make the page scroll by 20 px and cut off the top bar.
 
 ## In progress
 
-- Nothing.
+- ROADMAP M4.1: part 2 of the story workshop is open: the predecessor mystery (why Bernd left),
+  ranks and promotions, running gags and the owner's anecdotes.
 
 ## Next 3 steps
 
-1. ROADMAP M4.1: story workshop with the owner.
+1. ROADMAP M4.1: story workshop with the owner, part 2.
 2. ROADMAP M4.2: engine additions for chapters 0–2.
 3. ROADMAP M4.3: chapter 0 "First day".
 
@@ -61,8 +60,8 @@ _Last updated: 2026-12-04_
   2nd floor"), the prototype handbook entries of their nine commands (M4.7 writes the real
   ones), the three chapter titles and the office world's host name `itdesk` were written
   as test content without the owner's review (the prototype's source is not in the repository,
-  so levels 2 to 5 follow the titles in `docs/CURRICULUM.md`); the story workshop (M4) replaces
-  them.
+  so levels 2 to 5 follow the titles in `docs/CURRICULUM.md`). The workshop decided the real
+  names (ADR 0131); M4.3 renames `itdesk` to `it-pc03` and replaces the senders and texts.
 - Linux is verified only by CI; the owner plays on Windows and has no Linux machine, so no
   manual Linux check is planned. CI builds the AppImage but starts the unpacked app, so the
   M5 criterion "the AppImage runs on Linux" needs CI to start the AppImage itself (ROADMAP
