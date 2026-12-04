@@ -42,8 +42,8 @@ interface Walk {
  * - the empty path fails with ENOENT.
  *
  * Like the kernel, the walk to `cwd` itself is not checked again: a process keeps its working
- * directory when a parent directory loses its execute permission later. A `cwd` that no longer
- * leads to a directory gives ENOENT for every relative path.
+ * directory when a parent directory loses its execute permission later. From a `cwd` that was
+ * removed, a relative path can only leave through `..` (see `walkOutOfCwd`).
  *
  * `~` is an ordinary name here; the shell expands it before (see `expandWords`). Throws an Error
  * if `cwd` is not an absolute path.
@@ -61,16 +61,18 @@ export function lookup(
     return { ok: false, error: "ENOENT" };
   }
   const atRoot: Walk = { ancestors: [], current: { name: "", node: root } };
+  const parts = splitPath(path);
   let start = atRoot;
+  let components = parts.components;
   if (!path.startsWith("/")) {
-    const toCwd = walk(atRoot, splitPath(cwd).components, undefined);
-    if (!("ancestors" in toCwd) || toCwd.current.node.kind !== "directory") {
+    const fromCwd = walkOutOfCwd(atRoot, splitPath(cwd).components, components);
+    if (fromCwd === undefined) {
       return { ok: false, error: "ENOENT" };
     }
-    start = toCwd;
+    start = fromCwd.start;
+    components = fromCwd.rest;
   }
-  const parts = splitPath(path);
-  const result = walk(start, parts.components, credentials);
+  const result = walk(start, components, credentials);
   if (!("ancestors" in result)) {
     return { ok: false, error: result.error };
   }
@@ -106,13 +108,69 @@ export function nodeAtCanonicalPath(
 }
 
 /**
- * Walks `components` from `from`. With `credentials`, every directory must allow searching;
- * without them (for the walk to the working directory) nothing is checked.
+ * The start of a relative lookup from the working directory `cwd` (canonical components) and the
+ * path components left to walk from there, or `undefined` for ENOENT.
+ *
+ * If `cwd` still leads to a directory, the walk starts there with all of `path`. If it was
+ * removed, the kernel still holds the removed directory, and each removed directory still knows
+ * its old parent: `.` stays in it, `..` goes up to the old parent, and any other name fails with
+ * ENOENT. A path that ends in a removed directory fails too, because the game keeps no node of
+ * it. The modes of removed directories are gone, so their search permission is not checked.
  */
+function walkOutOfCwd(
+  atRoot: Walk,
+  cwd: readonly string[],
+  path: readonly string[],
+): { readonly start: Walk; readonly rest: readonly string[] } | undefined {
+  const ancestors: Step[] = [];
+  let current = atRoot.current;
+  // How many removed directories lie below `current` on the way to the working directory.
+  let removed = 0;
+  const step = (component: string): boolean => {
+    if (component === ".") {
+      return true;
+    }
+    if (component === "..") {
+      if (removed > 0) {
+        removed -= 1;
+      } else {
+        current = ancestors.pop() ?? current;
+      }
+      return true;
+    }
+    if (removed > 0) {
+      return false;
+    }
+    const directory = current.node;
+    const child = directory.kind === "directory" ? directory.entries.get(component) : undefined;
+    if (child?.kind !== "directory") {
+      return false;
+    }
+    ancestors.push(current);
+    current = { name: component, node: child };
+    return true;
+  };
+  for (const component of cwd) {
+    if (!step(component)) {
+      removed += 1;
+    }
+  }
+  let index = 0;
+  for (; removed > 0; index += 1) {
+    const component = path[index];
+    if (component !== "." && component !== "..") {
+      return undefined;
+    }
+    step(component);
+  }
+  return { start: { ancestors, current }, rest: path.slice(index) };
+}
+
+/** Walks `components` from `from`; every directory must allow `credentials` to search it. */
 function walk(
   from: Walk,
   components: readonly string[],
-  credentials: Credentials | undefined,
+  credentials: Credentials,
 ): Walk | { readonly error: LookupError } {
   const ancestors = [...from.ancestors];
   let current = from.current;
@@ -121,7 +179,7 @@ function walk(
     if (directory.kind !== "directory") {
       return { error: "ENOTDIR" };
     }
-    if (credentials !== undefined && !hasPermission(directory, credentials, "execute")) {
+    if (!hasPermission(directory, credentials, "execute")) {
       return { error: "EACCES" };
     }
     if (component === "..") {

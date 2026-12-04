@@ -1,6 +1,8 @@
 # 0053. Bash builtins and the first commands after bash 5.2 and coreutils
 
-- Status: Accepted
+- Status: Accepted; partly superseded by
+  [0129](0129-leaving-a-removed-working-directory-through-dot-dot.md) (the known gap of cd .. from a
+  removed directory)
 - Date: 2026-11-17
 - Supersedes: –
 

@@ -126,3 +126,9 @@ project uses [Semantic Versioning](https://semver.org/).
 - PenguinOps logo and app icon: the installer, the app, its shortcuts and the AppImage show
   the penguin with the shell prompt instead of the default Electron icon. Its black and white
   match the game's terminal background and text colour.
+
+### Fixed
+
+- After you remove the directory you are standing in, `cd ..` takes you to its parent directory
+  as on Linux, and `ls ..` or `cat ../file` work too. Before, the terminal said "No such file or
+  directory" and only `cd` or an absolute path helped.

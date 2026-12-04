@@ -347,6 +347,31 @@ describe("cd -L and -P", () => {
   });
 });
 
+describe("@differential cd in a working directory that was removed", () => {
+  // As if alice had removed /home/alice/gone/deeper and its parent while she was inside.
+  const removed = inDirectory(alice, "/home/alice/gone/deeper");
+
+  test(".. leaves it for the old parent's parent, which the kernel still knows", () => {
+    expect(state(run("cd ../..", removed))).toEqual({
+      cwd: "/home/alice",
+      pwd: "/home/alice",
+      oldPwd: "/home/alice/gone/deeper",
+      exitStatus: 0,
+    });
+    expect(state(run("cd -P ../../docs", removed))).toMatchObject({
+      cwd: "/home/alice/docs",
+      pwd: "/home/alice/docs",
+      exitStatus: 0,
+    });
+  });
+
+  test("the name of a removed directory fails", () => {
+    const result = run("cd ../../gone", removed);
+    expect(result.events).toEqual([stderr("bash: cd: ../../gone: No such file or directory\n")]);
+    expect(state(result)).toMatchObject({ cwd: "/home/alice/gone/deeper", exitStatus: 1 });
+  });
+});
+
 describe("cd with CDPATH", () => {
   test("a non-empty CDPATH stops a relative name with a game notice", () => {
     const result = run("CDPATH=/srv cd passage; cd /tmp");

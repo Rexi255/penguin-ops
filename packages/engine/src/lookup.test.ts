@@ -132,17 +132,53 @@ describe("lookup of relative paths", () => {
     });
   });
 
-  test("fails with ENOENT when the working directory does not exist any more", () => {
+  test("fails with ENOENT for a name in a working directory that does not exist any more", () => {
     expect(lookup(root, alice, "/home/carol", ".")).toEqual({ ok: false, error: "ENOENT" });
-    expect(lookup(root, alice, "/home/carol", "../alice")).toEqual({
+    expect(lookup(root, alice, "/home/carol", "notes.txt")).toEqual({
       ok: false,
       error: "ENOENT",
+    });
+    expect(lookup(root, alice, "/home/carol/a/b", "./..")).toEqual({ ok: false, error: "ENOENT" });
+  });
+
+  test("leaves a removed working directory through .. to its old parent, like the kernel", () => {
+    expect(lookup(root, alice, "/home/carol", "..")).toEqual({
+      ok: true,
+      node: root.entries.get("home"),
+      path: "/home",
+    });
+    expect(lookup(root, alice, "/home/carol", "./../alice/notes.txt")).toMatchObject({
+      ok: true,
+      path: "/home/alice/notes.txt",
+    });
+    expect(lookup(root, alice, "/home/carol/a/b", "../../..")).toMatchObject({
+      ok: true,
+      path: "/home",
+    });
+    expect(lookup(root, alice, "/home/carol/a/b", "../../../..")).toMatchObject({
+      ok: true,
+      path: "/",
+    });
+  });
+
+  test("checks the directories after a removed working directory again", () => {
+    expect(lookup(root, bob, "/home/carol", "../alice/notes.txt")).toEqual({
+      ok: false,
+      error: "EACCES",
+    });
+  });
+
+  test("leaves a removed working directory with . and .. in its name", () => {
+    expect(lookup(root, alice, "/home/carol/./x/..", "..")).toMatchObject({
+      ok: true,
+      path: "/home",
     });
   });
 
   test("fails with ENOENT when the working directory leads to a file", () => {
     expect(lookup(root, alice, "/etc/hostname", ".")).toEqual({ ok: false, error: "ENOENT" });
     expect(lookup(root, alice, "/etc/hostname/x", ".")).toEqual({ ok: false, error: "ENOENT" });
+    expect(lookup(root, alice, "/etc/hostname", "..")).toMatchObject({ ok: true, path: "/etc" });
   });
 
   test("still resolves absolute paths when the working directory is gone", () => {

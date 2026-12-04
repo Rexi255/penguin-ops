@@ -4,6 +4,8 @@ _Last updated: 2026-12-04_
 
 ## Recently completed
 
+- Code review of the core: from a removed working directory, `cd ..` and every relative path
+  leave through `..` like on Linux (ADR 0129, partly supersedes ADR 0053).
 - M3.17 `/playtest` skill (M3 complete): `npm run playtest -- <play-file.json>` builds the
   renderer, opens a level on the developer bench in Playwright's Chromium in both languages, does
   the play file's actions (input lines, keys, hints, reference solutions, restarts) and writes a
@@ -22,17 +24,11 @@ _Last updated: 2026-12-04_
   artifact (ADR 0125). The images were drawn by CI's Chromium, with grayscale text antialiasing
   after subpixel fringes changed between two CI runs (ADR 0126). Visually hidden texts no longer
   make the page scroll by 20 px and cut off the top bar.
-- M3.14 Accessibility basics: axe-core checks every main screen and visible state in jsdom as part
-  of `npm run check` (contrast excepted, which the token tests and the end-to-end tests cover), a
-  keyboard-only test plays two tickets in both languages, and new end-to-end tests run axe-core
-  and check the visible focus in the app window (ADR 0122). A hint of the `hint` command is
-  announced only by the terminal, one of F1 by the ticket panel (ADR 0123). Below 90 cells of
-  width the game screen is compact: the terminal fills the width and F3 shows the side panel in
-  its place (ADR 0124). Toasts scroll instead of covering the footer.
 
 ## In progress
 
-- Nothing.
+- Fixes 2 and 3 of the code review of 2026-12-04: a game notice for real Linux commands the
+  game does not simulate, and no loss of a save's backup when restoring it fails.
 
 ## Next 3 steps
 

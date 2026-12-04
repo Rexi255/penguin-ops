@@ -166,8 +166,10 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
     kernel; root may read, write and search everything and execute files with any x bit.
   - `src/lookup.ts`: `lookup` walks a path component by component from the root or the working
     directory, needs search permission on every directory on the way and returns the node with
-    its canonical path, or `ENOENT`, `ENOTDIR` or `EACCES` as a value. `nodeAtCanonicalPath`
-    walks a canonical path without checks, for files a redirection already opened (ADR 0050).
+    its canonical path, or `ENOENT`, `ENOTDIR` or `EACCES` as a value. From a removed working
+    directory a relative path leaves through `..` like in the kernel (ADR 0129).
+    `nodeAtCanonicalPath` walks a canonical path without checks, for files a redirection already
+    opened (ADR 0050).
   - `src/collation.ts`: `compareNames` sorts names like Debian's en_US.UTF-8 locale (an
     approximation of glibc's collation, ADR 0046); glob results and `ls` use it.
   - `src/fs-write.ts`: `writeFile` creates, truncates or appends to a file like `open(2)` for
