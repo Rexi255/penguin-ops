@@ -43,6 +43,10 @@ _Last updated: 2026-12-09_
 
 ## Blockers and open questions
 
+- After `npm ci` on npm 11.20, `npm run dev` fails with "Electron uninstall" until
+  `npx install-electron` downloads Electron's binary; npm also blocks `electron-winstaller`'s
+  install script (ROADMAP ideas).
+
 - The design pass is in transition (ADR 0133): `DESIGN.md` describes "Gnomefield at Night",
   while `tokens.css`, `styles.css` and impeccable's sidecar `apps/ui/.impeccable/design.json`
   still carry "Label Tape & Patch Cable" until M4.D2 to M4.D7 rebuild the screens; the sidecar

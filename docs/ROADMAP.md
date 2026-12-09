@@ -363,6 +363,10 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
+- Make a fresh install work on npm 11.20: Electron 45.5 no longer downloads its binary in an
+  install script (run `npx install-electron` after `npm ci`), and npm now blocks the install
+  script of `electron-winstaller` until it is approved in `allowScripts`. Decide both, ideally
+  in a `postinstall` or setup script, and check that `npm run package` still works on Windows.
 - Plan the chapters after chapter 13 towards about 50 chapters for version 1.0, with the
   promotions every 10 to 20 chapters and the solution of the mystery about Bernd (ADR 0132).
 - A login greeting (message of the day) that Bernd left behind and that changes now and then,
