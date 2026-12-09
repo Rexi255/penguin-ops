@@ -1,4 +1,5 @@
-// The start screen (ROADMAP M3.1a, M3.1b): the logo, the main menu and the version. The menu
+// The start screen (ROADMAP M3.1a, M3.1b, M4.D2): the night office of Gnomefield as a scene behind
+// it (ADR 0134), the logo with the tagline, the main menu and the version. The menu
 // holds only entries whose screens exist: Play opens the save slot screen, Settings the settings
 // screen (ADR 0109), Quit closes the game. In the hidden developer mode (ADR 0127), an entry before
 // Quit opens the developer bench; players never see it.
@@ -6,6 +7,7 @@
 import { useEffect, useRef } from "react";
 
 import logoUrl from "../../../../assets/brand/svg/logo-horizontal-dark.svg?no-inline";
+import { OfficeScene } from "../scenes/office-scene";
 import { InlineText } from "../texts/inline-text";
 import { useTexts } from "../texts/texts-context";
 
@@ -48,10 +50,17 @@ export function StartScreen({
 
   return (
     <div className="start-screen">
+      <OfficeScene className="start-screen__scene" />
+      <div className="start-screen__shade" />
       <main className="start-screen__main">
-        <h1 className="start-screen__title">
-          <img className="start-screen__logo" src={logoUrl} alt={texts.plain("app.name")} />
-        </h1>
+        <div className="start-screen__brand">
+          <h1 className="start-screen__title">
+            <img className="start-screen__logo" src={logoUrl} alt={texts.plain("app.name")} />
+          </h1>
+          <p className="start-screen__tagline">
+            <InlineText text={texts.rich("start.tagline")} textKey="start.tagline" />
+          </p>
+        </div>
         <nav className="start-screen__menu" aria-label={texts.plain("start.menu")}>
           <ul className="menu">
             <li>

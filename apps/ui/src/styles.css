@@ -44,25 +44,74 @@ pre {
   outline-offset: var(--focus-offset);
 }
 
-/* The start screen: the logo and the main menu in the middle of the rack-black ground, the
-   version in the footer. */
+/* The start screen as a scene (ROADMAP M4.D2, ADR 0134): the night office of Gnomefield fills the
+   window, anchored at its right edge; the logo, the tagline and the main menu stand at the left
+   on the plain ground, which a shade lays over the scene's left edge, so that the text sits on a
+   part the scene keeps dark on purpose. The shade is solid for 40 columns, wider than the menu
+   and its margin, and fades out by column 72. In a narrow window, or with a large font size, the
+   scene goes and the menu stands alone. */
 .start-screen {
+  position: relative;
   display: grid;
   grid-template-rows: 1fr auto;
   height: 100%;
+  overflow: hidden;
+  container-type: size;
+}
+
+.start-screen__scene,
+.start-screen__shade {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.start-screen__shade {
+  background: linear-gradient(
+    to right,
+    var(--color-surface-ground) calc(var(--cell-inline) * 40),
+    transparent calc(var(--cell-inline) * 72)
+  );
+}
+
+@container (width < 45rem) {
+  .start-screen__scene,
+  .start-screen__shade {
+    display: none;
+  }
+}
+
+.start-screen__main,
+.start-screen__footer {
+  position: relative;
 }
 
 .start-screen__main {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   gap: var(--space-8);
-  padding: var(--space-8) var(--space-4);
+  padding: var(--space-8);
+}
+
+.start-screen__brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .start-screen__title {
   margin: 0;
+}
+
+.start-screen__tagline {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-body-size);
+  font-weight: var(--font-weight-body);
+  line-height: var(--text-body-leading);
 }
 
 /* The logo is four cells high, so its height stays on the grid. */
@@ -74,7 +123,217 @@ pre {
 }
 
 .start-screen__footer {
-  padding: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+}
+
+/* A scene (DESIGN.md, Illustrations): flat shapes whose colours all come from the scene tokens.
+   Each class names what a shape is; a shape may also carry `scene__frame` for its edge. */
+.scene__wall {
+  fill: var(--color-scene-wall);
+}
+
+.scene__wall-side {
+  fill: var(--color-scene-wall-side);
+}
+
+.scene__floor {
+  fill: var(--color-scene-floor);
+}
+
+.scene__trim {
+  fill: var(--color-scene-trim);
+}
+
+.scene__trim-line {
+  stroke: var(--color-scene-trim);
+  stroke-width: 2;
+}
+
+.scene__frame {
+  stroke: var(--color-scene-trim);
+  stroke-width: 6;
+}
+
+.scene__sky {
+  fill: var(--color-scene-sky);
+}
+
+.scene__star {
+  fill: var(--color-scene-paper);
+  opacity: 0.7;
+}
+
+.scene__dark {
+  fill: var(--color-scene-dark);
+}
+
+.scene__device {
+  fill: var(--color-scene-device);
+}
+
+.scene__furniture {
+  fill: var(--color-scene-furniture);
+}
+
+.scene__wood {
+  fill: var(--color-scene-wood);
+}
+
+.scene__wood-dark {
+  fill: var(--color-scene-wood-dark);
+}
+
+.scene__paper {
+  fill: var(--color-scene-paper);
+}
+
+.scene__lamp {
+  fill: var(--color-scene-lamp);
+}
+
+.scene__lamp--far {
+  opacity: 0.8;
+}
+
+.scene__lamp--farther {
+  opacity: 0.5;
+}
+
+.scene__lamp--light {
+  opacity: 0.14;
+}
+
+.scene__lamp-arm {
+  stroke: var(--color-scene-furniture);
+  stroke-width: 6;
+}
+
+.scene__beak {
+  fill: none;
+  stroke: var(--color-scene-lamp);
+  stroke-width: 6;
+  stroke-linejoin: miter;
+}
+
+.scene__moss {
+  fill: var(--color-scene-moss);
+}
+
+.scene__gnome-hat {
+  fill: var(--color-scene-gnome-hat);
+}
+
+.scene__coat {
+  fill: var(--color-scene-coat);
+}
+
+.scene__skin {
+  fill: var(--color-scene-skin);
+}
+
+/* The sticker on the coffee machine is real data of the simulated world, so it is set in the
+   monospace face (the Real-Code Rule). */
+.scene__label {
+  fill: var(--color-scene-screen);
+  font-family: var(--font-mono);
+  font-size: var(--text-hint-size);
+  font-variant-ligatures: none;
+}
+
+.scene__screen-line {
+  fill: var(--color-scene-screen);
+  opacity: 0.8;
+}
+
+.scene__screen-line--typed {
+  fill: var(--color-scene-paper);
+}
+
+/* The idle loops (the Motion section of DESIGN.md): slow, small and only inside the scene. Each
+   runs on --motion-duration-idle, which "reduce motion" sets to 0ms; every element's own style is
+   its resting state and every loop ends in it, so a stopped loop shows the scene at rest. */
+.scene__led {
+  animation: scene-led var(--motion-duration-idle) steps(1) infinite;
+}
+
+.scene__led--slow {
+  animation-duration: calc(var(--motion-duration-idle) * 1.3);
+  animation-delay: calc(var(--motion-duration-idle) * -0.4);
+}
+
+.scene__led--quick {
+  animation-duration: calc(var(--motion-duration-idle) * 0.8);
+  animation-delay: calc(var(--motion-duration-idle) * -0.15);
+}
+
+.scene__led--ok {
+  fill: var(--color-scene-moss);
+}
+
+.scene__led--busy {
+  fill: var(--color-scene-lamp);
+}
+
+.scene__led--link {
+  fill: var(--color-scene-screen);
+}
+
+.scene__led--fault {
+  fill: var(--color-scene-gnome-hat);
+}
+
+@keyframes scene-led {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  71%,
+  78% {
+    opacity: 0.25;
+  }
+
+  79%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.scene__glow {
+  fill: var(--color-scene-screen);
+  opacity: 0.16;
+  animation: scene-glow calc(var(--motion-duration-idle) * 1.5) ease-in-out infinite;
+}
+
+@keyframes scene-glow {
+  0%,
+  100% {
+    opacity: 0.16;
+  }
+
+  50% {
+    opacity: 0.24;
+  }
+}
+
+/* The eyelid rests folded up, so the eye is open; for a moment it closes. */
+.scene__eyelid {
+  transform: scaleY(0);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-blink calc(var(--motion-duration-idle) * 1.75) infinite;
+}
+
+@keyframes scene-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(0);
+  }
+
+  96% {
+    transform: scaleY(1);
+  }
 }
 
 /* The version is data, so the number is set in the monospace face (the Real-Code Rule). */

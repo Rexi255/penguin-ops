@@ -64,6 +64,27 @@
   --color-cable-handbook: #3fa35a; /* the handbook and success */
   --color-cable-incident: #f35e51; /* incidents and real errors */
 
+  /* Illustration colours of the scenes (ADR 0134): the night office of Gnomefield on the start
+     screen. They are decorative, under no text, so they have no contrast minimum; they are tokens
+     so that every colour scheme swaps the whole picture (the Scheme Rule of DESIGN.md). */
+  --color-scene-wall: #1f2150; /* the back wall of a room */
+  --color-scene-wall-side: #191a44; /* the side walls, a step darker */
+  --color-scene-floor: #232454; /* the floor */
+  --color-scene-trim: #34367a; /* window frames, the rack's edge, the monitor's bezel, floor boards */
+  --color-scene-sky: #0e0f2e; /* the night sky outside the window */
+  --color-scene-dark: #0e0f26; /* the darkest shapes: the rack, the screens, the penguin */
+  --color-scene-device: #1d1e46; /* the rack's units, the factory hall outside */
+  --color-scene-furniture: #3a3c7a; /* the shelf, the coffee machine, the printer */
+  --color-scene-wood: #6a4a3a; /* desk tops */
+  --color-scene-wood-dark: #4a3428; /* desk legs */
+  --color-scene-paper: #f4efe6; /* paper, the moon, the penguin's belly, the gnomes' beards */
+  --color-scene-lamp: #f2a541; /* lamp light, lit windows, the penguin's beak and feet */
+  --color-scene-screen: #6fd3c7; /* the glow of monitors and their text */
+  --color-scene-moss: #5bb56d; /* a gnome's coat, the rack's healthy LEDs */
+  --color-scene-gnome-hat: #ee6a52; /* the gnomes' hats, the printer's fault LED */
+  --color-scene-coat: #6b9cf0; /* a gnome's coat */
+  --color-scene-skin: #f4d7b8; /* faces */
+
   /* The character cell of the terminal: every size and gap snaps to it (the Crouwel grid of
      DESIGN.md). The values follow the terminal text at its default size, 1rem with a line height
      of 1.5 and the advance width of JetBrains Mono (0.6 em); the type scale below snaps to it. */
@@ -95,13 +116,16 @@
      soft, offset shadow. */
   --shadow-floating: 0 0.375rem 1.125rem rgb(0 0 0 / 0.5);
 
-  /* Motion. The tape strip printing out is the only thing that moves on its own; a label maker
-     feeds its tape at a constant speed. State changes (hover, focus, pressed) answer the player
+  /* Motion. Outside the idle loops of scenes, the tape strip printing out is the only thing that
+     moves on its own; a label maker feeds its tape at a constant speed. State changes (hover, focus, pressed) answer the player
      quickly with an exponential ease-out. */
   --motion-duration-print: 480ms;
   --motion-easing-print: linear;
   --motion-duration-state: 120ms;
   --motion-easing-state: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Idle loops live only inside illustrations (the rack's LEDs, a monitor's glow, the penguin's
+     blink): one slow cycle; the loops derive their own rhythms from it. */
+  --motion-duration-idle: 4s;
 
   /* The optional effects of the terminal (ROADMAP M3.9b, ADR 0112): `none` unless the player
      turns them on, which sets the root's `data-glow` or `data-scanlines` to `on` (see below). */
@@ -171,6 +195,23 @@
   --color-cable-mail: #b494f0;
   --color-cable-handbook: #5fd06f;
   --color-cable-incident: #ff6a5a;
+  --color-scene-wall: #10241a;
+  --color-scene-wall-side: #0c1c14;
+  --color-scene-floor: #13291d;
+  --color-scene-trim: #24563a;
+  --color-scene-sky: #050b07;
+  --color-scene-dark: #030604;
+  --color-scene-device: #0f2016;
+  --color-scene-furniture: #2c5f3f;
+  --color-scene-wood: #3f6b33;
+  --color-scene-wood-dark: #2c4d24;
+  --color-scene-paper: #d8f5dc;
+  --color-scene-lamp: #ffb040;
+  --color-scene-screen: #66ff85;
+  --color-scene-moss: #5fd06f;
+  --color-scene-gnome-hat: #ff6a5a;
+  --color-scene-coat: #4fc3e0;
+  --color-scene-skin: #b6f5c3;
 }
 
 /* Solarized (dark), after Ethan Schoonover's palette (MIT, THIRD-PARTY-LICENSES.md). Its accents
@@ -199,6 +240,23 @@
   --color-cable-mail: #9296d3; /* violet, lighter */
   --color-cable-handbook: #90a600; /* green, lighter */
   --color-cable-incident: #e87977; /* red, lighter */
+  --color-scene-wall: #073642;
+  --color-scene-wall-side: #04303c;
+  --color-scene-floor: #0a3945;
+  --color-scene-trim: #0e4652;
+  --color-scene-sky: #00212b;
+  --color-scene-dark: #001b22;
+  --color-scene-device: #002b36;
+  --color-scene-furniture: #586e75;
+  --color-scene-wood: #7a5c2e;
+  --color-scene-wood-dark: #5a4320;
+  --color-scene-paper: #eee8d5;
+  --color-scene-lamp: #b58900;
+  --color-scene-screen: #2aa198;
+  --color-scene-moss: #859900;
+  --color-scene-gnome-hat: #dc322f;
+  --color-scene-coat: #268bd2;
+  --color-scene-skin: #e8c9a8;
 }
 
 /* High contrast: white text on black, and every text pair at least 7:1 (WCAG AAA, 1.4.6). */
@@ -225,6 +283,23 @@
   --color-cable-mail: #d0a8ff;
   --color-cable-handbook: #5fe07a;
   --color-cable-incident: #ff887a;
+  --color-scene-wall: #141414;
+  --color-scene-wall-side: #0a0a0a;
+  --color-scene-floor: #2a2a2a;
+  --color-scene-trim: #8a8a8a;
+  --color-scene-sky: #000000;
+  --color-scene-dark: #000000;
+  --color-scene-device: #333333;
+  --color-scene-furniture: #5a5a5a;
+  --color-scene-wood: #8a8a8a;
+  --color-scene-wood-dark: #5a5a5a;
+  --color-scene-paper: #ffffff;
+  --color-scene-lamp: #ff9a3c;
+  --color-scene-screen: #8cc4ff;
+  --color-scene-moss: #5fe07a;
+  --color-scene-gnome-hat: #ff887a;
+  --color-scene-coat: #6cb6ff;
+  --color-scene-skin: #d6d6d6;
 }
 
 /* The effects (ROADMAP M3.9b, ADR 0112), each switched on by its setting on the root.
@@ -255,6 +330,7 @@
 :root[data-reduce-motion="on"] {
   --motion-duration-print: 0ms;
   --motion-duration-state: 0ms;
+  --motion-duration-idle: 0ms;
   --effect-glow: none;
   --effect-scanlines: none;
 }
@@ -263,6 +339,7 @@
   :root:not([data-reduce-motion="off"]) {
     --motion-duration-print: 0ms;
     --motion-duration-state: 0ms;
+    --motion-duration-idle: 0ms;
     --effect-glow: none;
     --effect-scanlines: none;
   }

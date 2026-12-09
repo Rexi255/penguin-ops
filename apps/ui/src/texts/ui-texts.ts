@@ -36,6 +36,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "keys.f3": [],
   /** The accessible name of the start screen's menu. */
   "start.menu": [],
+  /** The line under the logo on the start screen that names the player's workplace (ADR 0134). */
+  "start.tagline": [],
   /** The menu entry that opens the save slot screen. */
   "start.play": [],
   /** The menu entry that opens the settings (ADR 0109). */

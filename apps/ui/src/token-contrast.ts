@@ -177,7 +177,37 @@ export const DECORATIVE_COLOR_TOKENS: Readonly<Record<string, string>> = {
   "--color-rule":
     "hairline dividers between areas that their surface colours already tell apart (WCAG 1.4.11 " +
     "does not apply to decoration)",
+  ...sceneColors(
+    "--color-scene-wall",
+    "--color-scene-wall-side",
+    "--color-scene-floor",
+    "--color-scene-trim",
+    "--color-scene-sky",
+    "--color-scene-dark",
+    "--color-scene-device",
+    "--color-scene-furniture",
+    "--color-scene-wood",
+    "--color-scene-wood-dark",
+    "--color-scene-paper",
+    "--color-scene-lamp",
+    "--color-scene-screen",
+    "--color-scene-moss",
+    "--color-scene-gnome-hat",
+    "--color-scene-coat",
+    "--color-scene-skin",
+  ),
 };
+
+/**
+ * The illustration colours of the scenes (DESIGN.md, ADR 0134). Scenes are decorative and hidden
+ * from screen readers, and text never sits on their colourful parts, so they have no contrast
+ * minimum; they are tokens so that every colour scheme can swap them.
+ */
+function sceneColors(...names: readonly string[]): Record<string, string> {
+  return Object.fromEntries(
+    names.map((name) => [name, "an illustration colour of a decorative scene, under no text"]),
+  );
+}
 
 /** WCAG AAA for text (1.4.6), the high contrast scheme's minimum; non-text has no AAA level. */
 const HIGH_CONTRAST_MINIMUMS: Readonly<Record<ContrastUse, number>> = {

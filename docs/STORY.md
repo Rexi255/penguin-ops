@@ -62,7 +62,8 @@ checking permissions).
 
 Fixed:
 
-- The coffee machine has an IP address and is the most stable server in the building.
+- The coffee machine has an IP address, `10.0.4.2` on its sticker, and is the most stable server
+  in the building.
 - "It's always DNS." Kai says it about every problem, and now and then he is right.
 - The printer on the second floor is always broken, whatever anyone does.
 - Herbert wants to print "the internet" for a meeting. Use it only very rarely: it wears off

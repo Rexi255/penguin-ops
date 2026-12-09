@@ -51,6 +51,28 @@ describe("StartScreen", () => {
     expect(logo.getAttribute("src")).toMatch(/logo-horizontal-dark\.svg/u);
   });
 
+  test.each([
+    ["en", "IT department, Gnomefield GmbH"],
+    ["de", "IT-Abteilung, Gnomefield GmbH"],
+  ] as const)("names the company under the logo in %s", (language, tagline) => {
+    renderStartScreen(language);
+    expect(screen.getByText(tagline).tagName).toBe("P");
+  });
+
+  test("draws the office scene behind the menu, hidden from screen readers", () => {
+    const { container } = render(
+      <TextsProvider texts={createTexts(uiCatalogs, "en")}>
+        <StartScreen version="1.2.3" onPlay={vi.fn()} onSettings={vi.fn()} onQuit={vi.fn()} />
+      </TextsProvider>,
+    );
+    const scene = container.querySelector(".start-screen__scene");
+    expect(scene?.tagName.toLowerCase()).toBe("svg");
+    expect(scene?.getAttribute("aria-hidden")).toBe("true");
+    expect(scene?.compareDocumentPosition(screen.getByRole("navigation"))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
   test.each(MANDATORY_LANGUAGES)("names the menu and its entries in %s", (language) => {
     renderStartScreen(language);
     const menu = screen.getByRole("navigation", { name: MENU[language].name });

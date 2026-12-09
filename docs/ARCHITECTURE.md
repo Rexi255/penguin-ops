@@ -622,8 +622,13 @@ hands the texts to every component (`TextsProvider`, `useTexts`),
 `src/texts/inline-text.tsx` draws a one-paragraph text with its markup, and
 `src/texts/rich-text.tsx` draws a text of several paragraphs and lists (ADR 0073).
 
-Screens: `src/screens/start-screen.tsx` shows the logo (`assets/brand/svg/`) as the level 1 heading,
-the main menu (Play, Settings and Quit) with the keyboard focus on Play (on Settings on the way
+Scenes: `src/scenes/` holds the illustrations of the visual world as inline SVG components
+(ADR 0134). `office-scene.tsx` is the IT office at night behind the start screen; its shapes
+carry classes that `styles.css` colours with the `--color-scene-*` tokens, and its idle loops run
+on `--motion-duration-idle`.
+
+Screens: `src/screens/start-screen.tsx` draws the office scene behind everything, shows the logo
+(`assets/brand/svg/`) as the level 1 heading with the tagline under it, the main menu (Play, Settings and Quit) with the keyboard focus on Play (on Settings on the way
 back from them), and the version as code in the
 footer. `src/screens/save-slot-screen.tsx` shows the title, the three save slots, a status line
 for messages about a slot and Back; every slot is a button: an empty one opens the new game screen

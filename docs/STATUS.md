@@ -1,9 +1,14 @@
 # Status
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-09_
 
 ## Recently completed
 
+- M4.D2a Start screen as a scene: the night office of Gnomefield (rack with blinking LEDs,
+  gnomes, the coffee machine at `10.0.4.2`, the printer, the penguin at its desk) as an inline
+  SVG whose colours are 17 decorative `--color-scene-*` tokens in every scheme; the menu stands
+  on a shade of the plain ground, idle loops run on `--motion-duration-idle`, which "reduce
+  motion" zeroes. The logo keeps its orange and Inter 600 stays the display face (ADR 0134).
 - M4.D1 Design direction: the owner chose an entirely new visual world, "Gnomefield at Night":
   the company building as a cut-away dollhouse in which every solved ticket switches on a light,
   night-indigo grounds, paper objects, lamp amber as the player's light, own SVG illustrations
@@ -23,20 +28,16 @@ _Last updated: 2026-12-05_
   workstation is `it-pc03`). The player starts as an intern; the trainer Kai Brenner and the
   colleague Jana Petersen run the IT, the predecessor Bernd Klausmann left, and the managing
   director Herbert Zwerg is the IT's boss (ADR 0131, `docs/STORY.md`).
-- Code review of the core: from a removed working directory, `cd ..` and every relative path
-  leave through `..` like on Linux (ADR 0129, partly supersedes ADR 0053). Real Debian commands
-  that the game does not simulate (`rmdir`, `wc`, `export`, …) give the notice
-  `command-not-simulated` instead of `command not found` (ADR 0130, partly supersedes ADR 0047).
-  A slot whose backup cannot be restored at the start is locked as damaged, so that no save
-  writes over the good backup (ADR 0105).
 
 ## In progress
 
-- Nothing.
+- ROADMAP M4.D2: part a (the scene) is done; part b ("Continue") is open, so the item stays
+  unticked.
 
 ## Next 3 steps
 
-1. ROADMAP M4.D2: start screen as a scene.
+1. ROADMAP M4.D2b: "Continue" for the last save as a paper button, with a focus ring that
+   meets 3:1 on paper.
 2. ROADMAP M4.D3: game feel.
 3. ROADMAP M4.D4: office objects as controls.
 
@@ -45,8 +46,8 @@ _Last updated: 2026-12-05_
 - The design pass is in transition (ADR 0133): `DESIGN.md` describes "Gnomefield at Night",
   while `tokens.css`, `styles.css` and impeccable's sidecar `apps/ui/.impeccable/design.json`
   still carry "Label Tape & Patch Cable" until M4.D2 to M4.D7 rebuild the screens; the sidecar
-  is regenerated with `/impeccable document` at the end. Open: the logo's orange versus lamp
-  amber (M4.D2), a display face, and the new tokens' values in the colour schemes.
+  is regenerated with `/impeccable document` at the end. The start screen's scene fades into
+  today's rack-black ground until the grounds turn night indigo (ADR 0134).
 
 - The owner has not heard the UI sounds yet (Claude cannot listen); their recipes in
   `apps/ui/src/sounds/ui-sounds.ts` may need tuning after the first game on Windows (ADR 0113).

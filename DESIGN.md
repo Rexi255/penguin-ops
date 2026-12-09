@@ -174,8 +174,8 @@ colour and does not blink (ADR 0101). Glow and scanlines stay optional terminal 
 
 ### Illustration colours
 
-Scenes use the palette above plus their own illustration tokens (gnome red, moss, wood, sky,
-skin tones of the characters). They are decorative, so they have no contrast minimum, but they
+Scenes use their own illustration tokens, `--color-scene-*` (ADR 0134): walls, floor, trim, sky,
+dark, device, furniture, wood, paper, lamp, screen, moss, gnome hat, coat and skin. They are decorative, so they have no contrast minimum, but they
 are tokens too, so that every colour scheme swaps them. Monitor cyan (`screen-light`) is the
 glow of screens in scenes.
 
@@ -211,7 +211,8 @@ the clock, always with ligatures turned off. Both are bundled under the SIL OFL 
 (ADR 0084, ADR 0085).
 
 Label tape and its face, Barlow Condensed, leave the screens during M4.D2 to M4.D7; the face is
-removed with the last tape. A display face for scenes and big moments is still open.
+removed with the last tape. Scenes and big moments use Inter 600 as their display face for
+now (ADR 0134); a face of their own would need its own decision.
 
 **Scale:** one size and line height per role, in the tokens `--text-<role>-size` and
 `--text-<role>-leading`. Every line height is a whole number of quarter cells (6 px):
@@ -247,7 +248,10 @@ the line: 6, 12, 18, 24, 36 and 48 px. Density is medium: tight space within a g
 12 px), generous space between groups (24 px) and between areas (48 px).
 
 The start screen puts the menu on the left over the darkened edge of the scene, with
-"Continue" as the first, paper-coloured button for the last save; the scene fills the rest.
+"Continue" as the first, paper-coloured button for the last save; the scene fills the rest. A shade of the plain ground lies
+over the scene's left edge, solid for 40 columns and gone by column 72, so the menu's text stands
+on the ground; the scene is anchored at its right edge, and below 45rem it is not drawn
+(ADR 0134).
 
 ### Settings
 

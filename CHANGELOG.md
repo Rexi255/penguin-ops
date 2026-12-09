@@ -8,6 +8,11 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The start screen shows the IT office of Gnomefield GmbH at night: the server rack with its
+  blinking LEDs, garden gnomes on the shelf, the coffee machine with its IP address, the printer
+  and the penguin at its desk. The menu stands on the left under the logo and the line "IT
+  department, Gnomefield GmbH". The LEDs and the penguin's blink stop with "Reduce motion", every
+  colour scheme recolours the picture, and in a narrow window the menu stands alone.
 - A Linux career with six ranks: Intern, Trainee, Junior Linux Admin, Linux Admin, Senior Linux
   Admin and Lead Linux Engineer (Praktikant, Azubi, Junior Linux-Admin, Linux-Admin, Senior
   Linux-Admin, Lead Linux Engineer). Promotions are rare: chapters 1 and 2 of the test content no

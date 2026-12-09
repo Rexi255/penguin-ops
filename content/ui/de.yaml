@@ -8,6 +8,7 @@ keys:
   f3: F3
 start:
   menu: Hauptmenü
+  tagline: IT-Abteilung, Gnomefield GmbH
   play: Spielen
   settings: Einstellungen
   quit: Beenden
