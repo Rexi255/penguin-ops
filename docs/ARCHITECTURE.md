@@ -628,8 +628,10 @@ carry classes that `styles.css` colours with the `--color-scene-*` tokens, and i
 on `--motion-duration-idle`.
 
 Screens: `src/screens/start-screen.tsx` draws the office scene behind everything, shows the logo
-(`assets/brand/svg/`) as the level 1 heading with the tagline under it, the main menu (Play, Settings and Quit) with the keyboard focus on Play (on Settings on the way
-back from them), and the version as code in the
+(`assets/brand/svg/`) as the level 1 heading with the tagline under it, the main menu (Continue as a paper button when a slot holds a game, Play, Settings and Quit)
+with the keyboard focus on Continue, or on Play without a game (on Settings on the way back from
+them); Continue plays the game that `lastPlayedGame` in `src/saves/save-slots.ts` picks, the one
+with the latest "last played" (ADR 0135), and the version as code in the
 footer. `src/screens/save-slot-screen.tsx` shows the title, the three save slots, a status line
 for messages about a slot and Back; every slot is a button: an empty one opens the new game screen
 for it, one with a game shows the player's name, the mode, the rank (`rankOf`, ADR 0118), the
