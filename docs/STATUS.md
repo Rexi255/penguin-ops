@@ -46,7 +46,7 @@ _Last updated: 2026-12-10_
 - The cloud's Chromium (158) draws a few pixels differently from CI's (159), so the screenshot
   tests fail in the cloud. A visual change made in a cloud session gets its new images from the
   artifact `browser-test-results` of a failed CI run on a temporary pull request (ADR 0125); the
-  cloud environment allows `productionresultssa0`, `-sa1`, `-sa5`, `-sa9` and
+  cloud environment allows `productionresultssa0`, `-sa1`, `-sa4`, `-sa5`, `-sa9` and
   `-sa12.blob.core.windows.net` to download it, and GitHub may use another storage host next
   time.
 - At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
