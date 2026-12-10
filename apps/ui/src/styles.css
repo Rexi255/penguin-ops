@@ -115,6 +115,33 @@ pre {
 }
 
 /* The logo is four cells high, so its height stays on the grid. */
+/* The frame the logo's eyelid is placed in, exactly the logo's box. */
+.start-screen__logo-frame {
+  position: relative;
+  display: block;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+
+/* The eyelid of the logo's penguin (ADR 0139): an ellipse in the logo's ink a little larger than
+   the eye, placed over it in shares of the logo's view box (the eye's centre is at 18 of 277.7
+   units across and 10.5 of 57 down, its radius 2.6), so it follows the logo at every size. It
+   rests folded up, so the eye is open, and closes for a moment in the rhythm of the scene
+   penguin's blink, offset so that the two penguins do not blink together. "Reduce motion" stops
+   it open. */
+.start-screen__logo-eyelid {
+  position: absolute;
+  inset-inline-start: calc(100% * 14.7 / 277.7);
+  inset-block-start: calc(100% * 7.2 / 57);
+  inline-size: calc(100% * 6.6 / 277.7);
+  block-size: calc(100% * 6.6 / 57);
+  border-radius: var(--radius-round);
+  background: var(--color-logo-ink);
+  transform: scaleY(0);
+  transform-origin: top;
+  animation: scene-blink calc(var(--motion-duration-idle) * 2.25) infinite;
+}
+
 .start-screen__logo {
   display: block;
   block-size: calc(var(--cell-block) * 4);

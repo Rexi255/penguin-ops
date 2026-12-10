@@ -91,6 +91,10 @@
   --color-scene-coat: #6b9cf0; /* a gnome's coat */
   --color-scene-skin: #f4d7b8; /* faces */
 
+  /* The dark ink of the logo file, the same in every scheme because the logo is one image: the
+     eyelid of the logo's blinking penguin (ADR 0139). Decorative, under no text. */
+  --color-logo-ink: #0f1114;
+
   /* The character cell of the terminal: every size and gap snaps to it (the Crouwel grid of
      DESIGN.md). The values follow the terminal text at its default size, 1rem with a line height
      of 1.5 and the advance width of JetBrains Mono (0.6 em); the type scale below snaps to it. */
@@ -228,6 +232,7 @@
   --color-scene-gnome-hat: #ff6a5a;
   --color-scene-coat: #4fc3e0;
   --color-scene-skin: #b6f5c3;
+  --color-logo-ink: #0f1114;
 }
 
 /* Solarized (dark), after Ethan Schoonover's palette (MIT, THIRD-PARTY-LICENSES.md). Its accents
@@ -276,6 +281,7 @@
   --color-scene-gnome-hat: #dc322f;
   --color-scene-coat: #268bd2;
   --color-scene-skin: #e8c9a8;
+  --color-logo-ink: #0f1114;
 }
 
 /* High contrast: white text on black, and every text pair at least 7:1 (WCAG AAA, 1.4.6). */
@@ -322,6 +328,7 @@
   --color-scene-gnome-hat: #ff887a;
   --color-scene-coat: #6cb6ff;
   --color-scene-skin: #d6d6d6;
+  --color-logo-ink: #0f1114;
 }
 
 /* The effects (ROADMAP M3.9b, ADR 0112), each switched on by its setting on the root.

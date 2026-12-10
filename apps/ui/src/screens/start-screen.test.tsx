@@ -7,6 +7,8 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { loadBundledContent } from "../content/bundled-content";
+import { readCssRules } from "../css-rules";
+import stylesCss from "../styles.css?raw";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { StartScreen } from "./start-screen";
@@ -46,6 +48,31 @@ describe("StartScreen", () => {
     const heading = screen.getByRole("heading", { level: 1, name: "PenguinOps" });
     const logo = within(heading).getByRole("img", { name: "PenguinOps" });
     expect(logo.getAttribute("src")).toMatch(/logo-horizontal-dark\.svg/u);
+  });
+
+  test("lays the eyelid of the logo's penguin over the logo, hidden from screen readers", () => {
+    renderStartScreen("en");
+    const logo = screen.getByRole("img", { name: "PenguinOps" });
+    const eyelid = logo.parentElement?.querySelector(".start-screen__logo-eyelid");
+    expect(eyelid?.getAttribute("aria-hidden")).toBe("true");
+    expect(eyelid?.textContent).toBe("");
+  });
+
+  test("rests the logo's eyelid open, where its blink starts and ends, on the idle duration", () => {
+    // A stopped loop ("reduce motion" zeroes the idle duration) shows the eyelid's own style, so
+    // the blink must start and end in it and never leave the eye shut.
+    const rules = readCssRules(stylesCss);
+    const rest = rules.find((rule) => rule.selector === ".start-screen__logo-eyelid")?.declarations;
+    const frame = (name: string) =>
+      rules.find(
+        (rule) =>
+          rule.conditions.at(-1) === "@keyframes scene-blink" &&
+          rule.selector.split(/,\s*/u).includes(name),
+      )?.declarations;
+    expect(rest?.get("transform")).toBe("scaleY(0)");
+    expect(frame("0%")?.get("transform")).toBe(rest?.get("transform"));
+    expect(frame("100%")?.get("transform")).toBe(rest?.get("transform"));
+    expect(rest?.get("animation")).toMatch(/var\(--motion-duration-idle\)/u);
   });
 
   test.each([

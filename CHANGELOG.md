@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The penguin in the logo on the start screen blinks now and then. It stays still with "Reduce
+  motion".
 - The top bar shows the floor of Gnomefield's building that belongs to your chapter, with one
   window per ticket. Solving a ticket switches on its window's light; solved tickets stay lit.
 - Your XP in the top bar count up to the new value when you earn some, and notifications of new

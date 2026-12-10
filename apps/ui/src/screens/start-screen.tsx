@@ -70,7 +70,12 @@ export function StartScreen({
       <main className="start-screen__main">
         <div className="start-screen__brand">
           <h1 className="start-screen__title">
-            <img className="start-screen__logo" src={logoUrl} alt={texts.plain("app.name")} />
+            {/* The logo's penguin blinks now and then (ADR 0139): an eyelid in the logo's ink lies
+                over its eye and closes for a moment, like the penguin's in the scene. */}
+            <span className="start-screen__logo-frame">
+              <img className="start-screen__logo" src={logoUrl} alt={texts.plain("app.name")} />
+              <span className="start-screen__logo-eyelid" aria-hidden="true" />
+            </span>
           </h1>
           <p className="start-screen__tagline">
             <InlineText text={texts.rich("start.tagline")} textKey="start.tagline" />

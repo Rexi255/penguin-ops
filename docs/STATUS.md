@@ -4,6 +4,10 @@ _Last updated: 2026-12-10_
 
 ## Recently completed
 
+- M4.D3d The logo's penguin blinks (M4.D3 complete): an eyelid in the new token
+  `--color-logo-ink` lies over the eye of the logo image and closes with the scene's blink
+  keyframes on its own rhythm; "reduce motion" stops it open; the logo files stay unchanged
+  (ADR 0139).
 - M4.D3c The building strip: the career in the top bar draws the open ticket's chapter as a floor
   of the building with one window per ticket instead of tape segments; lit windows are lamp amber,
   dark ones framed, both proven 3:1 on the facade; a window solved while the strip is on screen
@@ -21,11 +25,6 @@ _Last updated: 2026-12-10_
   latest "last played" directly and has the focus; it is the first paper button, with three new
   paper tokens in every scheme, and its focus ring stands on the ground beside the paper
   (ADR 0135). Its approved screenshots `start-continue-*` come from CI.
-- M4.D2a Start screen as a scene: the night office of Gnomefield (rack with blinking LEDs,
-  gnomes, the coffee machine at `10.0.4.2`, the printer, the penguin at its desk) as an inline
-  SVG whose colours are 17 decorative `--color-scene-*` tokens in every scheme; the menu stands
-  on a shade of the plain ground, idle loops run on `--motion-duration-idle`, which "reduce
-  motion" zeroes. The logo keeps its orange and Inter 600 stays the display face (ADR 0134).
 
 ## In progress
 
@@ -33,9 +32,9 @@ _Last updated: 2026-12-10_
 
 ## Next 3 steps
 
-1. ROADMAP M4.D3d: the remaining idle details.
-2. ROADMAP M4.D4: office objects as controls.
-3. ROADMAP M4.D5: character portraits.
+1. ROADMAP M4.D4: office objects as controls.
+2. ROADMAP M4.D5: character portraits.
+3. ROADMAP M4.D6: save slots as employee ID badges and the promotion moment.
 
 ## Blockers and open questions
 

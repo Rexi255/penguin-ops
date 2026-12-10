@@ -628,7 +628,8 @@ carry classes that `styles.css` colours with the `--color-scene-*` tokens, and i
 on `--motion-duration-idle`.
 
 Screens: `src/screens/start-screen.tsx` draws the office scene behind everything, shows the logo
-(`assets/brand/svg/`) as the level 1 heading with the tagline under it, the main menu (Continue as a paper button when a slot holds a game, Play, Settings and Quit)
+(`assets/brand/svg/`) as the level 1 heading, with an eyelid over its penguin's eye that blinks
+(ADR 0139), and the tagline under it, the main menu (Continue as a paper button when a slot holds a game, Play, Settings and Quit)
 with the keyboard focus on Continue, or on Play without a game (on Settings on the way back from
 them); Continue plays the game that `lastPlayedGame` in `src/saves/save-slots.ts` picks, the one
 with the latest "last played" (ADR 0135), and the version as code in the
