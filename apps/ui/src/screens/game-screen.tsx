@@ -863,7 +863,12 @@ export function GameScreen({
             stepCount={stepCount}
             progress={ticketProgress}
           />
-          <CareerBar rank={rank} chapter={chapterProgress(chapter, solved)} xp={xp} />
+          <CareerBar
+            rank={rank}
+            chapterId={chapter.id}
+            chapter={chapterProgress(chapter, solved)}
+            xp={xp}
+          />
         </header>
         {/* The compact layout shows the side panel or the terminal; the other one is inert. The
             side panel in the terminal's place is the screen's main content. */}

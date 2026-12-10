@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The top bar shows the floor of Gnomefield's building that belongs to your chapter, with one
+  window per ticket. Solving a ticket switches on its window's light; solved tickets stay lit.
 - Your XP in the top bar count up to the new value when you earn some, and notifications of new
   mail and achievements slide softly into place instead of printing out. "Reduce motion" shows
   both at once.

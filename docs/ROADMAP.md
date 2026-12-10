@@ -308,7 +308,7 @@ mockup with before and after images before it is built.
       penguin blinking); all off with "reduce motion". Split into parts (ADR 0136):
   - [x] M4.D3a The "solved" stamp on solved tickets, landing with a reward moment.
   - [x] M4.D3b XP counting up and toasts that ease in.
-  - [ ] M4.D3c The building strip in the top bar, a window lighting up per solved ticket.
+  - [x] M4.D3c The building strip in the top bar, a window lighting up per solved ticket.
   - [ ] M4.D3d The remaining idle details (the logo penguin blinking).
 - [ ] M4.D4 Office objects as controls: buttons and F-key hints as key caps that press down, the
       side panel as a clipboard or ticket board, the dossier as a real file with a tab, and the

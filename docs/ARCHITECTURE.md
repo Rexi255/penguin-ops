@@ -664,7 +664,8 @@ terminal and the ticket panel are keyed by the level, and the terminal's input l
 The terminal reports the game events of every input (`onGameEvents`), and the game screen adds
 them up to the ticket's progress, which the ticket panel and the top bar's guide words (chapter,
 ticket, step or state) show (ADR 0097). At the top bar's end, `src/career/career-bar.tsx` shows the
-rank on white tape, the open ticket's chapter as one tape segment per ticket and the game's XP,
+rank on white tape, the open ticket's chapter as a floor of the building with one window per
+ticket (`src/career/building-strip.tsx`, ADR 0138) and the game's XP,
 which the game screen derives from the progress (ADR 0118); the XP count up to a new value with
 `useCountUp` of `src/career/count-up.ts`, whose duration is the token `--motion-duration-reward`
 (ADR 0137). The game screen also gathers the

@@ -4,6 +4,10 @@ _Last updated: 2026-12-10_
 
 ## Recently completed
 
+- M4.D3c The building strip: the career in the top bar draws the open ticket's chapter as a floor
+  of the building with one window per ticket instead of tape segments; lit windows are lamp amber,
+  dark ones framed, both proven 3:1 on the facade; a window solved while the strip is on screen
+  lights up with a halo in the reward duration (ADR 0138).
 - M4.D3b XP count up in the top bar with an exponential ease-out over the reward duration, read
   from the token `--motion-duration-reward` when they grow, so "reduce motion" shows the new value
   at once; toasts ease in with the new token `--motion-duration-ease-in` (420 ms) instead of
@@ -22,22 +26,16 @@ _Last updated: 2026-12-10_
   SVG whose colours are 17 decorative `--color-scene-*` tokens in every scheme; the menu stands
   on a shade of the plain ground, idle loops run on `--motion-duration-idle`, which "reduce
   motion" zeroes. The logo keeps its orange and Inter 600 stays the display face (ADR 0134).
-- M4.D1 Design direction: the owner chose an entirely new visual world, "Gnomefield at Night":
-  the company building as a cut-away dollhouse in which every solved ticket switches on a light,
-  night-indigo grounds, paper objects, lamp amber as the player's light, own SVG illustrations
-  whose colours are tokens, soft depth, and a calm motion grammar (rewards, ease-ins, idle loops
-  only in illustrations, nothing in the terminal). It supersedes "Label Tape & Patch Cable"
-  (ADR 0133); `DESIGN.md` is rewritten as the target, and the approved mockup of the start screen
-  and a solved ticket is `docs/mockups/design-direction.html`.
+
 ## In progress
 
 - None.
 
 ## Next 3 steps
 
-1. ROADMAP M4.D3c: the building strip with a window lighting up per solved ticket.
-2. ROADMAP M4.D3d: the remaining idle details.
-3. ROADMAP M4.D4: office objects as controls.
+1. ROADMAP M4.D3d: the remaining idle details.
+2. ROADMAP M4.D4: office objects as controls.
+3. ROADMAP M4.D5: character portraits.
 
 ## Blockers and open questions
 
@@ -56,8 +54,8 @@ _Last updated: 2026-12-10_
 - The cloud's Chromium (158) draws a few pixels differently from CI's (159), so the screenshot
   tests fail in the cloud. A visual change made in a cloud session gets its new images from the
   artifact `browser-test-results` of a failed CI run on a temporary pull request (ADR 0125); the
-  cloud environment allows `productionresultssa1`, `productionresultssa5` and
-  `productionresultssa9.blob.core.windows.net` to download it, and GitHub may use another storage
+  cloud environment allows `productionresultssa0`, `productionresultssa1`, `productionresultssa5`
+  and `productionresultssa9.blob.core.windows.net` to download it, and GitHub may use another storage
   host next time.
 - At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.

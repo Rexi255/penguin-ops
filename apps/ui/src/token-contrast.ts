@@ -124,6 +124,12 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     "the frame of the chosen choice card and its marker's dot on the page ground",
   ),
   ...allOn(
+    ["--color-player", "--color-control-border"],
+    ["--color-scene-wall"],
+    "non-text",
+    "the lit windows and the frames of the dark windows on the facade of the building strip",
+  ),
+  ...allOn(
     ["--color-cable-incident"],
     ["--color-surface-terminal"],
     "non-text",
@@ -189,8 +195,8 @@ export const DECORATIVE_COLOR_TOKENS: Readonly<Record<string, string>> = {
   "--color-rule":
     "hairline dividers between areas that their surface colours already tell apart (WCAG 1.4.11 " +
     "does not apply to decoration)",
+  // `--color-scene-wall` is in a pair: the building strip's windows lie on it (ADR 0138).
   ...sceneColors(
-    "--color-scene-wall",
     "--color-scene-wall-side",
     "--color-scene-floor",
     "--color-scene-trim",

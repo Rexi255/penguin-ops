@@ -1061,18 +1061,19 @@ describe("GameScreen: rank and XP (ADR 0118)", () => {
     });
   }
 
-  function segments(language: MandatoryLanguage) {
-    return [...career(language).querySelectorAll(".career__segment")].map((segment) =>
-      segment.className.replace("career__segment career__segment--", ""),
+  /** The windows of the building strip, each "lit" or "dark". */
+  function windows(language: MandatoryLanguage) {
+    return [...career(language).querySelectorAll("[data-window]")].map((window) =>
+      window.getAttribute("data-window"),
     );
   }
 
   test.each(MANDATORY_LANGUAGES)(
-    "shows the first rank, the chapter's tickets and no XP in a new game in %s",
+    "shows the first rank, a dark window per ticket of the chapter and no XP in a new game in %s",
     (language) => {
       renderGameScreen(language);
       expect(career(language).textContent).toBe(CAREER[language].before);
-      expect(segments(language)).toEqual(["open"]);
+      expect(windows(language)).toEqual(["dark"]);
     },
   );
 
@@ -1082,7 +1083,7 @@ describe("GameScreen: rank and XP (ADR 0118)", () => {
       renderGameScreen(language);
       await userEvent.keyboard("cd welcome{Enter}");
       expect(career(language).textContent).toBe(CAREER[language].after);
-      expect(segments(language)).toEqual(["solved"]);
+      expect(windows(language)).toEqual(["lit"]);
     },
   );
 
@@ -1093,7 +1094,7 @@ describe("GameScreen: rank and XP (ADR 0118)", () => {
       await userEvent.keyboard("mkdir ~/projects/relaunch{Enter}");
       await userEvent.keyboard("touch ~/projects/relaunch/README.txt{Enter}");
       expect(career(language).textContent).toBe(CAREER[language].tidyingUp);
-      expect(segments(language)).toEqual(["open", "open", "open"]);
+      expect(windows(language)).toEqual(["dark", "dark", "dark"]);
     },
   );
 
