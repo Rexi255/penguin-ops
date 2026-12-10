@@ -7,7 +7,7 @@ _Last updated: 2026-12-10_
 - M4.D2b Continue (M4.D2 complete): the start screen's first entry plays the game with the
   latest "last played" directly and has the focus; it is the first paper button, with three new
   paper tokens in every scheme, and its focus ring stands on the ground beside the paper
-  (ADR 0135, proposed). Its approved screenshots `start-continue-*` come from CI.
+  (ADR 0135). Its approved screenshots `start-continue-*` come from CI.
 - M4.D2a Start screen as a scene: the night office of Gnomefield (rack with blinking LEDs,
   gnomes, the coffee machine at `10.0.4.2`, the printer, the penguin at its desk) as an inline
   SVG whose colours are 17 decorative `--color-scene-*` tokens in every scheme; the menu stands

@@ -1,6 +1,6 @@
 # 0135. Continue on the start screen: the last save and the paper button
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-10
 - Supersedes: –
 
