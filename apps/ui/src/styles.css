@@ -386,7 +386,9 @@ pre {
   inline-size: calc(var(--cell-inline) * 30);
 }
 
-/* The standard button: a panel-coloured block that lightens on hover. */
+/* The standard button as a key cap (DESIGN.md, ADR 0140): a panel-coloured cap on a short, darker
+   under-edge that lightens on hover. Pressed, it sinks onto its edge, which disappears, within the
+   press duration. */
 .button {
   padding: var(--space-2) var(--space-4);
   border: none;
@@ -398,7 +400,11 @@ pre {
   font-weight: var(--font-weight-control);
   line-height: var(--text-body-leading);
   cursor: pointer;
-  transition: background-color var(--motion-duration-state) var(--motion-easing-state);
+  box-shadow: var(--shadow-key);
+  transition:
+    background-color var(--motion-duration-state) var(--motion-easing-state),
+    box-shadow var(--motion-duration-state) var(--motion-easing-state),
+    transform var(--motion-duration-state) var(--motion-easing-state);
 }
 
 .button:hover {
@@ -407,6 +413,8 @@ pre {
 
 .button:active {
   background: var(--color-surface-selection);
+  box-shadow: none;
+  transform: translateY(var(--key-travel));
 }
 
 /* The primary button as paper (DESIGN.md, Paper): printed ink on paper that lies on the ground and
@@ -423,8 +431,10 @@ pre {
   background: var(--color-paper-shade);
 }
 
+/* Paper is no key cap: it lies flat and loses its shadow when pressed, without sinking. */
 .button--paper:active {
   box-shadow: none;
+  transform: none;
 }
 
 /* The save slot screen: the title, the three slots and Back in one column in the middle of the
@@ -2323,8 +2333,8 @@ pre {
   border-block-start: var(--border-width-rule) solid var(--color-rule);
 }
 
-/* A key hint in the footer: the key on a small raised cap, then what it does in muted text. It is
-   a button, so the mouse can use it too. */
+/* A key hint in the footer: the key on a small key cap, then what it does in muted text. It is a
+   button, so the mouse can use it too. */
 .key-hint {
   padding: var(--space-1) var(--space-2);
   white-space: nowrap;
@@ -2351,11 +2361,28 @@ pre {
   cursor: default;
 }
 
+/* The key as a small key cap on a 2 px under-edge (ADR 0140); it sinks while its hint is pressed. */
 .key-hint__key {
+  display: inline-block;
   padding: 0 var(--space-1);
-  border-radius: var(--radius-corner);
+  border-radius: var(--radius-key);
   background: var(--color-surface-panel);
   color: var(--color-text);
+  box-shadow: var(--shadow-key-small);
+  transition:
+    box-shadow var(--motion-duration-state) var(--motion-easing-state),
+    transform var(--motion-duration-state) var(--motion-easing-state);
+}
+
+.key-hint:active .key-hint__key {
+  box-shadow: none;
+  transform: translateY(var(--key-travel-small));
+}
+
+/* Tab belongs to the terminal: its cap is not a button and never sinks. */
+.key-hint--terminal:active .key-hint__key {
+  box-shadow: var(--shadow-key-small);
+  transform: none;
 }
 
 /* The pause menu: a floating dialog in the middle of the screen, with one soft shadow because it

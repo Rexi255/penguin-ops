@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Buttons and the keys in the hints at the bottom look like key caps and sink a little when you
+  click them.
 - The penguin in the logo on the start screen blinks now and then. It stays still with "Reduce
   motion".
 - The top bar shows the floor of Gnomefield's building that belongs to your chapter, with one

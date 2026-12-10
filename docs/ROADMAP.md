@@ -312,7 +312,11 @@ mockup with before and after images before it is built.
   - [x] M4.D3d The remaining idle details (the logo penguin blinking).
 - [ ] M4.D4 Office objects as controls: buttons and F-key hints as key caps that press down, the
       side panel as a clipboard or ticket board, the dossier as a real file with a tab, and the
-      terminal inside a monitor bezel.
+      terminal inside a monitor bezel. Split into parts (ADR 0140):
+  - [x] M4.D4a Buttons and the keys of key hints as key caps that press down.
+  - [ ] M4.D4b The terminal inside a monitor bezel.
+  - [ ] M4.D4c The ticket in the side panel as a clipboard, with the stamp in stamp ink on paper.
+  - [ ] M4.D4d The dossier as a real file with a tab.
 - [ ] M4.D5 Character portraits: own SVG portraits of Kai Brenner, Jana Petersen and Herbert
       Zwerg in mail, tickets and promotions.
 - [ ] M4.D6 Save slots as employee ID badges (portrait or avatar, rank, Gnomefield logo), and the

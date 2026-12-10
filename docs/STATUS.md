@@ -4,6 +4,9 @@ _Last updated: 2026-12-10_
 
 ## Recently completed
 
+- M4.D4a Key caps: buttons stand on a 3 px under-edge in the new decorative `--color-key-edge`
+  and sink onto it when pressed; the keys of the key hints are small caps with 6 px corners on a
+  2 px edge; the paper button stays paper; M4.D4 is split into D4a to D4d (ADR 0140).
 - M4.D3d The logo's penguin blinks (M4.D3 complete): an eyelid in the new token
   `--color-logo-ink` lies over the eye of the logo image and closes with the scene's blink
   keyframes on its own rhythm; "reduce motion" stops it open; the logo files stay unchanged
@@ -21,10 +24,6 @@ _Last updated: 2026-12-10_
   and in the ticket panel, where it lands with the first reward moment (700 ms,
   `--motion-duration-reward`, zero with "reduce motion") only when the player solves the ticket
   (ADR 0136). M4.D3 is split into D3a to D3d.
-- M4.D2b Continue (M4.D2 complete): the start screen's first entry plays the game with the
-  latest "last played" directly and has the focus; it is the first paper button, with three new
-  paper tokens in every scheme, and its focus ring stands on the ground beside the paper
-  (ADR 0135). Its approved screenshots `start-continue-*` come from CI.
 
 ## In progress
 
@@ -32,9 +31,9 @@ _Last updated: 2026-12-10_
 
 ## Next 3 steps
 
-1. ROADMAP M4.D4: office objects as controls.
-2. ROADMAP M4.D5: character portraits.
-3. ROADMAP M4.D6: save slots as employee ID badges and the promotion moment.
+1. ROADMAP M4.D4b: the terminal inside a monitor bezel.
+2. ROADMAP M4.D4c: the ticket as a clipboard with the stamp in stamp ink.
+3. ROADMAP M4.D4d: the dossier as a file with a tab.
 
 ## Blockers and open questions
 
@@ -53,9 +52,9 @@ _Last updated: 2026-12-10_
 - The cloud's Chromium (158) draws a few pixels differently from CI's (159), so the screenshot
   tests fail in the cloud. A visual change made in a cloud session gets its new images from the
   artifact `browser-test-results` of a failed CI run on a temporary pull request (ADR 0125); the
-  cloud environment allows `productionresultssa0`, `productionresultssa1`, `productionresultssa5`
-  and `productionresultssa9.blob.core.windows.net` to download it, and GitHub may use another storage
-  host next time.
+  cloud environment allows `productionresultssa0`, `-sa1`, `-sa5`, `-sa9` and
+  `-sa12.blob.core.windows.net` to download it, and GitHub may use another storage host next
+  time.
 - At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
 - The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8

@@ -196,6 +196,8 @@ export const DECORATIVE_COLOR_TOKENS: Readonly<Record<string, string>> = {
     "hairline dividers between areas that their surface colours already tell apart (WCAG 1.4.11 " +
     "does not apply to decoration)",
   // `--color-scene-wall` is in a pair: the building strip's windows lie on it (ADR 0138).
+  "--color-key-edge":
+    "the under-edge of key caps and buttons, depth below a cap whose text carries the contrast",
   "--color-logo-ink":
     "the eyelid of the logo's penguin in the logo file's own ink, over the logo, under no text",
   ...sceneColors(

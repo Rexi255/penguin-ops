@@ -56,7 +56,7 @@ export const TOKEN_SECTIONS: readonly TokenSection[] = [
     id: "lines",
     title: "Line widths",
     kind: "line",
-    prefixes: ["--border-width-", "--focus-offset"],
+    prefixes: ["--border-width-", "--focus-offset", "--key-travel"],
   },
   { id: "elevation", title: "Elevation", kind: "shadow", prefixes: ["--shadow-"] },
   { id: "motion", title: "Motion", kind: "motion", prefixes: ["--motion-"] },
