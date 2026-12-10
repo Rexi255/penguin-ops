@@ -116,6 +116,7 @@
   --border-width-choice: 2px; /* the frame of a choice card and the ring of its marker */
   --border-width-cable: 3px; /* the cable run on tabs */
   --border-width-focus: 2px; /* the focus ring */
+  --border-width-stamp: 2px; /* the frame of the "solved" stamp */
   --focus-offset: 2px; /* the gap between a control and its focus ring */
 
   /* Elevation: flat. Only floating elements that cover content (toasts, menus, dialogs) get this
@@ -132,6 +133,10 @@
   /* Idle loops live only inside illustrations (the rack's LEDs, a monitor's glow, the penguin's
      blink): one slow cycle; the loops derive their own rhythms from it. */
   --motion-duration-idle: 4s;
+  /* Reward moments (ADR 0136): once per event, such as the stamp landing on a solved ticket; at
+     most 700 ms, with an exponential ease-out. */
+  --motion-duration-reward: 700ms;
+  --motion-easing-reward: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* The optional effects of the terminal (ROADMAP M3.9b, ADR 0112): `none` unless the player
      turns them on, which sets the root's `data-glow` or `data-scanlines` to `on` (see below). */
@@ -150,7 +155,7 @@
   --font-weight-body: 400; /* running text and terminal output */
   --font-weight-control: 500; /* tabs, buttons and key hints */
   --font-weight-heading: 600; /* headings and titles */
-  --font-weight-strong: 700; /* the print on tape and bold terminal output */
+  --font-weight-strong: 700; /* the print on tape and stamps, and bold terminal output */
 
   /* The type scale: one size and line height per role. Every line height is a whole number of
      quarter cells (6 px), so text lines up with the terminal's lines and the spacing scale. */
@@ -346,6 +351,7 @@
   --motion-duration-print: 0ms;
   --motion-duration-state: 0ms;
   --motion-duration-idle: 0ms;
+  --motion-duration-reward: 0ms;
   --effect-glow: none;
   --effect-scanlines: none;
 }
@@ -355,6 +361,7 @@
     --motion-duration-print: 0ms;
     --motion-duration-state: 0ms;
     --motion-duration-idle: 0ms;
+    --motion-duration-reward: 0ms;
     --effect-glow: none;
     --effect-scanlines: none;
   }

@@ -1326,11 +1326,48 @@ pre {
 
 /* A solved ticket and a completed step take the colour of success (DESIGN.md, Icon Colour
    Rule). */
-.ticket__solved {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
+/* The "solved" stamp (DESIGN.md, ADR 0136): the state in words, printed in capitals with tracking
+   (the Stamp Rule), framed and 6 degrees askew like ink pressed onto the ticket by hand. It takes
+   the colour of success until the rows become paper and the stamp gets its stamp ink (M4.D4). */
+.stamp {
+  display: inline-block;
+  padding: 0 var(--space-1);
+  border: var(--border-width-stamp) solid var(--color-cable-handbook);
+  border-radius: var(--radius-corner);
   color: var(--color-cable-handbook);
+  font-family: var(--font-ui);
+  font-size: var(--text-hint-size);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--text-hint-leading);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-6deg);
+}
+
+/* The reward moment (DESIGN.md, Motion): once, when the ticket is solved while the player
+   watches, the stamp falls onto the ticket from above, overshoots a little and settles. It starts
+   transparent, so the stamp's end state is the only state that stays. "Reduce motion" zeroes the
+   duration, which shows the end state at once. */
+.stamp--landing {
+  animation: stamp-land var(--motion-duration-reward) var(--motion-easing-reward) both;
+}
+
+@keyframes stamp-land {
+  0% {
+    opacity: 0;
+    transform: rotate(-20deg) scale(2.2);
+  }
+
+  55% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(0.94);
+  }
+
+  100% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(1);
+  }
 }
 
 .guide-words__state--solved {
@@ -1614,11 +1651,6 @@ pre {
   color: var(--color-text-muted);
   font-size: var(--text-hint-size);
   line-height: var(--text-hint-leading);
-}
-
-/* A solved ticket takes the colour of success (DESIGN.md, Icon Colour Rule). */
-.inbox-ticket__state--solved {
-  color: var(--color-cable-handbook);
 }
 
 /* The Mail tab (ADR 0115): the list of mails, or one mail below the button back to the list. */

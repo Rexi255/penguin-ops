@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- A solved ticket is stamped "SOLVED" ("GELÖST"): in the inbox, and in the ticket itself, where
+  the stamp lands with a short thump when you solve it. "Reduce motion" shows the stamp at once.
 - "Continue" ("Weiterspielen") on the start screen plays the game you played last, straight
   away. It is the first entry of the menu, a light paper button, and has the keyboard focus, so
   Enter takes you back to work; Play still opens the save slots. Without a save the menu is as

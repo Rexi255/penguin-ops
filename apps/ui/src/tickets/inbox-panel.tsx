@@ -11,6 +11,7 @@ import { type Ref, useId } from "react";
 import { Icon } from "../icons/icon";
 import { InlineText, Inlines } from "../texts/inline-text";
 import { useTexts } from "../texts/texts-context";
+import { Stamp } from "./stamp";
 
 export interface InboxPanelProps {
   /** The open chapters with the state of every ticket, in game order. */
@@ -94,7 +95,7 @@ export interface TicketRowProps {
 
 /**
  * A ticket as a row that opens it: the icon of its kind in its cable colour, its title and its
- * state in words, a solved ticket with the solved icon in the colour of success. The ticket
+ * state in words, a solved ticket with the "solved" stamp. The ticket
  * being played is framed in fibre orange; `aria-current` says the same to screen readers.
  */
 export function TicketRow({ ref, ticket, title, isCurrent, onOpen }: TicketRowProps) {
@@ -119,7 +120,7 @@ export function TicketRow({ ref, ticket, title, isCurrent, onOpen }: TicketRowPr
   );
 }
 
-/** The state of a ticket in words, a solved one with its icon. */
+/** The state of a ticket in words, a solved one as its stamp (ADR 0136). */
 function TicketStateText({ state }: { readonly state: InboxTicket["state"] }) {
   const ui = useTexts();
   switch (state) {
@@ -136,11 +137,6 @@ function TicketStateText({ state }: { readonly state: InboxTicket["state"] }) {
         </span>
       );
     case "solved":
-      return (
-        <span className="inbox-ticket__state inbox-ticket__state--solved">
-          <Icon name="solved" />
-          <InlineText text={ui.rich("ticket.solved")} textKey="ticket.solved" />
-        </span>
-      );
+      return <Stamp />;
   }
 }

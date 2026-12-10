@@ -759,7 +759,7 @@ function inboxRows() {
     progress: chapter.querySelector(".inbox__progress")?.textContent,
     tickets: [...chapter.querySelectorAll(".inbox-ticket")].map((row) => ({
       title: row.querySelector(".inbox-ticket__title")?.textContent,
-      state: row.querySelector(".inbox-ticket__state")?.textContent,
+      state: row.querySelector(".inbox-ticket__state, .stamp")?.textContent,
       current: row.getAttribute("aria-current") === "true",
     })),
   }));

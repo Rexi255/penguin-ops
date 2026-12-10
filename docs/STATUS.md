@@ -4,6 +4,11 @@ _Last updated: 2026-12-10_
 
 ## Recently completed
 
+- M4.D3a The "solved" stamp: solved tickets carry a stamp with the word "Solved" in capitals,
+  6 degrees askew, in the colour of success until the rows become paper (M4.D4), in the inbox
+  and in the ticket panel, where it lands with the first reward moment (700 ms,
+  `--motion-duration-reward`, zero with "reduce motion") only when the player solves the ticket
+  (ADR 0136). M4.D3 is split into D3a to D3d.
 - M4.D2b Continue (M4.D2 complete): the start screen's first entry plays the game with the
   latest "last played" directly and has the focus; it is the first paper button, with three new
   paper tokens in every scheme, and its focus ring stands on the ground beside the paper
@@ -27,11 +32,6 @@ _Last updated: 2026-12-10_
   come about every 10 to 20 chapters, the first after chapter 2. Fixed running gags: the coffee
   machine with an IP, "It's always DNS", the printer on the second floor, and rarely Herbert
   printing the internet (ADR 0132).
-- M4.1 Story workshop, part 1: the company is Gnomefield GmbH, a manufacturer of garden gnomes,
-  with the domain `gnomefield.internal` and purely functional host names (the player's
-  workstation is `it-pc03`). The player starts as an intern; the trainer Kai Brenner and the
-  colleague Jana Petersen run the IT, the predecessor Bernd Klausmann left, and the managing
-  director Herbert Zwerg is the IT's boss (ADR 0131, `docs/STORY.md`).
 
 ## In progress
 
@@ -39,9 +39,9 @@ _Last updated: 2026-12-10_
 
 ## Next 3 steps
 
-1. ROADMAP M4.D3: game feel.
-2. ROADMAP M4.D4: office objects as controls.
-3. ROADMAP M4.D5: character portraits.
+1. ROADMAP M4.D3b: XP counting up and toasts that ease in.
+2. ROADMAP M4.D3c: the building strip with a window lighting up per solved ticket.
+3. ROADMAP M4.D3d: the remaining idle details.
 
 ## Blockers and open questions
 

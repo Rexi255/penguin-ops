@@ -58,7 +58,7 @@ async function solveFirstTicket(page: Page, mode: "story" | "sandbox"): Promise<
   await startNewGame(page, mode);
   await waitForToasts(page);
   await run(page, "cd welcome");
-  await expect(page.locator(".ticket__solved")).toBeAttached();
+  await expect(page.locator(".stamp")).toBeAttached();
 }
 
 /** Continues the Story game of the full slots and runs a few commands. */

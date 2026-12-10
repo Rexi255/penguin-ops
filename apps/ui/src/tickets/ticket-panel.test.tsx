@@ -153,13 +153,41 @@ describe("TicketPanel", () => {
     expect(screen.getByRole("status").textContent).toBe("Step 2 of 2");
   });
 
-  test("shows a solved ticket with every segment printed", () => {
+  test("shows a solved ticket with every segment printed and the stamp settled", () => {
     const { container } = renderPanel({ ...TICKET_START, completedSteps: 2, solved: true });
     expect(segments(container)).toEqual(["done", "done"]);
     const status = screen.getByRole("status");
     expect(status.textContent).toBe("Solved");
-    expect(status.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+    expect(status.querySelector(".stamp")?.className).toBe("stamp");
   });
+
+  test.each(MANDATORY_LANGUAGES)(
+    "lands the stamp once when the ticket is solved while it is open in %s",
+    (language) => {
+      const texts = ticketTexts(content, "first-steps", language);
+      const panel = (progress: TicketProgress) => (
+        <TextsProvider texts={createTexts(content.uiCatalogs, language)}>
+          <TicketPanel
+            texts={texts}
+            stepCount={0}
+            extraGoals={[]}
+            progress={progress}
+            announceHint
+          />
+        </TextsProvider>
+      );
+      const view = render(panel(TICKET_START));
+      expect(view.container.querySelector(".stamp")).toBeNull();
+      view.rerender(panel({ ...TICKET_START, solved: true }));
+      const stamp = view.container.querySelector(".stamp");
+      expect(stamp?.className).toBe("stamp stamp--landing");
+      expect(stamp?.textContent).toBe(language === "de" ? "Gelöst" : "Solved");
+      // A later change, such as another message, does not restart the landing.
+      view.rerender(panel({ ...TICKET_START, solved: true, hintsShown: 1 }));
+      expect(view.container.querySelector(".stamp")).toBe(stamp);
+      expect(stamp?.className).toBe("stamp stamp--landing");
+    },
+  );
 
   test("shows no messages before the game says something", () => {
     renderPanel(TICKET_START, "first-steps");

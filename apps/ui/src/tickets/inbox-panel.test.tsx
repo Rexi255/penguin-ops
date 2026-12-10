@@ -129,14 +129,14 @@ describe("InboxPanel", () => {
     expect(currentRef.current).toBe(rows[2]);
   });
 
-  test("shows a solved ticket with the solved icon, and the kind's icon on every row", () => {
+  test("stamps only the solved tickets, settled, and shows the kind's icon on every row", () => {
     renderInbox();
     const rows = screen.getAllByRole("button");
     for (const row of rows) {
       expect(row.querySelectorAll(".inbox-ticket__kind svg")).toHaveLength(1);
     }
-    expect(rows[0]?.querySelectorAll(".inbox-ticket__state--solved svg")).toHaveLength(1);
-    expect(rows[2]?.querySelector(".inbox-ticket__state--solved")).toBeNull();
+    const stamps = rows.map((row) => row.querySelector(".stamp")?.className ?? null);
+    expect(stamps).toEqual(["stamp", "stamp", null, null]);
     expect(rows[3]?.querySelector(".inbox-ticket__state svg")).toBeNull();
   });
 

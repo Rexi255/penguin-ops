@@ -10,17 +10,22 @@
 // player asked for it with F1; one asked for with the game command `hint` is announced by the
 // terminal, where the player typed it, so the panel stays quiet (M3.14, ADR 0123).
 //
+// A solved ticket carries the "solved" stamp (M4.D3a, ADR 0136). The stamp lands with the reward
+// moment only when the ticket is solved while the panel shows it; a ticket that was already
+// solved when the panel opened shows it settled.
+//
 // Below the ticket's text it lists the ticket's extra goals with their bonus XP and whether the
 // player has reached them (M3.5d, ADR 0100). A reached extra goal also becomes a message, so that
 // it is announced.
 
 import type { ExtraGoal } from "@penguin-ops/content";
-import { type Ref, useEffect, useId, useRef } from "react";
+import { type Ref, useEffect, useId, useRef, useState } from "react";
 
 import { Icon } from "../icons/icon";
 import { InlineText, Inlines } from "../texts/inline-text";
 import { RichTextBlocks } from "../texts/rich-text";
 import { useTexts } from "../texts/texts-context";
+import { Stamp } from "./stamp";
 import {
   HINT_COUNT,
   stepPosition,
@@ -67,6 +72,9 @@ export function TicketPanel({
   const { hintsShown, solved } = progress;
   const hints = texts.hints.slice(0, hintsShown);
   const newestHint = announceHint ? hints.at(-1) : undefined;
+  // The panel is keyed by its ticket, so this is the state when the player opened the ticket.
+  const [solvedWhenOpened] = useState(solved);
+  const stampLands = solved && !solvedWhenOpened;
 
   // A new hint comes into view, so the player sees it below a long ticket text.
   useEffect(() => {
@@ -97,7 +105,7 @@ export function TicketPanel({
       </h2>
       {/* Always present, so that a change of the state is announced. */}
       <div className="ticket__state" role="status">
-        <TicketState stepCount={stepCount} progress={progress} />
+        <TicketState stepCount={stepCount} progress={progress} stampLands={stampLands} />
       </div>
       <div className="ticket__text">
         <RichTextBlocks text={texts.ticket} />
@@ -279,8 +287,12 @@ function ExtraGoals({
   );
 }
 
-/** Where the player is: the steps as tape segments with their text, and the solved ticket. */
-function TicketState({ stepCount, progress }: Pick<TicketPanelProps, "stepCount" | "progress">) {
+/** Where the player is: the steps as tape segments with their text, and the solved stamp. */
+function TicketState({
+  stepCount,
+  progress,
+  stampLands,
+}: Pick<TicketPanelProps, "stepCount" | "progress"> & { readonly stampLands: boolean }) {
   const ui = useTexts();
   const position = stepPosition(progress, stepCount);
   return (
@@ -294,12 +306,7 @@ function TicketState({ stepCount, progress }: Pick<TicketPanelProps, "stepCount"
           />
         </span>
       )}
-      {progress.solved && (
-        <span className="ticket__solved">
-          <Icon name="solved" />
-          <InlineText text={ui.rich("ticket.solved")} textKey="ticket.solved" />
-        </span>
-      )}
+      {progress.solved && <Stamp landing={stampLands} />}
     </>
   );
 }
