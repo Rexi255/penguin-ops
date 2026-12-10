@@ -50,6 +50,12 @@
   /* The keyboard focus ring: neutral, so that it never competes with the player's colour. */
   --color-focus: #e8e6e1;
 
+  /* Paper (DESIGN.md): objects the player reads like printed paper, first the primary button.
+     Paper Shade is paper under the pointer; Paper Ink is the print on both. */
+  --color-paper: #f4efe6;
+  --color-paper-shade: #e8e1d3;
+  --color-paper-ink: #22233d;
+
   /* Label tape: printed strips with black caps for ticket IDs, the product name, the rank and
      toast titles. */
   --color-tape-primary: #f2c230; /* yellow tape: IDs, the product name, highlights */
@@ -188,6 +194,9 @@
   --color-prompt-user: #7dff8f;
   --color-prompt-directory: #6fe0d0; /* cyan, so that it stays apart from the user */
   --color-focus: #b6f5c3;
+  --color-paper: #b6f5c3;
+  --color-paper-shade: #9fe0ad;
+  --color-paper-ink: #0a120c;
   --color-tape-primary: #ffb040;
   --color-tape-secondary: #d8f5dc; /* pale green tape */
   --color-tape-ink: #0a120c;
@@ -233,6 +242,9 @@
   --color-prompt-user: #859900; /* green */
   --color-prompt-directory: #268bd2; /* blue */
   --color-focus: #eee8d5; /* base2 */
+  --color-paper: #fdf6e3;
+  --color-paper-shade: #eee8d5;
+  --color-paper-ink: #073642;
   --color-tape-primary: #b58900; /* yellow */
   --color-tape-secondary: #eee8d5; /* base2 */
   --color-tape-ink: #002b36; /* base03 */
@@ -276,6 +288,9 @@
   --color-prompt-user: #9cff57;
   --color-prompt-directory: #8cc4ff;
   --color-focus: #ffffff;
+  --color-paper: #ffffff;
+  --color-paper-shade: #e0e0e0;
+  --color-paper-ink: #000000;
   --color-tape-primary: #ffd400;
   --color-tape-secondary: #ffffff;
   --color-tape-ink: #000000;

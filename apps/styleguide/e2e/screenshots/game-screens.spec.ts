@@ -83,6 +83,14 @@ const SCENES: readonly Scene[] = [
       await expect(page.locator(".menu__entry").first()).toBeFocused();
     },
   },
+  {
+    // A slot holds a game: Continue stands first as a paper button and has the focus (ADR 0135).
+    name: "start-continue",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await expect(page.locator(".menu__entry.button--paper")).toBeFocused();
+    },
+  },
   { name: "slots-empty", reach: openSlots },
   {
     name: "slots",

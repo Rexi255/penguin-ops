@@ -293,7 +293,8 @@ test("returns to the start screen from the pause menu", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Main menu" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "PenguinOps" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Play" })).toBeFocused();
+  // The game just played is the last save, so Continue has the focus (ADR 0135).
+  await expect(page.getByRole("button", { name: "Continue" })).toBeFocused();
 });
 
 test("switches the side panel's tabs with the mouse", async ({ page }) => {

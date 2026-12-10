@@ -88,6 +88,18 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   ),
   ...allOn(["--color-focus"], SURFACES, "non-text", "the keyboard focus ring on every surface"),
   ...allOn(
+    ["--color-paper-ink"],
+    ["--color-paper", "--color-paper-shade"],
+    "text",
+    "the print on paper: the primary button, also under the pointer",
+  ),
+  ...allOn(
+    ["--color-paper"],
+    ["--color-surface-ground"],
+    "non-text",
+    "the edge of the primary button on the page ground, which its focus ring stands on",
+  ),
+  ...allOn(
     ["--color-control-border"],
     SURFACES,
     "non-text",

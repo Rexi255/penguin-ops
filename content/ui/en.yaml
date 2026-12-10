@@ -9,6 +9,7 @@ keys:
 start:
   menu: Main menu
   tagline: IT department, Gnomefield GmbH
+  continue: Continue
   play: Play
   settings: Settings
   quit: Quit

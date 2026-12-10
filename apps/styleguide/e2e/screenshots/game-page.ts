@@ -69,17 +69,33 @@ export async function waitForToasts(page: Page): Promise<void> {
   }).toPass();
 }
 
+/**
+ * From the start screen to Play: it has the focus, or, when a slot holds a game, Continue has it
+ * and Play is one Tab further (ADR 0135).
+ */
+async function focusPlay(page: Page): Promise<void> {
+  const entries = page.locator(".menu__entry");
+  await expect(entries.first()).toBeFocused();
+  if ((await page.locator(".menu__entry.button--paper").count()) > 0) {
+    await page.keyboard.press("Tab");
+    await expect(entries.nth(1)).toBeFocused();
+  }
+}
+
 /** From the start screen to the save slot screen, with Enter on Play. */
 export async function openSlots(page: Page): Promise<void> {
-  await expect(page.locator(".menu__entry").first()).toBeFocused();
+  await focusPlay(page);
   await page.keyboard.press("Enter");
   await expect(page.locator(".save-slot").first()).toBeFocused();
 }
 
 /** From the start screen to the settings screen, with Enter on Settings. */
 export async function openSettings(page: Page): Promise<void> {
+  await focusPlay(page);
   await page.keyboard.press("Tab");
-  await expect(page.locator(".menu__entry").nth(1)).toBeFocused();
+  // Settings follows Play, which follows Continue when there is one.
+  const continueCount = await page.locator(".menu__entry.button--paper").count();
+  await expect(page.locator(".menu__entry").nth(continueCount + 1)).toBeFocused();
   await page.keyboard.press("Enter");
   await expectLanguageFocused(page);
 }

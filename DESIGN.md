@@ -154,6 +154,8 @@ text, 3:1 for the focus ring and control boundaries), and a test proves it for e
   and later the dossier and the employee badges. **Paper Shade** (`paper-shade`) is a row on
   paper.
 - **Stamp Ink** (`stamp-ink`): the "done" stamp and completed steps on paper.
+- The focus ring of a paper control is set off the paper by a gap of ground, so it stands on the
+  ground and keeps its pair there (ADR 0135); a ring drawn on paper needs its own pair.
 
 ### Kinds of work
 

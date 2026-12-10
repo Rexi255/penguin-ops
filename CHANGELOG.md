@@ -8,6 +8,10 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- "Continue" ("Weiterspielen") on the start screen plays the game you played last, straight
+  away. It is the first entry of the menu, a light paper button, and has the keyboard focus, so
+  Enter takes you back to work; Play still opens the save slots. Without a save the menu is as
+  before.
 - The start screen shows the IT office of Gnomefield GmbH at night: the server rack with its
   blinking LEDs, garden gnomes on the shelf, the coffee machine with its IP address, the printer
   and the penguin at its desk. The menu stands on the left under the logo and the line "IT

@@ -18,10 +18,7 @@ const MENU: Readonly<Record<MandatoryLanguage, { name: string; entries: string[]
   de: { name: "Hauptmenü", entries: ["Spielen", "Einstellungen", "Beenden"] },
 };
 
-function renderStartScreen(
-  language: MandatoryLanguage,
-  focusedEntry: "play" | "settings" = "play",
-) {
+function renderStartScreen(language: MandatoryLanguage, focusedEntry?: "settings") {
   const onPlay = vi.fn<() => void>();
   const onSettings = vi.fn<() => void>();
   const onQuit = vi.fn<() => void>();
@@ -80,7 +77,7 @@ describe("StartScreen", () => {
     expect(entries.map((entry) => entry.textContent)).toEqual(MENU[language].entries);
   });
 
-  test("gives Play, the first menu entry, the keyboard focus", () => {
+  test("gives Play, the first menu entry, the keyboard focus without a save", () => {
     renderStartScreen("en");
     expect(screen.getByRole("button", { name: "Play" })).toBe(document.activeElement);
   });
@@ -176,5 +173,70 @@ describe("StartScreen", () => {
     ]);
     await userEvent.click(within(menu).getByRole("button", { name: "Developer mode" }));
     expect(onDeveloperMode).toHaveBeenCalledOnce();
+  });
+
+  describe("with a save to continue (ADR 0135)", () => {
+    function renderWithContinue(language: MandatoryLanguage, focusedEntry?: "settings") {
+      const onContinue = vi.fn<() => void>();
+      const onPlay = vi.fn<() => void>();
+      const onSettings = vi.fn<() => void>();
+      const onQuit = vi.fn<() => void>();
+      render(
+        <TextsProvider texts={createTexts(uiCatalogs, language)}>
+          <StartScreen
+            version="1.2.3"
+            onContinue={onContinue}
+            onPlay={onPlay}
+            onSettings={onSettings}
+            onQuit={onQuit}
+            focusedEntry={focusedEntry}
+          />
+        </TextsProvider>,
+      );
+      return { onContinue, onPlay, onSettings, onQuit };
+    }
+
+    test.each([
+      ["en", "Continue"],
+      ["de", "Weiterspielen"],
+    ] as const)("puts Continue first as a paper button in %s", (language, label) => {
+      renderWithContinue(language);
+      const menu = screen.getByRole("navigation", { name: MENU[language].name });
+      const entries = within(menu).getAllByRole("button");
+      expect(entries.map((entry) => entry.textContent)).toEqual([label, ...MENU[language].entries]);
+      expect(entries[0]?.classList.contains("button--paper")).toBe(true);
+      expect(entries.slice(1).some((entry) => entry.classList.contains("button--paper"))).toBe(
+        false,
+      );
+    });
+
+    test("gives Continue the focus, so that Enter plays the last save", async () => {
+      const { onContinue, onPlay } = renderWithContinue("en");
+      expect(screen.getByRole("button", { name: "Continue" })).toBe(document.activeElement);
+      await userEvent.keyboard("{Enter}");
+      expect(onContinue).toHaveBeenCalledExactlyOnceWith();
+      expect(onPlay).not.toHaveBeenCalled();
+    });
+
+    test("continues when the player chooses Continue with the mouse", async () => {
+      const { onContinue, onPlay } = renderWithContinue("de");
+      await userEvent.click(screen.getByRole("button", { name: "Weiterspielen" }));
+      expect(onContinue).toHaveBeenCalledExactlyOnceWith();
+      expect(onPlay).not.toHaveBeenCalled();
+    });
+
+    test("still opens the save slots with Play, one Tab after Continue", async () => {
+      const { onContinue, onPlay } = renderWithContinue("en");
+      await userEvent.tab();
+      expect(screen.getByRole("button", { name: "Play" })).toBe(document.activeElement);
+      await userEvent.keyboard("{Enter}");
+      expect(onPlay).toHaveBeenCalledExactlyOnceWith();
+      expect(onContinue).not.toHaveBeenCalled();
+    });
+
+    test("gives Settings the focus on the way back from them", () => {
+      renderWithContinue("en", "settings");
+      expect(screen.getByRole("button", { name: "Settings" })).toBe(document.activeElement);
+    });
   });
 });

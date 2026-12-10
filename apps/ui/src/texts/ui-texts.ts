@@ -38,6 +38,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "start.menu": [],
   /** The line under the logo on the start screen that names the player's workplace (ADR 0134). */
   "start.tagline": [],
+  /** The paper button on the start screen that plays the last save (ADR 0135). */
+  "start.continue": [],
   /** The menu entry that opens the save slot screen. */
   "start.play": [],
   /** The menu entry that opens the settings (ADR 0109). */

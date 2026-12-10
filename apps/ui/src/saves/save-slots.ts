@@ -223,3 +223,27 @@ export function readImport(
 export function exportFileName(slot: number, save: SaveGame): string {
   return `penguin-ops-slot-${String(slot + 1)}-${save.userName}.json`;
 }
+
+/** The game that Continue on the start screen plays: its slot and its save. */
+export interface LastGame {
+  readonly slot: number;
+  readonly save: SaveGame;
+}
+
+/**
+ * The game played last of all `slots` (ADR 0135): the game with the latest `lastPlayed`; between
+ * games played at the same time, the one in the first slot. Empty and locked slots never count, so
+ * without a playable game there is none.
+ */
+export function lastPlayedGame(slots: readonly SlotState[]): LastGame | undefined {
+  let last: LastGame | undefined;
+  slots.forEach((state, slot) => {
+    if (
+      state.kind === "game" &&
+      (last === undefined || state.save.lastPlayed > last.save.lastPlayed)
+    ) {
+      last = { slot, save: state.save };
+    }
+  });
+  return last;
+}

@@ -58,20 +58,16 @@ export async function readSave(
 
 /**
  * Writes `text` as the save of the slot `number` and reloads the page, which reads the slots
- * again; `play` is the name of the start screen's Play in the app's language.
+ * again.
  */
-export async function storeSave(
-  page: Page,
-  userDataDir: string,
-  number: number,
-  text: string,
-  play = "Play",
-) {
+export async function storeSave(page: Page, userDataDir: string, number: number, text: string) {
   const folder = join(userDataDir, "saves");
   await mkdir(folder, { recursive: true });
   await writeFile(join(folder, `slot-${String(number)}.json`), text);
   await page.reload();
-  await expect(page.getByRole("button", { name: play })).toBeFocused();
+  // The start screen appears once the slots are read; its first entry has the focus: Continue
+  // when the save can be played (ADR 0135), else Play.
+  await expect(page.locator(".start-screen__menu .menu__entry").first()).toBeFocused();
 }
 
 /**

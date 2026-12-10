@@ -48,6 +48,7 @@ import {
   EMPTY_SLOT,
   exportFileName,
   type ImportProblem,
+  lastPlayedGame,
   readImport,
   type SlotState,
 } from "./saves/save-slots";
@@ -68,8 +69,11 @@ import { createTexts } from "./texts/ui-texts";
 
 /** The screens the app can show; a slot is an index counting from 0. */
 export type Screen =
-  /** `focusedEntry` has the focus when the screen appears; Play by default. */
-  | { readonly name: "start"; readonly focusedEntry?: "play" | "settings" }
+  /**
+   * `focusedEntry` has the focus when the screen appears; by default Continue, or Play without a
+   * save.
+   */
+  | { readonly name: "start"; readonly focusedEntry?: "settings" }
   | { readonly name: "settings" }
   /** The developer bench of the hidden developer mode (ADR 0127). */
   | { readonly name: "developer" }
@@ -331,12 +335,20 @@ export function App({
     });
   }, [setCloseHandler, saveGame]);
 
+  const lastGame = lastPlayedGame(slots);
   let shown: ReactNode;
   switch (screen.name) {
     case "start":
       shown = (
         <StartScreen
           version={info.version}
+          onContinue={
+            lastGame === undefined
+              ? undefined
+              : () => {
+                  play(lastGame.slot, lastGame.save);
+                }
+          }
           onPlay={() => {
             setSlotMessage(undefined);
             setScreen({ name: "save-slots", focusedSlot: 0 });
@@ -352,7 +364,7 @@ export function App({
                 }
               : undefined
           }
-          focusedEntry={screen.focusedEntry ?? "play"}
+          focusedEntry={screen.focusedEntry}
         />
       );
       break;

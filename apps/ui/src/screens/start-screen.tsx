@@ -1,6 +1,7 @@
 // The start screen (ROADMAP M3.1a, M3.1b, M4.D2): the night office of Gnomefield as a scene behind
 // it (ADR 0134), the logo with the tagline, the main menu and the version. The menu
-// holds only entries whose screens exist: Play opens the save slot screen, Settings the settings
+// holds only entries whose screens exist: Continue, a paper button, plays the last save when there
+// is one (ADR 0135), Play opens the save slot screen, Settings the settings
 // screen (ADR 0109), Quit closes the game. In the hidden developer mode (ADR 0127), an entry before
 // Quit opens the developer bench; players never see it.
 
@@ -14,6 +15,10 @@ import { useTexts } from "../texts/texts-context";
 export interface StartScreenProps {
   /** The app version, shown as data. */
   readonly version: string;
+  /**
+   * Plays the last save; only when a save slot holds a game. Without it, the menu has no Continue.
+   */
+  readonly onContinue?: (() => void) | undefined;
   /** Opens the save slot screen. */
   readonly onPlay: () => void;
   /** Opens the settings screen. */
@@ -25,28 +30,38 @@ export interface StartScreenProps {
    * entry for the developer mode.
    */
   readonly onDeveloperMode?: (() => void) | undefined;
-  /** The entry that has the focus when the screen appears: Settings on the way back from them. */
-  readonly focusedEntry?: "play" | "settings";
+  /**
+   * The entry that has the focus when the screen appears: Settings on the way back from them;
+   * otherwise Continue when the menu has it, else Play.
+   */
+  readonly focusedEntry?: "settings" | undefined;
 }
 
 export function StartScreen({
   version,
+  onContinue,
   onPlay,
   onSettings,
   onQuit,
   onDeveloperMode,
-  focusedEntry = "play",
+  focusedEntry,
 }: StartScreenProps) {
   const texts = useTexts();
+  const continueEntry = useRef<HTMLButtonElement>(null);
   const playEntry = useRef<HTMLButtonElement>(null);
   const settingsEntry = useRef<HTMLButtonElement>(null);
 
   // The keyboard is the main input (PRODUCT.md): the menu has the focus whenever the screen
-  // appears, at the start and on the way back from another screen, so Enter chooses Play; back
-  // from the settings, the focus is where the player left.
+  // appears, at the start and on the way back from another screen, so Enter chooses Continue, or
+  // Play without a save; back from the settings, the focus is where the player left.
+  const hasContinue = onContinue !== undefined;
   useEffect(() => {
-    (focusedEntry === "settings" ? settingsEntry : playEntry).current?.focus();
-  }, [focusedEntry]);
+    if (focusedEntry === "settings") {
+      settingsEntry.current?.focus();
+    } else {
+      (hasContinue ? continueEntry : playEntry).current?.focus();
+    }
+  }, [focusedEntry, hasContinue]);
 
   return (
     <div className="start-screen">
@@ -63,6 +78,20 @@ export function StartScreen({
         </div>
         <nav className="start-screen__menu" aria-label={texts.plain("start.menu")}>
           <ul className="menu">
+            {onContinue !== undefined && (
+              <li>
+                <button
+                  ref={continueEntry}
+                  type="button"
+                  className="button button--paper menu__entry"
+                  onClick={() => {
+                    onContinue();
+                  }}
+                >
+                  <InlineText text={texts.rich("start.continue")} textKey="start.continue" />
+                </button>
+              </li>
+            )}
             <li>
               <button
                 ref={playEntry}

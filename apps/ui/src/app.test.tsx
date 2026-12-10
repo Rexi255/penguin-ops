@@ -316,7 +316,8 @@ describe("App", () => {
     await userEvent.keyboard("{Enter}");
     expect(startScreenTitle()).not.toBeNull();
     expect(gameTitle()).toBeNull();
-    expect(screen.getByRole("button", { name: "Play" })).toBe(document.activeElement);
+    // The game just played is the last save, so Continue has the focus (ADR 0135).
+    expect(screen.getByRole("button", { name: "Continue" })).toBe(document.activeElement);
   });
 
   test("stays in the game when Esc closes the pause menu", async () => {
@@ -431,6 +432,36 @@ describe("App: saves (ADR 0106)", () => {
       expect(writtenSave(saveFiles, 1).tickets[0]?.hintsShown).toBe(1);
     });
     expect(writtenSave(saveFiles, 1).playTime).toBe(JOERG.playTime + 60_000);
+  });
+
+  test("continues the game played last from the start screen with Enter (ADR 0135)", async () => {
+    const earlier: SaveGame = {
+      ...newSaveGame({ playerName: "Max", userName: "max", mode: "story" }, "first-steps", START),
+      lastPlayed: JOERG.lastPlayed - 60_000,
+    };
+    const { saveFiles, clock } = renderApp([
+      { kind: "game", save: earlier },
+      EMPTY_SLOT,
+      { kind: "game", save: JOERG },
+    ]);
+    expect(screen.getByRole("button", { name: "Continue" })).toBe(document.activeElement);
+    await userEvent.keyboard("{Enter}");
+    expect(gameTitle()).not.toBeNull();
+    expect(screen.getByRole("log", { name: "Terminal output" }).textContent).toContain(
+      "joerg-mueller@itdesk:~$",
+    );
+    // The game goes on in its own slot, the third.
+    clock.time = START + 60_000;
+    await userEvent.keyboard("{F1}");
+    await vi.waitFor(() => {
+      expect(writtenSave(saveFiles, 2).tickets[0]?.hintsShown).toBe(1);
+    });
+  });
+
+  test("has no Continue while no slot holds a game it can play", () => {
+    renderApp([EMPTY_SLOT, { kind: "locked", lock: "damaged" }, EMPTY_SLOT]);
+    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Play" })).toBe(document.activeElement);
   });
 
   test("saves the game being played before the window closes", async () => {

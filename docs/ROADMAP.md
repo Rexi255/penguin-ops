@@ -300,7 +300,7 @@ mockup with before and after images before it is built.
 - [x] M4.D1 Design direction: a decision record that supersedes the parts of the flat, quiet
       design rules that stand in the way (the Flat Rack Rule, the One Motion Rule, no images),
       an updated `DESIGN.md`, and a mockup of the start screen and of a solved ticket.
-- [ ] M4.D2 Start screen as a scene: the Gnomefield IT office at night with a server rack whose
+- [x] M4.D2 Start screen as a scene: the Gnomefield IT office at night with a server rack whose
       LEDs blink, garden gnomes and the penguin at a desk, the menu on top and a "Continue"
       button for the last save.
 - [ ] M4.D3 Game feel: a "done" stamp on a solved ticket, XP counting up, a window of the

@@ -61,6 +61,17 @@ test("resumes a saved game at its checkpoint after a restart", async ({ page, us
   await expect(page.getByRole("log", { name: "Terminal output" })).toContainText("docs  drafts");
 });
 
+test("continues the saved game with Enter on Continue (ADR 0135)", async ({
+  page,
+  userDataDir,
+}) => {
+  await storeSave(page, userDataDir, 2, ADA_SAVE);
+  await expect(page.getByRole("button", { name: "Continue" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("banner")).toContainText("Step 2 of 2");
+  await expect(page.getByRole("textbox", { name: "Command line" })).toBeFocused();
+});
+
 test("saves the game being played when the window closes", async ({
   electronApp,
   page,
@@ -121,7 +132,7 @@ test.describe("with the locale de-DE", () => {
   test.use({ appLocale: "de-DE" });
 
   test("shows a saved game's details in German", async ({ page, userDataDir }) => {
-    await storeSave(page, userDataDir, 1, ADA_SAVE, "Spielen");
+    await storeSave(page, userDataDir, 1, ADA_SAVE);
     await page.getByRole("button", { name: "Spielen" }).click();
     const slot = page.getByRole("button", { name: "Spielstand 1 Ada Lovelace · Sandbox" });
     await expect(slot).toContainText("1 Ticket gelöst");

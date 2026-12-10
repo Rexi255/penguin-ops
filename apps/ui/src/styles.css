@@ -382,6 +382,24 @@ pre {
   background: var(--color-surface-selection);
 }
 
+/* The primary button as paper (DESIGN.md, Paper): printed ink on paper that lies on the ground and
+   casts the soft shadow of things on a desk. Its focus ring is the common one, set off the paper
+   by a gap of ground, so the ring stands on the ground and never on the paper (ADR 0135). */
+.button--paper {
+  background: var(--color-paper);
+  color: var(--color-paper-ink);
+  box-shadow: var(--shadow-floating);
+}
+
+.button--paper:hover,
+.button--paper:active {
+  background: var(--color-paper-shade);
+}
+
+.button--paper:active {
+  box-shadow: none;
+}
+
 /* The save slot screen: the title, the three slots and Back in one column in the middle of the
    ground. The slots are 45 columns wide, like the side panel. */
 .save-slot-screen {

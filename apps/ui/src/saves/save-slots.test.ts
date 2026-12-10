@@ -15,12 +15,14 @@ import type { SaveFilesApi, StoredFile, StoredSlot } from "../desktop-api";
 import {
   EMPTY_SLOT,
   exportFileName,
+  lastPlayedGame,
   loadSlots,
   readImport,
   readSlot,
   SAVE_SLOT_COUNT,
   type SlotLock,
   type SlotReading,
+  type SlotState,
   solvedTicketCount,
 } from "./save-slots";
 
@@ -232,5 +234,33 @@ describe("exportFileName", () => {
     expect(exportFileName(2, { ...GAME, userName: "joerg-mueller" })).toBe(
       "penguin-ops-slot-3-joerg-mueller.json",
     );
+  });
+});
+
+describe("lastPlayedGame", () => {
+  const playedAt = (lastPlayed: number): SlotState => ({
+    kind: "game",
+    save: { ...GAME, lastPlayed },
+  });
+
+  test("picks the game played last, whatever its slot", () => {
+    const slots = [playedAt(2000), playedAt(5000), playedAt(3000)];
+    expect(lastPlayedGame(slots)).toEqual({ slot: 1, save: { ...GAME, lastPlayed: 5000 } });
+  });
+
+  test("picks the first slot between games played at the same time", () => {
+    expect(lastPlayedGame([EMPTY_SLOT, playedAt(4000), playedAt(4000)])?.slot).toBe(1);
+  });
+
+  test("skips empty and locked slots", () => {
+    const slots: SlotState[] = [{ kind: "locked", lock: "too-new" }, EMPTY_SLOT, playedAt(1000)];
+    expect(lastPlayedGame(slots)?.slot).toBe(2);
+  });
+
+  test("finds none without a playable game", () => {
+    expect(lastPlayedGame([EMPTY_SLOT, { kind: "locked", lock: "damaged" }, EMPTY_SLOT])).toBe(
+      undefined,
+    );
+    expect(lastPlayedGame([])).toBe(undefined);
   });
 });

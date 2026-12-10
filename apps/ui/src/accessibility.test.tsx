@@ -119,6 +119,7 @@ const TEXTS: Readonly<
     MandatoryLanguage,
     {
       play: string;
+      continue: string;
       slot: string;
       name: string;
       input: string;
@@ -132,6 +133,7 @@ const TEXTS: Readonly<
 > = {
   en: {
     play: "Play",
+    continue: "Continue",
     slot: "Slot 1 New game",
     name: "Your name",
     input: "Command line",
@@ -143,6 +145,7 @@ const TEXTS: Readonly<
   },
   de: {
     play: "Spielen",
+    continue: "Weiterspielen",
     slot: "Spielstand 1 Neues Spiel",
     name: "Dein Name",
     input: "Befehlszeile",
@@ -232,7 +235,11 @@ describe("keyboard-only play", () => {
       await userEvent.tab();
       expect(focused()).toBe(screen.getByRole("button", { name: expected.main }));
       await userEvent.keyboard("{Enter}");
-      expect(focused()).toBe(screen.getByRole("button", { name: expected.play }));
+      // Back on the start screen, Continue has the focus, and Enter plays the save again.
+      expect(focused()).toBe(screen.getByRole("button", { name: expected.continue }));
+      await expectNoViolations();
+      await userEvent.keyboard("{Enter}");
+      expect(focused()).toBe(screen.getByRole("textbox", { name: expected.input }));
     },
     SLOW_TEST_TIMEOUT,
   );

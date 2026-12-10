@@ -1,9 +1,13 @@
 # Status
 
-_Last updated: 2026-12-09_
+_Last updated: 2026-12-10_
 
 ## Recently completed
 
+- M4.D2b Continue (M4.D2 complete): the start screen's first entry plays the game with the
+  latest "last played" directly and has the focus; it is the first paper button, with three new
+  paper tokens in every scheme, and its focus ring stands on the ground beside the paper
+  (ADR 0135, proposed). Its approved screenshots `start-continue-*` come from CI.
 - M4.D2a Start screen as a scene: the night office of Gnomefield (rack with blinking LEDs,
   gnomes, the coffee machine at `10.0.4.2`, the printer, the penguin at its desk) as an inline
   SVG whose colours are 17 decorative `--color-scene-*` tokens in every scheme; the menu stands
@@ -31,15 +35,13 @@ _Last updated: 2026-12-09_
 
 ## In progress
 
-- ROADMAP M4.D2: part a (the scene) is done; part b ("Continue") is open, so the item stays
-  unticked.
+- None.
 
 ## Next 3 steps
 
-1. ROADMAP M4.D2b: "Continue" for the last save as a paper button, with a focus ring that
-   meets 3:1 on paper.
-2. ROADMAP M4.D3: game feel.
-3. ROADMAP M4.D4: office objects as controls.
+1. ROADMAP M4.D3: game feel.
+2. ROADMAP M4.D4: office objects as controls.
+3. ROADMAP M4.D5: character portraits.
 
 ## Blockers and open questions
 
