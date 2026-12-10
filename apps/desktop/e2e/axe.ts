@@ -14,8 +14,19 @@ const AXE_SOURCE = readFileSync(
   "utf8",
 );
 
-/** The accessibility violations of the page as it is now. */
+/**
+ * The accessibility violations of the page once its reward moments and ease-ins have ended
+ * (ADR 0136, ADR 0137): axe checks the states the player reads, not a frame in the middle of an
+ * animation, such as a stamp that is still fading in. Idle loops never end and are not waited for.
+ */
 export async function axeViolations(page: Page): Promise<string[]> {
+  await page.evaluate(async () => {
+    const finite = document
+      .getAnimations()
+      .filter((animation) => animation.effect?.getTiming().iterations !== Infinity);
+    // A finished promise rejects when its animation is cancelled, which also ends it.
+    await Promise.allSettled(finite.map((animation) => animation.finished));
+  });
   // Evaluated through the DevTools protocol, which the page's Content Security Policy does not
   // restrict; a script tag would be blocked by it.
   await page.evaluate(AXE_SOURCE);

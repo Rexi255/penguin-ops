@@ -31,10 +31,14 @@ game's setting is "system" (ADR 0110).
 - **The XP stay one text.** The top bar is not a live region (ADR 0118), so screen readers hear
   the XP only when they read the bar; the count is short, and the bar shows the final value
   after it. No second, hidden copy of the number is added.
-- **Toasts ease in** (`toast-ease-in`): from 60 % opacity and half a cell below their place to
-  full opacity in their place, in the new token `--motion-duration-ease-in` (420 ms) with the
-  exponential ease-out of states. The text is readable from the first frame. "Reduce motion"
-  zeroes the token.
+- **Toasts ease in** (`toast-ease-in`): from half a cell below their place into it, fully
+  opaque from the first frame, in the new token `--motion-duration-ease-in` (420 ms) with the
+  exponential ease-out of states. The text is readable at its full contrast from the first frame.
+  "Reduce motion" zeroes the token.
+- **Accessibility checks see end states.** The end-to-end tests run with motion, so their axe-core
+  helper waits until every finite animation (reward moments, ease-ins) has ended before it checks
+  the page; idle loops are not waited for. A frame in the middle of a stamp fading in is not a
+  state the player reads.
 - **The promotion's tape keeps printing out** with `toast-print` and `--motion-duration-print`
   until the promotion becomes its own full-screen moment in M4.D6.
 

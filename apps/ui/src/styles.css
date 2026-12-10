@@ -1832,8 +1832,8 @@ pre {
 
 /* The toasts for new mail (ADR 0116): a stack over the top right corner of the terminal, newest
    first, that only covers the terminal where a toast is. Each toast is a floating card that eases
-   in (ADR 0137): it rises a little into its place and becomes fully opaque, with an exponential
-   ease-out, from a state that is already readable; "reduce motion" shows it at once. Its tape is
+   in (ADR 0137): it rises half a cell into its place with an exponential ease-out, fully opaque
+   from the first frame, so it is readable throughout; "reduce motion" shows it at once. Its tape is
    violet mail tape with tape ink. */
 .toasts {
   /* The containing block of visually hidden texts, so that they scroll with the stack instead of
@@ -1869,11 +1869,9 @@ pre {
 
 @keyframes toast-ease-in {
   from {
-    opacity: 0.6;
     transform: translateY(var(--space-2));
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
