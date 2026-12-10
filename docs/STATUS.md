@@ -4,6 +4,10 @@ _Last updated: 2026-12-10_
 
 ## Recently completed
 
+- M4.D3b XP count up in the top bar with an exponential ease-out over the reward duration, read
+  from the token `--motion-duration-reward` when they grow, so "reduce motion" shows the new value
+  at once; toasts ease in with the new token `--motion-duration-ease-in` (420 ms) instead of
+  printing out (ADR 0137).
 - M4.D3a The "solved" stamp: solved tickets carry a stamp with the word "Solved" in capitals,
   6 degrees askew, in the colour of success until the rows become paper (M4.D4), in the inbox
   and in the ticket panel, where it lands with the first reward moment (700 ms,
@@ -25,23 +29,15 @@ _Last updated: 2026-12-10_
   only in illustrations, nothing in the terminal). It supersedes "Label Tape & Patch Cable"
   (ADR 0133); `DESIGN.md` is rewritten as the target, and the approved mockup of the start screen
   and a solved ticket is `docs/mockups/design-direction.html`.
-- M4.1 Story workshop, part 2 (M4.1 complete): Bernd burned out and opened a café; his traces
-  are a changing login greeting and a nightly clean-up cron job, and the solution comes well
-  after chapter 14, which is no longer a finale (about 50 chapters are the target for v1.0).
-  Six Linux ranks from intern to lead Linux engineer replace the provisional four; promotions
-  come about every 10 to 20 chapters, the first after chapter 2. Fixed running gags: the coffee
-  machine with an IP, "It's always DNS", the printer on the second floor, and rarely Herbert
-  printing the internet (ADR 0132).
-
 ## In progress
 
 - None.
 
 ## Next 3 steps
 
-1. ROADMAP M4.D3b: XP counting up and toasts that ease in.
-2. ROADMAP M4.D3c: the building strip with a window lighting up per solved ticket.
-3. ROADMAP M4.D3d: the remaining idle details.
+1. ROADMAP M4.D3c: the building strip with a window lighting up per solved ticket.
+2. ROADMAP M4.D3d: the remaining idle details.
+3. ROADMAP M4.D4: office objects as controls.
 
 ## Blockers and open questions
 

@@ -8,6 +8,9 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Your XP in the top bar count up to the new value when you earn some, and notifications of new
+  mail and achievements slide softly into place instead of printing out. "Reduce motion" shows
+  both at once.
 - A solved ticket is stamped "SOLVED" ("GELÖST"): in the inbox, and in the ticket itself, where
   the stamp lands with a short thump when you solve it. "Reduce motion" shows the stamp at once.
 - "Continue" ("Weiterspielen") on the start screen plays the game you played last, straight

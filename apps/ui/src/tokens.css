@@ -123,9 +123,9 @@
      soft, offset shadow. */
   --shadow-floating: 0 0.375rem 1.125rem rgb(0 0 0 / 0.5);
 
-  /* Motion. Outside the idle loops of scenes, the tape strip printing out is the only thing that
-     moves on its own; a label maker feeds its tape at a constant speed. State changes (hover, focus, pressed) answer the player
-     quickly with an exponential ease-out. */
+  /* Motion (DESIGN.md): reward moments, ease-ins, idle loops inside illustrations, and the tape
+     of a promotion printing out at a label maker's constant speed. State changes (hover, focus,
+     pressed) answer the player quickly with an exponential ease-out. */
   --motion-duration-print: 480ms;
   --motion-easing-print: linear;
   --motion-duration-state: 120ms;
@@ -137,6 +137,8 @@
      most 700 ms, with an exponential ease-out. */
   --motion-duration-reward: 700ms;
   --motion-easing-reward: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Ease-ins of toasts (ADR 0137): at most 420 ms, with the exponential ease-out of states. */
+  --motion-duration-ease-in: 420ms;
 
   /* The optional effects of the terminal (ROADMAP M3.9b, ADR 0112): `none` unless the player
      turns them on, which sets the root's `data-glow` or `data-scanlines` to `on` (see below). */
@@ -352,6 +354,7 @@
   --motion-duration-state: 0ms;
   --motion-duration-idle: 0ms;
   --motion-duration-reward: 0ms;
+  --motion-duration-ease-in: 0ms;
   --effect-glow: none;
   --effect-scanlines: none;
 }
@@ -362,6 +365,7 @@
     --motion-duration-state: 0ms;
     --motion-duration-idle: 0ms;
     --motion-duration-reward: 0ms;
+    --motion-duration-ease-in: 0ms;
     --effect-glow: none;
     --effect-scanlines: none;
   }

@@ -1756,9 +1756,10 @@ pre {
 }
 
 /* The toasts for new mail (ADR 0116): a stack over the top right corner of the terminal, newest
-   first, that only covers the terminal where a toast is. Each toast is a floating card that prints
-   out like a strip of label tape, at the label maker's steady speed; "reduce motion" shows it at
-   once. Its tape is violet mail tape with tape ink. */
+   first, that only covers the terminal where a toast is. Each toast is a floating card that eases
+   in (ADR 0137): it rises a little into its place and becomes fully opaque, with an exponential
+   ease-out, from a state that is already readable; "reduce motion" shows it at once. Its tape is
+   violet mail tape with tape ink. */
 .toasts {
   /* The containing block of visually hidden texts, so that they scroll with the stack instead of
      stretching the page (like .settings-frame__panel). */
@@ -1788,7 +1789,18 @@ pre {
   background: var(--color-surface-panel);
   box-shadow: var(--shadow-floating);
   pointer-events: auto;
-  animation: toast-print var(--motion-duration-print) var(--motion-easing-print) both;
+  animation: toast-ease-in var(--motion-duration-ease-in) var(--motion-easing-state) both;
+}
+
+@keyframes toast-ease-in {
+  from {
+    opacity: 0.6;
+    transform: translateY(var(--space-2));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes toast-print {
@@ -2304,7 +2316,7 @@ pre {
 }
 
 /* A promotion's card (ADR 0120): a floating dialog like the pause menu. "Promotion" on yellow
-   tape and the new rank in display size on white tape print out like the toasts, then the
+   tape and the new rank in display size on white tape print out like label tape, then the
    moment's text and the button back to work. */
 /* Above the toasts, which float over the terminal (ADR 0116). */
 .promotion {
