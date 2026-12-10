@@ -1090,6 +1090,11 @@ pre {
   grid-area: terminal;
 }
 
+/* In the compact layout every line counts: the bezel stands a quarter cell off the areas. */
+.game-screen__frame[data-layout="compact"] > .game-screen__terminal {
+  margin: var(--space-1);
+}
+
 .game-screen__frame[data-layout="compact"] > [inert] {
   visibility: hidden;
 }
@@ -2166,11 +2171,24 @@ pre {
   margin: 0;
 }
 
+/* The terminal inside a monitor bezel (DESIGN.md, ADR 0141): a frame a quarter cell wide in the
+   bezel's colour, with a hairline edge and the soft shadow of a thing on a desk, set half a cell
+   off the screen's areas. The terminal inside is unchanged (the Quiet Terminal Rule); it gives up
+   half a cell of its own padding on each side, so it keeps about as many columns as before. */
 .game-screen__terminal {
+  /* The containing block of visually hidden texts, as overflow clips the bezel's corners. */
+  position: relative;
   grid-area: terminal;
   min-inline-size: 0;
   min-block-size: 0;
+  margin: var(--space-2);
+  overflow: hidden;
+  border: var(--space-1) solid var(--color-bezel);
+  border-radius: var(--radius-bezel);
   background: var(--color-surface-terminal);
+  box-shadow:
+    0 0 0 var(--border-width-rule) var(--color-rule),
+    var(--shadow-floating);
 }
 
 /* The terminal (ADR 0095): terminal text on the terminal ground, scrolling inside its area. The
@@ -2180,7 +2198,7 @@ pre {
   position: relative;
   block-size: 100%;
   overflow-y: auto;
-  padding-inline: var(--space-4);
+  padding-inline: var(--space-2);
   color: var(--color-text);
   font-family: var(--font-mono);
   font-size: var(--text-terminal-size);

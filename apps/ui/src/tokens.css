@@ -18,6 +18,9 @@
      shade below the cap that disappears when it is pressed. Decorative: the cap's text carries
      its contrast, and the edge only gives it depth. */
   --color-key-edge: #0b0d10;
+  /* The monitor bezel around the terminal (ADR 0141). Decorative: it frames the terminal and is
+     under no text. */
+  --color-bezel: #2a3038;
 
   /* Hairline dividers between areas that are also told apart by their surface colour. They are
      decorative, so they have no contrast minimum; a control boundary needs its own token. */
@@ -117,6 +120,7 @@
      standard control is round, such as the marker of a single choice. */
   --radius-corner: 2px;
   --radius-round: 50%;
+  --radius-bezel: 0.75rem; /* 12 px: the corners of the terminal's monitor bezel */
   --radius-key: 0.375rem; /* 6 px: the rounded corners of the small key caps of key hints */
 
   /* Line widths. */
@@ -207,6 +211,7 @@
   --color-surface-terminal: #060a07; /* the dark glass of the tube */
   --color-surface-selection: #1f3a27;
   --color-key-edge: #040805;
+  --color-bezel: #1a2a1f;
   --color-rule: #1c2a20;
   --color-control-border: #5e8c69;
   --color-text: #b6f5c3; /* green phosphor */
@@ -257,6 +262,7 @@
   --color-surface-terminal: #00212b; /* one step darker than base03 */
   --color-surface-selection: #0a3945;
   --color-key-edge: #001a21;
+  --color-bezel: #0e4250;
   --color-rule: #0e4652;
   --color-control-border: #839496; /* base0 */
   --color-text: #eee8d5; /* base2 */
@@ -305,6 +311,7 @@
   --color-surface-terminal: #000000;
   --color-surface-selection: #3a3a3a;
   --color-key-edge: #5c5c5c;
+  --color-bezel: #2e2e2e;
   --color-rule: #8a8a8a; /* visible, unlike in the other schemes */
   --color-control-border: #b0b0b0;
   --color-text: #ffffff; /* white on black */

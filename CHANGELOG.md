@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The terminal sits inside a monitor bezel with rounded corners and keeps as many columns as
+  before.
 - Buttons and the keys in the hints at the bottom look like key caps and sink a little when you
   click them.
 - The penguin in the logo on the start screen blinks now and then. It stays still with "Reduce

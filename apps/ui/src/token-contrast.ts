@@ -198,6 +198,7 @@ export const DECORATIVE_COLOR_TOKENS: Readonly<Record<string, string>> = {
   // `--color-scene-wall` is in a pair: the building strip's windows lie on it (ADR 0138).
   "--color-key-edge":
     "the under-edge of key caps and buttons, depth below a cap whose text carries the contrast",
+  "--color-bezel": "the monitor bezel around the terminal, a decorative frame under no text",
   "--color-logo-ink":
     "the eyelid of the logo's penguin in the logo file's own ink, over the logo, under no text",
   ...sceneColors(

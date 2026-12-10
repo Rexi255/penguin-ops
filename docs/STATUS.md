@@ -4,6 +4,9 @@ _Last updated: 2026-12-10_
 
 ## Recently completed
 
+- M4.D4b Monitor bezel: the terminal's area stands half a cell off the others in a bezel a quarter
+  cell wide (`--color-bezel`, 12 px corners, hairline edge, soft shadow); the terminal's own
+  padding halves, so it keeps its columns; a quarter-cell gap in the compact layout (ADR 0141).
 - M4.D4a Key caps: buttons stand on a 3 px under-edge in the new decorative `--color-key-edge`
   and sink onto it when pressed; the keys of the key hints are small caps with 6 px corners on a
   2 px edge; the paper button stays paper; M4.D4 is split into D4a to D4d (ADR 0140).
@@ -15,15 +18,6 @@ _Last updated: 2026-12-10_
   of the building with one window per ticket instead of tape segments; lit windows are lamp amber,
   dark ones framed, both proven 3:1 on the facade; a window solved while the strip is on screen
   lights up with a halo in the reward duration (ADR 0138).
-- M4.D3b XP count up in the top bar with an exponential ease-out over the reward duration, read
-  from the token `--motion-duration-reward` when they grow, so "reduce motion" shows the new value
-  at once; toasts ease in with the new token `--motion-duration-ease-in` (420 ms) instead of
-  printing out (ADR 0137).
-- M4.D3a The "solved" stamp: solved tickets carry a stamp with the word "Solved" in capitals,
-  6 degrees askew, in the colour of success until the rows become paper (M4.D4), in the inbox
-  and in the ticket panel, where it lands with the first reward moment (700 ms,
-  `--motion-duration-reward`, zero with "reduce motion") only when the player solves the ticket
-  (ADR 0136). M4.D3 is split into D3a to D3d.
 
 ## In progress
 
@@ -31,9 +25,9 @@ _Last updated: 2026-12-10_
 
 ## Next 3 steps
 
-1. ROADMAP M4.D4b: the terminal inside a monitor bezel.
-2. ROADMAP M4.D4c: the ticket as a clipboard with the stamp in stamp ink.
-3. ROADMAP M4.D4d: the dossier as a file with a tab.
+1. ROADMAP M4.D4c: the ticket as a clipboard with the stamp in stamp ink.
+2. ROADMAP M4.D4d: the dossier as a file with a tab.
+3. ROADMAP M4.D5: character portraits.
 
 ## Blockers and open questions
 
