@@ -64,7 +64,6 @@ export function OfficeScene({ className }: { readonly className?: string }) {
 
       {/* The window: the night sky, the moon and the factory hall outside, where two lamps burn. */}
       <rect className="scene__sky scene__frame" x="620" y="140" width="300" height="220" rx="6" />
-      <line className="scene__frame" x1="770" y1="140" x2="770" y2="360" />
       <circle className="scene__paper" cx="860" cy="190" r="22" />
       <circle className="scene__sky" cx="850" cy="184" r="22" />
       <g className="scene__star">
@@ -79,6 +78,8 @@ export function OfficeScene({ className }: { readonly className?: string }) {
       />
       <rect className="scene__lamp scene__lamp--far" x="650" y="320" width="16" height="12" />
       <rect className="scene__lamp scene__lamp--farther" x="830" y="320" width="16" height="12" />
+      {/* The window's middle bar lies in front of the view, so it is drawn after it. */}
+      <line className="scene__frame" x1="770" y1="140" x2="770" y2="360" />
 
       {/* The shelf of garden gnomes. */}
       <rect className="scene__furniture" x="1000" y="250" width="300" height="12" rx="3" />
