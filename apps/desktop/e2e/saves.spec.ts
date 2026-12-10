@@ -133,7 +133,7 @@ test.describe("with the locale de-DE", () => {
 
   test("shows a saved game's details in German", async ({ page, userDataDir }) => {
     await storeSave(page, userDataDir, 1, ADA_SAVE);
-    await page.getByRole("button", { name: "Spielen" }).click();
+    await page.getByRole("button", { name: "Spielen", exact: true }).click();
     const slot = page.getByRole("button", { name: "Spielstand 1 Ada Lovelace · Sandbox" });
     await expect(slot).toContainText("1 Ticket gelöst");
     await expect(slot).toContainText("1 Std. 15 Min. gespielt");

@@ -79,7 +79,8 @@ for (const language of LANGUAGES) {
       await expect(page.locator(".terminal__input:focus")).toHaveCount(1);
       await page.keyboard.press("Escape");
       await page.locator(".pause-menu button").last().click();
-      await page.locator(".menu button").first().click();
+      // Play, after Continue, which the new game now offers (ADR 0135).
+      await page.locator(".start-screen__menu .menu button:not(.button--paper)").first().click();
       await expect(page.getByRole("button", { name: language.filledSlot })).toBeFocused();
     });
 

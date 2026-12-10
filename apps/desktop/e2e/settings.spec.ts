@@ -75,7 +75,7 @@ test.describe("on an English system", () => {
     await expect(page.getByRole("button", { name: "Play" })).toBeFocused();
     await writeFile(join(userDataDir, "settings.json"), settingsWithLanguage("de"));
     await page.reload();
-    await expect(page.getByRole("button", { name: "Spielen" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Spielen", exact: true })).toBeFocused();
     await expect(page.locator("html")).toHaveAttribute("lang", "de");
   });
 
@@ -93,7 +93,7 @@ test.describe("on a German system", () => {
   test.use({ appLocale: "de-DE" });
 
   test("speaks English when the settings say so", async ({ page, userDataDir }) => {
-    await expect(page.getByRole("button", { name: "Spielen" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Spielen", exact: true })).toBeFocused();
     await writeFile(join(userDataDir, "settings.json"), settingsWithLanguage("en"));
     await page.reload();
     await expect(page.getByRole("button", { name: "Play" })).toBeFocused();

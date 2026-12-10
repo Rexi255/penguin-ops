@@ -60,8 +60,8 @@ _Last updated: 2026-12-10_
 - The cloud's Chromium (158) draws a few pixels differently from CI's (159), so the screenshot
   tests fail in the cloud. A visual change made in a cloud session gets its new images from the
   artifact `browser-test-results` of a failed CI run on a temporary pull request (ADR 0125); the
-  cloud environment allows `productionresultssa5` and `productionresultssa9.blob.core.windows.net`
-  to download it, and GitHub may use another storage host next time.
+  cloud environment allows `productionresultssa1`, `productionresultssa5` and
+  `productionresultssa9.blob.core.windows.net` to download it, and GitHub may use another storage host next time.
 - At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
 - The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8
