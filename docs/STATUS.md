@@ -31,6 +31,9 @@ _Last updated: 2026-12-10_
 
 ## Blockers and open questions
 
+- The motion of M4.D3 (the stamp landing, XP counting up, a window lighting up, toasts easing in,
+  the logo's blink), the key caps and the monitor bezel need the owner's first look on Windows;
+  the cloud sees them only with "reduce motion" in screenshots and in unit tests.
 - After `npm ci` on npm 11.20, `npm run dev` fails with "Electron uninstall" until
   `npx install-electron` downloads Electron's binary; npm also blocks `electron-winstaller`'s
   install script (ROADMAP ideas).
