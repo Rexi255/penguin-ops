@@ -1,9 +1,12 @@
 # Status
 
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-11_
 
 ## Recently completed
 
+- M4.D4c Ticket clipboard: the open ticket is a sheet of paper (6 px corners) on a board a quarter
+  cell wide with a clip over its top edge; muted ink, stamp ink, lamp on paper and paper rules
+  print its steps, stamp and sections; the inbox's stamp keeps the colour of success (ADR 0142).
 - M4.D4b Monitor bezel: the terminal's area stands half a cell off the others in a bezel a quarter
   cell wide (`--color-bezel`, 12 px corners, hairline edge, soft shadow); the terminal's own
   padding halves, so it keeps its columns; a quarter-cell gap in the compact layout (ADR 0141).
@@ -14,10 +17,6 @@ _Last updated: 2026-12-10_
   `--color-logo-ink` lies over the eye of the logo image and closes with the scene's blink
   keyframes on its own rhythm; "reduce motion" stops it open; the logo files stay unchanged
   (ADR 0139).
-- M4.D3c The building strip: the career in the top bar draws the open ticket's chapter as a floor
-  of the building with one window per ticket instead of tape segments; lit windows are lamp amber,
-  dark ones framed, both proven 3:1 on the facade; a window solved while the strip is on screen
-  lights up with a halo in the reward duration (ADR 0138).
 
 ## In progress
 
@@ -25,9 +24,9 @@ _Last updated: 2026-12-10_
 
 ## Next 3 steps
 
-1. ROADMAP M4.D4c: the ticket as a clipboard with the stamp in stamp ink.
-2. ROADMAP M4.D4d: the dossier as a file with a tab.
-3. ROADMAP M4.D5: character portraits.
+1. ROADMAP M4.D4d: the dossier as a file with a tab.
+2. ROADMAP M4.D5: character portraits.
+3. ROADMAP M4.D6: save slots as employee ID badges.
 
 ## Blockers and open questions
 

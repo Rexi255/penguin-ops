@@ -1356,13 +1356,39 @@ pre {
 }
 
 /* The ticket panel (ADR 0097, ADR 0098): the title, the state row, the ticket's text and, each
-   after a hairline rule, the hints, the messages about the ticket and the explanation. */
+   after a hairline rule, the hints, the messages about the ticket and the explanation.
+
+   The ticket is a sheet of paper on a clipboard (DESIGN.md, Paper; ADR 0142): paper ink on paper,
+   on a board a quarter cell wide that casts the soft shadow of things on a desk, with a clip over
+   the paper's top edge. The ticket keeps half a cell of room above it for the clip. */
 .ticket {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  margin-block-start: var(--space-2);
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  border-radius: var(--radius-sheet);
+  background: var(--color-paper);
+  box-shadow:
+    0 0 0 var(--space-1) var(--color-clipboard),
+    var(--shadow-floating);
+  color: var(--color-paper-ink);
   font-size: var(--text-body-size);
   line-height: var(--text-body-leading);
+}
+
+/* The clip: a bar ten columns wide that holds the paper's top edge and stands above the board. */
+.ticket::before {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--space-2));
+  inset-inline-start: 50%;
+  inline-size: calc(var(--cell-inline) * 10);
+  block-size: var(--space-4);
+  border-radius: var(--radius-key);
+  background: var(--color-clip);
+  content: "";
+  transform: translateX(-50%);
 }
 
 /* A live region stays in the page while it is empty, so that what it gets is announced; an empty
@@ -1386,11 +1412,12 @@ pre {
   align-items: center;
   gap: var(--space-2);
   min-block-size: var(--cell-block);
-  color: var(--color-text-muted);
+  color: var(--color-paper-ink-muted);
 }
 
-/* The steps as tape segments, one per step: printed tape for completed steps, a fibre orange
-   frame for the current one, an outline for the steps after it. */
+/* The steps as segments, one per step, printed on the paper: stamp ink for completed steps, a
+   frame in lamp on paper for the current one, an outline in muted ink for the steps after it
+   (ADR 0142). */
 .ticket__segments {
   display: flex;
   gap: var(--space-1);
@@ -1403,15 +1430,15 @@ pre {
 }
 
 .ticket__segment--done {
-  background: var(--color-tape-primary);
+  background: var(--color-stamp-ink);
 }
 
 .ticket__segment--current {
-  border: var(--border-width-choice) solid var(--color-player);
+  border: var(--border-width-choice) solid var(--color-player-on-paper);
 }
 
 .ticket__segment--open {
-  border: var(--border-width-control) solid var(--color-control-border);
+  border: var(--border-width-control) solid var(--color-paper-ink-muted);
 }
 
 /* A solved ticket and a completed step take the colour of success (DESIGN.md, Icon Colour
@@ -1441,6 +1468,13 @@ pre {
    duration, which shows the end state at once. */
 .stamp--landing {
   animation: stamp-land var(--motion-duration-reward) var(--motion-easing-reward) both;
+}
+
+/* On the ticket's paper the stamp is printed in stamp ink (ADR 0142); in the inbox, whose rows are
+   not paper yet, it keeps the colour of success. */
+.ticket .stamp {
+  border-color: var(--color-stamp-ink);
+  color: var(--color-stamp-ink);
 }
 
 @keyframes stamp-land {
@@ -1493,6 +1527,16 @@ pre {
   line-height: var(--text-hint-leading);
 }
 
+/* On the ticket's paper, the sections' rules and titles are printed (ADR 0142); the next ticket
+   below the clipboard keeps the panel's colours. */
+.ticket .ticket__section {
+  border-block-start-color: var(--color-paper-rule);
+}
+
+.ticket .ticket__section-title {
+  color: var(--color-paper-ink-muted);
+}
+
 .ticket__messages,
 .ticket__goals {
   display: flex;
@@ -1511,14 +1555,14 @@ pre {
 
 .ticket__message--step .icon,
 .ticket__message--extra-goal > .icon {
-  color: var(--color-cable-handbook);
+  color: var(--color-stamp-ink);
 }
 
 /* "Hint 1 of 3" above a hint's text and "Extra goal reached" with the bonus XP above an extra
    goal's description, in the muted hint type like the section titles. */
 .ticket__message-text > .ticket__hint-label,
 .ticket__message-text > .ticket__message-label {
-  color: var(--color-text-muted);
+  color: var(--color-paper-ink-muted);
   font-size: var(--text-hint-size);
   font-weight: var(--font-weight-control);
   line-height: var(--text-hint-leading);
@@ -1548,7 +1592,7 @@ pre {
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  color: var(--color-text-muted);
+  color: var(--color-paper-ink-muted);
   font-size: var(--text-hint-size);
   font-weight: var(--font-weight-control);
   line-height: var(--text-hint-leading);
@@ -1561,7 +1605,7 @@ pre {
 }
 
 .ticket__goal--reached .ticket__goal-state {
-  color: var(--color-cable-handbook);
+  color: var(--color-stamp-ink);
 }
 
 /* The explanation after solving: its text, then the variants of the taught command and a

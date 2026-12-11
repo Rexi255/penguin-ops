@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The open ticket lies as a sheet of paper on a clipboard; a solved ticket is stamped in stamp
+  ink, and its steps are printed on the paper.
 - The terminal sits inside a monitor bezel with rounded corners and keeps as many columns as
   before.
 - Buttons and the keys in the hints at the bottom look like key caps and sink a little when you

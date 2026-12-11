@@ -94,6 +94,18 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     "the print on paper: the primary button, also under the pointer",
   ),
   ...allOn(
+    ["--color-paper-ink-muted", "--color-stamp-ink"],
+    ["--color-paper"],
+    "text",
+    "secondary print, the stamp and the state of success on the ticket's paper",
+  ),
+  ...allOn(
+    ["--color-player-on-paper"],
+    ["--color-paper"],
+    "non-text",
+    "the frame of the current step on the ticket's paper",
+  ),
+  ...allOn(
     ["--color-paper"],
     ["--color-surface-ground"],
     "non-text",
@@ -199,6 +211,10 @@ export const DECORATIVE_COLOR_TOKENS: Readonly<Record<string, string>> = {
   "--color-key-edge":
     "the under-edge of key caps and buttons, depth below a cap whose text carries the contrast",
   "--color-bezel": "the monitor bezel around the terminal, a decorative frame under no text",
+  "--color-paper-rule":
+    "hairline rules between the sections of the ticket, which their headings already tell apart",
+  "--color-clipboard": "the board of the ticket's clipboard, around the paper, under no text",
+  "--color-clip": "the clip of the ticket's clipboard, over the paper's edge, under no text",
   "--color-logo-ink":
     "the eyelid of the logo's penguin in the logo file's own ink, over the logo, under no text",
   ...sceneColors(

@@ -62,6 +62,16 @@
   --color-paper: #f4efe6;
   --color-paper-shade: #e8e1d3;
   --color-paper-ink: #22233d;
+  /* The ticket on its clipboard (ADR 0142): secondary print on paper, the stamp's ink, the frame
+     of the current step on paper, and the hairline rules between the ticket's sections. */
+  --color-paper-ink-muted: #5c5b78;
+  --color-stamp-ink: #1f6b44;
+  --color-player-on-paper: #a65d08;
+  --color-paper-rule: #d6cfc0;
+  /* The clipboard's board and its clip (ADR 0142). Decorative: they hold the paper and lie under
+     no text. */
+  --color-clipboard: #5a4232;
+  --color-clip: #aeacd0;
 
   /* Label tape: printed strips with black caps for ticket IDs, the product name, the rank and
      toast titles. */
@@ -122,6 +132,7 @@
   --radius-round: 50%;
   --radius-bezel: 0.75rem; /* 12 px: the corners of the terminal's monitor bezel */
   --radius-key: 0.375rem; /* 6 px: the rounded corners of the small key caps of key hints */
+  --radius-sheet: 0.375rem; /* 6 px: the corners of a sheet of paper, such as the ticket */
 
   /* Line widths. */
   --border-width-rule: 1px; /* hairline dividers */
@@ -225,6 +236,12 @@
   --color-paper: #b6f5c3;
   --color-paper-shade: #9fe0ad;
   --color-paper-ink: #0a120c;
+  --color-paper-ink-muted: #2f5a3a;
+  --color-stamp-ink: #1d5a2a;
+  --color-player-on-paper: #7a4a00;
+  --color-paper-rule: #8fcf9f;
+  --color-clipboard: #2c4d24;
+  --color-clip: #7fbf8e;
   --color-tape-primary: #ffb040;
   --color-tape-secondary: #d8f5dc; /* pale green tape */
   --color-tape-ink: #0a120c;
@@ -276,6 +293,12 @@
   --color-paper: #fdf6e3;
   --color-paper-shade: #eee8d5;
   --color-paper-ink: #073642;
+  --color-paper-ink-muted: #586e75;
+  --color-stamp-ink: #4f6300;
+  --color-player-on-paper: #cb4b16;
+  --color-paper-rule: #e4dcc5;
+  --color-clipboard: #5a4320;
+  --color-clip: #93a1a1;
   --color-tape-primary: #b58900; /* yellow */
   --color-tape-secondary: #eee8d5; /* base2 */
   --color-tape-ink: #002b36; /* base03 */
@@ -325,6 +348,12 @@
   --color-paper: #ffffff;
   --color-paper-shade: #e0e0e0;
   --color-paper-ink: #000000;
+  --color-paper-ink-muted: #3d3d3d;
+  --color-stamp-ink: #0a5c2e;
+  --color-player-on-paper: #a34a00;
+  --color-paper-rule: #8a8a8a;
+  --color-clipboard: #5a5a5a;
+  --color-clip: #d6d6d6;
   --color-tape-primary: #ffd400;
   --color-tape-secondary: #ffffff;
   --color-tape-ink: #000000;
