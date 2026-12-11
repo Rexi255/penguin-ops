@@ -317,7 +317,7 @@ mockup with before and after images before it is built.
   - [x] M4.D4b The terminal inside a monitor bezel.
   - [x] M4.D4c The ticket in the side panel as a clipboard, with the stamp in stamp ink on paper.
   - [x] M4.D4d The dossier as a real file with a tab.
-- [ ] M4.D5 Character portraits: own SVG portraits of Kai Brenner, Jana Petersen and Herbert
+- [x] M4.D5 Character portraits: own SVG portraits of Kai Brenner, Jana Petersen and Herbert
       Zwerg in mail, tickets and promotions.
 - [ ] M4.D6 Save slots as employee ID badges (portrait or avatar, rank, Gnomefield logo), and the
       promotion as a full-screen moment in which a new badge prints.

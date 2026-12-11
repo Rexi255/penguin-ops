@@ -114,6 +114,7 @@ promotion:
   label: Promotion
   continue: Back to work
 ticket:
+  from: From
   step: "Step {current} of {count}"
   solved: Solved
   updates: Updates
@@ -284,6 +285,16 @@ chapters:
   first-day: First day
   left-behind: What others left behind
   tidying-up: Tidying up
+characters:
+  kai:
+    name: Kai Brenner
+    role: Trainer in IT
+  jana:
+    name: Jana Petersen
+    role: Colleague in IT
+  herbert:
+    name: Herbert Zwerg
+    role: Managing director
 ranks:
   intern: Intern
   trainee: Trainee

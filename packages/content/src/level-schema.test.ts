@@ -358,6 +358,29 @@ describe("levelSchema: tips and extra goals", () => {
     ).toEqual(["mails", 0]);
   });
 
+  test("a ticket and its mails name a story character as their sender (ADR 0144)", () => {
+    const parsed = levelSchema.parse(
+      level({
+        sender: "kai",
+        mails: [
+          { id: "welcome", on: "opened", sender: "herbert" },
+          { id: "thanks", on: "solved" },
+        ],
+      }),
+    );
+    expect(parsed.sender).toBe("kai");
+    expect(parsed.mails).toEqual([
+      { id: "welcome", on: "opened", sender: "herbert" },
+      { id: "thanks", on: "solved" },
+    ]);
+    expect("sender" in levelSchema.parse(level())).toBe(false);
+    const unknown = "a character is one of kai, jana, herbert";
+    expect(problems(level({ sender: "bernd" }))).toEqual([{ path: ["sender"], message: unknown }]);
+    expect(problems(level({ mails: [{ id: "welcome", on: "opened", sender: "Kai" }] }))).toEqual([
+      { path: ["mails", 0, "sender"], message: unknown },
+    ]);
+  });
+
   test("extra goal IDs are unique, and extra goals need positive integer xp", () => {
     const goal = { id: "bonus", when: { cwd_is: "~" }, xp: 10 };
     expect(problems(level({ extra_goals: [goal, goal] }))).toEqual([

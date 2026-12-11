@@ -17,11 +17,15 @@
 // Below the ticket's text it lists the ticket's extra goals with their bonus XP and whether the
 // player has reached them (M3.5d, ADR 0100). A reached extra goal also becomes a message, so that
 // it is announced.
+//
+// A ticket sent by a story character shows its sender above the title: the portrait, "From", the
+// character's name and role (M4.D5, ADR 0144).
 
-import type { ExtraGoal } from "@penguin-ops/content";
+import type { CharacterId, ExtraGoal } from "@penguin-ops/content";
 import { type Ref, useEffect, useId, useRef, useState } from "react";
 
 import { Icon } from "../icons/icon";
+import { CharacterCard } from "../portraits/character-card";
 import { InlineText, Inlines } from "../texts/inline-text";
 import { RichTextBlocks } from "../texts/rich-text";
 import { useTexts } from "../texts/texts-context";
@@ -51,6 +55,8 @@ export interface TicketPanelProps {
    * with F1, false when the game command `hint` asked for it and the terminal announces it.
    */
   readonly announceHint: boolean;
+  /** The story character who sent the ticket, if one did. */
+  readonly sender?: CharacterId;
 }
 
 export function TicketPanel({
@@ -59,6 +65,7 @@ export function TicketPanel({
   extraGoals,
   progress,
   announceHint,
+  sender,
 }: TicketPanelProps) {
   const ui = useTexts();
   const idPrefix = useId();
@@ -100,6 +107,13 @@ export function TicketPanel({
 
   return (
     <article className="ticket" aria-labelledby={titleId}>
+      {sender !== undefined && (
+        <CharacterCard
+          character={sender}
+          className="ticket__sender"
+          label={<InlineText text={ui.rich("ticket.from")} textKey="ticket.from" />}
+        />
+      )}
       <h2 id={titleId} className="ticket__title">
         <Inlines inlines={texts.title} />
       </h2>

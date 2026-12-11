@@ -4,9 +4,13 @@
 // then the moment's text from the UI catalogs and a button back to work, which has the focus. Esc
 // closes the card too. The tapes print out at the label maker's speed unless "reduce motion" is
 // on, through the motion tokens.
+//
+// Herbert Zwerg, the managing director, promotes the player (ADR 0132), so his portrait, name and
+// role stand above the moment's text (M4.D5, ADR 0144).
 
 import { useEffect, useId, useRef } from "react";
 
+import { CharacterCard } from "../portraits/character-card";
 import { InlineText } from "../texts/inline-text";
 import { RichTextBlocks } from "../texts/rich-text";
 import { useTexts } from "../texts/texts-context";
@@ -57,6 +61,7 @@ export function PromotionCard({ rank, onContinue }: PromotionCardProps) {
           </span>{" "}
           <span className="promotion__rank">{texts.rankName(rank)}</span>
         </h2>
+        <CharacterCard character="herbert" className="promotion__presenter" size="large" />
         <div id={textId} className="promotion__text">
           <RichTextBlocks text={texts.promotionText(rank)} />
         </div>

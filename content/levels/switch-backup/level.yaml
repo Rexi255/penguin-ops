@@ -3,6 +3,7 @@
 format: 1
 id: switch-backup
 kind: main
+sender: jana
 teaches: [cp, mv]
 start:
   files:

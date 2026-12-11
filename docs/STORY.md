@@ -58,6 +58,11 @@ checking permissions).
 | Managing director ("Geschäftsführer"), the IT's boss | Herbert Zwerg (`herbert`) | Tech enthusiast without a clue: reads trade magazines, wants "something with AI" and to print the internet. Warm, likes to praise. Sends the management mails. The name stays the same in English; "Zwerg" is a joke for German players. |
 | Ticket senders (office staff) | named per ticket | Each gets a name and a line here when their ticket is written (M4.3 to M4.5). |
 
+The game draws portraits of Kai, Jana and Herbert (ADR 0144): Kai with messy red hair, a blue
+hoodie and a pencil behind his ear; Jana with a neat dark bun, glasses and a green cardigan;
+Herbert bald with a white fringe and moustache, in a suit with an amber tie. Levels name them as
+senders with `kai`, `jana` and `herbert`.
+
 ## Running gags
 
 Fixed:

@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Kai Brenner, Jana Petersen and Herbert Zwerg have their own portraits: on the tickets and mails
+  they send, and Herbert on every promotion.
 - The dossier is a sheet of paper in a file folder with a tab.
 - The open ticket lies as a sheet of paper on a clipboard; a solved ticket is stamped in stamp
   ink, and its steps are printed on the paper.

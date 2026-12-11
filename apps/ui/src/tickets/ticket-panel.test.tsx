@@ -94,6 +94,7 @@ function renderPanel(
         extraGoals={level?.extraGoals ?? []}
         progress={progress}
         announceHint={announceHint}
+        {...(level?.sender === undefined ? {} : { sender: level.sender })}
       />
     </TextsProvider>,
   );
@@ -124,6 +125,28 @@ afterEach(() => {
 });
 
 describe("TicketPanel", () => {
+  test.each([
+    ["en", "From Kai BrennerTrainer in IT"],
+    ["de", "Von Kai BrennerAusbilder in der IT"],
+  ] as const)(
+    "shows the sender's portrait, name and role above the title in %s (ADR 0144)",
+    (language, text) => {
+      const { container } = renderPanel(TICKET_START, "first-steps", language);
+      const sender = container.querySelector(".ticket__sender");
+      expect(sender?.textContent).toBe(text);
+      expect(sender?.querySelector("svg")?.getAttribute("data-character")).toBe("kai");
+      expect(sender?.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+      // The sender stands before the title.
+      expect(sender?.nextElementSibling?.tagName).toBe("H2");
+    },
+  );
+
+  test("shows no sender for a ticket that no story character sent", () => {
+    const { container } = renderPanel(TICKET_START, "project-folders");
+    expect(container.querySelector(".ticket__sender")).toBeNull();
+    expect(container.querySelector(".portrait")).toBeNull();
+  });
+
   test("names the ticket by its title", () => {
     renderPanel(TICKET_START);
     const heading = screen.getByRole("heading", { level: 2 });

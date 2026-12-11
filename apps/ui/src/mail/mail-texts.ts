@@ -4,6 +4,7 @@
 
 import {
   type CatalogText,
+  type CharacterId,
   type Content,
   formatText,
   levelTexts,
@@ -18,6 +19,8 @@ export interface MailView {
   /** The subject, one paragraph. */
   readonly subject: readonly RichTextInline[];
   readonly body: RichText;
+  /** The story character who wrote the mail, whose portrait the mail shows (ADR 0144). */
+  readonly sender?: CharacterId;
 }
 
 /** The key of the mail `mail` of the level `level` in the maps of this module. */
@@ -32,12 +35,15 @@ export function mailKey(level: string, mail: string): string {
 export function mailTexts(content: Content, language: string): ReadonlyMap<string, MailView> {
   const views = new Map<string, MailView>();
   for (const [levelId, catalogs] of content.levelCatalogs) {
+    const levelMails = content.levels.get(levelId)?.mails ?? [];
     for (const [mailId, mail] of levelTexts(catalogs, language).mails) {
       const key = mailKey(levelId, mailId);
+      const sender = levelMails.find((levelMail) => levelMail.id === mailId)?.sender;
       views.set(key, {
         from: oneLine(mail.from, `${key} from`),
         subject: oneLine(mail.subject, `${key} subject`),
         body: formatText(mail.body),
+        ...(sender === undefined ? {} : { sender }),
       });
     }
   }

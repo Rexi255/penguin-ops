@@ -10,6 +10,7 @@ import type { MailRecord } from "@penguin-ops/gameplay";
 import { type RefObject, useEffect, useId, useRef } from "react";
 
 import { Icon } from "../icons/icon";
+import { Portrait } from "../portraits/portrait";
 import { InlineText, Inlines } from "../texts/inline-text";
 import { RichTextBlocks } from "../texts/rich-text";
 import { useTexts } from "../texts/texts-context";
@@ -105,19 +106,24 @@ export function MailPanel({
           <h2 ref={heading} id={headingId} className="mail__subject" tabIndex={-1}>
             <Inlines inlines={view.subject} />
           </h2>
-          <p className="mail__meta">
-            <span className="mail__label">
-              <InlineText text={ui.rich("mail.from")} textKey="mail.from" />
-            </span>{" "}
-            <span className="mail__from">
-              <Inlines inlines={view.from} />
-            </span>
-            <br />
-            <InlineText
-              text={ui.rich("mail.received", { date: receivedText(ui.language, record.received) })}
-              textKey="mail.received"
-            />
-          </p>
+          <div className="mail__header">
+            {view.sender !== undefined && <Portrait character={view.sender} />}
+            <p className="mail__meta">
+              <span className="mail__label">
+                <InlineText text={ui.rich("mail.from")} textKey="mail.from" />
+              </span>{" "}
+              <span className="mail__from">
+                <Inlines inlines={view.from} />
+              </span>
+              <br />
+              <InlineText
+                text={ui.rich("mail.received", {
+                  date: receivedText(ui.language, record.received),
+                })}
+                textKey="mail.received"
+              />
+            </p>
+          </div>
           <div className="mail__body">
             <RichTextBlocks text={view.body} />
           </div>

@@ -4,6 +4,10 @@ _Last updated: 2026-12-11_
 
 ## Recently completed
 
+- M4.D5 Character portraits: own SVG portraits of Kai, Jana and Herbert drawn with the scene
+  classes; levels name a ticket's or a mail's `sender` from the closed list `kai`, `jana`,
+  `herbert`; the ticket shows "From" with portrait, name and role, a mail its portrait, every
+  promotion Herbert (ADR 0144).
 - M4.D4d Dossier folder (M4.D4 complete): the dossier is a sheet of paper in a file folder
   (`--color-folder`) with a tab twelve columns wide; muted ink and stamp ink print its facts and
   achievements; the heading's focus ring is paper ink on the paper (ADR 0143).
@@ -13,9 +17,6 @@ _Last updated: 2026-12-11_
 - M4.D4b Monitor bezel: the terminal's area stands half a cell off the others in a bezel a quarter
   cell wide (`--color-bezel`, 12 px corners, hairline edge, soft shadow); the terminal's own
   padding halves, so it keeps its columns; a quarter-cell gap in the compact layout (ADR 0141).
-- M4.D4a Key caps: buttons stand on a 3 px under-edge in the new decorative `--color-key-edge`
-  and sink onto it when pressed; the keys of the key hints are small caps with 6 px corners on a
-  2 px edge; the paper button stays paper; M4.D4 is split into D4a to D4d (ADR 0140).
 
 ## In progress
 
@@ -23,9 +24,9 @@ _Last updated: 2026-12-11_
 
 ## Next 3 steps
 
-1. ROADMAP M4.D5: character portraits.
-2. ROADMAP M4.D6: save slots as employee ID badges.
-3. ROADMAP M4.D7: atmosphere.
+1. ROADMAP M4.D6: save slots as employee ID badges.
+2. ROADMAP M4.D7: atmosphere.
+3. ROADMAP M4.D8: chapter map.
 
 ## Blockers and open questions
 
@@ -55,6 +56,9 @@ _Last updated: 2026-12-11_
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
 - The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8
   (ADR 0121).
+- The portraits (ADR 0144) and the provisional senders of the prototype levels (`first-steps` from
+  Kai, its welcome mail from Herbert, `switch-backup` from Jana) need the owner's review; the
+  promotion shows Herbert next to the provisional "Head of IT" text until M4.3.
 - The trainee promotion still follows chapter 0 with the provisional "Head of IT" text, and the
   new-game text says the player starts as a trainee; M4.3 moves the promotion to chapter 2 and
   fixes both (ADR 0132). The five achievements are provisional test content; M4.6 decides them.

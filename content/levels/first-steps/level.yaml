@@ -3,6 +3,7 @@
 format: 1
 id: first-steps
 kind: main
+sender: kai
 teaches: [pwd, ls, cd]
 start:
   files:
@@ -16,6 +17,7 @@ tips:
 mails:
   - id: welcome
     on: opened
+    sender: herbert
 solutions:
   - [pwd, ls, cd welcome]
   - [cd ~/welcome]

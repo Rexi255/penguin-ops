@@ -114,6 +114,7 @@ promotion:
   label: Beförderung
   continue: Zurück an die Arbeit
 ticket:
+  from: Von
   step: "Schritt {current} von {count}"
   solved: Gelöst
   updates: Verlauf
@@ -284,6 +285,16 @@ chapters:
   first-day: Der erste Tag
   left-behind: Was andere liegen ließen
   tidying-up: Aufräumen
+characters:
+  kai:
+    name: Kai Brenner
+    role: Ausbilder in der IT
+  jana:
+    name: Jana Petersen
+    role: Kollegin in der IT
+  herbert:
+    name: Herbert Zwerg
+    role: Geschäftsführer
 ranks:
   intern: Praktikant
   trainee: Azubi

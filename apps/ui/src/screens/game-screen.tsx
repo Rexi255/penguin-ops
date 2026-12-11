@@ -344,6 +344,7 @@ export function GameScreen({
   const level = content.levels.get(levelId);
   const stepCount = level?.steps?.length ?? 0;
   const extraGoals = level?.extraGoals ?? NO_EXTRA_GOALS;
+  const sender = level?.sender;
   const started = useMemo(() => new Set(progress.keys()), [progress]);
   const solved = useMemo(() => levelsWhere(progress, (entry) => entry.solved), [progress]);
   const rank = useMemo(() => rankOf(content, solved), [content, solved]);
@@ -788,6 +789,7 @@ export function GameScreen({
             extraGoals={extraGoals}
             progress={ticketProgress}
             announceHint={hintAsker === "panel"}
+            {...(sender === undefined ? {} : { sender })}
           />
           {ticketProgress.solved && <NextTicket next={next} onOpen={openTicket} />}
         </>

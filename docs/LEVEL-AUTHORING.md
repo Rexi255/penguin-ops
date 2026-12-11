@@ -225,6 +225,7 @@ world, and that the owners and groups of its start files are users and groups of
 | `kind` | yes | `main`, `review`, `side` or `incident`. |
 | `teaches` | yes | Commands introduced (for `review`: commands practised); at least one, each once. Each needs a handbook entry (see "The handbook"). |
 | `xp` | no | XP for solving, a positive integer (default 100). |
+| `sender` | no | The story character who sent the ticket: `kai`, `jana` or `herbert` (see "Senders"). |
 | `world` | no | Base world ID from `content/worlds/` (default: the standard office world). |
 | `start.host` | no | Host the session starts on (default: the world's first host). |
 | `start.cwd` | no | Start directory: absolute, `~` or starting with `~/` (default `~`). |
@@ -233,7 +234,7 @@ world, and that the owners and groups of its start files are users and groups of
 | `steps` | yes* | Alternative to `goal` for multi-step tickets (see below). |
 | `tips` | no | List of `{ when: <rule>, say: <text key> }`; each tip is shown once, before solving. |
 | `extra_goals` | no | List of `{ id, when: <rule>, xp }`; bonus goals with unique IDs, each reached once. |
-| `mails` | no | List of `{ id, on }`; mails the level sends, with unique IDs; `on` is `opened` or `solved` (see below). |
+| `mails` | no | List of `{ id, on, sender }` (`sender` optional); mails the level sends, with unique IDs; `on` is `opened` or `solved` (see below). |
 | `solutions` | yes | One or more reference solutions, each a list of command lines. |
 
 \* Exactly one of `goal` and `steps`.
@@ -268,6 +269,27 @@ added a mail. Format version 1 has `mails` as an optional field; a level without
 Mails belong to Story mode: a Sandbox game delivers none (ADR 0121). A mail may add story,
 thanks or a hint of what comes next, but never anything the ticket needs; the ticket text holds
 everything to solve it.
+
+### Senders
+
+A ticket or a mail sent by one of the story's characters names them with `sender` (ADR 0144):
+
+```yaml
+sender: kai          # the ticket comes from Kai Brenner
+mails:
+  - id: welcome
+    on: opened
+    sender: herbert  # this mail comes from Herbert Zwerg
+```
+
+The characters are a closed list in the content package: `kai` (Kai Brenner), `jana` (Jana
+Petersen) and `herbert` (Herbert Zwerg), the user names of `docs/STORY.md`. The game shows the
+character's own portrait: above the ticket's title with "From", the name and the role, and next to
+the mail's sender. Their names and roles are UI texts (`characters.<id>.name` and `.role`), so a
+level names no character in its catalogs. A mail's `from` text stays the line the mail client
+shows. Leave `sender` out for anyone else, such as office staff: those tickets and mails show no
+portrait. A new character with a portrait extends the list, the portraits and the UI texts
+together. `sender` is optional in format version 1.
 
 ### Multi-step tickets
 

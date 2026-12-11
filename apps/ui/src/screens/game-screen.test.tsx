@@ -1249,6 +1249,10 @@ describe("GameScreen: promotions (ADR 0120)", () => {
       const card = promotionCard(expected.name);
       expect(card?.getAttribute("aria-modal")).toBe("true");
       expect(card?.querySelector(".promotion__text")?.textContent).toBe(expected.text);
+      // Herbert Zwerg promotes the player (ADR 0144).
+      const presenter = card?.querySelector(".promotion__presenter");
+      expect(presenter?.querySelector(".portrait")?.getAttribute("data-character")).toBe("herbert");
+      expect(presenter?.querySelector(".character-card__name")?.textContent).toBe("Herbert Zwerg");
       expect(screen.getByRole("button", { name: expected.button })).toBe(document.activeElement);
       expect(frame().hasAttribute("inert")).toBe(true);
     },

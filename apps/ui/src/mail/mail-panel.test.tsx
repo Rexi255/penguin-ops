@@ -186,6 +186,30 @@ describe("MailPanel", () => {
     },
   );
 
+  test.each([
+    ["first-steps", "welcome", "herbert"],
+    ["printer-floor2", "printer-thanks", undefined],
+  ] as const)(
+    "shows the portrait of a mail's sender only for a story character (%s, ADR 0144)",
+    (level, mail, character) => {
+      const texts = createTexts(content.uiCatalogs, "en");
+      const { container } = render(
+        <TextsProvider texts={texts}>
+          <MailPanel
+            mails={MAILS}
+            delivered
+            views={mailTexts(content, "en")}
+            opened={mailKey(level, mail)}
+            onOpen={() => undefined}
+            onBack={() => undefined}
+          />
+        </TextsProvider>,
+      );
+      const portrait = container.querySelector(".mail__header > .portrait");
+      expect(portrait?.getAttribute("data-character") ?? undefined).toBe(character);
+    },
+  );
+
   test("opens a mail with the focus on its heading and goes back with the focus on its row", async () => {
     const onOpen = vi.fn<(level: string, mail: string) => void>();
     render(

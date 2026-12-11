@@ -1,5 +1,7 @@
 // Public API of the content package.
 export {
+  CHARACTERS,
+  type CharacterId,
   DEFAULT_LEVEL_XP,
   type ExtraGoal,
   type FileSource,

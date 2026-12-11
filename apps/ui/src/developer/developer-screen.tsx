@@ -253,6 +253,7 @@ export function DeveloperScreen({ content, language, onBack }: DeveloperScreenPr
               extraGoals={level.extraGoals}
               progress={progress}
               announceHint={true}
+              {...(level.sender === undefined ? {} : { sender: level.sender })}
             />
           </section>
           <main className="developer-screen__terminal" aria-label="Terminal">

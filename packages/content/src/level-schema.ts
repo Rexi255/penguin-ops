@@ -38,6 +38,15 @@ export type MailTrigger = (typeof MAIL_TRIGGERS)[number];
 export const DEFAULT_LEVEL_XP = 100;
 
 /**
+ * The story's characters who can send a ticket or a mail (docs/STORY.md, ADR 0144). The game
+ * draws their portraits; their names and roles are `characters.<id>.name` and `.role` in the UI
+ * catalogs. The IDs are their user names in the simulated world.
+ */
+export const CHARACTERS = ["kai", "jana", "herbert"] as const;
+
+export type CharacterId = (typeof CHARACTERS)[number];
+
+/**
  * Keys that the text catalogs use for the level's own texts (ticket, hints, explanation, mails), so
  * that level.yaml cannot use them for file contents, tips or steps.
  */
@@ -93,6 +102,8 @@ export interface LevelMail {
   readonly id: string;
   /** When the game delivers the mail. */
   readonly on: MailTrigger;
+  /** The character who wrote the mail, whose portrait the mail shows; unset for anyone else. */
+  readonly sender?: CharacterId;
 }
 
 interface LevelFields {
@@ -103,6 +114,8 @@ interface LevelFields {
   /** Commands the level introduces (for `review` levels: the commands it practises). */
   readonly teaches: readonly string[];
   readonly xp: number;
+  /** The character who sent the ticket, whose portrait it shows; unset for anyone else. */
+  readonly sender?: CharacterId;
   /** Base world from `content/worlds/`; unset means the standard office world. */
   readonly world?: string;
   readonly start: LevelStart;
@@ -193,6 +206,10 @@ const extraGoalSchema = z.strictObject({
   xp: z.int().positive().meta({ description: "XP for reaching the extra goal." }),
 });
 
+const characterSchema = z.enum(CHARACTERS, {
+  error: `a character is one of ${CHARACTERS.join(", ")}`,
+});
+
 const mailSchema = z.strictObject({
   id: idSchema("a mail ID").meta({
     description: "Stable ID, unique in the level; the catalogs hold its texts as mails.<id>.",
@@ -200,6 +217,9 @@ const mailSchema = z.strictObject({
   on: z.enum(MAIL_TRIGGERS, { error: `a mail arrives on ${MAIL_TRIGGERS.join(" or ")}` }).meta({
     description: "When the mail arrives: when the ticket is opened or when it is solved.",
   }),
+  sender: characterSchema
+    .meta({ description: "The story character who wrote the mail; its portrait is shown." })
+    .optional(),
 });
 
 const commandLineSchema = z
@@ -232,6 +252,9 @@ const levelObjectSchema = z
       .positive()
       .default(DEFAULT_LEVEL_XP)
       .meta({ description: `XP for solving. Default: ${String(DEFAULT_LEVEL_XP)}.` }),
+    sender: characterSchema
+      .meta({ description: "The story character who sent the ticket; its portrait is shown." })
+      .optional(),
     world: idSchema("a world ID")
       .meta({ description: "Base world from content/worlds/. Default: the standard office world." })
       .optional(),
@@ -302,11 +325,16 @@ export const levelSchema = levelObjectSchema
       kind: level.kind,
       teaches: level.teaches,
       xp: level.xp,
+      ...(level.sender === undefined ? {} : { sender: level.sender }),
       ...(level.world === undefined ? {} : { world: level.world }),
       start: level.start,
       tips: level.tips,
       extraGoals: level.extra_goals,
-      mails: level.mails,
+      mails: level.mails.map((mail) => ({
+        id: mail.id,
+        on: mail.on,
+        ...(mail.sender === undefined ? {} : { sender: mail.sender }),
+      })),
       solutions: level.solutions,
     };
     if (level.goal !== undefined) {

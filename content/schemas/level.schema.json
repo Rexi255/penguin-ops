@@ -40,6 +40,15 @@
       "exclusiveMinimum": 0,
       "maximum": 9007199254740991
     },
+    "sender": {
+      "type": "string",
+      "enum": [
+        "kai",
+        "jana",
+        "herbert"
+      ],
+      "description": "The story character who sent the ticket; its portrait is shown."
+    },
     "world": {
       "type": "string",
       "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
@@ -235,6 +244,15 @@
               "solved"
             ],
             "description": "When the mail arrives: when the ticket is opened or when it is solved."
+          },
+          "sender": {
+            "type": "string",
+            "enum": [
+              "kai",
+              "jana",
+              "herbert"
+            ],
+            "description": "The story character who wrote the mail; its portrait is shown."
           }
         },
         "required": [

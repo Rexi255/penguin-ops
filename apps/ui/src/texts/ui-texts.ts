@@ -224,6 +224,15 @@ export const UI_TEXT_PLACEHOLDERS = {
   "ticket.step": ["current", "count"],
   /** The state of a solved ticket. */
   "ticket.solved": [],
+  /** The label before the sender of a ticket sent by a story character (ADR 0144). */
+  "ticket.from": [],
+  /** The names and roles of the story characters next to their portraits (ADR 0144). */
+  "characters.kai.name": [],
+  "characters.kai.role": [],
+  "characters.jana.name": [],
+  "characters.jana.role": [],
+  "characters.herbert.name": [],
+  "characters.herbert.role": [],
   /** The heading of the messages about the ticket: completed steps and tips. */
   "ticket.updates": [],
   /** What a message about a completed step is, for screen readers before its text. */

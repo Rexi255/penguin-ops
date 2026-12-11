@@ -627,6 +627,11 @@ Scenes: `src/scenes/` holds the illustrations of the visual world as inline SVG 
 carry classes that `styles.css` colours with the `--color-scene-*` tokens, and its idle loops run
 on `--motion-duration-idle`.
 
+Portraits: `src/portraits/portrait.tsx` draws the story characters of the content package's
+`CHARACTERS` list with the same scene classes (ADR 0144), and `character-card.tsx` sets a portrait
+next to the character's name and role from the UI texts. The ticket panel shows the level's
+`sender`, the mail panel a mail's `sender`, and the promotion card Herbert Zwerg.
+
 Screens: `src/screens/start-screen.tsx` draws the office scene behind everything, shows the logo
 (`assets/brand/svg/`) as the level 1 heading, with an eyelid over its penguin's eye that blinks
 (ADR 0139), and the tagline under it, the main menu (Continue as a paper button when a slot holds a game, Play, Settings and Quit)

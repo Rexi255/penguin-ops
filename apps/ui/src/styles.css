@@ -2043,6 +2043,13 @@ pre {
   overflow-wrap: anywhere;
 }
 
+/* The sender's portrait, if a story character wrote the mail, beside the meta data (ADR 0144). */
+.mail__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .mail__meta {
   margin: 0;
   color: var(--color-text-muted);
@@ -2765,6 +2772,55 @@ pre {
 .achievement--unlocked .icon,
 .achievement--unlocked .achievement__state {
   color: var(--color-stamp-ink);
+}
+
+/* The portraits of the story's characters (ADR 0144): square tiles on the character cell, two cells
+   next to a sender and four on a promotion. Their shapes use the scene classes above. */
+.portrait {
+  display: block;
+  flex: none;
+}
+
+.portrait--small {
+  inline-size: calc(var(--cell-block) * 2);
+  block-size: calc(var(--cell-block) * 2);
+}
+
+.portrait--large {
+  inline-size: calc(var(--cell-block) * 4);
+  block-size: calc(var(--cell-block) * 4);
+}
+
+/* A story character next to what they sent (ADR 0144): the portrait, then the label, the name in
+   the strong weight and the role on its own line in the hint type. Its colours come from where it
+   stands: on the ticket's paper the label and role are muted ink, on a promotion muted text. */
+.character-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.character-card__text {
+  margin: 0;
+}
+
+.character-card__name {
+  font-weight: var(--font-weight-heading);
+}
+
+.character-card__role {
+  display: block;
+  font-size: var(--text-hint-size);
+  line-height: var(--text-hint-leading);
+}
+
+.ticket__sender .character-card__label,
+.ticket__sender .character-card__role {
+  color: var(--color-paper-ink-muted);
+}
+
+.promotion__presenter .character-card__role {
+  color: var(--color-text-muted);
 }
 
 /* Text for screen readers only, such as the heading of a screen whose areas name themselves. */
