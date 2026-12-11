@@ -215,6 +215,7 @@ export const DECORATIVE_COLOR_TOKENS: Readonly<Record<string, string>> = {
     "hairline rules between the sections of the ticket, which their headings already tell apart",
   "--color-clipboard": "the board of the ticket's clipboard, around the paper, under no text",
   "--color-clip": "the clip of the ticket's clipboard, over the paper's edge, under no text",
+  "--color-folder": "the file folder of the dossier and its tab, around the paper, under no text",
   "--color-logo-ink":
     "the eyelid of the logo's penguin in the logo file's own ink, over the logo, under no text",
   ...sceneColors(

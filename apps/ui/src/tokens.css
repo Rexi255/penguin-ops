@@ -72,6 +72,9 @@
      no text. */
   --color-clipboard: #5a4232;
   --color-clip: #aeacd0;
+  /* The file folder of the dossier and its tab (ADR 0143). Decorative: it holds the dossier's
+     paper and lies under no text. */
+  --color-folder: #c9a45c;
 
   /* Label tape: printed strips with black caps for ticket IDs, the product name, the rank and
      toast titles. */
@@ -242,6 +245,7 @@
   --color-paper-rule: #8fcf9f;
   --color-clipboard: #2c4d24;
   --color-clip: #7fbf8e;
+  --color-folder: #5e8c69;
   --color-tape-primary: #ffb040;
   --color-tape-secondary: #d8f5dc; /* pale green tape */
   --color-tape-ink: #0a120c;
@@ -299,6 +303,7 @@
   --color-paper-rule: #e4dcc5;
   --color-clipboard: #5a4320;
   --color-clip: #93a1a1;
+  --color-folder: #b58900;
   --color-tape-primary: #b58900; /* yellow */
   --color-tape-secondary: #eee8d5; /* base2 */
   --color-tape-ink: #002b36; /* base03 */
@@ -354,6 +359,7 @@
   --color-paper-rule: #8a8a8a;
   --color-clipboard: #5a5a5a;
   --color-clip: #d6d6d6;
+  --color-folder: #8a8a8a;
   --color-tape-primary: #ffd400;
   --color-tape-secondary: #ffffff;
   --color-tape-ink: #000000;

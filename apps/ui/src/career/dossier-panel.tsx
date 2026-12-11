@@ -5,6 +5,9 @@
 // unlocked yet says "Not yet" next to the lock, so neither the icon nor its colour alone carries
 // the state. The heading of the achievements can take the focus, so a toast that opens the
 // dossier gives it there.
+//
+// The dossier is a sheet of paper in a file folder with a tab (M4.D4d, ADR 0143); the folder is
+// decorative and drawn by the styles around the sheet.
 
 import type { Achievement } from "@penguin-ops/content";
 import type { AchievementRecord } from "@penguin-ops/gameplay";
@@ -47,79 +50,81 @@ export function DossierPanel({
   const count = achievements.filter((achievement) => unlockedAt.has(achievement.id)).length;
   return (
     <div className="dossier">
-      <dl className="dossier__facts">
-        <div className="dossier__fact">
-          <dt>
-            <InlineText text={texts.rich("dossier.rank")} textKey="dossier.rank" />
-          </dt>
-          <dd>
-            <span className="career__rank">{texts.rankName(rank)}</span>
-          </dd>
-        </div>
-        <div className="dossier__fact">
-          <dt>
-            <InlineText text={texts.rich("dossier.xp")} textKey="dossier.xp" />
-          </dt>
-          <dd>
-            <InlineText text={texts.rich("career.xp", { xp })} textKey="career.xp" />
-          </dd>
-        </div>
-        <div className="dossier__fact">
-          <dt>
-            <InlineText text={texts.rich("dossier.tickets")} textKey="dossier.tickets" />
-          </dt>
-          <dd>{new Intl.NumberFormat(texts.language).format(ticketsSolved)}</dd>
-        </div>
-      </dl>
-      <h2 ref={headingRef} className="dossier__heading" tabIndex={-1}>
-        <InlineText text={texts.rich("dossier.achievements")} textKey="dossier.achievements" />
-      </h2>
-      <p className="dossier__count">
-        <InlineText
-          text={texts.rich("dossier.unlocked-count", {
-            unlocked: count,
-            count: achievements.length,
+      <div className="dossier__sheet">
+        <dl className="dossier__facts">
+          <div className="dossier__fact">
+            <dt>
+              <InlineText text={texts.rich("dossier.rank")} textKey="dossier.rank" />
+            </dt>
+            <dd>
+              <span className="career__rank">{texts.rankName(rank)}</span>
+            </dd>
+          </div>
+          <div className="dossier__fact">
+            <dt>
+              <InlineText text={texts.rich("dossier.xp")} textKey="dossier.xp" />
+            </dt>
+            <dd>
+              <InlineText text={texts.rich("career.xp", { xp })} textKey="career.xp" />
+            </dd>
+          </div>
+          <div className="dossier__fact">
+            <dt>
+              <InlineText text={texts.rich("dossier.tickets")} textKey="dossier.tickets" />
+            </dt>
+            <dd>{new Intl.NumberFormat(texts.language).format(ticketsSolved)}</dd>
+          </div>
+        </dl>
+        <h2 ref={headingRef} className="dossier__heading" tabIndex={-1}>
+          <InlineText text={texts.rich("dossier.achievements")} textKey="dossier.achievements" />
+        </h2>
+        <p className="dossier__count">
+          <InlineText
+            text={texts.rich("dossier.unlocked-count", {
+              unlocked: count,
+              count: achievements.length,
+            })}
+            textKey="dossier.unlocked-count"
+          />
+        </p>
+        <ul className="achievements">
+          {achievements.map((achievement) => {
+            const view = views.get(achievement.id);
+            if (view === undefined) {
+              throw new Error(`There are no texts of the achievement "${achievement.id}".`);
+            }
+            const time = unlockedAt.get(achievement.id);
+            return (
+              <li
+                key={achievement.id}
+                className={`achievement achievement--${time === undefined ? "locked" : "unlocked"}`}
+              >
+                <Icon name={time === undefined ? "lock" : "solved"} />
+                <div className="achievement__text">
+                  <p className="achievement__title">
+                    <Inlines inlines={view.title} />
+                  </p>
+                  <p className="achievement__description">
+                    <Inlines inlines={view.description} />
+                  </p>
+                  <p className="achievement__state">
+                    {time === undefined ? (
+                      <InlineText text={texts.rich("dossier.locked")} textKey="dossier.locked" />
+                    ) : (
+                      <InlineText
+                        text={texts.rich("dossier.unlocked", {
+                          time: receivedText(texts.language, time),
+                        })}
+                        textKey="dossier.unlocked"
+                      />
+                    )}
+                  </p>
+                </div>
+              </li>
+            );
           })}
-          textKey="dossier.unlocked-count"
-        />
-      </p>
-      <ul className="achievements">
-        {achievements.map((achievement) => {
-          const view = views.get(achievement.id);
-          if (view === undefined) {
-            throw new Error(`There are no texts of the achievement "${achievement.id}".`);
-          }
-          const time = unlockedAt.get(achievement.id);
-          return (
-            <li
-              key={achievement.id}
-              className={`achievement achievement--${time === undefined ? "locked" : "unlocked"}`}
-            >
-              <Icon name={time === undefined ? "lock" : "solved"} />
-              <div className="achievement__text">
-                <p className="achievement__title">
-                  <Inlines inlines={view.title} />
-                </p>
-                <p className="achievement__description">
-                  <Inlines inlines={view.description} />
-                </p>
-                <p className="achievement__state">
-                  {time === undefined ? (
-                    <InlineText text={texts.rich("dossier.locked")} textKey="dossier.locked" />
-                  ) : (
-                    <InlineText
-                      text={texts.rich("dossier.unlocked", {
-                        time: receivedText(texts.language, time),
-                      })}
-                      textKey="dossier.unlocked"
-                    />
-                  )}
-                </p>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+        </ul>
+      </div>
     </div>
   );
 }

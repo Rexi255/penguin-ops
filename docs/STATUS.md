@@ -4,6 +4,9 @@ _Last updated: 2026-12-11_
 
 ## Recently completed
 
+- M4.D4d Dossier folder (M4.D4 complete): the dossier is a sheet of paper in a file folder
+  (`--color-folder`) with a tab twelve columns wide; muted ink and stamp ink print its facts and
+  achievements; the heading's focus ring is paper ink on the paper (ADR 0143).
 - M4.D4c Ticket clipboard: the open ticket is a sheet of paper (6 px corners) on a board a quarter
   cell wide with a clip over its top edge; muted ink, stamp ink, lamp on paper and paper rules
   print its steps, stamp and sections; the inbox's stamp keeps the colour of success (ADR 0142).
@@ -13,10 +16,6 @@ _Last updated: 2026-12-11_
 - M4.D4a Key caps: buttons stand on a 3 px under-edge in the new decorative `--color-key-edge`
   and sink onto it when pressed; the keys of the key hints are small caps with 6 px corners on a
   2 px edge; the paper button stays paper; M4.D4 is split into D4a to D4d (ADR 0140).
-- M4.D3d The logo's penguin blinks (M4.D3 complete): an eyelid in the new token
-  `--color-logo-ink` lies over the eye of the logo image and closes with the scene's blink
-  keyframes on its own rhythm; "reduce motion" stops it open; the logo files stay unchanged
-  (ADR 0139).
 
 ## In progress
 
@@ -24,15 +23,16 @@ _Last updated: 2026-12-11_
 
 ## Next 3 steps
 
-1. ROADMAP M4.D4d: the dossier as a file with a tab.
-2. ROADMAP M4.D5: character portraits.
-3. ROADMAP M4.D6: save slots as employee ID badges.
+1. ROADMAP M4.D5: character portraits.
+2. ROADMAP M4.D6: save slots as employee ID badges.
+3. ROADMAP M4.D7: atmosphere.
 
 ## Blockers and open questions
 
 - The motion of M4.D3 (the stamp landing, XP counting up, a window lighting up, toasts easing in,
-  the logo's blink), the key caps and the monitor bezel need the owner's first look on Windows;
-  the cloud sees them only with "reduce motion" in screenshots and in unit tests.
+  the logo's blink) and the office objects of M4.D4 (key caps, monitor bezel, ticket clipboard,
+  dossier folder) need the owner's first look on Windows; the cloud sees them only with "reduce
+  motion" in screenshots and in unit tests.
 - After `npm ci` on npm 11.20, `npm run dev` fails with "Electron uninstall" until
   `npx install-electron` downloads Electron's binary; npm also blocks `electron-winstaller`'s
   install script (ROADMAP ideas).

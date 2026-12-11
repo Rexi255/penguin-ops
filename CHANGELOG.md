@@ -8,6 +8,7 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The dossier is a sheet of paper in a file folder with a tab.
 - The open ticket lies as a sheet of paper on a clipboard; a solved ticket is stamped in stamp
   ink, and its steps are printed on the paper.
 - The terminal sits inside a monitor bezel with rounded corners and keeps as many columns as

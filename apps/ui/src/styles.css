@@ -2644,7 +2644,55 @@ pre {
 }
 
 /* The dossier (ADR 0119): the rank, XP and solved tickets as a list of facts, then the
-   achievements, each with its icon, title, description and state in words. */
+   achievements, each with its icon, title, description and state in words.
+
+   It is a sheet of paper in a file folder (DESIGN.md, Paper; ADR 0143): the folder shows a quarter
+   cell around the sheet and casts the soft shadow of things on a desk, and its tab stands half a
+   cell above its top edge at the left. The dossier keeps that half cell of room above it. */
+.dossier {
+  position: relative;
+  margin-block-start: var(--space-2);
+  padding: var(--space-1);
+  border-start-start-radius: 0;
+  border-start-end-radius: var(--radius-sheet);
+  border-end-start-radius: var(--radius-sheet);
+  border-end-end-radius: var(--radius-sheet);
+  background: var(--color-folder);
+  box-shadow: var(--shadow-floating);
+}
+
+/* The folder's tab: twelve columns wide, rounded only at its top. */
+.dossier::before {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--space-2));
+  inset-inline-start: 0;
+  inline-size: calc(var(--cell-inline) * 12);
+  block-size: var(--space-2);
+  border-start-start-radius: var(--radius-sheet);
+  border-start-end-radius: var(--radius-sheet);
+  background: var(--color-folder);
+  content: "";
+}
+
+/* The sheet: paper ink on paper. */
+.dossier__sheet {
+  padding: var(--space-3);
+  border-radius: var(--radius-sheet);
+  background: var(--color-paper);
+  color: var(--color-paper-ink);
+}
+
+/* The rank's white tape lies on the paper; a hairline in muted ink keeps its edge visible. */
+.dossier .career__rank {
+  box-shadow: 0 0 0 var(--border-width-rule) var(--color-paper-ink-muted);
+}
+
+/* The heading of the achievements takes the focus from a toast; on paper its ring is printed in
+   paper ink, because the common ring is drawn for the dark grounds. */
+.dossier__heading:focus-visible {
+  outline-color: var(--color-paper-ink);
+}
+
 .dossier__facts {
   display: grid;
   gap: var(--space-1);
@@ -2659,7 +2707,7 @@ pre {
 }
 
 .dossier__fact dt {
-  color: var(--color-text-muted);
+  color: var(--color-paper-ink-muted);
 }
 
 .dossier__fact dd {
@@ -2675,7 +2723,7 @@ pre {
 
 .dossier__count {
   margin: 0 0 var(--space-2);
-  color: var(--color-text-muted);
+  color: var(--color-paper-ink-muted);
   font-size: var(--text-hint-size);
   line-height: var(--text-hint-leading);
 }
@@ -2703,20 +2751,20 @@ pre {
 }
 
 .achievement--locked .achievement__title {
-  color: var(--color-text-muted);
+  color: var(--color-paper-ink-muted);
 }
 
 .achievement__description,
 .achievement__state {
-  color: var(--color-text-muted);
+  color: var(--color-paper-ink-muted);
   font-size: var(--text-hint-size);
   line-height: var(--text-hint-leading);
 }
 
-/* An unlocked achievement takes the colour of success, like a solved ticket. */
+/* An unlocked achievement is printed in stamp ink, like the success on a solved ticket. */
 .achievement--unlocked .icon,
 .achievement--unlocked .achievement__state {
-  color: var(--color-cable-handbook);
+  color: var(--color-stamp-ink);
 }
 
 /* Text for screen readers only, such as the heading of a screen whose areas name themselves. */
