@@ -169,11 +169,29 @@ describe("SaveSlotScreen", () => {
     expect(screen.getByRole("heading", { level: 1, name: EXPECTED[language].title })).toBeDefined();
   });
 
-  test.each(MANDATORY_LANGUAGES)("lists three empty slots in %s", (language) => {
+  test.each(MANDATORY_LANGUAGES)("lists three empty slots as blank badges in %s", (language) => {
     renderSaveSlotScreen(language);
     const { slots, state } = EXPECTED[language];
     const items = within(screen.getByRole("list")).getAllByRole("listitem");
+    // The company on the strap is drawn like a logo, so the badge's text is its name and state.
     expect(items.map((item) => item.textContent)).toEqual(slots.map((slot) => `${slot} ${state}`));
+    for (const item of items) {
+      expect(item.querySelector(".employee-badge__strap")?.getAttribute("aria-hidden")).toBe(
+        "true",
+      );
+      expect(item.querySelector(".employee-badge__strap")?.getAttribute("data-company")).toBe(
+        "Gnomefield GmbH",
+      );
+      expect(item.querySelector(".employee-badge__photo--blank")).not.toBeNull();
+    }
+  });
+
+  test("gives a game the penguin as its photo and a locked save the lock", () => {
+    renderSaveSlotScreen("en", [JOERG, EMPTY_SLOT, DAMAGED]);
+    const items = within(screen.getByRole("list")).getAllByRole("listitem");
+    expect(items[0]?.querySelector('[data-character="penguin"]')).not.toBeNull();
+    expect(items[0]?.querySelector(".save-slot__rank")?.textContent).toBe("Rank Trainee");
+    expect(items[2]?.querySelector(".employee-badge__photo--locked .icon")).not.toBeNull();
   });
 
   test.each(MANDATORY_LANGUAGES)(
@@ -246,13 +264,13 @@ describe("SaveSlotScreen", () => {
   test.each([
     [
       "en",
-      "Slot 1 Jörg Müller · Career Rank: Trainee 1 ticket solved 1 h 12 min played Last played ",
-      "Slot 3 Zoë **Bold** · Sandbox Rank: Intern 0 tickets solved 5 min played Last played ",
+      "Slot 1 Jörg Müller · Career Rank Trainee 1 ticket solved 1 h 12 min played Last played ",
+      "Slot 3 Zoë **Bold** · Sandbox Rank Intern 0 tickets solved 5 min played Last played ",
     ],
     [
       "de",
-      "Spielstand 1 Jörg Müller · Karriere Rang: Azubi 1 Ticket gelöst 1 Std. 12 Min. gespielt Zuletzt gespielt: ",
-      "Spielstand 3 Zoë **Bold** · Sandbox Rang: Praktikant 0 Tickets gelöst 5 Min. gespielt Zuletzt gespielt: ",
+      "Spielstand 1 Jörg Müller · Karriere Rang Azubi 1 Ticket gelöst 1 Std. 12 Min. gespielt Zuletzt gespielt: ",
+      "Spielstand 3 Zoë **Bold** · Sandbox Rang Praktikant 0 Tickets gelöst 5 Min. gespielt Zuletzt gespielt: ",
     ],
   ] as const)(
     "names a game's slot by every visible text, its rank, progress and times too, in %s",

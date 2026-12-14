@@ -11,16 +11,26 @@
 //   white collar.
 // - Herbert, the managing director: bald with a white fringe and moustache, a suit and a tie in
 //   lamp amber.
+//
+// The player has no face of their own: their employee badge on the save slot screen shows the
+// game's penguin as their photo (M4.D6, ADR 0145), drawn like the penguin of the office scene,
+// its beak the ">" of a prompt (ADR 0040).
 
 import type { CharacterId } from "@penguin-ops/content";
 
 /** The width and height of a portrait's own coordinates. */
 export const PORTRAIT_SIZE = 96;
 
+/** Who a portrait shows: a story character, or the penguin as the player's badge photo. */
+export type PortraitSubject = CharacterId | "penguin";
+
+/** Every subject of a portrait, the story's characters first. */
+export const PORTRAIT_SUBJECTS: readonly PortraitSubject[] = ["kai", "jana", "herbert", "penguin"];
+
 export interface PortraitProps {
-  readonly character: CharacterId;
-  /** The size on screen: `small` next to a sender, `large` on a promotion. */
-  readonly size?: "small" | "large";
+  readonly character: PortraitSubject;
+  /** The size on screen: `small` next to a sender, `medium` on a badge, `large` on a promotion. */
+  readonly size?: "small" | "medium" | "large";
 }
 
 export function Portrait({ character, size = "small" }: PortraitProps) {
@@ -38,7 +48,7 @@ export function Portrait({ character, size = "small" }: PortraitProps) {
   );
 }
 
-function PortraitFigure({ character }: { readonly character: CharacterId }) {
+function PortraitFigure({ character }: { readonly character: PortraitSubject }) {
   switch (character) {
     case "kai":
       return <Kai />;
@@ -46,6 +56,8 @@ function PortraitFigure({ character }: { readonly character: CharacterId }) {
       return <Jana />;
     case "herbert":
       return <Herbert />;
+    case "penguin":
+      return <Penguin />;
   }
 }
 
@@ -136,6 +148,21 @@ function Herbert() {
       {/* The moustache over a smile. */}
       <rect className="scene__paper" x="39" y="50" width="18" height="5" rx="2.5" />
       <rect className="scene__dark" x="44" y="57" width="8" height="2" rx="1" />
+    </>
+  );
+}
+
+function Penguin() {
+  return (
+    <>
+      {/* The body with its white belly, cut off by the photo's lower edge. */}
+      <ellipse className="scene__dark" cx="48" cy="98" rx="34" ry="34" />
+      <ellipse className="scene__paper" cx="52" cy="100" rx="20" ry="28" />
+      {/* The head, turned a little to the right like the penguin at its desk. */}
+      <circle className="scene__dark" cx="46" cy="44" r="24" />
+      <polyline className="scene__beak" points="66,38 78,45 66,52" />
+      <circle className="scene__paper" cx="55" cy="40" r="5" />
+      <circle className="scene__dark" cx="56" cy="40" r="2.5" />
     </>
   );
 }

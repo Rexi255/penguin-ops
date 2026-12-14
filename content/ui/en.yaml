@@ -14,12 +14,14 @@ start:
   settings: Settings
   quit: Quit
   version: Version {version}
+badge:
+  company: Gnomefield GmbH
 slots:
   title: Choose a save slot
   slot: Slot {number}
   new-game: New game
   game: "{player} · {mode}"
-  rank: "Rank: {rank}"
+  rank: Rank
   solved: "{count, plural, one {# ticket solved} other {# tickets solved}}"
   play-time-minutes: "{minutes} min played"
   play-time-hours: "{hours} h {minutes} min played"

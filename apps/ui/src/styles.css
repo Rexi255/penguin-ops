@@ -438,15 +438,17 @@ pre {
 }
 
 /* The save slot screen: the title, the three slots and Back in one column in the middle of the
-   ground. The slots are 45 columns wide, like the side panel. */
+   ground. The slots are employee badges 56 columns wide (ADR 0145); the areas keep a cell and a
+   half apart and a cell from the window's edges, so that three badges and Back fit into the
+   smallest window. */
 .save-slot-screen {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-8);
+  gap: var(--space-6);
   min-block-size: 100%;
-  padding: var(--space-8) var(--space-4);
+  padding: var(--space-4);
 }
 
 .save-slot-screen__title {
@@ -469,25 +471,18 @@ pre {
    menu button has a column of its own, so that every slot is equally wide. */
 .save-slot-row {
   display: grid;
-  grid-template-columns: calc(var(--cell-inline) * 45) calc(var(--cell-block) * 2);
+  grid-template-columns: calc(var(--cell-inline) * 56) calc(var(--cell-block) * 2);
   gap: var(--space-1);
   max-inline-size: 100%;
 }
 
-/* A slot sits flush like a unit in a rack (the Flat Rack Rule): a panel row with its name on the
-   left and its state on the right, and the details of its game below. It is a button that
-   lightens on hover like the standard button. */
+/* A slot is an employee badge of Gnomefield (ADR 0145): a card of paper on the ground with the
+   soft shadow of things on a desk. It is a button that shades on hover like the paper button and
+   lies flat when pressed; its focus ring stands on the ground around it (ADR 0135). */
 .save-slot {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
   min-inline-size: 0;
   max-inline-size: 100%;
-  padding: var(--space-3) var(--space-4);
   border: none;
-  border-radius: var(--radius-corner);
-  background: var(--color-surface-panel);
-  color: var(--color-text);
   font-family: var(--font-ui);
   font-size: var(--text-body-size);
   font-weight: var(--font-weight-body);
@@ -498,53 +493,189 @@ pre {
 }
 
 .save-slot:hover {
-  background: var(--color-surface-raised);
+  background: var(--color-paper-shade);
 }
 
 .save-slot:active {
-  background: var(--color-surface-selection);
+  background: var(--color-paper-shade);
+  box-shadow: none;
 }
 
-/* A slot whose save the game cannot play is no control: it does not lighten. */
+/* A badge whose save the game cannot play is no control: it neither shades nor lies flat. */
 .save-slot--locked,
 .save-slot--locked:hover,
 .save-slot--locked:active {
-  background: var(--color-surface-panel);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-floating);
   cursor: default;
-}
-
-.save-slot__heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-4);
-}
-
-/* The details of a game: solved tickets, play time and when it was last played, as meta data. */
-.save-slot__details {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--space-4);
-  color: var(--color-text-muted);
-  font-size: var(--text-hint-size);
-  font-weight: var(--font-weight-control);
-  line-height: var(--text-hint-leading);
 }
 
 /* The slot's name keeps its width when a long state wraps beside it. */
 .save-slot__name {
   flex: none;
-  font-weight: var(--font-weight-heading);
   white-space: nowrap;
 }
 
-/* The state: "New game", or the player's name and the mode. A long name wraps instead of pushing
-   the row wider than the slot. */
+/* The state: "New game", the player's name and the mode, or why the save cannot be played. A long
+   name wraps instead of pushing the badge wider. */
 .save-slot__state {
   min-inline-size: 0;
-  color: var(--color-text-muted);
+  font-weight: var(--font-weight-heading);
   overflow-wrap: anywhere;
-  text-align: end;
+}
+
+/* An empty slot and a locked one print their state like a note, in muted ink. */
+.save-slot--locked .save-slot__state,
+.save-slot--empty .save-slot__state {
+  color: var(--color-paper-ink-muted);
+  font-weight: var(--font-weight-body);
+}
+
+/* The details of a game: the rank on tape, the solved tickets, the play time and when it was last
+   played, printed in muted ink. */
+.save-slot__details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  color: var(--color-paper-ink-muted);
+  font-size: var(--text-hint-size);
+  font-weight: var(--font-weight-control);
+  line-height: var(--text-hint-leading);
+}
+
+/* The rank's white tape lies on the paper; a hairline in muted ink keeps its edge visible. */
+.save-slot__rank .career__rank {
+  box-shadow: 0 0 0 var(--border-width-rule) var(--color-paper-ink-muted);
+}
+
+/* The employee badge (ADR 0145): paper with a strap of gnome-hat red along its top edge, three
+   quarters of a cell high, that carries the company's logo and name and the hole for the lanyard, punched through
+   in the ground's colour. Below it the photo stands next to the badge's text and its label. The
+   name on the strap is a logotype, decorative and hidden from screen readers; it is printed in
+   paper ink, which every colour scheme sets off its gnome-hat red. */
+.employee-badge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: var(--radius-sheet);
+  background: var(--color-paper);
+  color: var(--color-paper-ink);
+  box-shadow: var(--shadow-floating);
+}
+
+.employee-badge__strap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  block-size: var(--space-3);
+  padding: 0 var(--space-3);
+  border-start-start-radius: var(--radius-sheet);
+  border-start-end-radius: var(--radius-sheet);
+  background: var(--color-scene-gnome-hat);
+  color: var(--color-paper-ink);
+  font-size: var(--text-hint-size);
+  font-weight: var(--font-weight-strong);
+  line-height: var(--text-hint-leading);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.employee-badge__strap::after {
+  content: attr(data-company);
+}
+
+.employee-badge::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc((var(--space-3) - var(--space-1)) / 2);
+  inset-inline-start: calc(50% - var(--space-4) / 2);
+  inline-size: var(--space-4);
+  block-size: var(--space-1);
+  border-radius: var(--radius-key);
+  background: var(--color-surface-ground);
+}
+
+.employee-badge__logo {
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  flex: none;
+}
+
+.employee-badge__logo-hat {
+  fill: var(--color-paper-ink);
+}
+
+.employee-badge__logo-beard {
+  fill: var(--color-paper);
+}
+
+.employee-badge__logo-nose {
+  fill: var(--color-scene-skin);
+}
+
+.employee-badge__body {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+}
+
+/* The photo: three cells square. A badge without a game has an empty frame in paper rules; a
+   locked badge shows the lock in muted ink. */
+.employee-badge__photo {
+  grid-row: 1 / span 2;
+  grid-column: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: calc(var(--cell-block) * 3);
+  block-size: calc(var(--cell-block) * 3);
+  border-radius: var(--radius-sheet);
+}
+
+.employee-badge__photo--blank,
+.employee-badge__photo--locked {
+  border: var(--border-width-stamp) dashed var(--color-paper-rule);
+  color: var(--color-paper-ink-muted);
+}
+
+.employee-badge__text {
+  grid-row: 1;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+/* The label, such as the slot's name, in muted ink at the badge's right. */
+.employee-badge__label {
+  grid-row: 1;
+  grid-column: 3;
+  color: var(--color-paper-ink-muted);
+  font-size: var(--text-hint-size);
+  font-weight: var(--font-weight-heading);
+  line-height: var(--text-hint-leading);
+  white-space: nowrap;
+}
+
+/* On a slot's badge the state stands next to the label and the details of a game run below both,
+   so that the rank, the tickets and the play time share one line. */
+.save-slot .employee-badge__text {
+  display: contents;
+}
+
+.save-slot__state {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.save-slot__details {
+  grid-row: 2;
+  grid-column: 2 / 4;
 }
 
 /* The slots and the message about them, close together. */
@@ -2775,7 +2906,7 @@ pre {
 }
 
 /* The portraits of the story's characters (ADR 0144): square tiles on the character cell, two cells
-   next to a sender and four on a promotion. Their shapes use the scene classes above. */
+   next to a sender, three as the photo of an employee badge (ADR 0145) and four on a promotion. Their shapes use the scene classes above. */
 .portrait {
   display: block;
   flex: none;
@@ -2784,6 +2915,11 @@ pre {
 .portrait--small {
   inline-size: calc(var(--cell-block) * 2);
   block-size: calc(var(--cell-block) * 2);
+}
+
+.portrait--medium {
+  inline-size: calc(var(--cell-block) * 3);
+  block-size: calc(var(--cell-block) * 3);
 }
 
 .portrait--large {

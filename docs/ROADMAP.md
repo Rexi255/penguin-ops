@@ -320,7 +320,9 @@ mockup with before and after images before it is built.
 - [x] M4.D5 Character portraits: own SVG portraits of Kai Brenner, Jana Petersen and Herbert
       Zwerg in mail, tickets and promotions.
 - [ ] M4.D6 Save slots as employee ID badges (portrait or avatar, rank, Gnomefield logo), and the
-      promotion as a full-screen moment in which a new badge prints.
+      promotion as a full-screen moment in which a new badge prints. Split into parts (ADR 0145):
+  - [x] M4.D6a The save slots as employee badges, with the penguin as the player's photo.
+  - [ ] M4.D6b The promotion as a full-screen moment in which a new badge prints.
 - [ ] M4.D7 Atmosphere: some depth (soft shadows, a vignette or a fine metal texture), the time of
       day in the top bar (`Mon 09:14 · it-pc03`) with a ground that warms from morning to
       evening, and the penguin as a companion that appears briefly with hints.
@@ -371,6 +373,8 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
+- Let the player choose a photo for their employee badge when starting a new game, instead of
+  the penguin on every badge (ADR 0145).
 - Make a fresh install work on npm 11.20: Electron 45.5 no longer downloads its binary in an
   install script (run `npx install-electron` after `npm ci`), and npm now blocks the install
   script of `electron-winstaller` until it is approved in `allowScripts`. Decide both, ideally

@@ -150,9 +150,11 @@ text, 3:1 for the focus ring and control boundaries), and a test proves it for e
 ### Paper
 
 - **Paper** (`paper`) with **Paper Ink** (`paper-ink`) and **Muted Ink** (`paper-ink-muted`): the
-  objects the player reads like printed paper: the ticket clipboard, toasts, the primary button
-  and later the dossier and the employee badges. **Paper Shade** (`paper-shade`) is a row on
-  paper.
+  objects the player reads like printed paper: the ticket clipboard, toasts, the primary button,
+  the dossier and the employee badges of the save slots. **Paper Shade** (`paper-shade`) is a row
+  on paper and a paper control under the pointer.
+- An **employee badge** (ADR 0145) carries a strap of gnome-hat red with Gnomefield's logo and
+  name, a logotype printed in paper ink, and the penguin as the player's photo.
 - **Stamp Ink** (`stamp-ink`): the "done" stamp and completed steps on paper.
 - The focus ring of a paper control is set off the paper by a gap of ground, so it stands on the
   ground and keeps its pair there (ADR 0135); a ring drawn on paper needs its own pair.

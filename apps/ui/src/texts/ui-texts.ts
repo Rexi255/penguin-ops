@@ -50,14 +50,16 @@ export const UI_TEXT_PLACEHOLDERS = {
   "start.version": ["version"],
   /** The title of the save slot screen. */
   "slots.title": [],
+  /** The company on the employee badges, printed next to its logo (ADR 0145). */
+  "badge.company": [],
   /** The name of a save slot; `number` counts from 1. */
   "slots.slot": ["number"],
   /** The state of a slot without a saved game, which starts a new game. */
   "slots.new-game": [],
   /** The state of a slot with a game; `player` is the player's name, `mode` the mode's name. */
   "slots.game": ["player", "mode"],
-  /** The rank of a slot's game; `rank` is the rank's name (ADR 0118). */
-  "slots.rank": ["rank"],
+  /** The label before the rank's tape on a slot's badge (ADR 0118, ADR 0145). */
+  "slots.rank": [],
   /** How many tickets a slot's game has solved; `count` is a number. */
   "slots.solved": ["count"],
   /** The play time of a slot's game under an hour; `minutes` is a number. */

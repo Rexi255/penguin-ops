@@ -1,5 +1,7 @@
 // The save slot screen (ROADMAP M3.1b, M3.1c, M3.2b, M3.7c): the three save slots and the way back
-// to the start screen. An empty slot is a button that opens the new game screen for it; a slot
+// to the start screen. Each slot is an employee badge of Gnomefield (M4.D6, ADR 0145): the penguin
+// as the photo of a game, a blank photo for an empty slot and a lock for a save that cannot be
+// played. An empty slot is a button that opens the new game screen for it; a slot
 // with a game shows the player's name, the mode, the rank (ADR 0118), the solved tickets, the play
 // time and when it was last played, and resumes the game (ADR 0092, ADR 0094, ADR 0106). A slot whose save the game
 // cannot play says why and cannot be opened. The button with three dots next to a slot opens its
@@ -9,6 +11,7 @@
 import { type RankContent, rankOf, type SaveGame } from "@penguin-ops/gameplay";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { type BadgePhoto, EmployeeBadge } from "../career/employee-badge";
 import { type SlotLock, type SlotState, solvedTicketCount } from "../saves/save-slots";
 import { InlineText } from "../texts/inline-text";
 import { useTexts } from "../texts/texts-context";
@@ -83,6 +86,18 @@ function lockKey(lock: SlotLock) {
   }
 }
 
+/** The photo of a slot's badge: the penguin for a game, none for an empty slot, a lock for a save the game cannot play. */
+function badgePhoto(slot: SlotState): BadgePhoto {
+  switch (slot.kind) {
+    case "empty":
+      return "blank";
+    case "game":
+      return "penguin";
+    case "locked":
+      return "locked";
+  }
+}
+
 /** The milliseconds per minute, to show the play time in whole minutes. */
 const MINUTE = 60_000;
 
@@ -124,13 +139,14 @@ function GameDetails({
 }) {
   const texts = useTexts();
   const solved = new Set(save.tickets.filter((ticket) => ticket.solved).map(({ level }) => level));
+  const rank = texts.rankName(rankOf(rankContent, solved));
   return (
     <span id={id} className="save-slot__details">
-      <span>
-        <InlineText
-          text={texts.rich("slots.rank", { rank: texts.rankName(rankOf(rankContent, solved)) })}
-          textKey="slots.rank"
-        />
+      {/* The rank, printed on white label tape like in the top bar after its label. Both are
+          visible text, so the slot's name holds exactly what it shows (WCAG 2.5.3). */}
+      <span className="save-slot__rank">
+        <InlineText text={texts.rich("slots.rank")} textKey="slots.rank" />{" "}
+        <span className="career__rank">{rank}</span>
       </span>{" "}
       <span>
         <InlineText
@@ -268,7 +284,7 @@ export function SaveSlotScreen({
                       slotButtons.current[index] = element;
                     }}
                     type="button"
-                    className={slot.kind === "locked" ? "save-slot save-slot--locked" : "save-slot"}
+                    className={`save-slot employee-badge save-slot--${slot.kind}`}
                     // The name, the state and the details are blocks of the row with spaces between
                     // them, which the flex layout does not draw. Named by its visible texts, the
                     // button reads "Slot 1 New game" instead of running them together, and its name
@@ -292,23 +308,27 @@ export function SaveSlotScreen({
                       }
                     }}
                   >
-                    <span className="save-slot__heading">
-                      <span id={nameId} className="save-slot__name">
-                        <InlineText
-                          text={texts.rich("slots.slot", { number })}
-                          textKey="slots.slot"
-                        />
-                      </span>{" "}
+                    <EmployeeBadge
+                      photo={badgePhoto(slot)}
+                      label={
+                        <span id={nameId} className="save-slot__name">
+                          <InlineText
+                            text={texts.rich("slots.slot", { number })}
+                            textKey="slots.slot"
+                          />
+                        </span>
+                      }
+                    >
                       <span id={stateId} className="save-slot__state">
                         <SlotStateText slot={slot} />
                       </span>
-                    </span>
-                    {slot.kind === "game" && (
-                      <>
-                        {" "}
-                        <GameDetails save={slot.save} id={detailsId} rankContent={rankContent} />
-                      </>
-                    )}
+                      {slot.kind === "game" && (
+                        <>
+                          {" "}
+                          <GameDetails save={slot.save} id={detailsId} rankContent={rankContent} />
+                        </>
+                      )}
+                    </EmployeeBadge>
                   </button>
                   <SlotMenu
                     label={texts.plain("slots.actions", { number })}

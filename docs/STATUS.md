@@ -1,9 +1,12 @@
 # Status
 
-_Last updated: 2026-12-11_
+_Last updated: 2026-12-14_
 
 ## Recently completed
 
+- M4.D6a Employee badges: each save slot is a Gnomefield badge of paper with a red strap, the
+  company's logo, the penguin as the player's photo, the rank on label tape and the game's
+  details; the badges are 56 columns wide (ADR 0145).
 - M4.D5 Character portraits: own SVG portraits of Kai, Jana and Herbert drawn with the scene
   classes; levels name a ticket's or a mail's `sender` from the closed list `kai`, `jana`,
   `herbert`; the ticket shows "From" with portrait, name and role, a mail its portrait, every
@@ -14,9 +17,6 @@ _Last updated: 2026-12-11_
 - M4.D4c Ticket clipboard: the open ticket is a sheet of paper (6 px corners) on a board a quarter
   cell wide with a clip over its top edge; muted ink, stamp ink, lamp on paper and paper rules
   print its steps, stamp and sections; the inbox's stamp keeps the colour of success (ADR 0142).
-- M4.D4b Monitor bezel: the terminal's area stands half a cell off the others in a bezel a quarter
-  cell wide (`--color-bezel`, 12 px corners, hairline edge, soft shadow); the terminal's own
-  padding halves, so it keeps its columns; a quarter-cell gap in the compact layout (ADR 0141).
 
 ## In progress
 
@@ -24,7 +24,7 @@ _Last updated: 2026-12-11_
 
 ## Next 3 steps
 
-1. ROADMAP M4.D6: save slots as employee ID badges.
+1. ROADMAP M4.D6b: the promotion as a full-screen moment that prints a new badge.
 2. ROADMAP M4.D7: atmosphere.
 3. ROADMAP M4.D8: chapter map.
 
@@ -32,7 +32,7 @@ _Last updated: 2026-12-11_
 
 - The motion of M4.D3 (the stamp landing, XP counting up, a window lighting up, toasts easing in,
   the logo's blink) and the office objects of M4.D4 (key caps, monitor bezel, ticket clipboard,
-  dossier folder) need the owner's first look on Windows; the cloud sees them only with "reduce
+  dossier folder) and the employee badges of M4.D6a need the owner's first look on Windows; the cloud sees them only with "reduce
   motion" in screenshots and in unit tests.
 - After `npm ci` on npm 11.20, `npm run dev` fails with "Electron uninstall" until
   `npx install-electron` downloads Electron's binary; npm also blocks `electron-winstaller`'s

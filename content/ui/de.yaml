@@ -14,12 +14,14 @@ start:
   settings: Einstellungen
   quit: Beenden
   version: Version {version}
+badge:
+  company: Gnomefield GmbH
 slots:
   title: Spielstand wählen
   slot: Spielstand {number}
   new-game: Neues Spiel
   game: "{player} · {mode}"
-  rank: "Rang: {rank}"
+  rank: Rang
   solved: "{count, plural, one {# Ticket gelöst} other {# Tickets gelöst}}"
   play-time-minutes: "{minutes} Min. gespielt"
   play-time-hours: "{hours} Std. {minutes} Min. gespielt"

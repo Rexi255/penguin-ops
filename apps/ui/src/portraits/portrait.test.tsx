@@ -2,19 +2,19 @@
 // Guards the portraits of ADR 0144: one per story character, each hidden from screen readers,
 // drawn only with the scene classes, so that it writes no colour of its own and the colour schemes
 // swap it, and sized on the character cell.
-import { CHARACTERS, type CharacterId } from "@penguin-ops/content";
+import { CHARACTERS } from "@penguin-ops/content";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
 
 import { readCssRules } from "../css-rules";
 import stylesCss from "../styles.css?raw";
-import { Portrait } from "./portrait";
+import { Portrait, PORTRAIT_SUBJECTS, type PortraitSubject } from "./portrait";
 
 const styleRules = readCssRules(stylesCss);
 
 const COLOUR_ATTRIBUTES = ["fill", "stroke", "color", "stop-color", "style", "opacity"];
 
-function renderPortrait(character: CharacterId, size?: "small" | "large"): SVGSVGElement {
+function renderPortrait(character: PortraitSubject, size?: "small" | "large"): SVGSVGElement {
   const { container } = render(
     size === undefined ? (
       <Portrait character={character} />
@@ -33,7 +33,7 @@ afterEach(() => {
   cleanup();
 });
 
-describe.each(CHARACTERS)("the portrait of %s", (character) => {
+describe.each(PORTRAIT_SUBJECTS)("the portrait of %s", (character) => {
   test("is hidden from screen readers and cannot take the focus", () => {
     const svg = renderPortrait(character);
     expect(svg.getAttribute("aria-hidden")).toBe("true");
@@ -58,13 +58,17 @@ describe.each(CHARACTERS)("the portrait of %s", (character) => {
 });
 
 describe("Portrait", () => {
-  test("draws each character differently", () => {
-    const drawings = CHARACTERS.map((character) => {
+  test("draws each character and the penguin differently", () => {
+    const drawings = PORTRAIT_SUBJECTS.map((character) => {
       const markup = renderPortrait(character).innerHTML;
       cleanup();
       return markup;
     });
-    expect(new Set(drawings).size).toBe(CHARACTERS.length);
+    expect(new Set(drawings).size).toBe(PORTRAIT_SUBJECTS.length);
+  });
+
+  test("has a subject for every story character and the penguin", () => {
+    expect(PORTRAIT_SUBJECTS).toEqual([...CHARACTERS, "penguin"]);
   });
 
   test("is small next to a sender unless it is asked to be large", () => {
@@ -75,10 +79,11 @@ describe("Portrait", () => {
     );
   });
 
-  test("is two cells small and four cells large", () => {
+  test("is two cells small, three cells medium and four cells large", () => {
     const size = (selector: string) =>
       styleRules.find((rule) => rule.selector === selector)?.declarations.get("inline-size");
     expect(size(".portrait--small")).toBe("calc(var(--cell-block) * 2)");
+    expect(size(".portrait--medium")).toBe("calc(var(--cell-block) * 3)");
     expect(size(".portrait--large")).toBe("calc(var(--cell-block) * 4)");
   });
 });

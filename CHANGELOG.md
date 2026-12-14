@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The save slots are Gnomefield employee badges, with the penguin as your photo, your rank on
+  label tape and the company's logo.
 - Kai Brenner, Jana Petersen and Herbert Zwerg have their own portraits: on the tickets and mails
   they send, and Herbert on every promotion.
 - The dossier is a sheet of paper in a file folder with a tab.
