@@ -313,7 +313,7 @@ describe("GameScreen", () => {
     await userEvent.tab();
     expect(commandLine()).toBe(document.activeElement);
     await userEvent.keyboard("d{Enter}");
-    expect(screen.getByRole("log").textContent).toContain("max@itdesk:~$ pwd");
+    expect(screen.getByRole("log").textContent).toContain("max@it-pc03:~$ pwd");
   });
 
   test("opens the pause menu with Esc from a tab and gives the focus back to it", async () => {
@@ -330,9 +330,9 @@ describe("GameScreen", () => {
   test("plays the level in the terminal as the player", async () => {
     renderGameScreen();
     const terminal = screen.getByRole("log", { name: "Terminal output" });
-    expect(terminal.textContent).toContain("max@itdesk:~$");
+    expect(terminal.textContent).toContain("max@it-pc03:~$");
     await userEvent.keyboard("cd welcome{Enter}");
-    expect(terminal.textContent).toContain("max@itdesk:~/welcome$");
+    expect(terminal.textContent).toContain("max@it-pc03:~/welcome$");
   });
 
   test("opens the pause menu with Esc from the terminal and keeps the input line", async () => {
@@ -343,7 +343,7 @@ describe("GameScreen", () => {
     await userEvent.keyboard("{Escape}");
     expect(commandLine()).toBe(document.activeElement);
     await userEvent.keyboard(" -a{Enter}");
-    expect(screen.getByRole("log").textContent).toContain("max@itdesk:~$ ls -a");
+    expect(screen.getByRole("log").textContent).toContain("max@it-pc03:~$ ls -a");
   });
 
   test("starts without the pause menu", () => {
@@ -620,7 +620,7 @@ describe("GameScreen", () => {
         document.activeElement,
       );
       await userEvent.keyboard("come{Enter}");
-      expect(screen.getByRole("log").textContent).toContain("max@itdesk:~$ cd welcome");
+      expect(screen.getByRole("log").textContent).toContain("max@it-pc03:~$ cd welcome");
       expect(screen.getByRole("status").textContent).toBe(expected.solved);
     },
   );
@@ -891,13 +891,13 @@ describe("GameScreen: the chapter inbox", () => {
     );
     expect(commandLine()).toBe(document.activeElement);
     const log = screen.getByRole("log");
-    expect(log.textContent).toContain("max@itdesk:~$ cp ~/network/switch-floor2.conf ~/backup/");
+    expect(log.textContent).toContain("max@it-pc03:~$ cp ~/network/switch-floor2.conf ~/backup/");
     expect(log.textContent).not.toContain("$ ls");
     expect(screen.getByRole("status").textContent).toBe("Step 2 of 2");
     expect(hintLabels()).toEqual(["Hint 1 of 3"]);
     // The input line is where the player left it.
     await userEvent.keyboard("work/firmware{Enter}");
-    expect(log.textContent).toContain("max@itdesk:~$ cd network/firmware");
+    expect(log.textContent).toContain("max@it-pc03:~$ cd network/firmware");
   });
 
   test("opens the current ticket again from the inbox without starting it again", async () => {
@@ -905,7 +905,7 @@ describe("GameScreen: the chapter inbox", () => {
     await userEvent.keyboard("ls{Enter}");
     await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
     await userEvent.click(screen.getByRole("button", { name: "First steps In progress" }));
-    expect(screen.getByRole("log").textContent).toContain("max@itdesk:~$ ls");
+    expect(screen.getByRole("log").textContent).toContain("max@it-pc03:~$ ls");
     expect(commandLine()).toBe(document.activeElement);
   });
 
@@ -2157,8 +2157,8 @@ describe("GameScreen: the workstation's clock (ADR 0150)", () => {
   }
 
   test.each([
-    ["en", "Clock of your workstation: Mon 08:30 · itdesk"],
-    ["de", "Uhr deines Arbeitsplatzes: Mon 08:30 · itdesk"],
+    ["en", "Clock of your workstation: Mon 08:30 · it-pc03"],
+    ["de", "Uhr deines Arbeitsplatzes: Mon 08:30 · it-pc03"],
   ] as const)("shows the morning of chapter 0's working day in %s", (language, text) => {
     renderGameScreen(language);
     expect(clock()?.textContent).toBe(text);

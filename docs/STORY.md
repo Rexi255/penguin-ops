@@ -42,7 +42,7 @@ checking permissions).
 | Company name and industry | Gnomefield GmbH, a mid-sized manufacturer of garden gnomes (fictional; checked against real companies on 2026-12-04) |
 | Internal domain | `gnomefield.internal` (`.internal` is reserved for private networks) |
 | Host names | Purely functional, English, lower case. Servers: function and two digits (`fileserver01`, `web01`, `print01`). Workstations: department, `pc` and two digits (`it-pc03`) |
-| Player's workstation (chapters 0–2) | `it-pc03` (`it-pc03.gnomefield.internal`); the office world still uses the prototype's `itdesk` until M4.3 |
+| Player's workstation (chapters 0–2) | `it-pc03` (`it-pc03.gnomefield.internal`), the office world's host; the accounts `bernd`, `kai`, `jana` and `herbert` are on it, with private homes (ADR 0154). Herbert insists on an account on every computer, even if he never logs in |
 | User names | Lower-case first names (`kai`, `jana`); the player's own name is derived as in ADR 0093 |
 | In-game OS | Debian 13 (ADR 0004) |
 | Calendar | Working idea: chapters as training weeks or months; in-game day shown in the top bar |

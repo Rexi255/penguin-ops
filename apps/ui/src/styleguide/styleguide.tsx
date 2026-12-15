@@ -306,7 +306,7 @@ function CellGrid() {
       aria-label="Terminal text on the character cell grid"
       tabIndex={0}
     >
-      <span className="sg-cell-grid__prompt">player@itdesk:~$</span> ls /etc
+      <span className="sg-cell-grid__prompt">player@it-pc03:~$</span> ls /etc
       <br />
       hostname hosts passwd
     </div>
@@ -370,7 +370,7 @@ function EffectsDemo() {
         <div className="terminal">
           <div className="terminal__page">
             <div className="terminal__line">
-              <span className="terminal__prompt-user">max@itdesk</span>:
+              <span className="terminal__prompt-user">max@it-pc03</span>:
               <span className="terminal__prompt-directory">~</span>$ grep -c &apos;#&apos;
               /etc/hosts
             </div>

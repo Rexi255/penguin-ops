@@ -99,9 +99,9 @@ describe("playSolution", () => {
     const played = playSolution(ticket, ticket.terminal, 1, COLUMNS);
     const screen = played.terminal.screen.lines.map(lineText);
     expect(screen.filter((line) => line.startsWith("alice@"))).toEqual([
-      "alice@itdesk:~$ pwd",
-      "alice@itdesk:~$ ls",
-      "alice@itdesk:~$ cd welcome",
+      "alice@it-pc03:~$ pwd",
+      "alice@it-pc03:~$ ls",
+      "alice@it-pc03:~$ cd welcome",
     ]);
     expect(screen).toContain("/home/alice");
     expect(played.progress.solved).toBe(true);
@@ -135,7 +135,7 @@ describe("playSolution", () => {
     const typed = insertText(ticket.terminal, "ls -", COLUMNS);
     const played = playSolution(ticket, typed, 2, COLUMNS);
     const screen = played.terminal.screen.lines.map(lineText);
-    expect(screen[0]).toBe("alice@itdesk:~$ ls -^C");
+    expect(screen[0]).toBe("alice@it-pc03:~$ ls -^C");
     expect(played.progress.solved).toBe(true);
   });
 

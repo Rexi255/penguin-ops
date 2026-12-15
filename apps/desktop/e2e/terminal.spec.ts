@@ -58,13 +58,13 @@ for (const language of LANGUAGES) {
       await startGame(page);
       await expect(page.getByRole("textbox", { name: language.input })).toBeFocused();
       const log = page.getByRole("log", { name: language.output });
-      await expect(inputLine(page)).toHaveText("max@itdesk:~$  ");
+      await expect(inputLine(page)).toHaveText("max@it-pc03:~$  ");
       await run(page, "pwd");
-      await expect(log).toContainText("max@itdesk:~$ pwd/home/max");
+      await expect(log).toContainText("max@it-pc03:~$ pwd/home/max");
       await run(page, "cat");
       await expect(page.locator(".terminal__notice")).toHaveText(language.notice);
       await run(page, "cd welcome");
-      await expect(inputLine(page)).toHaveText("max@itdesk:~/welcome$  ");
+      await expect(inputLine(page)).toHaveText("max@it-pc03:~/welcome$  ");
     });
 
     test("has no accessibility violations that axe-core finds", async ({ page }) => {
@@ -92,7 +92,7 @@ test("completes with Tab, lists on a second Tab and keeps the focus", async ({ p
   await startGame(page);
   await page.keyboard.type("cd wel");
   await page.keyboard.press("Tab");
-  await expect(inputLine(page)).toHaveText("max@itdesk:~$ cd welcome/ ");
+  await expect(inputLine(page)).toHaveText("max@it-pc03:~$ cd welcome/ ");
   await expect(page.locator(".terminal__input")).toBeFocused();
   await page.keyboard.press("Control+c");
   await page.keyboard.type("c");
@@ -110,18 +110,18 @@ test("edits the line and walks through the history", async ({ page }) => {
   await page.keyboard.press("Control+a");
   await page.keyboard.type("x");
   await page.keyboard.press("Control+e");
-  await expect(inputLine(page)).toHaveText("max@itdesk:~$ xls ");
+  await expect(inputLine(page)).toHaveText("max@it-pc03:~$ xls ");
   await page.keyboard.press("ArrowUp");
-  await expect(inputLine(page)).toHaveText("max@itdesk:~$ pwd ");
+  await expect(inputLine(page)).toHaveText("max@it-pc03:~$ pwd ");
   await page.keyboard.press("ArrowDown");
-  await expect(inputLine(page)).toHaveText("max@itdesk:~$ xls ");
+  await expect(inputLine(page)).toHaveText("max@it-pc03:~$ xls ");
 });
 
 test("interrupts with Ctrl+C and sets the exit status to 130", async ({ page }) => {
   await startGame(page);
   await page.keyboard.type("ls -l");
   await page.keyboard.press("Control+c");
-  await expect(page.locator(".terminal__line").first()).toHaveText("max@itdesk:~$ ls -l^C");
+  await expect(page.locator(".terminal__line").first()).toHaveText("max@it-pc03:~$ ls -l^C");
   await run(page, "echo $?");
   await expect(page.locator(".terminal__line").nth(-2)).toHaveText("130");
 });
@@ -131,7 +131,7 @@ test("types the characters that need AltGr on a German keyboard", async ({ page 
   // The text arrives as input, as typed characters do; that Ctrl+Alt (AltGr on Windows) is never
   // taken for a Ctrl key is shown by the unit tests of terminal-keys.ts.
   await page.keyboard.insertText("ls ~ | cat");
-  await expect(inputLine(page)).toHaveText("max@itdesk:~$ ls ~ | cat ");
+  await expect(inputLine(page)).toHaveText("max@it-pc03:~$ ls ~ | cat ");
 });
 
 test("ignores Ctrl+W and Ctrl+R, which the game does not simulate yet", async ({
@@ -146,7 +146,7 @@ test("ignores Ctrl+W and Ctrl+R, which the game does not simulate yet", async ({
   await page.keyboard.press("Control+w");
   await page.keyboard.press("Control+r");
   await page.keyboard.type("x");
-  await expect(inputLine(page)).toHaveText("max@itdesk:~$ x ");
+  await expect(inputLine(page)).toHaveText("max@it-pc03:~$ x ");
   await expect(page.getByRole("log")).toContainText("/home/max");
   expect(electronApp.windows()).toHaveLength(1);
 });
@@ -172,7 +172,7 @@ test("clears with Ctrl+L and scrolls back with Shift+PageUp", async ({ page }) =
   const top = await log.evaluate((element) => element.getBoundingClientRect().top);
   const line = await inputLine(page).evaluate((element) => element.getBoundingClientRect().top);
   expect(line - top).toBeLessThan(30);
-  await expect(page.locator(".terminal__page")).toHaveText("max@itdesk:~$ ls ");
+  await expect(page.locator(".terminal__page")).toHaveText("max@it-pc03:~$ ls ");
   await expect(log).toContainText("line 0");
 });
 

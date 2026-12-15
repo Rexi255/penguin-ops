@@ -1,6 +1,6 @@
 // The clock of the player's workstation in the top bar (ROADMAP M4.D7a, ADR 0150): the weekday
 // and the time of the chapter's working day, then the host the ticket's terminal is logged in on,
-// like a desktop's panel clock: `Mon 09:14 · itdesk`. Both are part of the simulated world and so
+// like a desktop's panel clock: `Mon 09:14 · it-pc03`. Both are part of the simulated world and so
 // English in every language; a visually hidden label in the player's language names the clock
 // for screen readers.
 

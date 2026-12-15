@@ -207,7 +207,7 @@ for (const language of LANGUAGES) {
         .getByRole("button", { name: `${language.ticketTitle} ${language.solved}` })
         .click();
       await expect(page.getByRole("textbox", { name: language.input })).toBeFocused();
-      await expect(page.getByRole("log")).toContainText("max@itdesk:~/welcome$");
+      await expect(page.getByRole("log")).toContainText("max@it-pc03:~/welcome$");
     });
 
     test("opens and closes the pause menu with Esc", async ({ page }) => {

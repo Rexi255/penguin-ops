@@ -342,7 +342,12 @@ mockup with before and after images before it is built.
 - [ ] M4.3 Chapter 0 "First day": tutorial tickets including the UI tour, review ticket,
       incident. Moves the trainee promotion from `first-day` to `tidying-up` with a new text from
       Herbert Zwerg and its tests and screenshots, and fixes the new-game text that says the
-      player starts as a trainee (ADR 0132).
+      player starts as a trainee (ADR 0132). Split into parts:
+  - [x] M4.3a The office world as the workstation `it-pc03` with the characters' accounts
+        (ADR 0154).
+  - [ ] M4.3b The ticket plan of chapter 0 with the owner (tickets, senders, anecdotes).
+  - [ ] M4.3c The levels of chapter 0 and the mail senders.
+  - [ ] M4.3d The trainee promotion moves to `tidying-up`; the new-game text is fixed.
 - [ ] M4.4 Chapter 1 "What others left behind": tickets, review, side tickets, incident.
 - [ ] M4.5 Chapter 2 "Tidying up": tickets, review, side tickets, incident "Disk full!".
 - [ ] M4.6 Extra goals and achievements for chapters 0–2.

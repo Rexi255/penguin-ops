@@ -284,7 +284,7 @@ describe("App", () => {
     await userEvent.keyboard("{Enter}");
     await userEvent.keyboard("Jörg Müller{Enter}");
     const terminal = screen.getByRole("log", { name: "Terminal output" });
-    expect(terminal.textContent).toContain("joerg-mueller@itdesk:~$");
+    expect(terminal.textContent).toContain("joerg-mueller@it-pc03:~$");
     await userEvent.keyboard("ls{Enter}");
     expect(terminal.textContent).toContain("tickets");
     expect(terminal.textContent).toContain("welcome");
@@ -423,7 +423,7 @@ describe("App: saves (ADR 0106)", () => {
     expect(gameTitle()).not.toBeNull();
     // The game plays as the save's user, on the save's solved ticket.
     expect(screen.getByRole("log", { name: "Terminal output" }).textContent).toContain(
-      "joerg-mueller@itdesk:~$",
+      "joerg-mueller@it-pc03:~$",
     );
     expect(screen.getByRole("banner").textContent).toContain("Solved");
     clock.time = START + 60_000;
@@ -448,7 +448,7 @@ describe("App: saves (ADR 0106)", () => {
     await userEvent.keyboard("{Enter}");
     expect(gameTitle()).not.toBeNull();
     expect(screen.getByRole("log", { name: "Terminal output" }).textContent).toContain(
-      "joerg-mueller@itdesk:~$",
+      "joerg-mueller@it-pc03:~$",
     );
     // The game goes on in its own slot, the third.
     clock.time = START + 60_000;

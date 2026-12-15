@@ -8,6 +8,9 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Your workstation is now called `it-pc03`, in the domain `gnomefield.internal`. Your
+  colleagues Kai, Jana and Herbert and your predecessor Bernd have accounts on it, so you cannot
+  take their user names.
 - The penguin comes by for a few seconds when you ask for a hint and tells you which hint it is.
 - The monitor around the terminal is brushed metal, with a sheen of light on its top edge.
 - The top bar shows the clock of your workstation: every chapter is a working day from 08:30 to

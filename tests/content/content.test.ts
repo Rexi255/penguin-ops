@@ -8,8 +8,10 @@ import { formatProblem, loadContent, missingTexts } from "@penguin-ops/content";
 import {
   checkHandbook,
   checkReferenceSolutions,
+  checkUserName,
   formatHandbookProblem,
   formatSolutionProblem,
+  reservedUserNames,
 } from "@penguin-ops/gameplay";
 import { describe, expect, test } from "vitest";
 
@@ -40,6 +42,32 @@ describe("content/", () => {
 
   test("every handbook entry is taught by a level and works in the terminal", () => {
     expect(checkHandbook(content()).map(formatHandbookProblem)).toEqual([]);
+  });
+
+  test("the office world is the workstation it-pc03 of gnomefield.internal (ADR 0131)", () => {
+    const [host] = content().worlds.get("office")?.hosts ?? [];
+    expect(host?.name).toBe("it-pc03");
+    const files = new Map(
+      (host?.files ?? []).flatMap((entry) =>
+        entry.kind === "file" && entry.source.kind === "content"
+          ? [[entry.path, entry.source.content] as const]
+          : [],
+      ),
+    );
+    expect(files.get("/etc/hostname")).toBe("it-pc03\n");
+    expect(files.get("/etc/hosts")).toContain("127.0.1.1\tit-pc03.gnomefield.internal\tit-pc03\n");
+  });
+
+  test("the characters' user names are taken in the office world and reserved (ADR 0154)", () => {
+    const [host] = content().worlds.get("office")?.hosts ?? [];
+    expect(host?.users.map((user) => user.name)).toEqual(
+      expect.arrayContaining(["bernd", "kai", "jana", "herbert"]),
+    );
+    const reserved = reservedUserNames([...content().worlds.values()]);
+    for (const name of ["bernd", "kai", "jana", "herbert"]) {
+      expect(checkUserName(name, reserved)).toBe("reserved");
+    }
+    expect(checkUserName("kai-brenner", reserved)).toBeUndefined();
   });
 
   test("lists the texts that further languages lack", () => {

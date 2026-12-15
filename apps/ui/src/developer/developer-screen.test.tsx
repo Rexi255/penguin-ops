@@ -108,7 +108,7 @@ describe("the developer bench", () => {
     await userEvent.selectOptions(screen.getByLabelText("Solution"), "2");
     await userEvent.click(screen.getByRole("button", { name: "Auto-play" }));
     expect(screen.getByRole("main", { name: "Terminal" }).textContent).toContain(
-      "alice@itdesk:~$ mkdir -p ~/projects/relaunch/docs ~/projects/relaunch/drafts",
+      "alice@it-pc03:~$ mkdir -p ~/projects/relaunch/docs ~/projects/relaunch/drafts",
     );
     expect(rules().getByText("Ticket: solved")).toBeDefined();
     expect(rules().getByText(wholeText("readme (20 XP): reached"))).toBeDefined();

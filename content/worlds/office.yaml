@@ -1,15 +1,36 @@
-# The standard office world (ADR 0076). Host and account names are provisional until the story
-# workshop (ROADMAP M4.1); the prototype's host was called itdesk.
+# The standard office world (ADR 0076): the player's workstation it-pc03 in the IT department of
+# Gnomefield GmbH (ADR 0131). The accounts of the story's characters are on it (ADR 0154); the
+# player's account with UID 1000 is added by the level session.
 format: 1
 id: office
 hosts:
-  - name: itdesk
+  - name: it-pc03
     groups:
       - { name: root, gid: 0 }
+      - { name: bernd, gid: 1001 }
+      - { name: kai, gid: 1002 }
+      - { name: jana, gid: 1003 }
+      - { name: herbert, gid: 1004 }
     users:
       - { name: root, uid: 0 }
+      - { name: bernd, uid: 1001 }
+      - { name: kai, uid: 1002 }
+      - { name: jana, uid: 1003 }
+      - { name: herbert, uid: 1004 }
     files:
-      /etc/hostname: "itdesk\n"
+      /etc/hostname: "it-pc03\n"
+      /etc/hosts: |
+        127.0.0.1	localhost
+        127.0.1.1	it-pc03.gnomefield.internal	it-pc03
+
+        # The following lines are desirable for IPv6 capable hosts
+        ::1     localhost ip6-localhost ip6-loopback
+        ff02::1 ip6-allnodes
+        ff02::2 ip6-allrouters
+      /home/bernd/: { owner: bernd, group: bernd, mode: rwx------ }
+      /home/kai/: { owner: kai, group: kai, mode: rwx------ }
+      /home/jana/: { owner: jana, group: jana, mode: rwx------ }
+      /home/herbert/: { owner: herbert, group: herbert, mode: rwx------ }
       /root/: { mode: rwx------ }
       /tmp/: { mode: rwxrwxrwt }
       /var/log/: {}

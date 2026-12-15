@@ -4,6 +4,10 @@ _Last updated: 2026-12-15_
 
 ## Recently completed
 
+- M4.3a Workstation `it-pc03`: the office world's host `itdesk` is now `it-pc03` with
+  `/etc/hosts` for `it-pc03.gnomefield.internal`, and the characters `bernd`, `kai`, `jana` and
+  `herbert` have accounts with private homes on it, so their names are reserved (ADR 0154).
+  M4.3 is split into M4.3a to M4.3d.
 - M4.D7c Penguin companion (M4.D7 complete): with every new hint of the open ticket the penguin
   slides up at the bottom right of the terminal for 6 seconds with a bubble "Hint 2 of 3";
   decorative and hidden from screen readers (ADR 0153).
@@ -11,15 +15,12 @@ _Last updated: 2026-12-15_
   edge, with the new decorative tokens `--color-bezel-grain` and `--color-bezel-sheen` (ADR 0151);
   the sheen has hard stops, as Chromium dithered its fade differently per run (ADR 0152).
 - M4.D7a Workstation clock: every chapter is a working day from Mon 08:30 to 17:30 by its solved
-  tickets; the top bar shows `Mon 09:14 · itdesk`, and the top bar and the footer warm in five
+  tickets; the top bar shows `Mon 09:14 · it-pc03`, and the top bar and the footer warm in five
   steps to `--color-surface-ground-evening` (ADR 0150), a divider pair more in the high contrast
   scheme. M4.D7 is split into D7a to D7c.
 - M4.D6b Promotion moment (M4.D6 complete): a promotion fills the window; the badge printer prints
   the player's new employee badge (penguin, user name, new rank) next to Herbert Zwerg, the text
   and "Back to work"; new screenshot scene `small-promotion` (ADR 0146).
-- M4.2c Full-screen programs and `less` (M4.2 complete): a `full-screen` shell event, the pure
-  pager model in the engine and the pager over the terminal in the UI, with less's keys, search
-  and prompt (ADR 0149).
 
 ## In progress
 
@@ -27,9 +28,9 @@ _Last updated: 2026-12-15_
 
 ## Next 3 steps
 
-1. ROADMAP M4.3: chapter 0 "First day" (with M4.D8's chapter map).
-2. ROADMAP M4.4: chapter 1 "What others left behind".
-3. ROADMAP M4.5: chapter 2 "Tidying up".
+1. ROADMAP M4.3b: the ticket plan of chapter 0 "First day" with the owner.
+2. ROADMAP M4.3c: the levels of chapter 0 and the mail senders (with M4.D8's chapter map).
+3. ROADMAP M4.3d: the trainee promotion moves to chapter 2; the new-game text is fixed.
 
 ## Blockers and open questions
 
@@ -73,10 +74,9 @@ _Last updated: 2026-12-15_
   one row (ADR 0119). Confirm the name.
 - The texts of the five prototype levels and their two mails (senders "Head of IT" and "Office,
   2nd floor"), the prototype handbook entries of their nine commands (M4.7 writes the real
-  ones), the three chapter titles and the office world's host name `itdesk` were written
-  as test content without the owner's review (the prototype's source is not in the repository,
+  ones) and the three chapter titles were written as test content without the owner's review (the prototype's source is not in the repository,
   so levels 2 to 5 follow the titles in `docs/CURRICULUM.md`). The workshop decided the real
-  names (ADR 0131); M4.3 renames `itdesk` to `it-pc03` and replaces the senders and texts.
+  names (ADR 0131); M4.3c replaces the senders and texts.
 - Linux is verified only by CI; the owner plays on Windows and has no Linux machine, so no
   manual Linux check is planned. CI builds the AppImage but starts the unpacked app, so the
   M5 criterion "the AppImage runs on Linux" needs CI to start the AppImage itself (ROADMAP

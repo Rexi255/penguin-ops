@@ -148,8 +148,8 @@ describe("Terminal", () => {
       </TextsProvider>,
     );
     const log = screen.getByRole("log", { name: NAMES.en.output });
-    expect(lines(log)).toContain("max@itdesk:~$ cd welcome");
-    expect(inputLine(log)).toContain("max@itdesk:~/welcome$ ec");
+    expect(lines(log)).toContain("max@it-pc03:~$ cd welcome");
+    expect(inputLine(log)).toContain("max@it-pc03:~/welcome$ ec");
   });
 
   test("reports nothing for inputs and keys after which nothing happened in the game", async () => {
@@ -161,8 +161,8 @@ describe("Terminal", () => {
 
   test.each(MANDATORY_LANGUAGES)("shows the prompt and names its parts in %s", (language) => {
     const { log, input } = renderTerminal(language);
-    expect(inputLine(log)).toBe("max@itdesk:~$  ");
-    expect(log.querySelector(".terminal__prompt-user")?.textContent).toBe("max@itdesk");
+    expect(inputLine(log)).toBe("max@it-pc03:~$  ");
+    expect(log.querySelector(".terminal__prompt-user")?.textContent).toBe("max@it-pc03");
     expect(log.querySelector(".terminal__prompt-directory")?.textContent).toBe("~");
     expect(input.closest(".terminal__cursor")).not.toBeNull();
   });
@@ -170,42 +170,42 @@ describe("Terminal", () => {
   test("runs what the player types and shows the output", async () => {
     const { log } = renderTerminal();
     await userEvent.keyboard("pwd{Enter}");
-    expect(lines(log)).toEqual(["max@itdesk:~$ pwd", "/home/max", "max@itdesk:~$  "]);
+    expect(lines(log)).toEqual(["max@it-pc03:~$ pwd", "/home/max", "max@it-pc03:~$  "]);
     await userEvent.keyboard("cd welcome{Enter}");
-    expect(inputLine(log)).toBe("max@itdesk:~/welcome$  ");
+    expect(inputLine(log)).toBe("max@it-pc03:~/welcome$  ");
   });
 
   test("edits the line with Backspace, Delete, the arrows, Home and End", async () => {
     const { log } = renderTerminal();
     await userEvent.keyboard("lx{Backspace}s -a");
-    expect(inputLine(log)).toBe("max@itdesk:~$ ls -a ");
+    expect(inputLine(log)).toBe("max@it-pc03:~$ ls -a ");
     await userEvent.keyboard("{ArrowLeft}{ArrowLeft}{Delete}");
-    expect(inputLine(log)).toBe("max@itdesk:~$ ls a");
+    expect(inputLine(log)).toBe("max@it-pc03:~$ ls a");
     expect(cursor(log)).toBe("a");
     await userEvent.keyboard("{Home}x{End}y{ArrowRight}");
-    expect(inputLine(log)).toBe("max@itdesk:~$ xls ay ");
+    expect(inputLine(log)).toBe("max@it-pc03:~$ xls ay ");
   });
 
   test("moves to the start and the end with Ctrl+A and Ctrl+E", async () => {
     const { log } = renderTerminal();
     await userEvent.keyboard("pwd{Control>}a{/Control}x");
-    expect(inputLine(log)).toBe("max@itdesk:~$ xpwd");
+    expect(inputLine(log)).toBe("max@it-pc03:~$ xpwd");
     await userEvent.keyboard("{Control>}e{/Control}y");
-    expect(inputLine(log)).toBe("max@itdesk:~$ xpwdy ");
+    expect(inputLine(log)).toBe("max@it-pc03:~$ xpwdy ");
   });
 
   test("walks through the history with Up and Down", async () => {
     const { log } = renderTerminal();
     await userEvent.keyboard("pwd{Enter}whoami{Enter}{ArrowUp}{ArrowUp}");
-    expect(inputLine(log)).toBe("max@itdesk:~$ pwd ");
+    expect(inputLine(log)).toBe("max@it-pc03:~$ pwd ");
     await userEvent.keyboard("{ArrowDown}");
-    expect(inputLine(log)).toBe("max@itdesk:~$ whoami ");
+    expect(inputLine(log)).toBe("max@it-pc03:~$ whoami ");
   });
 
   test("completes with Tab and keeps the focus", async () => {
     const { log, input } = renderTerminal();
     await userEvent.keyboard("cd wel{Tab}");
-    expect(inputLine(log)).toBe("max@itdesk:~$ cd welcome/ ");
+    expect(inputLine(log)).toBe("max@it-pc03:~$ cd welcome/ ");
     expect(input).toBe(document.activeElement);
   });
 
@@ -213,16 +213,16 @@ describe("Terminal", () => {
     const { log } = renderTerminal();
     await userEvent.keyboard("c{Tab}{Tab}");
     expect(lines(log)).toEqual([
-      "max@itdesk:~$ c",
+      "max@it-pc03:~$ c",
       "cat    cd     clear  cp     ",
-      "max@itdesk:~$ c ",
+      "max@it-pc03:~$ c ",
     ]);
   });
 
   test("interrupts the line with Ctrl+C", async () => {
     const { log } = renderTerminal();
     await userEvent.keyboard("ls -l{Control>}c{/Control}");
-    expect(lines(log)).toEqual(["max@itdesk:~$ ls -l^C", "max@itdesk:~$  "]);
+    expect(lines(log)).toEqual(["max@it-pc03:~$ ls -l^C", "max@it-pc03:~$  "]);
     await userEvent.keyboard("echo $?{Enter}");
     expect(lines(log).at(-2)).toBe("130");
   });
@@ -245,8 +245,8 @@ describe("Terminal", () => {
     const { log } = renderTerminal();
     await userEvent.keyboard("pwd{Enter}ls{Control>}l{/Control}");
     const page = log.querySelector(".terminal__page");
-    expect(page?.textContent).toBe("max@itdesk:~$ ls ");
-    expect(lines(log)).toEqual(["max@itdesk:~$ pwd", "/home/max", "max@itdesk:~$ ls "]);
+    expect(page?.textContent).toBe("max@it-pc03:~$ ls ");
+    expect(lines(log)).toEqual(["max@it-pc03:~$ pwd", "/home/max", "max@it-pc03:~$ ls "]);
   });
 
   test("ignores the readline keys the game does not simulate, so the app keeps them", () => {
@@ -255,7 +255,7 @@ describe("Terminal", () => {
     for (const letter of ["w", "r", "u", "d"]) {
       expect(fireEvent.keyDown(input, { key: letter, ctrlKey: true })).toBe(false);
     }
-    expect(inputLine(log)).toBe("max@itdesk:~$ ls ");
+    expect(inputLine(log)).toBe("max@it-pc03:~$ ls ");
   });
 
   test("leaves Esc, the F-keys, Shift+Tab and Ctrl+V to the browser", () => {
@@ -270,7 +270,7 @@ describe("Terminal", () => {
     const { log, input } = renderTerminal();
     expect(fireEvent.keyDown(input, { key: "|", ctrlKey: true, altKey: true })).toBe(true);
     fireEvent.input(input, { target: { value: "|" } });
-    expect(inputLine(log)).toBe("max@itdesk:~$ | ");
+    expect(inputLine(log)).toBe("max@it-pc03:~$ | ");
     expect((input as HTMLTextAreaElement).value).toBe("");
   });
 
@@ -278,17 +278,17 @@ describe("Terminal", () => {
     const { log, input } = renderTerminal();
     fireEvent.compositionStart(input);
     fireEvent.input(input, { target: { value: "^" }, isComposing: true });
-    expect(inputLine(log)).toBe("max@itdesk:~$  ");
+    expect(inputLine(log)).toBe("max@it-pc03:~$  ");
     expect(fireEvent.keyDown(input, { key: "Enter", isComposing: true })).toBe(true);
     fireEvent.input(input, { target: { value: "ê" }, isComposing: true });
     fireEvent.compositionEnd(input);
-    expect(inputLine(log)).toBe("max@itdesk:~$ ê ");
+    expect(inputLine(log)).toBe("max@it-pc03:~$ ê ");
   });
 
   test("pastes text with line breaks into the line", async () => {
     const { log } = renderTerminal();
     await userEvent.paste("echo a\r\necho b");
-    expect(lines(log)).toEqual(["max@itdesk:~$ echo a\necho b "]);
+    expect(lines(log)).toEqual(["max@it-pc03:~$ echo a\necho b "]);
     await userEvent.keyboard("{Enter}");
     expect(lines(log).slice(1, 3)).toEqual(["a", "b"]);
   });
@@ -329,7 +329,7 @@ describe("Terminal", () => {
     expect(fireEvent.keyDown(input, { key: "PageUp", shiftKey: true })).toBe(false);
     expect(fireEvent.keyDown(input, { key: "PageDown", shiftKey: true })).toBe(false);
     expect(log.scrollTop).toBe(0);
-    expect(inputLine(log)).toBe("max@itdesk:~$  ");
+    expect(inputLine(log)).toBe("max@it-pc03:~$  ");
   });
 });
 
@@ -349,7 +349,7 @@ describe("the game commands", () => {
       expect(line?.querySelectorAll("ul")).toHaveLength(2);
       const commands = [...(line?.querySelectorAll(".terminal__commands code") ?? [])];
       expect(commands.map((command) => command.textContent)).toEqual(COMMAND_NAMES);
-      expect(inputLine(log)).toBe("max@itdesk:~$  ");
+      expect(inputLine(log)).toBe("max@it-pc03:~$  ");
     },
   );
 
