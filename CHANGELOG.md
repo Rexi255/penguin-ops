@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- New command `rmdir`: it deletes empty directories, with `-p` also the empty directories above
+  them.
 - The save slots are Gnomefield employee badges, with the penguin as your photo, your rank on
   label tape and the company's logo.
 - Kai Brenner, Jana Petersen and Herbert Zwerg have their own portraits: on the tickets and mails

@@ -1,9 +1,11 @@
 # Status
 
-_Last updated: 2026-12-14_
+_Last updated: 2026-12-15_
 
 ## Recently completed
 
+- M4.2a `rmdir` after coreutils 9.7 with `-p`, `-v` and `--ignore-fail-on-non-empty`; M4.2 is
+  split into `rmdir`, `wc` and `less` (ADR 0147).
 - M4.D6a Employee badges: each save slot is a Gnomefield badge of paper with a red strap, the
   company's logo, the penguin as the player's photo, the rank on label tape and the game's
   details; the badges are 56 columns wide (ADR 0145).
@@ -11,12 +13,6 @@ _Last updated: 2026-12-14_
   classes; levels name a ticket's or a mail's `sender` from the closed list `kai`, `jana`,
   `herbert`; the ticket shows "From" with portrait, name and role, a mail its portrait, every
   promotion Herbert (ADR 0144).
-- M4.D4d Dossier folder (M4.D4 complete): the dossier is a sheet of paper in a file folder
-  (`--color-folder`) with a tab twelve columns wide; muted ink and stamp ink print its facts and
-  achievements; the heading's focus ring is paper ink on the paper (ADR 0143).
-- M4.D4c Ticket clipboard: the open ticket is a sheet of paper (6 px corners) on a board a quarter
-  cell wide with a clip over its top edge; muted ink, stamp ink, lamp on paper and paper rules
-  print its steps, stamp and sections; the inbox's stamp keeps the colour of success (ADR 0142).
 
 ## In progress
 
@@ -24,15 +20,15 @@ _Last updated: 2026-12-14_
 
 ## Next 3 steps
 
-1. ROADMAP M4.D6b: the promotion as a full-screen moment that prints a new badge.
-2. ROADMAP M4.D7: atmosphere.
-3. ROADMAP M4.D8: chapter map.
+1. ROADMAP M4.2b: `wc`.
+2. ROADMAP M4.2c: the full-screen program mechanism and `less`.
+3. ROADMAP M4.D7: atmosphere.
 
 ## Blockers and open questions
 
 - The motion of M4.D3 (the stamp landing, XP counting up, a window lighting up, toasts easing in,
   the logo's blink) and the office objects of M4.D4 (key caps, monitor bezel, ticket clipboard,
-  dossier folder) and the employee badges of M4.D6a need the owner's first look on Windows; the cloud sees them only with "reduce
+  dossier folder) the employee badges of M4.D6a need the owner's first look on Windows; the cloud sees them only with "reduce
   motion" in screenshots and in unit tests.
 - After `npm ci` on npm 11.20, `npm run dev` fails with "Electron uninstall" until
   `npx install-electron` downloads Electron's binary; npm also blocks `electron-winstaller`'s

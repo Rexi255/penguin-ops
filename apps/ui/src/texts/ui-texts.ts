@@ -397,6 +397,7 @@ export const UI_TEXT_PLACEHOLDERS = {
   "help-topics.mv": [],
   "help-topics.pwd": [],
   "help-topics.rm": [],
+  "help-topics.rmdir": [],
   "help-topics.tail": [],
   "help-topics.touch": [],
   "help-topics.whoami": [],

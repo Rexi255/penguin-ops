@@ -330,7 +330,11 @@ mockup with before and after images before it is built.
       or floor that unlocks; built together with the chapters' places (M4.3 to M4.5).
 
 - [ ] M4.2 Engine additions for chapters 0–2: full-screen program mechanism and `less`; `wc`;
-      `rmdir`; `ls -l` details; glob brackets `[ ]`.
+      `rmdir`; `ls -l` details; glob brackets `[ ]`. Split into parts; `ls -l` (M1.8b-2, ADR 0055)
+      and glob brackets (ADR 0046) are already in the engine:
+  - [x] M4.2a `rmdir` with `-p`, `-v` and `--ignore-fail-on-non-empty` (ADR 0147).
+  - [ ] M4.2b `wc`.
+  - [ ] M4.2c The full-screen program mechanism and `less`.
 - [ ] M4.3 Chapter 0 "First day": tutorial tickets including the UI tour, review ticket,
       incident. Moves the trainee promotion from `first-day` to `tidying-up` with a new text from
       Herbert Zwerg and its tests and screenshots, and fixes the new-game text that says the

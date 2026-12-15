@@ -18,6 +18,7 @@ import { mkdir } from "./mkdir";
 import { mv } from "./mv";
 import { pwd } from "./pwd";
 import { rm } from "./rm";
+import { rmdir } from "./rmdir";
 import { tail } from "./tail";
 import { touch } from "./touch";
 import { whoami } from "./whoami";
@@ -37,6 +38,7 @@ export {
   mv,
   pwd,
   rm,
+  rmdir,
   tail,
   touch,
   whoami,
@@ -62,6 +64,7 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   mv,
   pwd,
   rm,
+  rmdir,
   tail,
   touch,
   whoami,

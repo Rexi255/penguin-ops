@@ -230,6 +230,7 @@ help-topics:
   mv: "`mv SOURCE TARGET` moves or renames a file or a directory."
   pwd: "`pwd` prints the working directory: where you are."
   rm: "`rm FILE` deletes files for good, there is no recycle bin. `rm -r` deletes a directory with everything in it."
+  rmdir: "`rmdir DIRECTORY` deletes an empty directory. `rmdir -p` also deletes the empty directories above it."
   tail: "`tail FILE` prints the last 10 lines of a file, `tail -n 5` the last five."
   touch: "`touch FILE` creates an empty file, or sets the time of an existing file to now."
   whoami: "`whoami` prints the name of your user."

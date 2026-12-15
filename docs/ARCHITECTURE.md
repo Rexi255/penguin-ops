@@ -288,7 +288,7 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
     `hint` are builtins too: on the terminal they call `CommandTerminal.showGameOutput`, which
     gives a `game-output` event whose text the UI writes, into a pipe or a file they stop with the
     notice `game-output-not-simulated` (ADR 0103). `whoami`, `ls`, `cat`, `head`,
-    `tail`, `mkdir`, `touch`, `rm`, `cp`, `mv` and `grep` use `defineCommand`. `clear` is ncurses'
+    `tail`, `mkdir`, `rmdir`, `touch`, `rm`, `cp`, `mv` and `grep` use `defineCommand`. `clear` is ncurses'
     program with plain `getopt`: on the terminal it clears the screen, into a pipe or a file it
     writes the escape sequences of `xterm-256color`, the `TERM` that `createSession` sets (ADR
     0056). `ls` follows coreutils' `ls.c`: columns on a terminal, one name per line otherwise (ADR
@@ -300,7 +300,8 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
     input (ADR 0059). `mkdir -p` creates the directories on the way like gnulib's `mkancesdirs`, and
     `touch` combines open(2) and utimensat(2) like `touch.c` (ADR 0060). `rm` walks its operands
     like remove.c with gnulib's fts and stops with a notice where it would ask a question on the
-    terminal (ADR 0061). `cp` follows `copy_internal` of copy.c, with the names of copies in a
+    terminal (ADR 0061). `rmdir` calls rmdir(2) for each operand and, with `-p`, for the
+    directories named on the way like rmdir.c's `remove_parents` (ADR 0147). `cp` follows `copy_internal` of copy.c, with the names of copies in a
     target directory from `file-names.ts` and copies of a directory into itself found by canonical
     paths (ADR 0062). `mv` tries rename(2) first and follows the move mode of `copy_internal` (ADR
     0063). `grep` follows grep.c with patterns from `grep-pattern.ts` (ADR 0064).

@@ -230,6 +230,7 @@ help-topics:
   mv: "`mv QUELLE ZIEL` verschiebt oder benennt eine Datei oder ein Verzeichnis um."
   pwd: "`pwd` gibt das Arbeitsverzeichnis aus: wo du gerade bist."
   rm: "`rm DATEI` löscht Dateien endgültig, einen Papierkorb gibt es nicht. `rm -r` löscht ein Verzeichnis mit allem, was darin ist."
+  rmdir: "`rmdir VERZEICHNIS` löscht ein leeres Verzeichnis. `rmdir -p` löscht auch die leeren Verzeichnisse darüber."
   tail: "`tail DATEI` gibt die letzten 10 Zeilen einer Datei aus, `tail -n 5` die letzten fünf."
   touch: "`touch DATEI` legt eine leere Datei an oder setzt die Zeit einer vorhandenen Datei auf jetzt."
   whoami: "`whoami` gibt den Namen deines Benutzers aus."

@@ -124,7 +124,6 @@ const COREUTILS = [
   "ptx",
   "readlink",
   "realpath",
-  "rmdir",
   "runcon",
   "seq",
   "sha1sum",
