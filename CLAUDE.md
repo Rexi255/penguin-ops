@@ -149,6 +149,9 @@ Commands are defined only as npm scripts in `package.json`. Existing:
 - `npm run e2e`: build the app and run the Playwright end-to-end tests against Electron.
 - `npm run package`: build the app and its installer for the current platform (NSIS installer
   on Windows, AppImage on Linux) into `apps/desktop/release`.
+- `npm run e2e:cloud -- [playwright arguments]`: the same as `npm run e2e` in a cloud container,
+  which runs as root: the tests run as the ordinary user `e2e` under `xvfb-run` (Linux as root
+  only, ADR 0160).
 - `npm run e2e:packaged`: run the end-to-end tests against the app from the last
   `npm run package`.
 - `npm run styleguide`: serve the styleguide page of the design tokens with hot reload and open

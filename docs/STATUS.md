@@ -4,6 +4,8 @@ _Last updated: 2026-12-15_
 
 ## Recently completed
 
+- End-to-end tests in the cloud (ADR 0160): `npm run e2e:cloud` runs them as an ordinary user
+  under `xvfb-run`; all 102 pass in about two minutes, without a CI run.
 - UI tests on frozen test content (ADR 0159): `apps/ui/test-content/` keeps the prototype
   levels for the UI tests, so writing the chapters no longer breaks them.
 - M4.3b Ticket plan of chapter 0: eight tickets (`first-steps` to the incident `lost-checklist`
@@ -15,10 +17,6 @@ _Last updated: 2026-12-15_
 - Workflow (ADR 0155, ADR 0158): no waiting for CI after a push, targeted tests while working,
   only the format and documentation duty checks for commits that change only Markdown, and
   Claude proposes fixes for friction in the workflow by itself.
-- M4.3a Workstation `it-pc03`: the office world's host `itdesk` is now `it-pc03` with
-  `/etc/hosts` for `it-pc03.gnomefield.internal`, and the characters `bernd`, `kai`, `jana` and
-  `herbert` have accounts with private homes on it, so their names are reserved (ADR 0154).
-  M4.3 is split into M4.3a to M4.3d.
 
 ## In progress
 
@@ -75,10 +73,9 @@ _Last updated: 2026-12-15_
   manual Linux check is planned. CI builds the AppImage but starts the unpacked app, so the
   M5 criterion "the AppImage runs on Linux" needs CI to start the AppImage itself (ROADMAP
   ideas) before v0.1.
-- Electron does not start in the cloud container (the end-to-end tests hang there); cloud
-  sessions take UI screenshots of the built renderer in Playwright's Chromium with a stub of the
-  desktop API. CI still runs the real end-to-end tests. The styleguide and screenshot tests run in the
-  cloud with CI's Chromium from `npm run chromium:ci` (ADR 0156). Playwright's keyboard does
+- Cloud sessions run the end-to-end tests with `npm run e2e:cloud` (as the user `e2e` under
+  `xvfb-run`, ADR 0160) and the styleguide and screenshot tests with CI's Chromium from
+  `npm run chromium:ci` (ADR 0156); the packaged app is tested only in CI. Playwright's keyboard does
   not reach Electron's `before-input-event`, so the end-to-end tests press F11 with
   `sendInputEvent`.
 - Open findings of the code review of 2026-12-04: `commandsUsed` also counts a command that

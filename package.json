@@ -20,6 +20,7 @@
     "e2e": "npm run e2e -w @penguin-ops/desktop",
     "package": "npm run package -w @penguin-ops/desktop",
     "e2e:packaged": "npm run e2e:packaged -w @penguin-ops/desktop",
+    "e2e:cloud": "node scripts/e2e-cloud.ts",
     "styleguide": "npm run dev -w @penguin-ops/styleguide",
     "styleguide:test": "npm run test -w @penguin-ops/styleguide",
     "screenshots": "npm run screenshots -w @penguin-ops/styleguide",

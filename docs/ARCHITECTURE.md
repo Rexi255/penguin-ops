@@ -937,7 +937,8 @@ end-to-end tests in `apps/desktop/e2e/` (`*.spec.ts`).
   break them (ADR 0159); the content tests, the screenshot tests and the end-to-end tests use
   the real content.
 - Playwright (ADR 0033, ADR 0034): `npm run e2e` builds the app and starts it through Electron
-  for each test (project `built`); no browser download is needed. `npm run e2e:packaged` runs
+  for each test (project `built`); no browser download is needed. In cloud containers, which run as root, `npm run e2e:cloud` runs the same tests
+  as the ordinary user `e2e` under `xvfb-run` (`scripts/e2e-cloud.ts`, ADR 0160). `npm run e2e:packaged` runs
   the same tests against the unpacked app from the last `npm run package` (project
   `packaged`). Neither is part of `npm run check`. `npm run styleguide:test` runs the
   styleguide's browser tests and, on Linux, the screenshot tests in Playwright's own Chromium
