@@ -108,6 +108,7 @@ function unsimulatedFeature(event: TerminalEvent): string | undefined {
     case "output":
     case "clear-screen":
     case "game-output":
+    case "full-screen":
       return undefined;
     case "syntax-unsupported":
       return `syntax the game does not simulate (${event.feature})`;

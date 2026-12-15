@@ -405,3 +405,38 @@ describe("the game commands", () => {
     expect(onGameEvents).not.toHaveBeenCalled();
   });
 });
+
+describe("Terminal: full-screen programs (ADR 0149)", () => {
+  test("shows the pager over the terminal, passes keys to it and shows the rest after q", async () => {
+    const { log } = renderTerminal();
+    await userEvent.keyboard("echo one two | less; echo after{Enter}");
+    const pager = screen.getByRole("document", { name: "Pager screen" });
+    expect(pager.querySelector(".pager__row")?.textContent).toBe("one two");
+    expect(pager.querySelector(".pager__prompt")?.textContent.trim()).toBe("(END)");
+    expect(log.classList.contains("terminal--program")).toBe(true);
+
+    await userEvent.keyboard("/two{Enter}");
+    expect(pager.querySelector(".pager__match")?.textContent).toBe("two");
+
+    await userEvent.keyboard("q");
+    expect(screen.queryByRole("document", { name: "Pager screen" })).toBeNull();
+    expect(log.classList.contains("terminal--program")).toBe(false);
+    expect(lines(log).at(-2)).toBe("after");
+  });
+
+  test("leaves Esc and the F-keys to the game while the pager runs", async () => {
+    renderTerminal();
+    await userEvent.keyboard("echo x | less{Enter}");
+    const escape = fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    const f1 = fireEvent.keyDown(document.activeElement ?? document.body, { key: "F1" });
+    expect(escape).toBe(true);
+    expect(f1).toBe(true);
+    expect(screen.getByRole("document", { name: "Pager screen" })).toBeDefined();
+  });
+
+  test("names the pager's screen in German", async () => {
+    renderTerminal("de");
+    await userEvent.keyboard("echo x | less{Enter}");
+    expect(screen.getByRole("document", { name: "Pager-Bildschirm" })).toBeDefined();
+  });
+});

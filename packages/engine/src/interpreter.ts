@@ -7,6 +7,7 @@
 // can stop the input with a game notice when the player uses something it does not simulate
 // (ADR 0052).
 
+import type { PagerFile } from "./pager";
 import type { Clock, GameClock } from "./clock";
 import { expandAssignment, expandWords, type UnsupportedParameter } from "./expand";
 import { openForReading, readOpenFile } from "./fs-read";
@@ -71,6 +72,18 @@ export interface CommandTerminal extends Terminal {
    * take.
    */
   readonly showGameOutput: (output: GameOutput) => void;
+  /**
+   * Starts a full-screen program on the terminal (ADR 0007, ADR 0149). The shell reports it as a
+   * `full-screen` event at this point of the output; the UI runs the program on the whole
+   * terminal and shows the events after it once the player quits it.
+   */
+  readonly runFullScreen: (program: FullScreenProgram) => void;
+}
+
+/** A full-screen program the UI runs: the pager of `less` with its files (ADR 0149). */
+export interface FullScreenProgram {
+  readonly kind: "pager";
+  readonly files: readonly PagerFile[];
 }
 
 /**
@@ -268,7 +281,9 @@ export type ShellEvent =
       readonly notice: CommandNotice;
     }
   /** A game command showed its text (`CommandTerminal.showGameOutput`). */
-  | { readonly kind: "game-output"; readonly output: GameOutput };
+  | { readonly kind: "game-output"; readonly output: GameOutput }
+  /** A command started a full-screen program (`CommandTerminal.runFullScreen`). */
+  | { readonly kind: "full-screen"; readonly program: FullScreenProgram };
 
 /** What `runScript` needs. */
 export interface ScriptRun {
@@ -657,6 +672,9 @@ class Runner {
       },
       showGameOutput: (output) => {
         this.events.push({ kind: "game-output", output });
+      },
+      runFullScreen: (program) => {
+        this.events.push({ kind: "full-screen", program });
       },
     };
   }

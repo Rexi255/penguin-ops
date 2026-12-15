@@ -159,6 +159,7 @@ handbook:
 terminal:
   output: Terminal output
   input: Command line
+  pager: Pager screen
   no-more-hints: You have seen all three hints for this ticket. They stay in the Tickets tab.
 notices:
   command-not-simulated: PenguinOps does not simulate the command {command} yet, so the input stopped here.
@@ -225,6 +226,7 @@ help-topics:
   help: "`help` shows the overview of the game commands and keys, `help NAME` explains a command, such as `help ls`."
   hint: "`hint` shows the next hint for your ticket, like F1. Every ticket has three: a tip, a concrete tip and the solution."
   history: "`history` lists the commands you typed, numbered. `history -c` clears the list. Up and Down bring earlier commands back into the line."
+  less: "`less FILE` shows a file page by page. Space goes down a page, `b` back, `/` searches and `q` quits."
   ls: "`ls` lists the files in a directory, without a name the working directory. `ls -l` shows details, `ls -a` also the hidden files whose names start with a dot."
   mkdir: "`mkdir NAME` creates a directory. `mkdir -p` also creates the missing directories above it."
   mv: "`mv SOURCE TARGET` moves or renames a file or a directory."

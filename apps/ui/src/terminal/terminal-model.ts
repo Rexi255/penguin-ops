@@ -18,6 +18,10 @@ import {
   formatCompletionList,
   type HistoryNavigation,
   nextHistory,
+  openPager,
+  pagerKey,
+  type PagerSize,
+  type PagerState,
   previousHistory,
 } from "@penguin-ops/engine";
 import {
@@ -129,6 +133,21 @@ export interface TerminalState {
    * developer mode's live view of the rules (ADR 0127).
    */
   readonly output: string;
+  /**
+   * The full-screen program that runs on the whole terminal (ADR 0149), with the events of its
+   * input that follow it; `undefined` while the shell has the terminal.
+   */
+  readonly program: RunningProgram | undefined;
+}
+
+/**
+ * A full-screen program the terminal runs: the pager of `less`, the events of the input after
+ * it, which the terminal shows once the player quits it, and the hints shown before them.
+ */
+export interface RunningProgram {
+  readonly pager: PagerState;
+  readonly rest: readonly TerminalEvent[];
+  readonly hintsShown: number;
 }
 
 /**
@@ -160,6 +179,7 @@ export function createTerminal(session: LevelSession, time: number): TerminalSta
     question: undefined,
     gameEvents: [],
     output: "",
+    program: undefined,
   };
 }
 
@@ -370,8 +390,8 @@ export function submit(state: TerminalState, columns: number, hintsShown = 0): T
     case "ran":
       return {
         ...next,
+        ...showEvents(screen, result.terminal, hintsShown),
         session: result.session,
-        screen: showEvents(screen, result.terminal, hintsShown),
         pending: undefined,
         // A copy, so that every input that runs has a list of its own (see `gameEvents`).
         gameEvents: [...result.game],
@@ -480,24 +500,50 @@ function moveTo(state: TerminalState, cursor: number): TerminalState {
 }
 
 /**
- * Shows the events of an input: output text, screen clears, the texts of game commands and game
- * notices, in order. The hints of the input continue after the `hintsShown` hints seen before.
+ * A key for the full-screen program (ADR 0149), on a terminal of `size`. When the program quits,
+ * the terminal shows the rest of its input's events, which may start the next program.
  */
-function showEvents(screen: Screen, events: readonly TerminalEvent[], hintsShown: number): Screen {
+export function programKey(state: TerminalState, key: string, size: PagerSize): TerminalState {
+  const { program } = state;
+  if (program === undefined) {
+    return state;
+  }
+  const pager = pagerKey(program.pager, key, size);
+  if (pager === "quit") {
+    return { ...state, ...showEvents(state.screen, program.rest, program.hintsShown) };
+  }
+  return pager === program.pager ? state : { ...state, program: { ...program, pager } };
+}
+
+/**
+ * Shows the events of an input: output text, screen clears, the texts of game commands and game
+ * notices, in order, until a full-screen program starts: it takes the terminal, and the events
+ * after it wait until the player quits it. The hints of the input continue after the
+ * `hintsShown` hints seen before.
+ */
+function showEvents(
+  screen: Screen,
+  events: readonly TerminalEvent[],
+  hintsShown: number,
+): { readonly screen: Screen; readonly program: RunningProgram | undefined } {
   let hints = hintsShown;
-  return events.reduce((current, event): Screen => {
+  let current = screen;
+  for (const [index, event] of events.entries()) {
     switch (event.kind) {
       case "output":
-        return showText(current, event.text);
+        current = showText(current, event.text);
+        break;
       case "clear-screen":
-        return event.clearsScrollback
+        current = event.clearsScrollback
           ? { lines: [], pageStart: 0, partial: [], nextId: current.nextId }
           : clearPage(current);
+        break;
       case "unsupported":
       case "notice":
       case "syntax-unsupported": {
         const finished = finishPartial(current);
-        return addLine(finished, { kind: "notice", id: finished.nextId, event });
+        current = addLine(finished, { kind: "notice", id: finished.nextId, event });
+        break;
       }
       case "game-output": {
         const finished = finishPartial(current);
@@ -509,10 +555,21 @@ function showEvents(screen: Screen, events: readonly TerminalEvent[], hintsShown
         } else {
           message = event.output;
         }
-        return addLine(finished, { kind: "game", id: finished.nextId, message });
+        current = addLine(finished, { kind: "game", id: finished.nextId, message });
+        break;
       }
+      case "full-screen":
+        return {
+          screen: current,
+          program: {
+            pager: openPager(event.program.files),
+            rest: events.slice(index + 1),
+            hintsShown: hints,
+          },
+        };
     }
-  }, screen);
+  }
+  return { screen: current, program: undefined };
 }
 
 /** Finishes a partial line of output, so that the game's own line starts below it. */

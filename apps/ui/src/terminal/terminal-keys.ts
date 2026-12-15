@@ -96,6 +96,23 @@ export function terminalKeyAction(event: TerminalKey): TerminalKeyAction | undef
   return (shiftKey ? SHIFT_KEYS : PLAIN_KEYS)[key];
 }
 
+/**
+ * The key a full-screen program gets (ADR 0149), as `KeyboardEvent.key`, or `undefined` if the
+ * browser or the game should handle it: Esc, Tab and the F-keys stay the game's (ADR 0020), and
+ * combinations with Ctrl, Alt or Meta stay the browser's, except a character typed with AltGr.
+ */
+export function programKeyOf(event: TerminalKey): string | undefined {
+  const { key, ctrlKey, altKey, metaKey } = event;
+  const single = Array.from(key).length === 1;
+  if (metaKey || ((ctrlKey || altKey) && !(ctrlKey && altKey && single))) {
+    return undefined;
+  }
+  if (key === "Escape" || key === "Tab" || /^F\d+$/u.test(key)) {
+    return undefined;
+  }
+  return key;
+}
+
 /** The terminal width when it cannot be measured, the classic 80 columns. */
 export const DEFAULT_COLUMNS = 80;
 
@@ -110,4 +127,18 @@ export function columnsFor(width: number, cellWidth: number): number {
     return DEFAULT_COLUMNS;
   }
   return Math.max(1, Math.floor((width + 0.01) / cellWidth));
+}
+
+/** The terminal height when it cannot be measured, the classic 24 rows. */
+export const DEFAULT_ROWS = 24;
+
+/**
+ * How many whole rows of `cellHeight` fit into `height`, at least 2 (a row of text and the
+ * prompt line); `DEFAULT_ROWS` if the sizes are not known yet.
+ */
+export function rowsFor(height: number, cellHeight: number): number {
+  if (!(height > 0) || !(cellHeight > 0)) {
+    return DEFAULT_ROWS;
+  }
+  return Math.max(2, Math.floor(height / cellHeight));
 }

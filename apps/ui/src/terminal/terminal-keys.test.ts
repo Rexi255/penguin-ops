@@ -2,6 +2,9 @@ import { describe, expect, test } from "vitest";
 
 import {
   columnsFor,
+  DEFAULT_ROWS,
+  programKeyOf,
+  rowsFor,
   DEFAULT_COLUMNS,
   type TerminalKey,
   type TerminalKeyAction,
@@ -107,5 +110,46 @@ describe("columnsFor", () => {
     expect(columnsFor(800, 0)).toBe(DEFAULT_COLUMNS);
     expect(columnsFor(Number.NaN, 9.6)).toBe(DEFAULT_COLUMNS);
     expect(DEFAULT_COLUMNS).toBe(80);
+  });
+});
+
+describe("programKeyOf", () => {
+  test.each(["q", "G", " ", "/", "Enter", "Backspace", "ArrowDown", "PageDown", "Home"])(
+    "passes %j to the program",
+    (name) => {
+      expect(programKeyOf(key(name))).toBe(name);
+    },
+  );
+
+  test("passes a character typed with AltGr and with Shift", () => {
+    expect(programKeyOf(key("|", { ctrlKey: true, altKey: true }))).toBe("|");
+    expect(programKeyOf(key("N", { shiftKey: true }))).toBe("N");
+  });
+
+  test.each([
+    key("Escape"),
+    key("Tab"),
+    key("F1"),
+    key("F11"),
+    key("c", { ctrlKey: true }),
+    key("v", { ctrlKey: true }),
+    key("x", { altKey: true }),
+    key("q", { metaKey: true }),
+    key("ArrowLeft", { ctrlKey: true, altKey: true }),
+  ])("leaves %j to the game and the browser", (event) => {
+    expect(programKeyOf(event)).toBeUndefined();
+  });
+});
+
+describe("rowsFor", () => {
+  test("counts the whole rows that fit, at least 2", () => {
+    expect(rowsFor(576, 24)).toBe(24);
+    expect(rowsFor(590, 24)).toBe(24);
+    expect(rowsFor(10, 24)).toBe(2);
+  });
+
+  test("falls back to 24 rows when a size is unknown", () => {
+    expect(rowsFor(0, 24)).toBe(DEFAULT_ROWS);
+    expect(rowsFor(576, Number.NaN)).toBe(DEFAULT_ROWS);
   });
 });

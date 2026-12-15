@@ -29,9 +29,13 @@ import { InlineText } from "../texts/inline-text";
 import { useTexts } from "../texts/texts-context";
 import { GameLine, type TicketHints } from "./game-line";
 import { noticeKey, noticeText } from "./notice-text";
+import { Pager } from "./pager";
 import {
   columnsFor,
   DEFAULT_COLUMNS,
+  DEFAULT_ROWS,
+  programKeyOf,
+  rowsFor,
   type TerminalKeyAction,
   terminalKeyAction,
 } from "./terminal-keys";
@@ -50,6 +54,7 @@ import {
   moveToStart,
   pageLines,
   pressTab,
+  programKey,
   type ScreenLine,
   scrollbackLines,
   type Span,
@@ -118,6 +123,9 @@ export function Terminal({
   // The newest state and width, for key presses that follow each other before React renders.
   const latest = useRef(initialState);
   const columns = useRef(DEFAULT_COLUMNS);
+  const rows = useRef(DEFAULT_ROWS);
+  // The size of the terminal in cells, for the full-screen program to lay out its screen.
+  const [size, setSize] = useState({ rows: DEFAULT_ROWS, columns: DEFAULT_COLUMNS });
   const viewport = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const measure = useRef<HTMLSpanElement>(null);
@@ -169,7 +177,14 @@ export function Terminal({
     }
     const update = () => {
       const cellWidth = measureElement.getBoundingClientRect().width / MEASURED_CELLS;
+      const lineHeight = Number.parseFloat(getComputedStyle(measureElement).lineHeight);
       columns.current = columnsFor(pageElement.clientWidth, cellWidth);
+      rows.current = rowsFor(viewport.current?.clientHeight ?? 0, lineHeight);
+      setSize((current) =>
+        current.rows === rows.current && current.columns === columns.current
+          ? current
+          : { rows: rows.current, columns: columns.current },
+      );
     };
     update();
     if (typeof ResizeObserver === "undefined") {
@@ -178,16 +193,20 @@ export function Terminal({
     const observer = new ResizeObserver(update);
     observer.observe(pageElement);
     observer.observe(measureElement);
+    if (viewport.current !== null) {
+      observer.observe(viewport.current);
+    }
     return () => {
       observer.disconnect();
     };
   }, []);
 
-  // Like a terminal, every change of the screen or the line scrolls to the bottom.
+  // Like a terminal, every change of the screen or the line scrolls to the bottom; a full-screen
+  // program covers the top of the terminal, which cannot scroll while it runs.
   useLayoutEffect(() => {
     const element = viewport.current;
     if (element !== null) {
-      element.scrollTop = element.scrollHeight;
+      element.scrollTop = state.program === undefined ? element.scrollHeight : 0;
     }
   }, [state]);
 
@@ -205,6 +224,20 @@ export function Terminal({
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.nativeEvent.isComposing) {
+      return;
+    }
+    if (latest.current.program !== undefined) {
+      // A full-screen program takes every key the game and the browser leave to it (ADR 0149).
+      const key = programKeyOf(event);
+      if (event.target !== input.current) {
+        focusInput();
+      }
+      if (key !== undefined) {
+        event.preventDefault();
+        apply((current) =>
+          programKey(current, key, { rows: rows.current, columns: columns.current }),
+        );
+      }
       return;
     }
     const action = terminalKeyAction(event);
@@ -257,7 +290,7 @@ export function Terminal({
   return (
     <div
       ref={viewport}
-      className="terminal"
+      className={state.program === undefined ? "terminal" : "terminal terminal--program"}
       role="log"
       aria-label={texts.plain("terminal.output")}
       tabIndex={-1}
@@ -291,6 +324,9 @@ export function Terminal({
           {active.after}
         </div>
       </div>
+      {/* A full-screen program covers the terminal like the alternate screen of xterm; the text
+          field under it keeps the focus and passes the keys on. */}
+      {state.program !== undefined && <Pager pager={state.program.pager} size={size} />}
       <span ref={measure} className="terminal__measure" aria-hidden="true">
         {"0".repeat(MEASURED_CELLS)}
       </span>

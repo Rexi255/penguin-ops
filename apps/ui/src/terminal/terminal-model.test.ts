@@ -22,6 +22,7 @@ import {
   moveToStart,
   pageLines,
   pressTab,
+  programKey,
   promptSpans,
   SCROLLBACK_LINES,
   type ScreenLine,
@@ -599,5 +600,47 @@ describe("visibleText", () => {
   test("drops the bell and shows other controls in caret notation", () => {
     expect(visibleText("a\u0007b")).toBe("ab");
     expect(visibleText("\u001b[2J\r\u0000\u007f")).toBe("^[[2J^M^@^?");
+  });
+});
+
+describe("full-screen programs (ADR 0149)", () => {
+  const SIZE = { rows: 5, columns: COLUMNS };
+
+  test("less opens the pager, and the output after it waits until the player quits", () => {
+    const state = run(terminal(), "echo before; less /var/log/syslog; echo after");
+    expect(screenText(state).slice(-1)).toEqual(["before"]);
+    expect(state.program?.pager.files).toEqual([{ name: "/var/log/syslog", text: "disk full\n" }]);
+    expect(state.program?.rest).toEqual([{ kind: "output", stream: "stdout", text: "after\n" }]);
+
+    const quit = programKey(state, "q", SIZE);
+    expect(quit.program).toBeUndefined();
+    expect(screenText(quit).slice(-2)).toEqual(["before", "after"]);
+  });
+
+  test("passes other keys to the pager and keeps the state for keys that change nothing", () => {
+    const state = run(terminal(), "less /var/log/long.log");
+    const moved = programKey(state, " ", SIZE);
+    expect(moved.program?.pager.top).toBe(4);
+    expect(programKey(moved, "x", SIZE)).toBe(moved);
+  });
+
+  test("starts the next program of the input after the first one quits", () => {
+    const state = run(terminal(), "less /var/log/syslog; less ~/notes.txt");
+    const second = programKey(state, "q", SIZE);
+    expect(second.program?.pager.files).toEqual([
+      { name: "/home/alice/notes.txt", text: "hello\n" },
+    ]);
+    expect(programKey(second, "q", SIZE).program).toBeUndefined();
+  });
+
+  test("changes nothing without a program", () => {
+    const state = terminal();
+    expect(programKey(state, "q", SIZE)).toBe(state);
+  });
+
+  test("continues the hints after the program", () => {
+    const state = run(terminal(), "hint; less /var/log/syslog; hint");
+    expect(state.program?.hintsShown).toBe(1);
+    expect(screenText(programKey(state, "q", SIZE)).slice(-2)).toEqual(["[hint 1]", "[hint 2]"]);
   });
 });

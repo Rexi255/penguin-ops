@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- New command `less`: it shows files page by page on the whole terminal. Space and `b` turn the
+  pages, `/` searches, `:n` goes to the next file and `q` quits.
 - New command `wc`: it counts the lines, words and bytes of files, `wc -l` only the lines.
 - New command `rmdir`: it deletes empty directories, with `-p` also the empty directories above
   them.

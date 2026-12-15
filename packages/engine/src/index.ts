@@ -108,6 +108,7 @@ export {
   type OptionNotSimulated,
   type OutputFile,
   type OutputStream,
+  type FullScreenProgram,
   runScript,
   type ScriptResult,
   type ScriptRun,
@@ -170,6 +171,20 @@ export {
   type UnsupportedSyntax,
   type Word,
 } from "./parser";
+export {
+  fileLines,
+  openPager,
+  type PagerFile,
+  pagerKey,
+  type PagerMode,
+  type PagerRow,
+  type PagerSegment,
+  type PagerSize,
+  type PagerState,
+  type PagerView,
+  pagerView,
+  shortPrompt,
+} from "./pager";
 export { joinAbsolute, type PathParts, splitPath } from "./path";
 export { type Access, hasPermission } from "./permissions";
 export {

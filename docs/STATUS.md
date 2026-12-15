@@ -4,6 +4,9 @@ _Last updated: 2026-12-15_
 
 ## Recently completed
 
+- M4.2c Full-screen programs and `less` (M4.2 complete): a `full-screen` shell event, the pure
+  pager model in the engine and the pager over the terminal in the UI, with less's keys, search
+  and prompt (ADR 0149).
 - M4.2b `wc` after coreutils 9.7 with `-l`, `-w`, `-m`, `-c`, `-L` and `--total`, padded like
   `compute_number_width` (ADR 0148).
 - M4.2a `rmdir` after coreutils 9.7 with `-p`, `-v` and `--ignore-fail-on-non-empty`; M4.2 is
@@ -14,13 +17,14 @@ _Last updated: 2026-12-15_
 
 ## In progress
 
-- None.
+- M4.D6b Promotion moment: built and tested on the branch of the temporary pull request
+  Rexi255/penguin-ops#16 (ADR 0146); it joins `main` with CI's screenshots (see Blockers).
 
 ## Next 3 steps
 
-1. ROADMAP M4.2c: the full-screen program mechanism and `less`.
-2. ROADMAP M4.D7: atmosphere.
-3. ROADMAP M4.D8 with M4.3: chapter map and chapter 0.
+1. ROADMAP M4.D6b: approve its screenshots and bring it to `main`; then M4.D7, atmosphere.
+2. ROADMAP M4.3: chapter 0 "First day" (with M4.D8's chapter map).
+3. ROADMAP M4.4: chapter 1 "What others left behind".
 
 ## Blockers and open questions
 
@@ -45,7 +49,10 @@ _Last updated: 2026-12-15_
   artifact `browser-test-results` of a failed CI run on a temporary pull request (ADR 0125); the
   cloud environment allows `productionresultssa0`, `-sa1`, `-sa4`, `-sa5`, `-sa9` and
   `-sa12.blob.core.windows.net` to download it, and GitHub may use another storage host next
-  time.
+  time. On 2026-12-15 it used `-sa15` and `-sa11`, which the environment blocks, so the images of
+  the promotion moment (M4.D6b, ADR 0146) wait on the temporary pull request
+  Rexi255/penguin-ops#16 and its branch, and the pager of `less` (ADR 0149) has no screenshot
+  scene yet. Allowing more `productionresultssa*` hosts unblocks both.
 - At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
 - The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8

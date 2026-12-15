@@ -159,6 +159,7 @@ handbook:
 terminal:
   output: Terminalausgabe
   input: Befehlszeile
+  pager: Pager-Bildschirm
   no-more-hints: Du hast alle drei Hinweise zu diesem Ticket gesehen. Sie bleiben im Tab Tickets.
 notices:
   command-not-simulated: Den Befehl {command} simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
@@ -225,6 +226,7 @@ help-topics:
   help: "`help` zeigt die Übersicht der Spielbefehle und Tasten, `help NAME` erklärt einen Befehl, etwa `help ls`."
   hint: "`hint` zeigt den nächsten Hinweis zu deinem Ticket, wie F1. Jedes Ticket hat drei: einen Tipp, einen konkreten Tipp und die Lösung."
   history: "`history` listet die Befehle, die du getippt hast, nummeriert auf. `history -c` leert die Liste. Pfeil hoch und runter holen frühere Befehle zurück in die Zeile."
+  less: "`less DATEI` zeigt eine Datei seitenweise. Leertaste blättert weiter, `b` zurück, `/` sucht und `q` beendet."
   ls: "`ls` listet die Dateien in einem Verzeichnis auf, ohne Namen im Arbeitsverzeichnis. `ls -l` zeigt Details, `ls -a` auch die versteckten Dateien, deren Namen mit einem Punkt beginnen."
   mkdir: "`mkdir NAME` legt ein Verzeichnis an. `mkdir -p` legt auch die fehlenden Verzeichnisse darüber an."
   mv: "`mv QUELLE ZIEL` verschiebt oder benennt eine Datei oder ein Verzeichnis um."

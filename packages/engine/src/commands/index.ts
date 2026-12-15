@@ -10,6 +10,7 @@ import { cp } from "./cp";
 import { echo } from "./echo";
 import { grep } from "./grep";
 import { head } from "./head";
+import { less } from "./less";
 import { createHelp } from "./help";
 import { hint } from "./hint";
 import { history } from "./history";
@@ -34,6 +35,7 @@ export {
   head,
   hint,
   history,
+  less,
   ls,
   mkdir,
   mv,
@@ -61,6 +63,7 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   help,
   hint,
   history,
+  less,
   ls,
   mkdir,
   mv,

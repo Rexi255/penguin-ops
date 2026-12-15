@@ -309,7 +309,12 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
     `directory-names.ts` works out working directory names like bash (by text, keeping a leading
     `//`) and checks them like chdir(2) and getcwd(3); the session's `cwd` is the name bash
     remembers, not a resolved path.
-- **Full-screen programs:** one mechanism for `less`, `man`, `top`, `nano` and later `vim`.
+- **Full-screen programs** (ADR 0007, ADR 0149): a command on the terminal calls
+  `CommandTerminal.runFullScreen`, which the shell reports as a `full-screen` event. The first
+  program is the pager of `less`; its pure model (`pager.ts`: `openPager`, `pagerKey`,
+  `pagerView`) lives in the engine, and the UI's terminal model runs it on the whole terminal and
+  shows the input's later events once the player quits it. `man`, `top`, `nano` and later `vim`
+  join the same mechanism.
 - **Rule evaluation** (ADR 0011, ADR 0067, `src/rules.ts`): rule types plus `all`, `any`,
   `not` as a discriminated union. `evaluateRule` checks a rule against the world, the player's
   session and the output of the last input (`terminalOutput` of its events): paths are

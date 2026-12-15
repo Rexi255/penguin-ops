@@ -184,7 +184,6 @@ const DEBIAN_COMMANDS = [
   "hostname",
   "ip",
   "journalctl",
-  "less",
   "login",
   "lsblk",
   "man",
