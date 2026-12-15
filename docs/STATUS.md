@@ -30,8 +30,8 @@ _Last updated: 2026-12-15_
 
 - The motion of M4.D3 (the stamp landing, XP counting up, a window lighting up, toasts easing in,
   the logo's blink) and the office objects of M4.D4 (key caps, monitor bezel, ticket clipboard,
-  dossier folder) the employee badges of M4.D6a need the owner's first look on Windows; the cloud sees them only with "reduce
-  motion" in screenshots and in unit tests.
+  dossier folder) and the employee badges of M4.D6a need the owner's first look on Windows; the
+  cloud sees them only with "reduce motion" in screenshots and in unit tests.
 - After `npm ci` on npm 11.20, `npm run dev` fails with "Electron uninstall" until
   `npx install-electron` downloads Electron's binary; npm also blocks `electron-winstaller`'s
   install script (ROADMAP ideas).
@@ -49,8 +49,8 @@ _Last updated: 2026-12-15_
   artifact `browser-test-results` of a failed CI run on a temporary pull request (ADR 0125); the
   cloud environment allows `productionresultssa0`, `-sa1`, `-sa4`, `-sa5`, `-sa9` and
   `-sa12.blob.core.windows.net` to download it, and GitHub may use another storage host next
-  time. On 2026-12-15 it used `-sa15` and `-sa11`, which the environment blocks, so the images of
-  the promotion moment (M4.D6b, ADR 0146) wait on the temporary pull request
+  time. On 2026-12-15 it used `-sa15`, `-sa11` and `-sa10`, which the environment blocks, so the
+  images of the promotion moment (M4.D6b, ADR 0146) wait on the temporary pull request
   Rexi255/penguin-ops#16 and its branch, and the pager of `less` (ADR 0149) has no screenshot
   scene yet. Allowing more `productionresultssa*` hosts unblocks both.
 - At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
