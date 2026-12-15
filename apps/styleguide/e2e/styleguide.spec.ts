@@ -156,7 +156,8 @@ test("asks for 7:1 text and visible dividers in the high contrast scheme", async
   const table = page.locator("[data-section=contrast] tbody");
   await expect(table.getByText("--color-rule")).toHaveCount(0);
   await chooseScheme(page, "High contrast");
-  await expect(table.locator("tr", { hasText: "--color-rule" })).toHaveCount(4);
+  // One row per surface, the evening ground of ADR 0150 included.
+  await expect(table.locator("tr", { hasText: "--color-rule" })).toHaveCount(5);
   await expect(table.locator("tr", { hasText: "--color-text-muted" }).first()).toContainText("7:1");
 });
 
