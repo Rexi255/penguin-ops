@@ -51,6 +51,11 @@ through questions and reviews and plays the game on Windows.
 - Quality over speed: no shortcuts, no TODO hacks, no placeholder implementations that pretend
   to work.
 - In cloud sessions the user cannot run the app. Verify UI work with Playwright screenshots.
+- While working, run only the tests of the changed parts (`npx vitest run <path>`); run the full
+  `npm run check` once before each commit (ADR 0155).
+- Watch the workflow itself: when you notice friction (waiting, repeated manual steps, slow
+  loops, rules that cost more than they bring), name the cause and propose a concrete fix to the
+  user without being asked (ADR 0155).
 
 ## Definition of Done
 
@@ -101,8 +106,10 @@ Reasons: [ADR 0027](docs/decisions/0027-work-directly-on-main.md).
 - Commit messages: Conventional Commits in English (`feat: …`, `fix: …`, `docs: …`, `test: …`,
   `refactor: …`, `chore: …`).
 - Run `npm run check` before every commit. Never commit a red state.
-- You may commit, push to `main` and fix CI failures without asking. A red CI run on `main` is
-  fixed before any new work.
+- You may commit, push to `main` and fix CI failures without asking. Do not wait for CI after a
+  push: start the next work package at once, and check the latest run on `main` before the next
+  push and at the start of a session. A red CI run on `main` is fixed before anything new is
+  pushed (ADR 0155).
 - Ask the user before pushing a commit that changes `CLAUDE.md`, anything in `.claude/`,
   `.github/workflows/`, `license-policy.json` or an accepted decision record, or that deletes
   levels or story content, unless the user asked for exactly that change.
@@ -112,6 +119,10 @@ Reasons: [ADR 0027](docs/decisions/0027-work-directly-on-main.md).
 - Never force-push or rewrite published history on `main`.
 - After every push, give the user a short German summary of what was pushed.
 - For visual changes, show the user before/after screenshots before committing.
+- While the cloud cannot draw the approved screenshot images (ADR 0125), commit work packages
+  that change the look on the session's branch and get all their images in one CI run of one
+  temporary pull request at the end of the session; push them to `main` together with the
+  approved images after the user saw them (ADR 0155).
 - Cloud sessions also push to `main`. Only if the environment cannot push to `main`, push to the
   session's branch, open a pull request with the screenshots and squash-merge it as soon as all
   checks are green.

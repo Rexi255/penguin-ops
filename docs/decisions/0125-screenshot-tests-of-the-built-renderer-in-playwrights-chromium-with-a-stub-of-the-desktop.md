@@ -1,6 +1,8 @@
 # 0125. Screenshot tests of the built renderer in Playwright's Chromium with a stub of the desktop
 
-- Status: Accepted
+- Status: Accepted; partly superseded by
+  [0155](0155-keep-working-while-ci-runs-and-one-screenshot-round-per-session.md) (the screenshot
+  round of each visual change in cloud sessions)
 - Date: 2026-12-03
 - Supersedes: [0083](0083-styleguide-page-served-by-its-own-workspace.md) (only the rule that
   apps/styleguide imports no workspace and only serves the styleguide page)
