@@ -217,6 +217,9 @@ export const DECORATIVE_COLOR_TOKENS: Readonly<Record<string, string>> = {
   "--color-key-edge":
     "the under-edge of key caps and buttons, depth below a cap whose text carries the contrast",
   "--color-bezel": "the monitor bezel around the terminal, a decorative frame under no text",
+  "--color-bezel-grain": "the grain of the bezel's brushed metal, decoration under no text",
+  "--color-bezel-sheen":
+    "the sheen of light on the bezel's brushed metal, decoration under no text",
   "--color-paper-rule":
     "hairline rules between the sections of the ticket, which their headings already tell apart",
   "--color-clipboard": "the board of the ticket's clipboard, around the paper, under no text",

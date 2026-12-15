@@ -364,8 +364,9 @@ where it marks a kind of work or a state.
   default look. The green of Debian's prompt is the real system's, not a costume.
 - **Don't** fall back to the category standard of charcoal rounded cards with one blue accent.
 - **Don't** move anything in the terminal, or animate while the player types.
-- **Don't** use glass, glow or hard offset shadows; gradients only inside illustrations and for
-  the ground's time of day.
+- **Don't** use glass, glow or hard offset shadows; gradients only inside illustrations, for
+  the ground's time of day and for the textures of office objects, such as the monitor bezel's
+  brushed metal (ADR 0151).
 - **Don't** write a colour, a gap or a duration directly in a component.
 - **Don't** convey a state by colour alone; every kind-of-work colour comes with a label or icon.
 - **Don't** use third-party art, icon sets or illustrations.

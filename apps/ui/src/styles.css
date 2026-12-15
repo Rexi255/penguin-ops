@@ -2413,7 +2413,9 @@ pre {
 
 /* The terminal inside a monitor bezel (DESIGN.md, ADR 0141): a frame a quarter cell wide in the
    bezel's colour, with a hairline edge and the soft shadow of a thing on a desk, set half a cell
-   off the screen's areas. The terminal inside is unchanged (the Quiet Terminal Rule); it gives up
+   off the screen's areas. The frame is brushed metal (ADR 0151): its transparent border shows the
+   layers under it, fine lines of grain every three pixels over the sheen of light from above,
+   which fades into the bezel's colour; the terminal's ground fills the inside. The terminal inside is unchanged (the Quiet Terminal Rule); it gives up
    half a cell of its own padding on each side, so it keeps about as many columns as before. */
 .game-screen__terminal {
   /* The containing block of visually hidden texts, as overflow clips the bezel's corners. */
@@ -2423,9 +2425,12 @@ pre {
   min-block-size: 0;
   margin: var(--space-2);
   overflow: hidden;
-  border: var(--space-1) solid var(--color-bezel);
+  border: var(--space-1) solid transparent;
   border-radius: var(--radius-bezel);
-  background: var(--color-surface-terminal);
+  background:
+    linear-gradient(var(--color-surface-terminal), var(--color-surface-terminal)) padding-box,
+    repeating-linear-gradient(transparent 0 2px, var(--color-bezel-grain) 2px 3px) border-box,
+    linear-gradient(var(--color-bezel-sheen), var(--color-bezel) 40%) border-box;
   box-shadow:
     0 0 0 var(--border-width-rule) var(--color-rule),
     var(--shadow-floating);

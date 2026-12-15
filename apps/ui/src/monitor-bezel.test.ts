@@ -20,13 +20,26 @@ function declarations(selector: string): ReadonlyMap<string, string> {
 describe("the monitor bezel", () => {
   test("frames the terminal's area with an edge and the shadow of things on a desk", () => {
     const bezel = declarations(".game-screen__terminal");
-    expect(bezel.get("border")).toBe("var(--space-1) solid var(--color-bezel)");
+    expect(bezel.get("border")).toBe("var(--space-1) solid transparent");
     expect(bezel.get("border-radius")).toBe("var(--radius-bezel)");
     expect(bezel.get("box-shadow")).toBe(
       "0 0 0 var(--border-width-rule) var(--color-rule), var(--shadow-floating)",
     );
     expect(bezel.get("overflow")).toBe("hidden");
     expect(bezel.get("position")).toBe("relative");
+  });
+
+  test("is brushed metal: grain over a sheen that fades into the bezel's colour (ADR 0151)", () => {
+    const background = declarations(".game-screen__terminal").get("background") ?? "";
+    expect(background).toContain(
+      "linear-gradient(var(--color-surface-terminal), var(--color-surface-terminal)) padding-box",
+    );
+    expect(background).toContain(
+      "repeating-linear-gradient(transparent 0 2px, var(--color-bezel-grain) 2px 3px) border-box",
+    );
+    expect(background).toContain(
+      "linear-gradient(var(--color-bezel-sheen), var(--color-bezel) 40%) border-box",
+    );
   });
 
   test("keeps the terminal's columns by halving its padding", () => {

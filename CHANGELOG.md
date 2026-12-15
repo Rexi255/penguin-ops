@@ -8,6 +8,7 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The monitor around the terminal is brushed metal, with a sheen of light along its top.
 - The top bar shows the clock of your workstation: every chapter is a working day from 08:30 to
   17:30, and every solved ticket moves the clock on. The top bar and the footer warm from
   morning to evening.

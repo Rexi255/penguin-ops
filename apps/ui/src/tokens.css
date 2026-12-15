@@ -23,6 +23,10 @@
   /* The monitor bezel around the terminal (ADR 0141). Decorative: it frames the terminal and is
      under no text. */
   --color-bezel: #2a3038;
+  /* The bezel's brushed metal (ADR 0151): the fine lines of its grain and the sheen of the light
+     from above. Decorative like the bezel. */
+  --color-bezel-grain: #2e343e;
+  --color-bezel-sheen: #3d4652;
 
   /* Hairline dividers between areas that are also told apart by their surface colour. They are
      decorative, so they have no contrast minimum; a control boundary needs its own token. */
@@ -229,6 +233,8 @@
   --color-surface-selection: #1f3a27;
   --color-key-edge: #040805;
   --color-bezel: #1a2a1f;
+  --color-bezel-grain: #1d2f23;
+  --color-bezel-sheen: #2b4232;
   --color-rule: #1c2a20;
   --color-control-border: #5e8c69;
   --color-text: #b6f5c3; /* green phosphor */
@@ -288,6 +294,8 @@
   --color-surface-selection: #0a3945;
   --color-key-edge: #001a21;
   --color-bezel: #0e4250;
+  --color-bezel-grain: #114655;
+  --color-bezel-sheen: #1b5868;
   --color-rule: #0e4652;
   --color-control-border: #839496; /* base0 */
   --color-text: #eee8d5; /* base2 */
@@ -345,6 +353,8 @@
   --color-surface-selection: #3a3a3a;
   --color-key-edge: #5c5c5c;
   --color-bezel: #2e2e2e;
+  --color-bezel-grain: #323232;
+  --color-bezel-sheen: #454545;
   --color-rule: #8a8a8a; /* visible, unlike in the other schemes */
   --color-control-border: #b0b0b0;
   --color-text: #ffffff; /* white on black */
