@@ -319,10 +319,10 @@ mockup with before and after images before it is built.
   - [x] M4.D4d The dossier as a real file with a tab.
 - [x] M4.D5 Character portraits: own SVG portraits of Kai Brenner, Jana Petersen and Herbert
       Zwerg in mail, tickets and promotions.
-- [ ] M4.D6 Save slots as employee ID badges (portrait or avatar, rank, Gnomefield logo), and the
+- [x] M4.D6 Save slots as employee ID badges (portrait or avatar, rank, Gnomefield logo), and the
       promotion as a full-screen moment in which a new badge prints. Split into parts (ADR 0145):
   - [x] M4.D6a The save slots as employee badges, with the penguin as the player's photo.
-  - [ ] M4.D6b The promotion as a full-screen moment in which a new badge prints.
+  - [x] M4.D6b The promotion as a full-screen moment in which a new badge prints.
 - [ ] M4.D7 Atmosphere: some depth (soft shadows, a vignette or a fine metal texture), the time of
       day in the top bar (`Mon 09:14 · it-pc03`) with a ground that warms from morning to
       evening, and the penguin as a companion that appears briefly with hints.

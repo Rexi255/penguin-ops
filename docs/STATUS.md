@@ -4,6 +4,9 @@ _Last updated: 2026-12-15_
 
 ## Recently completed
 
+- M4.D6b Promotion moment (M4.D6 complete): a promotion fills the window; the badge printer prints
+  the player's new employee badge (penguin, user name, new rank) next to Herbert Zwerg, the text
+  and "Back to work"; new screenshot scene `small-promotion` (ADR 0146).
 - M4.2c Full-screen programs and `less` (M4.2 complete): a `full-screen` shell event, the pure
   pager model in the engine and the pager over the terminal in the UI, with less's keys, search
   and prompt (ADR 0149).
@@ -11,18 +14,14 @@ _Last updated: 2026-12-15_
   `compute_number_width` (ADR 0148).
 - M4.2a `rmdir` after coreutils 9.7 with `-p`, `-v` and `--ignore-fail-on-non-empty`; M4.2 is
   split into `rmdir`, `wc` and `less` (ADR 0147).
-- M4.D6a Employee badges: each save slot is a Gnomefield badge of paper with a red strap, the
-  company's logo, the penguin as the player's photo, the rank on label tape and the game's
-  details; the badges are 56 columns wide (ADR 0145).
 
 ## In progress
 
-- M4.D6b Promotion moment: built and tested on the branch of the temporary pull request
-  Rexi255/penguin-ops#16 (ADR 0146); it joins `main` with CI's screenshots (see Blockers).
+- None.
 
 ## Next 3 steps
 
-1. ROADMAP M4.D6b: approve its screenshots and bring it to `main`; then M4.D7, atmosphere.
+1. ROADMAP M4.D7: atmosphere.
 2. ROADMAP M4.3: chapter 0 "First day" (with M4.D8's chapter map).
 3. ROADMAP M4.4: chapter 1 "What others left behind".
 
@@ -30,8 +29,9 @@ _Last updated: 2026-12-15_
 
 - The motion of M4.D3 (the stamp landing, XP counting up, a window lighting up, toasts easing in,
   the logo's blink) and the office objects of M4.D4 (key caps, monitor bezel, ticket clipboard,
-  dossier folder) and the employee badges of M4.D6a need the owner's first look on Windows; the
-  cloud sees them only with "reduce motion" in screenshots and in unit tests.
+  dossier folder), the employee badges of M4.D6a and the promotion moment of M4.D6b need the
+  owner's first look on Windows; the cloud sees them only with "reduce motion" in screenshots and
+  in unit tests.
 - After `npm ci` on npm 11.20, `npm run dev` fails with "Electron uninstall" until
   `npx install-electron` downloads Electron's binary; npm also blocks `electron-winstaller`'s
   install script (ROADMAP ideas).
@@ -47,12 +47,9 @@ _Last updated: 2026-12-15_
 - The cloud's Chromium (158) draws a few pixels differently from CI's (159), so the screenshot
   tests fail in the cloud. A visual change made in a cloud session gets its new images from the
   artifact `browser-test-results` of a failed CI run on a temporary pull request (ADR 0125); the
-  cloud environment allows `productionresultssa0`, `-sa1`, `-sa4`, `-sa5`, `-sa9` and
-  `-sa12.blob.core.windows.net` to download it, and GitHub may use another storage host next
-  time. On 2026-12-15 it used `-sa15`, `-sa11` and `-sa10`, which the environment blocks, so the
-  images of the promotion moment (M4.D6b, ADR 0146) wait on the temporary pull request
-  Rexi255/penguin-ops#16 and its branch, and the pager of `less` (ADR 0149) has no screenshot
-  scene yet. Allowing more `productionresultssa*` hosts unblocks both.
+  cloud environment allows `productionresultssa0` to `-sa15.blob.core.windows.net` to download
+  it; GitHub may use another storage host. The pager of `less` (ADR 0149) has no screenshot scene
+  yet.
 - At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
 - The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8

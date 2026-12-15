@@ -686,7 +686,8 @@ commands of every terminal, unlocks achievements after every change of the progr
 commands, and shows them in the Dossier tab (`src/career/dossier-panel.tsx`, ADR 0119); the
 toasts (`src/toasts/toasts.tsx`) show new mails and new achievements. A rank that rises is a
 promotion (ADR 0120): in Story mode the game screen shows `src/career/promotion-card.tsx`, a
-modal dialog like the pause menu with the text `promotions.<rank>`; in Sandbox mode a toast. F1 or its key hint adds the next hint to that progress
+modal dialog that fills the window (ADR 0146) with the text `promotions.<rank>` and a new
+`EmployeeBadge` that prints out; in Sandbox mode a toast. F1 or its key hint adds the next hint to that progress
 (ADR 0098), and so does the game command `hint`, whose `hint-requested` event also brings the
 Tickets tab to the front (ADR 0103). The game screen keeps who asked for the latest hint, so that
 the ticket panel announces a hint of F1 and leaves one of `hint` to the terminal's log (ADR 0123).

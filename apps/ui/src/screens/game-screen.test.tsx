@@ -1228,11 +1228,15 @@ describe("GameScreen: promotions (ADR 0120)", () => {
       name: "Promotion Trainee",
       text: "The Head of IT stops by your desk: “Your first day went better than expected. Welcome aboard, from now on as a trainee!”",
       button: "Back to work",
+      rank: "Trainee",
+      badge: "New",
     },
     de: {
       name: "Beförderung Azubi",
       text: "Die IT-Leitung kommt an deinem Platz vorbei: „Dein erster Tag lief besser als gedacht. Willkommen an Bord, ab jetzt als Azubi!“",
       button: "Zurück an die Arbeit",
+      rank: "Azubi",
+      badge: "Neu",
     },
   } as const;
 
@@ -1253,6 +1257,15 @@ describe("GameScreen: promotions (ADR 0120)", () => {
       const presenter = card?.querySelector(".promotion__presenter");
       expect(presenter?.querySelector(".portrait")?.getAttribute("data-character")).toBe("herbert");
       expect(presenter?.querySelector(".character-card__name")?.textContent).toBe("Herbert Zwerg");
+      // The printer prints the player's new badge with the penguin, the name and the new rank
+      // (ADR 0146); it repeats the heading, so screen readers skip it.
+      const printer = card?.querySelector(".promotion__printer");
+      expect(printer?.getAttribute("aria-hidden")).toBe("true");
+      const badge = printer?.querySelector(".employee-badge");
+      expect(badge?.querySelector(".portrait")?.getAttribute("data-character")).toBe("penguin");
+      expect(badge?.querySelector(".promotion__badge-name")?.textContent).toBe("max");
+      expect(badge?.querySelector(".career__rank")?.textContent).toBe(expected.rank);
+      expect(badge?.querySelector(".employee-badge__label")?.textContent).toBe(expected.badge);
       expect(screen.getByRole("button", { name: expected.button })).toBe(document.activeElement);
       expect(frame().hasAttribute("inert")).toBe(true);
     },

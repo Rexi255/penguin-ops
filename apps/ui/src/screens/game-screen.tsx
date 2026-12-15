@@ -1019,7 +1019,7 @@ export function GameScreen({
       )}
       {menu === "settings" && settingsDialog(closeSettings)}
       {menu === "promotion" && promotedTo !== undefined && (
-        <PromotionCard rank={promotedTo} onContinue={closePromotion} />
+        <PromotionCard rank={promotedTo} userName={userName} onContinue={closePromotion} />
       )}
     </div>
   );

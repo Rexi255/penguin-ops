@@ -333,6 +333,15 @@ const SCENES: readonly Scene[] = [
     game: { slots: FULL_SLOTS },
     reach: ticketWithSteps,
   },
+  {
+    // The promotion covers the whole window; in the smallest one its columns stack (ADR 0146).
+    name: "small-promotion",
+    small: true,
+    reach: async (page) => {
+      await solveFirstTicket(page, "story");
+      await expect(page.locator(".promotion__dialog button")).toBeFocused();
+    },
+  },
   // The largest font size in the smallest window: the compact layout of the game screen
   // (ADR 0124) and the menu screens with the least room.
   {

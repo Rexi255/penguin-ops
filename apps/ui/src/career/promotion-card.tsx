@@ -1,16 +1,19 @@
 // A promotion as a story moment (ROADMAP M3.12c, ADR 0018, ADR 0120): in Story mode, completing
-// a chapter that promotes the player shows this card over the game, a modal dialog like the pause
-// menu. "Promotion" prints out on yellow label tape, the new rank in display size on white tape,
-// then the moment's text from the UI catalogs and a button back to work, which has the focus. Esc
-// closes the card too. The tapes print out at the label maker's speed unless "reduce motion" is
-// on, through the motion tokens.
+// a chapter that promotes the player covers the whole window with this moment, a modal dialog like
+// the pause menu (M4.D6b, ADR 0146). "Promotion" prints out on yellow label tape, the new rank in
+// display size on white tape; then the badge printer prints the player's new employee badge with
+// the penguin's photo, the player's name and the new rank. Next to it stand Herbert Zwerg, who
+// promotes the player (ADR 0132, ADR 0144), the moment's text from the UI catalogs and a button
+// back to work, which has the focus. Esc closes the moment too. The tapes and the badge print out
+// unless "reduce motion" is on, through the motion tokens.
 //
-// Herbert Zwerg, the managing director, promotes the player (ADR 0132), so his portrait, name and
-// role stand above the moment's text (M4.D5, ADR 0144).
+// The badge repeats the heading's rank and the player's own name, so it is hidden from screen
+// readers like the printer that holds it.
 
 import { useEffect, useId, useRef } from "react";
 
 import { CharacterCard } from "../portraits/character-card";
+import { EmployeeBadge } from "./employee-badge";
 import { InlineText } from "../texts/inline-text";
 import { RichTextBlocks } from "../texts/rich-text";
 import { useTexts } from "../texts/texts-context";
@@ -18,11 +21,13 @@ import { useTexts } from "../texts/texts-context";
 export interface PromotionCardProps {
   /** The ID of the rank the player was promoted to. */
   readonly rank: string;
+  /** The player's user name, printed on the new badge. */
+  readonly userName: string;
   /** Closes the card and returns to the game. */
   readonly onContinue: () => void;
 }
 
-export function PromotionCard({ rank, onContinue }: PromotionCardProps) {
+export function PromotionCard({ rank, userName, onContinue }: PromotionCardProps) {
   const texts = useTexts();
   const headingId = useId();
   const textId = useId();
@@ -61,13 +66,40 @@ export function PromotionCard({ rank, onContinue }: PromotionCardProps) {
           </span>{" "}
           <span className="promotion__rank">{texts.rankName(rank)}</span>
         </h2>
-        <CharacterCard character="herbert" className="promotion__presenter" size="large" />
-        <div id={textId} className="promotion__text">
-          <RichTextBlocks text={texts.promotionText(rank)} />
+        <div className="promotion__stage">
+          <div className="promotion__printer" aria-hidden="true">
+            <span className="promotion__printer-body">
+              <span className="promotion__printer-light" />
+              <span className="promotion__printer-slot" />
+            </span>
+            <span className="promotion__tray">
+              <span className="promotion__badge employee-badge">
+                <EmployeeBadge
+                  photo="penguin"
+                  label={
+                    <InlineText
+                      text={texts.rich("promotion.badge-label")}
+                      textKey="promotion.badge-label"
+                    />
+                  }
+                >
+                  {/* The player's name is a value: shown as typed, never read as markup. */}
+                  <span className="promotion__badge-name">{userName}</span>
+                  <span className="career__rank">{texts.rankName(rank)}</span>
+                </EmployeeBadge>
+              </span>
+            </span>
+          </div>
+          <div className="promotion__words">
+            <CharacterCard character="herbert" className="promotion__presenter" size="large" />
+            <div id={textId} className="promotion__text">
+              <RichTextBlocks text={texts.promotionText(rank)} />
+            </div>
+            <button ref={button} type="button" className="button" onClick={onContinue}>
+              <InlineText text={texts.rich("promotion.continue")} textKey="promotion.continue" />
+            </button>
+          </div>
         </div>
-        <button ref={button} type="button" className="button" onClick={onContinue}>
-          <InlineText text={texts.rich("promotion.continue")} textKey="promotion.continue" />
-        </button>
       </div>
     </div>
   );

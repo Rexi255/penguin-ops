@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- A promotion fills the whole window: Herbert Zwerg congratulates you while the badge printer
+  prints your new employee badge with your new rank. "Reduce motion" shows the badge at once.
 - New command `less`: it shows files page by page on the whole terminal. Space and `b` turn the
   pages, `/` searches, `:n` goes to the next file and `q` quits.
 - New command `wc`: it counts the lines, words and bytes of files, `wc -l` only the lines.

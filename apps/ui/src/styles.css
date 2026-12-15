@@ -2655,18 +2655,19 @@ pre {
   line-height: var(--text-title-leading);
 }
 
-/* A promotion's card (ADR 0120): a floating dialog like the pause menu. "Promotion" on yellow
-   tape and the new rank in display size on white tape print out like label tape, then the
-   moment's text and the button back to work. */
+/* A promotion (ADR 0120, ADR 0146): a moment that covers the whole window. On the ground stand
+   "Promotion" on yellow tape and the new rank in display size on white tape, which print out like
+   label tape; below them the badge printer prints the player's new employee badge next to Herbert
+   Zwerg, the moment's text and the button back to work. A window narrower than both columns stacks
+   them; a window too low for the moment scrolls it. */
 /* Above the toasts, which float over the terminal (ADR 0116). */
 .promotion {
   position: fixed;
   z-index: 2;
   inset: 0;
+  overflow: auto;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
+  background: var(--color-surface-ground);
 }
 
 .promotion__dialog {
@@ -2674,12 +2675,107 @@ pre {
   flex-direction: column;
   align-items: center;
   gap: var(--space-6);
-  max-inline-size: calc(var(--cell-inline) * 60);
-  padding: var(--space-8);
-  border: var(--border-width-rule) solid var(--color-rule);
-  border-radius: var(--radius-corner);
-  background: var(--color-surface-ground);
+  margin: auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+.promotion__stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6) var(--space-8);
+}
+
+.promotion__words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  max-inline-size: calc(var(--cell-inline) * 40);
+}
+
+/* The badge printer: a machine of the office's furniture with a green light and a dark slot along
+   its lower edge, drawn with the scene's tokens. The tray below the slot hides the badge until it
+   prints: the badge slides down out of the slot at the reward moment's length, after both tapes. */
+.promotion__printer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: calc(var(--cell-inline) * 48);
+}
+
+.promotion__printer-body {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  z-index: 1;
+  block-size: calc(var(--cell-block) * 3);
+  border-block-start: var(--space-1) solid var(--color-scene-trim);
+  border-radius: var(--radius-sheet);
+  background: var(--color-scene-furniture);
   box-shadow: var(--shadow-floating);
+}
+
+.promotion__printer-light {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-3);
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-radius: 50%;
+  background: var(--color-scene-moss);
+}
+
+.promotion__printer-slot {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: var(--space-4);
+  block-size: var(--space-1);
+  border-start-start-radius: var(--radius-key);
+  border-start-end-radius: var(--radius-key);
+  background: var(--color-scene-dark);
+}
+
+.promotion__tray {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  inline-size: calc(100% - var(--space-4) * 2 + var(--space-2) * 2);
+  padding: 0 var(--space-2) var(--space-4);
+}
+
+.promotion__badge {
+  animation: badge-print var(--motion-duration-reward) var(--motion-easing-reward) both;
+  animation-delay: calc(var(--motion-duration-print) * 2);
+}
+
+@keyframes badge-print {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* The rank's white tape lies on the badge's paper; a hairline in muted ink keeps its edge visible,
+   as on a save slot's badge. */
+.promotion__badge .career__rank {
+  box-shadow: 0 0 0 var(--border-width-rule) var(--color-paper-ink-muted);
+}
+
+.promotion__badge .employee-badge__text {
+  align-items: flex-start;
+}
+
+.promotion__badge-name {
+  position: relative;
+  overflow: hidden;
+  max-inline-size: 100%;
+  font-weight: var(--font-weight-heading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .promotion__heading {

@@ -299,6 +299,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "promotion.label": [],
   /** The button that closes the promotion's card and returns to the game. */
   "promotion.continue": [],
+  /** The label on the new employee badge that a promotion prints (ADR 0146). */
+  "promotion.badge-label": [],
   /** The label of the handbook's search field (ADR 0117). */
   "handbook.search": [],
   /** The heading of the handbook's list of learned commands. */

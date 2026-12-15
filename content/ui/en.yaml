@@ -115,6 +115,7 @@ toasts:
 promotion:
   label: Promotion
   continue: Back to work
+  badge-label: New
 ticket:
   from: From
   step: "Step {current} of {count}"

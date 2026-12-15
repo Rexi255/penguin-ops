@@ -1,6 +1,8 @@
 # 0120. Promotions as a card over the game in Story mode and a toast in Sandbox mode
 
-- Status: Accepted
+- Status: Accepted; partly superseded by
+  [0146](0146-the-promotion-as-a-full-screen-moment-that-prints-a-badge.md) (the look of the card in
+  Story mode)
 - Date: 2026-12-03
 - Supersedes: –
 
