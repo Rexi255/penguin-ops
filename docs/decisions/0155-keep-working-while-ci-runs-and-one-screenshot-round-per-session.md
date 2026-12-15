@@ -2,7 +2,8 @@
 
 - Status: Accepted; partly superseded by
   [0156](0156-cis-chromium-in-cloud-sessions-from-chrome-for-testing.md) (the screenshot round per
-  session)
+  session) and [0158](0158-lighter-checks-for-commits-that-change-only-markdown.md) (the full check
+  before commits that change only Markdown)
 - Date: 2026-12-15
 - Supersedes: [0125](0125-screenshot-tests-of-the-built-renderer-in-playwrights-chromium-with-a-stub-of-the-desktop.md)
   (only the screenshot round of each visual change in cloud sessions)

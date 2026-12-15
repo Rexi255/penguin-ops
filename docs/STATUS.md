@@ -10,8 +10,9 @@ _Last updated: 2026-12-15_
 - CI's Chromium in the cloud (ADR 0156): `npm run chromium:ci` installs Playwright's pinned
   headless shell from Chrome for Testing; the cloud draws all 317 screenshots exactly like CI in
   about two minutes, so the temporary pull requests for images are gone.
-- Workflow (ADR 0155): no waiting for CI after a push, targeted tests while working, and Claude
-  proposes fixes for friction in the workflow by itself.
+- Workflow (ADR 0155, ADR 0158): no waiting for CI after a push, targeted tests while working,
+  only the format and documentation duty checks for commits that change only Markdown, and
+  Claude proposes fixes for friction in the workflow by itself.
 - M4.3a Workstation `it-pc03`: the office world's host `itdesk` is now `it-pc03` with
   `/etc/hosts` for `it-pc03.gnomefield.internal`, and the characters `bernd`, `kai`, `jana` and
   `herbert` have accounts with private homes on it, so their names are reserved (ADR 0154).

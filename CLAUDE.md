@@ -52,7 +52,9 @@ through questions and reviews and plays the game on Windows.
   to work.
 - In cloud sessions the user cannot run the app. Verify UI work with Playwright screenshots.
 - While working, run only the tests of the changed parts (`npx vitest run <path>`); run the full
-  `npm run check` once before each commit (ADR 0155).
+  `npm run check` once before each commit (ADR 0155). A commit that changes only Markdown files
+  outside `.claude/skills/impeccable/` needs only `npm run format:check` and
+  `npm run check:docs-duty` (ADR 0158).
 - Watch the workflow itself: when you notice friction (waiting, repeated manual steps, slow
   loops, rules that cost more than they bring), name the cause and propose a concrete fix to the
   user without being asked (ADR 0155).
@@ -105,7 +107,8 @@ Reasons: [ADR 0027](docs/decisions/0027-work-directly-on-main.md).
   one or a few commits on `main`, pushed to `origin/main`.
 - Commit messages: Conventional Commits in English (`feat: …`, `fix: …`, `docs: …`, `test: …`,
   `refactor: …`, `chore: …`).
-- Run `npm run check` before every commit. Never commit a red state.
+- Run `npm run check` before every commit (for commits that change only Markdown, see Working
+  rules, ADR 0158). Never commit a red state.
 - You may commit, push to `main` and fix CI failures without asking. Do not wait for CI after a
   push: start the next work package at once, and check the latest run on `main` before the next
   push and at the start of a session. A red CI run on `main` is fixed before anything new is
