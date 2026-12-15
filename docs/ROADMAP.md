@@ -345,7 +345,8 @@ mockup with before and after images before it is built.
       player starts as a trainee (ADR 0132). Split into parts:
   - [x] M4.3a The office world as the workstation `it-pc03` with the characters' accounts
         (ADR 0154).
-  - [ ] M4.3b The ticket plan of chapter 0 with the owner (tickets, senders, anecdotes).
+  - [x] M4.3b The ticket plan of chapter 0 with the owner (tickets, senders, anecdotes;
+        ADR 0157).
   - [ ] M4.3c The levels of chapter 0 and the mail senders.
   - [ ] M4.3d The trainee promotion moves to `tidying-up`; the new-game text is fixed.
 - [ ] M4.4 Chapter 1 "What others left behind": tickets, review, side tickets, incident.
@@ -386,6 +387,8 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
+- A guided tour of the game screen that highlights the ticket, the terminal, the tabs and the
+  F-keys one after another; chapter 0 explains them as text for now (ADR 0157).
 - Let the player choose a photo for their employee badge when starting a new game, instead of
   the penguin on every badge (ADR 0145).
 - Make a fresh install work on npm 11.20: Electron 45.5 no longer downloads its binary in an

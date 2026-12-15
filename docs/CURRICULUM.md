@@ -57,6 +57,25 @@ content and rewritten as real tickets in M4):
 | 4 Backup before the switch update (`cp`, `mv`) | `switch-backup` | 2 (`tidying-up`) |
 | 5 Disk full (`rm`) | `disk-full` | 2 (`tidying-up`, incident) |
 
+### Chapter 0 "First day": ticket plan
+
+Agreed with the owner in M4.3b ([ADR 0157](decisions/0157-the-ticket-plan-of-chapter-0-and-a-text-based-ui-tour.md));
+the levels are written in M4.3c. One working day, Monday 08:30 to 17:30.
+
+| # | Level ID | Kind | Sender | Content |
+|---|---|---|---|---|
+| 1 | `first-steps` | main | Kai | Welcome and the tour of the screen (as text); `pwd` and `ls` in the home directory |
+| 2 | `welcome-folder` | main | Kai | `cd welcome`, `cd ..` back; `cd` alone and `~` lead home |
+| 3 | `absolute-paths` | main | Kai | Where are the logs? Absolute paths, `ls /etc`, `cd /var/log` |
+| 4 | `long-names` | main | Kai | Kai's long folder names; tab completion instead of typing |
+| 5 | `what-did-i-do` | main | Jana | Jana wants everything on record: `history` and the arrow keys |
+| 6 | `ask-for-help` | side | Kai | The game commands `help` and `hint` |
+| 7 | `herbert-folder` | review | Herbert | Herbert looks for "the company folder": `..`, `.`, relative and absolute paths |
+| 8 | `lost-checklist` | incident | Kai | Kai mislaid the checklist of your first day below `/tmp/kai/` (`stuff`, `stuff-old`, `misc`, ...); find it with `ls` and `cd` alone. It is read the next day with `cat` |
+
+Mails: Herbert's welcome when ticket 1 opens, Jana's rules of the IT department when ticket 5
+opens, Kai's thanks after the incident ("tomorrow I'll show you how to read files").
+
 ## Later (ideas, not planned)
 
 Firewall (`ufw`, `nftables`), web server configuration (nginx), Docker basics, disks (`lsblk`,
