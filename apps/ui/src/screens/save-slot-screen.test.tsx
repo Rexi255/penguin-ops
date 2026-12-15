@@ -9,7 +9,7 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { EMPTY_SLOT, type SlotState } from "../saves/save-slots";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
@@ -21,7 +21,7 @@ import {
   type SlotMessage,
 } from "./save-slot-screen";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 const { uiCatalogs } = content;
 
 const EXPECTED: Readonly<

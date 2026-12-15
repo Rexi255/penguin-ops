@@ -6,14 +6,14 @@ import { cleanup, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { readCssRules } from "../css-rules";
 import stylesCss from "../styles.css?raw";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { StartScreen } from "./start-screen";
 
-const { uiCatalogs } = loadBundledContent();
+const { uiCatalogs } = loadTestContent();
 
 const MENU: Readonly<Record<MandatoryLanguage, { name: string; entries: string[] }>> = {
   en: { name: "Main menu", entries: ["Play", "Settings", "Quit"] },

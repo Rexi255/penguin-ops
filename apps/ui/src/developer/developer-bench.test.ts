@@ -1,7 +1,7 @@
 import { DeveloperModeError } from "@penguin-ops/gameplay";
 import { describe, expect, test } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { insertText, type ScreenLine } from "../terminal/terminal-model";
 import {
   BENCH_PLAYERS,
@@ -12,7 +12,7 @@ import {
   switchBenchLanguage,
 } from "./developer-bench";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 const TIME = 1_750_000_000_000;
 const COLUMNS = 80;
 

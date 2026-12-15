@@ -7,14 +7,14 @@ import { MANDATORY_LANGUAGES, type MandatoryLanguage } from "@penguin-ops/conten
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { TicketPanel } from "./ticket-panel";
 import { TICKET_START, type TicketProgress } from "./ticket-progress";
 import { ticketTexts } from "./ticket-texts";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 
 const LABELS: Readonly<
   Record<

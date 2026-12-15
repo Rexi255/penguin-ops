@@ -4,6 +4,8 @@ _Last updated: 2026-12-15_
 
 ## Recently completed
 
+- UI tests on frozen test content (ADR 0159): `apps/ui/test-content/` keeps the prototype
+  levels for the UI tests, so writing the chapters no longer breaks them.
 - M4.3b Ticket plan of chapter 0: eight tickets (`first-steps` to the incident `lost-checklist`
   in `/tmp/kai/`), three mails and a tour of the screen as text, agreed with the owner and
   recorded in `docs/CURRICULUM.md` (ADR 0157).
@@ -17,9 +19,6 @@ _Last updated: 2026-12-15_
   `/etc/hosts` for `it-pc03.gnomefield.internal`, and the characters `bernd`, `kai`, `jana` and
   `herbert` have accounts with private homes on it, so their names are reserved (ADR 0154).
   M4.3 is split into M4.3a to M4.3d.
-- M4.D7c Penguin companion (M4.D7 complete): with every new hint of the open ticket the penguin
-  slides up at the bottom right of the terminal for 6 seconds with a bubble "Hint 2 of 3";
-  decorative and hidden from screen readers (ADR 0153).
 
 ## In progress
 

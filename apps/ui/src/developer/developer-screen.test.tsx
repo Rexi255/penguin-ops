@@ -7,12 +7,12 @@ import { userEvent } from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { DeveloperScreen } from "./developer-screen";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 
 beforeAll(() => {
   // jsdom lays nothing out, so it has no scrollIntoView; the ticket panel scrolls to new texts.

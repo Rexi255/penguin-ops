@@ -11,10 +11,10 @@ import {
 import { COMMAND_NAMES } from "@penguin-ops/gameplay";
 import { describe, expect, test } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { createTexts, helpTopicKey, UI_TEXT_PLACEHOLDERS, type UiTextKey } from "./ui-texts";
 
-const { chapters, ranks, uiCatalogs } = loadBundledContent();
+const { chapters, ranks, uiCatalogs } = loadTestContent();
 
 /** The chapter titles and rank names are content, not texts of the UI's code (ADR 0099, 0118). */
 const isContentText = (key: string) =>
@@ -171,7 +171,7 @@ describe("promotionText", () => {
 });
 
 describe("achievementText", () => {
-  const { achievements } = loadBundledContent();
+  const { achievements } = loadTestContent();
 
   test.each(MANDATORY_LANGUAGES)(
     "holds a title and a description for every achievement and nothing else in %s",

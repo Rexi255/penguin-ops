@@ -15,14 +15,14 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { Terminal } from "./terminal";
 import { ticketTexts } from "../tickets/ticket-texts";
 import { createTerminal, type TerminalState } from "./terminal-model";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 
 const NAMES: Readonly<
   Record<MandatoryLanguage, { output: string; input: string; notice: string }>

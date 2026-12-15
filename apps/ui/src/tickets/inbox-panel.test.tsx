@@ -9,13 +9,13 @@ import { userEvent } from "@testing-library/user-event";
 import { createRef } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { InboxPanel, titleOf } from "./inbox-panel";
 import { ticketTexts } from "./ticket-texts";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 
 const CHAPTERS: readonly InboxChapter[] = [
   { id: "first-day", tickets: [{ levelId: "first-steps", state: "solved" }] },

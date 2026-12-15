@@ -9,7 +9,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { mailKey, mailTexts } from "../mail/mail-texts";
@@ -23,7 +23,7 @@ import {
   Toasts,
 } from "./toasts";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 
 const WELCOME: Toast = { kind: "mail", key: mailKey("first-steps", "welcome") };
 const THANKS: Toast = { kind: "mail", key: mailKey("printer-floor2", "printer-thanks") };

@@ -11,13 +11,13 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { categoryAfterKey, SETTINGS_CATEGORIES } from "./settings-form";
 import { SettingsScreen } from "./settings-screen";
 
-const { uiCatalogs } = loadBundledContent();
+const { uiCatalogs } = loadTestContent();
 
 /** The categories of the settings, which the list shows in this order. */
 type Category = "general" | "display" | "sound";

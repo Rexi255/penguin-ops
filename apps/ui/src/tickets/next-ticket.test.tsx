@@ -7,13 +7,13 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { NextTicket, type NextTicketOffer } from "./next-ticket";
 import { ticketTexts } from "./ticket-texts";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 
 const EXPECTED: Readonly<
   Record<MandatoryLanguage, { next: string; row: string; chapterOpen: string; allSolved: string }>

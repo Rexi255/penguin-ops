@@ -6,12 +6,12 @@ import { createGameClock } from "@penguin-ops/engine";
 import { GAME_START_TIME, levelSetup, runInput, startLevel } from "@penguin-ops/gameplay";
 import { describe, expect, test } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { createTexts, paragraphOf, UI_TEXT_PLACEHOLDERS } from "../texts/ui-texts";
 import { noticeKey, noticeText } from "./notice-text";
 import type { NoticeEvent } from "./terminal-model";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 
 /** An input that stops with each notice, by the notice's text key. */
 const INPUTS: Readonly<Record<string, string>> = {

@@ -10,13 +10,13 @@ import { userEvent } from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { MailPanel } from "./mail-panel";
 import { mailKey, mailTexts, receivedText } from "./mail-texts";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 
 /** The welcome mail, read, and the printer's thanks an hour and two minutes later, unread. */
 const MAILS: readonly MailRecord[] = [

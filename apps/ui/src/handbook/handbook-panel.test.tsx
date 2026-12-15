@@ -10,13 +10,13 @@ import { userEvent } from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { HandbookPanel } from "./handbook-panel";
 import { handbookViews } from "./handbook-texts";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 
 const LEARNED = ["pwd", "ls", "cd", "cat"];
 

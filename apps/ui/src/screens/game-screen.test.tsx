@@ -22,7 +22,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { COMPANION_DURATION_MS } from "../companion/penguin-companion";
 import { TOAST_DURATION_MS } from "../toasts/toasts";
 import { type PlaySound, SoundsProvider } from "../sounds/sounds-context";
@@ -30,7 +30,7 @@ import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { type GameProgress, GameScreen } from "./game-screen";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 const { uiCatalogs } = content;
 
 const EXPECTED: Readonly<

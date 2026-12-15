@@ -1,0 +1,11 @@
+# Test content of the UI tests
+
+A frozen copy of the game's chapters, levels, worlds, ranks, achievements and handbook, taken
+from `content/` on 2026-12-15 (the five prototype levels). The UI tests load it with
+`loadTestContent()` from `src/content/test-content.ts`, together with the real UI catalogs from
+`content/ui/`, so that writing or rewriting the game's levels does not break the tests of the UI
+(ADR 0159). The content tests (`tests/content/`) still check the real content.
+
+Change these files only for a test that needs other content, or when the UI catalogs no longer
+fit them (for example a new chapter title or achievement text in `content/ui/`). Never use them
+in the app.

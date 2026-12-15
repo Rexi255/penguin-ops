@@ -10,12 +10,12 @@ import { userEvent } from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { SIDE_PANEL_TABS, SidePanel, type SidePanelTab, tabAfterKey } from "./side-panel";
 
-const { uiCatalogs } = loadBundledContent();
+const { uiCatalogs } = loadTestContent();
 
 const EXPECTED: Readonly<
   Record<

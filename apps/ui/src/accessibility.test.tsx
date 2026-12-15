@@ -21,11 +21,11 @@ import axe from "axe-core";
 import { afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 
 import { App } from "./app";
-import { loadBundledContent } from "./content/bundled-content";
+import { loadTestContent } from "./content/test-content";
 import type { SaveFilesApi } from "./desktop-api";
 import { EMPTY_SLOT, type SlotState } from "./saves/save-slots";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 
 /** The axe-core rule sets that the game must meet, as in the end-to-end tests. */
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];

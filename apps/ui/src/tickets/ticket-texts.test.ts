@@ -4,10 +4,10 @@
 import { MANDATORY_LANGUAGES } from "@penguin-ops/content";
 import { describe, expect, test } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import { extraGoalText, messageText, ticketTexts } from "./ticket-texts";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 
 describe("ticketTexts", () => {
   test.each(MANDATORY_LANGUAGES)(

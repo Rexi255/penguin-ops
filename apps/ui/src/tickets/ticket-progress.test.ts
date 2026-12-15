@@ -5,7 +5,7 @@ import type { Level } from "@penguin-ops/content";
 import { type GameEvent, newTicketRecord } from "@penguin-ops/gameplay";
 import { describe, expect, test } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import {
   applyGameEvents,
   HINT_COUNT,
@@ -175,7 +175,7 @@ describe("stepPosition", () => {
 });
 
 describe("saved tickets (ADR 0106)", () => {
-  const content = loadBundledContent();
+  const content = loadTestContent();
   function level(id: string): Level {
     const found = content.levels.get(id);
     if (found === undefined) {

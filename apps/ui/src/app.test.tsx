@@ -25,12 +25,12 @@ import {
 } from "@penguin-ops/gameplay";
 
 import { App } from "./app";
-import { loadBundledContent } from "./content/bundled-content";
+import { loadTestContent } from "./content/test-content";
 import type { DisplayApi, SaveFilesApi, SettingsFileApi } from "./desktop-api";
 import { EMPTY_SLOT, type SlotState } from "./saves/save-slots";
 import type { SoundPlayer } from "./sounds/sound-player";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 
 /** Matches an accessible name that starts with `start`, for slots named by their details too. */
 function startsWith(start: string): (name: string) => boolean {

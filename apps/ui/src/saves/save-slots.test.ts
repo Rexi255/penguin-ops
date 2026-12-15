@@ -10,7 +10,7 @@ import {
 } from "@penguin-ops/gameplay";
 import { describe, expect, test, vi } from "vitest";
 
-import { loadBundledContent } from "../content/bundled-content";
+import { loadTestContent } from "../content/test-content";
 import type { SaveFilesApi, StoredFile, StoredSlot } from "../desktop-api";
 import {
   EMPTY_SLOT,
@@ -26,7 +26,7 @@ import {
   solvedTicketCount,
 } from "./save-slots";
 
-const content = loadBundledContent();
+const content = loadTestContent();
 const NO_NAMES: ReadonlySet<string> = new Set();
 
 /** A game that fits the content, so reading it changes nothing: its first ticket's mail is in. */

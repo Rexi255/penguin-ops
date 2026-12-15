@@ -932,6 +932,10 @@ end-to-end tests in `apps/desktop/e2e/` (`*.spec.ts`).
   (ADR 0082). Component tests use Testing Library in jsdom, chosen per file with
   `// @vitest-environment jsdom` (ADR 0090). `npm test` runs them;
   `npm run test:coverage` also enforces at least 90 % coverage for `packages/engine/src`.
+  The UI tests load a frozen test content (`apps/ui/test-content/`, the prototype levels) with
+  the real UI catalogs through `loadTestContent()`, so that changes of the game's levels do not
+  break them (ADR 0159); the content tests, the screenshot tests and the end-to-end tests use
+  the real content.
 - Playwright (ADR 0033, ADR 0034): `npm run e2e` builds the app and starts it through Electron
   for each test (project `built`); no browser download is needed. `npm run e2e:packaged` runs
   the same tests against the unpacked app from the last `npm run package` (project
