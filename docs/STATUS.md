@@ -20,7 +20,11 @@ _Last updated: 2026-12-15_
 
 ## In progress
 
-- None.
+- M4.3c, part 1: the levels `first-steps` (rewritten, Herbert's welcome mail), `welcome-folder`,
+  `absolute-paths` and `long-names` are written and pass the content and unit tests, but are not
+  on `main` yet. They wait as commit `7abc6e4` on the branch `claude/blissful-tesla-hnoao1`.
+  Still to do for them: adapt the end-to-end tests (`npm run e2e:cloud`) and the screenshots to
+  the new chapter 0, then push. Parts 2 and 3 add tickets 5 to 8.
 
 ## Next 3 steps
 
