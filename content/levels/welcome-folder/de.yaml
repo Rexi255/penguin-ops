@@ -1,0 +1,30 @@
+title: Formulare, Formulare, Formulare
+ticket: |
+  Wer neu ist, füllt Formulare aus, und deine liegen in `~/welcome/forms`. Wechsle in diesen Ordner: `cd` nimmt auch einen Pfad wie `welcome/forms`.
+
+  Geh dann mit `cd ..` eine Ebene zurück nach oben und zum Schluss mit `cd` allein nach Hause.
+step-forms: |
+  Da sind deine Formulare. Jetzt mit `cd ..` eine Ebene nach oben.
+step-up: |
+  Du bist wieder in `welcome`. Und jetzt mit `cd` allein nach Hause.
+hints:
+  - "`cd` nimmt einen Ordnernamen oder einen Pfad: Ordner, getrennt durch `/`."
+  - "`cd welcome/forms` geht zwei Ordner tief. `..` ist der Ordner über dem, in dem du bist."
+  - "Tippe `cd welcome/forms`, dann `cd ..`, dann `cd`."
+explanation:
+  text: |
+    Ein Pfad nennt Ordner nacheinander, getrennt durch `/`. `..` meint immer das übergeordnete Verzeichnis, also geht `cd ..` eine Ebene nach oben. `cd` ohne Ordner bringt dich wie `cd ~` von überall nach Hause.
+  options:
+    - ["cd ..", "Eine Ebene nach oben."]
+    - ["cd ../..", "Zwei Ebenen nach oben."]
+    - ["cd", "In dein Home-Verzeichnis."]
+  example: cd ~/welcome/forms
+readme: |
+  Willkommen in der IT!
+  Die Checkliste für deinen ersten Tag kommt in diesen Ordner.
+  Ich lege sie gleich morgens rein.
+  - Kai
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. Mit `ls` siehst du die genauen Namen der Ordner.
+tip-space: |
+  Fast! Zwischen `cd` und `..` gehört ein Leerzeichen: `cd ..`.

@@ -1,8 +1,8 @@
 title: First steps
 ticket: |
-  Welcome to the IT department! A checklist for your first day is waiting in the folder `welcome` in your home directory.
+  Hi, I'm Kai, your trainer! Quick tour: on the left is the ticket you are reading, on the right the terminal. You type your commands there. The tabs above the ticket lead to your **Mails**, the **Handbook** with every command and your **Dossier**. **F1** gives you a hint, **F2** opens the handbook.
 
-  Find out where you are with `pwd`, look around with `ls` and change into the folder `welcome` with `cd`.
+  Now the terminal: find out where you are with `pwd`, look around with `ls` and change into the folder `welcome` with `cd welcome`.
 hints:
   - Your home directory contains a few folders. Which command lists them?
   - "`ls` shows the folders in your home directory, and `cd` followed by a folder name changes into it."
@@ -14,20 +14,23 @@ explanation:
     - ["cd ..", "Go to the parent directory."]
     - ["cd ~", "Go to your home directory."]
   example: cd ~/welcome
-checklist: |
-  Checklist for the first day
-  - Find this file (done!)
-  - Read the tickets in ~/tickets
-  - Get a coffee
+readme: |
+  Welcome to IT!
+  The checklist for your first day goes in this folder.
+  I'll put it here first thing in the morning.
+  - Kai
 tip-spelling: |
   The shell is picky about spelling. Use `ls` to see the exact names of the folders.
 mails:
   welcome:
-    from: Head of IT
-    subject: Welcome to the team!
+    from: Herbert Zwerg
+    subject: Welcome to Gnomefield!
     body: |
-      Hi and welcome to the IT department!
+      Hello and welcome to Gnomefield GmbH!
 
-      Your first tickets are waiting in the **Tickets** tab. Take your time: nobody here expects you to know everything on day one. I certainly didn't.
+      I am delighted that you are joining our IT department. Kai shows you the ropes, and your tickets are waiting in the **Tickets** tab. Take your time: nobody here expects you to know everything on day one. I certainly didn't.
 
       If you get stuck, press **F1** for a hint. The coffee machine is on the second floor, next to the printer. Yes, that printer.
+
+      Herbert Zwerg
+      Managing Director

@@ -1,0 +1,26 @@
+# Chapter 0, ticket 3 (ADR 0157): absolute paths, ls with a path, cd to /var/log.
+format: 1
+id: absolute-paths
+kind: main
+sender: kai
+teaches: [ls, cd]
+start:
+  files:
+    /var/log/apt/history.log: ""
+    /var/log/dpkg.log: ""
+    /var/log/journal/: {}
+    ~/welcome/readme.txt: { text: readme }
+    ~/tickets/: {}
+steps:
+  - id: etc
+    goal: { output_contains: "hostname" }
+    say: step-etc
+  - id: logs
+    goal: { cwd_is: /var/log }
+tips:
+  - when: { output_matches: "(etc|var/log)'?: No such file or directory" }
+    say: tip-leading-slash
+solutions:
+  - [ls /etc, cd /var/log]
+  - [cd /etc, ls, cd /var/log, ls]
+  - [cd /, ls etc, cd var, cd log]

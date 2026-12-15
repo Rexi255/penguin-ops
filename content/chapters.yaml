@@ -1,7 +1,7 @@
 format: 1
 chapters:
   - id: first-day
-    levels: [first-steps]
+    levels: [first-steps, welcome-folder, absolute-paths, long-names]
     promotion: trainee
   - id: left-behind
     levels: [printer-floor2]

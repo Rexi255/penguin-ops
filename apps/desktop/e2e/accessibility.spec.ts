@@ -1,4 +1,4 @@
-// End-to-end accessibility tests (ROADMAP M3.14, ADR 0122): a new game started and two tickets
+// End-to-end accessibility tests (ROADMAP M3.14, ADR 0122): a new game started and the first chapter
 // solved with the keyboard alone, with a visible focus at every step; axe-core in the states that
 // the other end-to-end tests do not check (the achievements' toasts, the dossier, an open mail, the
 // slot menu); a hint of the game command `hint`, which only the terminal announces (ADR 0123); and
@@ -63,24 +63,38 @@ async function useSmallestWindow(electronApp: ElectronApplication): Promise<void
   });
 }
 
-test("plays two tickets with the keyboard alone and always shows the focus", async ({ page }) => {
-  await startGame(page);
-  await typeInputs(page, ["pwd", "ls", "cd welcome"]);
-  await closePromotion(page, "Trainee");
-  await expect(page.locator(".ticket__state")).toHaveText("Solved");
-  // Shift+Tab goes from the terminal to the next ticket that the solved one offers.
+/**
+ * Opens the ticket that the solved one offers next with the keyboard alone: Shift+Tab goes from the
+ * terminal to its row.
+ */
+async function openNextTicket(page: Page, title: string): Promise<void> {
   await page.keyboard.press("Shift+Tab");
-  const next = page.getByRole("button", { name: "The printer on the second floor New" });
-  await expect(next).toBeFocused();
+  await expect(page.getByRole("button", { name: `${title} New` })).toBeFocused();
   await expectVisibleFocus(page);
   await page.keyboard.press("Enter");
-  await expect(
-    page.getByRole("article", { name: "The printer on the second floor" }),
-  ).toBeVisible();
+  await expect(page.getByRole("article", { name: title })).toBeVisible();
+  await expect(commandLine(page)).toBeFocused();
   await expectVisibleFocus(page);
-  await typeInputs(page, ["cat ~/tickets/handover.txt", "cat ~/tickets/printer-floor2.txt"]);
-  // Chapter 1 promotes nobody (ADR 0132), so no promotion's card covers the game.
+}
+
+test("plays the first chapter with the keyboard alone and always shows the focus", async ({
+  page,
+}) => {
+  await startGame(page);
+  await typeInputs(page, ["pwd", "ls", "cd welcome"]);
+  await expect(page.locator(".ticket__state")).toHaveText("Solved");
+  // The chapter's first tickets promote nobody (ADR 0157).
   await expect(page.locator(".promotion")).toHaveCount(0);
+  await openNextTicket(page, "Forms, forms, forms");
+  await typeInputs(page, ["cd welcome/forms", "cd ..", "cd"]);
+  await expect(page.locator(".ticket__state")).toHaveText("Solved");
+  await openNextTicket(page, "Where the logs live");
+  await typeInputs(page, ["ls /etc", "cd /var/log"]);
+  await expect(page.locator(".ticket__state")).toHaveText("Solved");
+  await openNextTicket(page, "Final, really final");
+  await typeInputs(page, ["cd ~/welcome/onboarding-documents-2026-final-v3"]);
+  // The chapter's last ticket promotes the player (ADR 0120).
+  await closePromotion(page, "Trainee");
   await expect(page.locator(".ticket__state")).toHaveText("Solved");
   await expectVisibleFocus(page);
   // The side panel's tabs, one after the other, then back to the terminal.
@@ -108,7 +122,6 @@ test("has no accessibility violations with the achievements' toasts, the dossier
 }) => {
   await startGame(page);
   await typeInputs(page, ["cd welcome"]);
-  await closePromotion(page, "Trainee");
   const notifications = page.getByRole("region", { name: "Notifications" });
   await expect(notifications.getByRole("button", { name: /^Achievement / })).not.toHaveCount(0);
   expect(await axeViolations(page)).toEqual([]);
@@ -118,7 +131,7 @@ test("has no accessibility violations with the achievements' toasts, the dossier
   await page.getByRole("tab", { name: /^Mail/u }).click();
   await page
     .getByRole("tabpanel")
-    .getByRole("button", { name: /Welcome to the team!/u })
+    .getByRole("button", { name: /Welcome to Gnomefield!/u })
     .click();
   await expect(page.getByRole("button", { name: "Back to the mail" })).toBeVisible();
   expect(await axeViolations(page)).toEqual([]);

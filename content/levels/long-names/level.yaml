@@ -1,0 +1,25 @@
+# Chapter 0, ticket 4 (ADR 0157): tab completion for Kai's long folder names.
+format: 1
+id: long-names
+kind: main
+sender: kai
+teaches: [cd]
+start:
+  files:
+    ~/welcome/readme.txt: { text: readme }
+    ~/welcome/onboarding-documents-2026-final-v2/old-version.txt: |
+      do not use, see v3
+    ~/welcome/onboarding-documents-2026-final-v3/it-rules.txt: |
+      1. Never switch off the coffee machine (10.0.4.2).
+    ~/tickets/: {}
+goal:
+  cwd_is: ~/welcome/onboarding-documents-2026-final-v3
+tips:
+  - when: { cwd_is: ~/welcome/onboarding-documents-2026-final-v2 }
+    say: tip-old-version
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+solutions:
+  - [cd ~/welcome/onboarding-documents-2026-final-v3]
+  - [cd welcome, ls, cd onboarding-documents-2026-final-v3]
+  - [cd welcome, cd ./onboarding-documents-2026-final-v3/]

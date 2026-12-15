@@ -1,0 +1,37 @@
+# Chapter 0, ticket 2 (ADR 0157): cd into a subfolder and back with cd .. and cd.
+format: 1
+id: welcome-folder
+kind: main
+sender: kai
+teaches: [cd]
+start:
+  files:
+    ~/welcome/readme.txt: { text: readme }
+    ~/welcome/forms/badge-request.txt: |
+      Badge request
+      Name:
+      Department: IT
+      Floor: 1
+    ~/welcome/forms/parking-permit.txt: |
+      Parking permit
+      Name:
+      Licence plate:
+    ~/tickets/: {}
+steps:
+  - id: forms
+    goal: { cwd_is: ~/welcome/forms }
+    say: step-forms
+  - id: up
+    goal: { cwd_is: ~/welcome }
+    say: step-up
+  - id: home
+    goal: { cwd_is: "~" }
+tips:
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+  - when: { output_matches: "cd\\.\\.: command not found" }
+    say: tip-space
+solutions:
+  - [cd welcome/forms, cd .., cd]
+  - [cd welcome, cd forms, ls, cd .., cd ~]
+  - [cd ~/welcome/forms, cd ~/welcome, cd ..]

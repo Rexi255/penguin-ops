@@ -1,0 +1,25 @@
+title: Final, wirklich final
+ticket: |
+  Die Einarbeitungsunterlagen habe ich in `~/welcome` abgelegt, im Ordner `onboarding-documents-2026-final-v3`. Ja, ich weiß. Das tippt niemand von Hand: Tippe die ersten Buchstaben und drück **Tab**. Die Shell ergänzt den Namen, so weit er eindeutig ist. Zweimal **Tab** zeigt, was möglich ist.
+
+  Wechsle in den Ordner `onboarding-documents-2026-final-v3`. Vorsicht, direkt daneben liegt noch ein altes `v2`.
+hints:
+  - Tippe `cd ~/welcome/onb` und drück Tab. Was passiert?
+  - "Die Shell hält bei `...final-v` an, weil zwei Ordner so anfangen. Tippe `3` und drück noch einmal Tab."
+  - "Tippe `cd ~/welcome/onboarding-documents-2026-final-v3`, oder `cd ~/welcome/onb`, Tab, `3`, Tab und Enter."
+explanation:
+  text: |
+    **Tab** ergänzt Befehle, Datei- und Ordnernamen und Pfade, so weit sie eindeutig sind. Passen mehrere Namen, hält die Shell dort an, wo sie sich unterscheiden, und zweimal **Tab** listet sie alle auf. Das spart Tipparbeit und verhindert Tippfehler.
+  options:
+    - ["Tab", "Befehl, Datei- oder Ordnernamen ergänzen."]
+    - ["Tab Tab", "Alle passenden Namen auflisten."]
+  example: cd ~/welcome/onb
+readme: |
+  Willkommen in der IT!
+  Die Checkliste für deinen ersten Tag kommt in diesen Ordner.
+  Ich lege sie gleich morgens rein.
+  - Kai
+tip-old-version: |
+  Das ist das alte `v2`! Der aktuelle Ordner endet auf `v3`. Mit `cd ..` kommst du zurück nach `welcome`.
+tip-spelling: |
+  Von Hand getippt? Lass **Tab** das machen: Tippe die ersten Buchstaben des Namens und drück **Tab**.

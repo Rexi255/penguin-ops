@@ -1,0 +1,25 @@
+title: Final, really final
+ticket: |
+  I keep the onboarding documents in `~/welcome`, in the folder `onboarding-documents-2026-final-v3`. Yes, I know. Nobody types that by hand: type the first letters and press **Tab**. The shell completes the name as far as it is unique. Press **Tab** twice to see what is possible.
+
+  Change into the folder `onboarding-documents-2026-final-v3`. Careful, there's an old `v2` right next to it.
+hints:
+  - Type `cd ~/welcome/onb` and press Tab. What happens?
+  - "The shell stops at `...final-v` because two folders start like that. Type `3` and press Tab again."
+  - "Type `cd ~/welcome/onboarding-documents-2026-final-v3`, or `cd ~/welcome/onb`, Tab, `3`, Tab and Enter."
+explanation:
+  text: |
+    **Tab** completes commands, file names and paths as far as they are unique. If several names fit, the shell stops where they differ, and **Tab** twice lists them all. That saves typing and avoids typos.
+  options:
+    - ["Tab", "Complete the command, file or folder name."]
+    - ["Tab Tab", "List every name that fits."]
+  example: cd ~/welcome/onb
+readme: |
+  Welcome to IT!
+  The checklist for your first day goes in this folder.
+  I'll put it here first thing in the morning.
+  - Kai
+tip-old-version: |
+  That's the old `v2`! The current folder ends in `v3`. `cd ..` takes you back to `welcome`.
+tip-spelling: |
+  Typed it by hand? Let **Tab** do it: type the first letters of the name and press **Tab**.

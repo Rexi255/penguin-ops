@@ -76,6 +76,9 @@ export const STORY_SAVE = saveFile({
   currentTicket: "project-folders",
   tickets: [
     { level: "first-steps", solved: true, hintsShown: 0, reachedExtraGoals: [] },
+    { level: "welcome-folder", solved: true, hintsShown: 0, reachedExtraGoals: [] },
+    { level: "absolute-paths", solved: true, hintsShown: 0, reachedExtraGoals: [] },
+    { level: "long-names", solved: true, hintsShown: 0, reachedExtraGoals: [] },
     { level: "printer-floor2", solved: true, hintsShown: 1, reachedExtraGoals: [] },
     {
       level: "project-folders",
@@ -99,6 +102,7 @@ export const STORY_SAVE = saveFile({
     { id: "first-ticket", unlocked: GAME_START_TIME + 10 * MINUTE },
     { id: "settled-in", unlocked: GAME_START_TIME + 10 * MINUTE },
     { id: "not-a-pet", unlocked: GAME_START_TIME + 60 * MINUTE },
+    { id: "half-a-kilo", unlocked: GAME_START_TIME + 70 * MINUTE },
   ],
 });
 

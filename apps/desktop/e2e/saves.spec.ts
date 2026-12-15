@@ -36,7 +36,6 @@ test("saves a new game at once and shows its details on the slot", async ({
     .poll(async () => (await savedSoFar(userDataDir, 1))?.["tickets"])
     .toEqual([{ level: "first-steps", solved: true, hintsShown: 0, reachedExtraGoals: [] }]);
 
-  await page.getByRole("button", { name: "Back to work" }).click();
   await expect(page.getByRole("textbox", { name: "Command line" })).toBeFocused();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Main menu" }).click();

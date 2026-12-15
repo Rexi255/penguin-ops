@@ -1,0 +1,25 @@
+title: Wo die Logs wohnen
+ticket: |
+  Nicht alles liegt in deinem Home-Verzeichnis. Jeder Linux-Rechner hat seine Einstellungen in `/etc` und seine Logdateien in `/var/log`. Pfade, die mit `/` beginnen, sind **absolut**: Sie funktionieren von überall.
+
+  Schau mit `ls /etc` in `/etc`, ohne deinen Ordner zu verlassen. Wechsle dann nach `/var/log`, dort suchen wir bald nach Fehlern.
+step-etc: |
+  Das ist die Konfiguration dieses Rechners: `hostname` enthält seinen Namen, `hosts` seine Adressen. Jetzt zu den Logs in `/var/log`.
+hints:
+  - "`ls` nimmt auch einen Pfad: Dann zeigt es diesen Ordner statt des aktuellen."
+  - "Absolute Pfade beginnen mit `/`: `ls /etc` und `cd /var/log` funktionieren aus jedem Ordner."
+  - "Tippe `ls /etc`, dann `cd /var/log`."
+explanation:
+  text: |
+    Ein **absoluter** Pfad beginnt bei der Wurzel `/` und funktioniert von überall, zum Beispiel `/var/log`. Ein **relativer** Pfad beginnt im aktuellen Verzeichnis, zum Beispiel `welcome/forms`. `ls` mit einem Pfad zeigt dieses Verzeichnis, ohne hineinzuwechseln.
+  options:
+    - ["ls /etc", "Ein Verzeichnis über seinen absoluten Pfad anzeigen."]
+    - ["cd /", "Zur Wurzel des Dateisystems wechseln."]
+  example: cd /var/log
+readme: |
+  Willkommen in der IT!
+  Die Checkliste für deinen ersten Tag kommt in diesen Ordner.
+  Ich lege sie gleich morgens rein.
+  - Kai
+tip-leading-slash: |
+  Ohne `/` am Anfang sucht die Shell den Ordner in dem, in dem du gerade bist. Schreib den absoluten Pfad: `/etc` oder `/var/log`.

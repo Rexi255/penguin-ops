@@ -1,0 +1,25 @@
+title: Where the logs live
+ticket: |
+  Not everything lives in your home directory. Every Linux computer keeps its settings in `/etc` and its log files in `/var/log`. Paths that start with `/` are **absolute**: they work from anywhere.
+
+  Look into `/etc` with `ls /etc` without leaving your folder. Then change to `/var/log`, where we'll go looking for errors soon.
+step-etc: |
+  That's the configuration of this computer: `hostname` holds its name, `hosts` its addresses. Now to the logs in `/var/log`.
+hints:
+  - "`ls` also takes a path: it then lists that folder instead of the current one."
+  - "Absolute paths start with `/`: `ls /etc` and `cd /var/log` work from any folder."
+  - "Type `ls /etc`, then `cd /var/log`."
+explanation:
+  text: |
+    An **absolute** path starts at the root `/` and works from anywhere, like `/var/log`. A **relative** path starts in the current directory, like `welcome/forms`. `ls` with a path lists that directory without changing to it.
+  options:
+    - ["ls /etc", "List a directory by its absolute path."]
+    - ["cd /", "Go to the root of the file system."]
+  example: cd /var/log
+readme: |
+  Welcome to IT!
+  The checklist for your first day goes in this folder.
+  I'll put it here first thing in the morning.
+  - Kai
+tip-leading-slash: |
+  Without the `/` at the start, the shell looks for the folder inside the one you are in. Write the absolute path: `/etc` or `/var/log`.

@@ -8,6 +8,10 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Chapter 0 "First day" has four tickets now: Kai shows you around the screen and the terminal
+  (`pwd`, `ls`, `cd`), you find your forms with `cd ..` and `cd`, look into `/etc` and `/var/log`
+  with absolute paths, and let Tab complete Kai's very long folder names. Herbert Zwerg welcomes
+  you to Gnomefield by mail, and the promotion to trainee follows the fourth ticket.
 - Your workstation is now called `it-pc03`, in the domain `gnomefield.internal`. Your
   colleagues Kai, Jana and Herbert and your predecessor Bernd have accounts on it, so you cannot
   take their user names.

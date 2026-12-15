@@ -1,5 +1,4 @@
-# Test content ported from the prototype's first level (ROADMAP M2.6); rewritten as a real
-# ticket in M4.
+# Chapter 0, ticket 1 (ADR 0157): the tour of the screen, pwd, ls and cd.
 format: 1
 id: first-steps
 kind: main
@@ -7,7 +6,7 @@ sender: kai
 teaches: [pwd, ls, cd]
 start:
   files:
-    ~/welcome/checklist.txt: { text: checklist }
+    ~/welcome/readme.txt: { text: readme }
     ~/tickets/: {}
 goal:
   cwd_is: ~/welcome

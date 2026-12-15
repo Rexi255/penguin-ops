@@ -1,7 +1,7 @@
 // End-to-end tests of the game screen and the pause menu (ROADMAP M3.1c, M3.4, M3.5a, M3.5b,
 // M3.5c, M3.11c, ADR 0092, ADR 0095, ADR 0096, ADR 0097, ADR 0098, ADR 0099, ADR 0117): a new game starts with the
 // keyboard alone and the terminal has the focus, the tickets panel and the top bar show the ticket
-// and that it is solved, solving the first chapter shows the promotion's card (ADR 0120), F1
+// and that it is solved, F1
 // shows the hints and solving shows the explanation and the next ticket,
 // the inbox opens tickets and a ticket goes on where the player left it, the side panel's
 // tabs switch with the keyboard and the mouse, F2 opens the handbook's search, Esc opens and closes the pause menu, Main menu leads
@@ -27,21 +27,19 @@ const LANGUAGES = [
     tickets: "Tickets",
     chapterTitle: "First day",
     ticketTitle: "First steps",
-    ticketStart: "Welcome to the IT department!",
+    ticketStart: "Hi, I'm Kai, your trainer!",
     back: "Back to the inbox",
     inbox: "Inbox",
-    nextChapter: "What others left behind",
-    nextTicket: "The printer on the second floor",
+    nextTicket: "Forms, forms, forms",
+    firstStep: "Step 1 of 3",
     newState: "New",
     startedState: "In progress",
     solved: "Solved",
     mail: "Mail 1 unread mail",
-    welcomeMail: "Head of IT Mon 8:00 AM Welcome to the team! Unread",
+    welcomeMail: "Herbert Zwerg Mon 8:00 AM Welcome to Gnomefield! Unread",
     pause: "Paused",
     continue: "Continue",
     mainMenu: "Main menu",
-    promotion: "Promotion Trainee",
-    backToWork: "Back to work",
   },
   {
     locale: "de-DE",
@@ -57,21 +55,19 @@ const LANGUAGES = [
     tickets: "Tickets",
     chapterTitle: "Der erste Tag",
     ticketTitle: "Erste Schritte",
-    ticketStart: "Willkommen in der IT-Abteilung!",
+    ticketStart: "Hi, ich bin Kai, dein Ausbilder!",
     back: "Zurück zum Posteingang",
     inbox: "Posteingang",
-    nextChapter: "Was andere liegen ließen",
-    nextTicket: "Der Drucker im zweiten Stock",
+    nextTicket: "Formulare, Formulare, Formulare",
+    firstStep: "Schritt 1 von 3",
     newState: "Neu",
     startedState: "Begonnen",
     solved: "Gelöst",
     mail: "Mails 1 ungelesene Mail",
-    welcomeMail: "IT-Leitung Mo., 08:00 Willkommen im Team! Ungelesen",
+    welcomeMail: "Herbert Zwerg Mo., 08:00 Willkommen bei Gnomefield! Ungelesen",
     pause: "Pause",
     continue: "Weiterspielen",
     mainMenu: "Hauptmenü",
-    promotion: "Beförderung Azubi",
-    backToWork: "Zurück an die Arbeit",
   },
 ] as const;
 
@@ -119,12 +115,8 @@ for (const language of LANGUAGES) {
       );
       await page.keyboard.type("cd welcome");
       await page.keyboard.press("Enter");
-      // Solving the first chapter's only ticket promotes the player (ADR 0120).
-      const promotion = page.getByRole("dialog", { name: language.promotion });
-      await expect(promotion.getByRole("button", { name: language.backToWork })).toBeFocused();
-      expect(await axeViolations(page)).toEqual([]);
-      await page.keyboard.press("Enter");
-      await expect(promotion).toHaveCount(0);
+      // The first chapter has more tickets, so solving its first one promotes nobody (ADR 0157).
+      await expect(page.locator(".promotion")).toHaveCount(0);
       await expect(page.getByRole("textbox", { name: language.input })).toBeFocused();
       await expect(page.getByRole("status")).toHaveText(language.solved);
       await expect(page.locator(".guide-words")).toHaveText(
@@ -176,9 +168,9 @@ for (const language of LANGUAGES) {
       await startGame(page);
       await page.keyboard.type("cd welcome");
       await page.keyboard.press("Enter");
-      await page.getByRole("button", { name: language.backToWork }).click();
+      // The next ticket is in the same chapter, so no chapter title comes before it.
       const next = page.locator(".next-ticket");
-      await expect(next).toContainText(language.nextChapter);
+      await expect(next.locator(".next-ticket__text")).toHaveCount(0);
       await expect(next.getByRole("button")).toHaveText(
         `${language.nextTicket} ${language.newState}`,
       );
@@ -187,7 +179,7 @@ for (const language of LANGUAGES) {
       await next.getByRole("button").click();
       await expect(page.getByRole("article", { name: language.nextTicket })).toBeVisible();
       await expect(page.locator(".guide-words")).toHaveText(
-        `${language.nextChapter}${language.nextTicket}`,
+        `${language.chapterTitle}${language.nextTicket}${language.firstStep}`,
       );
       await expect(page.getByRole("textbox", { name: language.input })).toBeFocused();
 
@@ -267,11 +259,6 @@ test("restarts the game in the new language after the player confirmed it", asyn
   await page.keyboard.type("cd welcome");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("banner")).toContainText("Solved");
-  // Esc first closes the promotion's card (ADR 0120), then opens the pause menu.
-  const promotion = page.getByRole("dialog", { name: "Promotion Trainee" });
-  await expect(promotion.getByRole("button", { name: "Back to work" })).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(promotion).toHaveCount(0);
   await expect(page.getByRole("textbox", { name: "Command line" })).toBeFocused();
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Settings" }).click();

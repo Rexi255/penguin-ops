@@ -61,6 +61,33 @@ async function solveFirstTicket(page: Page, mode: "story" | "sandbox"): Promise<
   await expect(page.locator(".stamp")).toBeAttached();
 }
 
+/** Opens the ticket that the solved one offers next. */
+async function openNextTicket(page: Page): Promise<void> {
+  await page.locator(".next-ticket button").press("Enter");
+  await expect(page.locator(".stamp")).toHaveCount(0);
+  await expect(page.locator(".terminal__input")).toBeFocused();
+}
+
+/**
+ * Plays the four tickets of the first chapter (ADR 0157) of a new game in `mode`; solving the last
+ * one promotes the player (ADR 0120).
+ */
+async function solveFirstChapter(page: Page, mode: "story" | "sandbox"): Promise<void> {
+  await solveFirstTicket(page, mode);
+  await openNextTicket(page);
+  for (const input of ["cd welcome/forms", "cd ..", "cd"]) {
+    await run(page, input);
+  }
+  await expect(page.locator(".stamp")).toBeAttached();
+  await openNextTicket(page);
+  await run(page, "ls /etc");
+  await run(page, "cd /var/log");
+  await expect(page.locator(".stamp")).toBeAttached();
+  await openNextTicket(page);
+  await run(page, "cd ~/welcome/onboarding-documents-2026-final-v3");
+  await expect(page.locator(".stamp")).toBeAttached();
+}
+
 /** Continues the Story game of the full slots and runs a few commands. */
 async function terminalWithOutput(page: Page): Promise<void> {
   await continueGame(page);
@@ -182,17 +209,15 @@ const SCENES: readonly Scene[] = [
   {
     name: "game-promotion",
     reach: async (page) => {
-      await solveFirstTicket(page, "story");
+      await solveFirstChapter(page, "story");
       await expect(page.locator(".promotion__dialog button")).toBeFocused();
     },
   },
   {
     name: "game-solved",
     reach: async (page) => {
+      // The first chapter has more tickets, so its first one promotes nobody (ADR 0157).
       await solveFirstTicket(page, "story");
-      // Enter reaches "Back to work" only once the card has moved the focus to it.
-      await expect(page.locator(".promotion__dialog button")).toBeFocused();
-      await page.keyboard.press("Enter");
       await expect(page.locator(".promotion")).toHaveCount(0);
       await waitForToasts(page);
       await expect(page.locator(".next-ticket")).toBeVisible();
@@ -202,7 +227,7 @@ const SCENES: readonly Scene[] = [
     name: "game-sandbox-toasts",
     reach: async (page) => {
       // In Sandbox mode the achievements and the promotion print out as toasts (ADR 0120).
-      await solveFirstTicket(page, "sandbox");
+      await solveFirstChapter(page, "sandbox");
       await expect(page.locator(".toast")).toHaveCount(3);
     },
   },
@@ -284,7 +309,7 @@ const SCENES: readonly Scene[] = [
     reach: async (page) => {
       await continueGame(page);
       await chooseTab(page, 3);
-      await expect(page.locator(".achievement--unlocked")).toHaveCount(3);
+      await expect(page.locator(".achievement--unlocked")).toHaveCount(4);
     },
   },
   {
@@ -338,7 +363,7 @@ const SCENES: readonly Scene[] = [
     name: "small-promotion",
     small: true,
     reach: async (page) => {
-      await solveFirstTicket(page, "story");
+      await solveFirstChapter(page, "story");
       await expect(page.locator(".promotion__dialog button")).toBeFocused();
     },
   },

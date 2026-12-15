@@ -4,6 +4,10 @@ _Last updated: 2026-12-15_
 
 ## Recently completed
 
+- M4.3c, part 1: chapter 0 has its first four tickets (`first-steps` rewritten with the tour of
+  the screen and Herbert's welcome mail, `welcome-folder`, `absolute-paths`, `long-names`). The
+  end-to-end tests play the whole chapter to the promotion, and the screenshots show the new
+  chapter.
 - End-to-end tests in the cloud (ADR 0160): `npm run e2e:cloud` runs them as an ordinary user
   under `xvfb-run`; all 102 pass in about two minutes, without a CI run.
 - UI tests on frozen test content (ADR 0159): `apps/ui/test-content/` keeps the prototype
@@ -14,17 +18,11 @@ _Last updated: 2026-12-15_
 - CI's Chromium in the cloud (ADR 0156): `npm run chromium:ci` installs Playwright's pinned
   headless shell from Chrome for Testing; the cloud draws all 317 screenshots exactly like CI in
   about two minutes, so the temporary pull requests for images are gone.
-- Workflow (ADR 0155, ADR 0158): no waiting for CI after a push, targeted tests while working,
-  only the format and documentation duty checks for commits that change only Markdown, and
-  Claude proposes fixes for friction in the workflow by itself.
 
 ## In progress
 
-- M4.3c, part 1: the levels `first-steps` (rewritten, Herbert's welcome mail), `welcome-folder`,
-  `absolute-paths` and `long-names` are written and pass the content and unit tests, but are not
-  on `main` yet. They wait as commit `7abc6e4` on the branch `claude/blissful-tesla-hnoao1`.
-  Still to do for them: adapt the end-to-end tests (`npm run e2e:cloud`) and the screenshots to
-  the new chapter 0, then push. Parts 2 and 3 add tickets 5 to 8.
+- M4.3c, parts 2 and 3: tickets 5 to 8 of chapter 0, up to the incident `lost-checklist`
+  (ADR 0157).
 
 ## Next 3 steps
 
@@ -57,8 +55,8 @@ _Last updated: 2026-12-15_
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
 - The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8
   (ADR 0121).
-- The portraits (ADR 0144) and the provisional senders of the prototype levels (`first-steps` from
-  Kai, its welcome mail from Herbert, `switch-backup` from Jana) need the owner's review; the
+- The portraits (ADR 0144), the texts of the first four tickets of chapter 0 and the provisional
+  sender of `switch-backup` (Jana) need the owner's review; the
   promotion shows Herbert next to the provisional "Head of IT" text until M4.3.
 - The trainee promotion still follows chapter 0 with the provisional "Head of IT" text, and the
   new-game text says the player starts as a trainee; M4.3 moves the promotion to chapter 2 and

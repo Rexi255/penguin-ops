@@ -1,0 +1,30 @@
+title: Forms, forms, forms
+ticket: |
+  Every newcomer fills in forms, and yours are in `~/welcome/forms`. Change into that folder: `cd` also takes a path like `welcome/forms`.
+
+  Then go back up one level with `cd ..` and finally home with `cd` alone.
+step-forms: |
+  There are your forms. Now one level up with `cd ..`.
+step-up: |
+  You are back in `welcome`. And now home with `cd` alone.
+hints:
+  - "`cd` takes a folder name or a path: folders separated by `/`."
+  - "`cd welcome/forms` goes two folders deep. `..` is the folder above the one you are in."
+  - "Type `cd welcome/forms`, then `cd ..`, then `cd`."
+explanation:
+  text: |
+    A path names folders one after another, separated by `/`. `..` always means the parent directory, so `cd ..` goes one level up. `cd` without a folder, like `cd ~`, takes you home from anywhere.
+  options:
+    - ["cd ..", "Go one level up."]
+    - ["cd ../..", "Go two levels up."]
+    - ["cd", "Go to your home directory."]
+  example: cd ~/welcome/forms
+readme: |
+  Welcome to IT!
+  The checklist for your first day goes in this folder.
+  I'll put it here first thing in the morning.
+  - Kai
+tip-spelling: |
+  The shell is picky about spelling. Use `ls` to see the exact names of the folders.
+tip-space: |
+  Almost! `cd` and `..` need a space between them: `cd ..`.
