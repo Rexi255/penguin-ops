@@ -52,7 +52,7 @@ _Last updated: 2026-12-15_
 - The cloud's Chromium (158) draws a few pixels differently from CI's (159), so the screenshot
   tests fail in the cloud. A visual change made in a cloud session gets its new images from the
   artifact `browser-test-results` of a failed CI run on a temporary pull request (ADR 0125); the
-  cloud environment allows `productionresultssa0` to `-sa15.blob.core.windows.net` to download
+  cloud environment allows `productionresultssa0` to `-sa19.blob.core.windows.net` to download
   it; GitHub may use another storage host. The pager of `less` (ADR 0149) has no screenshot scene
   yet.
 - At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
