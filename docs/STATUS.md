@@ -4,15 +4,13 @@ _Last updated: 2026-12-15_
 
 ## Recently completed
 
+- M4.2b `wc` after coreutils 9.7 with `-l`, `-w`, `-m`, `-c`, `-L` and `--total`, padded like
+  `compute_number_width` (ADR 0148).
 - M4.2a `rmdir` after coreutils 9.7 with `-p`, `-v` and `--ignore-fail-on-non-empty`; M4.2 is
   split into `rmdir`, `wc` and `less` (ADR 0147).
 - M4.D6a Employee badges: each save slot is a Gnomefield badge of paper with a red strap, the
   company's logo, the penguin as the player's photo, the rank on label tape and the game's
   details; the badges are 56 columns wide (ADR 0145).
-- M4.D5 Character portraits: own SVG portraits of Kai, Jana and Herbert drawn with the scene
-  classes; levels name a ticket's or a mail's `sender` from the closed list `kai`, `jana`,
-  `herbert`; the ticket shows "From" with portrait, name and role, a mail its portrait, every
-  promotion Herbert (ADR 0144).
 
 ## In progress
 
@@ -20,9 +18,9 @@ _Last updated: 2026-12-15_
 
 ## Next 3 steps
 
-1. ROADMAP M4.2b: `wc`.
-2. ROADMAP M4.2c: the full-screen program mechanism and `less`.
-3. ROADMAP M4.D7: atmosphere.
+1. ROADMAP M4.2c: the full-screen program mechanism and `less`.
+2. ROADMAP M4.D7: atmosphere.
+3. ROADMAP M4.D8 with M4.3: chapter map and chapter 0.
 
 ## Blockers and open questions
 

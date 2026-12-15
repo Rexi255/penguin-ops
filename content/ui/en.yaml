@@ -233,6 +233,7 @@ help-topics:
   rmdir: "`rmdir DIRECTORY` deletes an empty directory. `rmdir -p` also deletes the empty directories above it."
   tail: "`tail FILE` prints the last 10 lines of a file, `tail -n 5` the last five."
   touch: "`touch FILE` creates an empty file, or sets the time of an existing file to now."
+  wc: "`wc FILE` counts the lines, words and bytes of a file. `wc -l` counts only the lines."
   whoami: "`whoami` prints the name of your user."
 pause:
   title: Paused

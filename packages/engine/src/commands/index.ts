@@ -21,6 +21,7 @@ import { rm } from "./rm";
 import { rmdir } from "./rmdir";
 import { tail } from "./tail";
 import { touch } from "./touch";
+import { wc } from "./wc";
 import { whoami } from "./whoami";
 
 export {
@@ -41,6 +42,7 @@ export {
   rmdir,
   tail,
   touch,
+  wc,
   whoami,
 };
 
@@ -67,5 +69,6 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   rmdir,
   tail,
   touch,
+  wc,
   whoami,
 ];

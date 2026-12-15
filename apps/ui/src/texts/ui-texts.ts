@@ -400,6 +400,7 @@ export const UI_TEXT_PLACEHOLDERS = {
   "help-topics.rmdir": [],
   "help-topics.tail": [],
   "help-topics.touch": [],
+  "help-topics.wc": [],
   "help-topics.whoami": [],
   /** The title of the pause menu. */
   "pause.title": [],

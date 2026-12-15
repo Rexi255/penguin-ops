@@ -8,6 +8,7 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- New command `wc`: it counts the lines, words and bytes of files, `wc -l` only the lines.
 - New command `rmdir`: it deletes empty directories, with `-p` also the empty directories above
   them.
 - The save slots are Gnomefield employee badges, with the penguin as your photo, your rank on

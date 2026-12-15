@@ -450,9 +450,9 @@ describe("runScript: real commands that the game does not simulate (ADR 0130)", 
   });
 
   test("stop the whole pipeline", () => {
-    const result = run("say a | wc -l; say b");
+    const result = run("say a | chmod -l; say b");
     expect(result.events).toEqual([
-      { kind: "notice", command: "wc", notice: { key: "command-not-simulated" } },
+      { kind: "notice", command: "chmod", notice: { key: "command-not-simulated" } },
     ]);
     expect(result.session.exitStatus).toBe(1);
   });

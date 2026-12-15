@@ -154,7 +154,6 @@ const COREUTILS = [
   "unlink",
   "users",
   "vdir",
-  "wc",
   "who",
   "yes",
 ];
