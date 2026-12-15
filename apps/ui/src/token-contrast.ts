@@ -42,6 +42,7 @@ function allOn(
 
 const SURFACES = [
   "--color-surface-ground",
+  "--color-surface-ground-evening",
   "--color-surface-panel",
   "--color-surface-raised",
   "--color-surface-terminal",
@@ -76,7 +77,12 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   ),
   ...allOn(
     CABLES,
-    ["--color-surface-ground", "--color-surface-panel", "--color-surface-raised"],
+    [
+      "--color-surface-ground",
+      "--color-surface-ground-evening",
+      "--color-surface-panel",
+      "--color-surface-raised",
+    ],
     "text",
     "state text and cable runs in the colour of their kind of work",
   ),

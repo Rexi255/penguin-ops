@@ -80,6 +80,7 @@ import {
   ticketState,
   unlockAchievements,
   unreadMailCount,
+  workdayClock,
 } from "@penguin-ops/gameplay";
 import {
   type ReactNode,
@@ -93,6 +94,7 @@ import {
 } from "react";
 
 import { CareerBar } from "../career/career-bar";
+import { DeskClock } from "../career/desk-clock";
 import { DossierPanel } from "../career/dossier-panel";
 import { PromotionCard } from "../career/promotion-card";
 import { HandbookPanel } from "../handbook/handbook-panel";
@@ -762,6 +764,9 @@ export function GameScreen({
     throw new Error(`The content has no level "${levelId}".`);
   }
   const chapter = chapterOf(chapters, levelId);
+  // Every chapter is a working day; the clock and the ground follow its progress (ADR 0150).
+  const progressOfChapter = chapterProgress(chapter, solved);
+  const clock = workdayClock(chapters.indexOf(chapter), progressOfChapter);
   const chapterTitle = texts.chapterTitle(chapter.id);
   const next = ticketProgress.solved
     ? nextTicketOffer(content, mode, solved, started, levelId, titles, texts.chapterTitle)
@@ -853,6 +858,7 @@ export function GameScreen({
         ref={frame}
         className="game-screen__frame"
         data-layout={compact ? "compact" : "wide"}
+        data-daylight={clock.daylight}
         inert={paused}
       >
         <header className="game-screen__top-bar">
@@ -865,12 +871,8 @@ export function GameScreen({
             stepCount={stepCount}
             progress={ticketProgress}
           />
-          <CareerBar
-            rank={rank}
-            chapterId={chapter.id}
-            chapter={chapterProgress(chapter, solved)}
-            xp={xp}
-          />
+          <DeskClock clock={clock} host={opened.terminal.session.shell.host} />
+          <CareerBar rank={rank} chapterId={chapter.id} chapter={progressOfChapter} xp={xp} />
         </header>
         {/* The compact layout shows the side panel or the terminal; the other one is inert. The
             side panel in the terminal's place is the screen's main content. */}

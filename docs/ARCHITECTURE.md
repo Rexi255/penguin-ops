@@ -676,7 +676,9 @@ game time runs on across the tickets (ADR 0104). It reports the game as a save k
 terminal and the ticket panel are keyed by the level, and the terminal's input line has the focus.
 The terminal reports the game events of every input (`onGameEvents`), and the game screen adds
 them up to the ticket's progress, which the ticket panel and the top bar's guide words (chapter,
-ticket, step or state) show (ADR 0097). At the top bar's end, `src/career/career-bar.tsx` shows the
+ticket, step or state) show (ADR 0097). Before the career, `src/career/desk-clock.tsx` shows the clock of the chapter's working day from
+`workdayClock` of the gameplay package, and the frame's `data-daylight` warms the top bar and the
+footer (ADR 0150). At the top bar's end, `src/career/career-bar.tsx` shows the
 rank on white tape, the open ticket's chapter as a floor of the building with one window per
 ticket (`src/career/building-strip.tsx`, ADR 0138) and the game's XP,
 which the game screen derives from the progress (ADR 0118); the XP count up to a new value with

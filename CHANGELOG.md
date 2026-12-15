@@ -8,6 +8,9 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The top bar shows the clock of your workstation: every chapter is a working day from 08:30 to
+  17:30, and every solved ticket moves the clock on. The top bar and the footer warm from
+  morning to evening.
 - A promotion fills the whole window: Herbert Zwerg congratulates you while the badge printer
   prints your new employee badge with your new rank. "Reduce motion" shows the badge at once.
 - New command `less`: it shows files page by page on the whole terminal. Space and `b` turn the

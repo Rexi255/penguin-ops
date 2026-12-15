@@ -88,6 +88,7 @@ describe("contrastPairs", () => {
     const extra = contrastPairs("high-contrast").slice(CONTRAST_PAIRS.length);
     expect(extra.map((entry) => [entry.foreground, entry.background, entry.use])).toEqual([
       ["--color-rule", "--color-surface-ground", "non-text"],
+      ["--color-rule", "--color-surface-ground-evening", "non-text"],
       ["--color-rule", "--color-surface-panel", "non-text"],
       ["--color-rule", "--color-surface-raised", "non-text"],
       ["--color-rule", "--color-surface-terminal", "non-text"],

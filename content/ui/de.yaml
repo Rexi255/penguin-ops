@@ -157,6 +157,8 @@ handbook:
   back: Zurück zu den Befehlen
   options: Optionen
   examples: Beispiele
+desk-clock:
+  label: "Uhr deines Arbeitsplatzes:"
 terminal:
   output: Terminalausgabe
   input: Befehlszeile

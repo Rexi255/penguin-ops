@@ -157,6 +157,8 @@ handbook:
   back: Back to the commands
   options: Options
   examples: Examples
+desk-clock:
+  label: "Clock of your workstation:"
 terminal:
   output: Terminal output
   input: Command line

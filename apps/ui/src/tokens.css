@@ -10,6 +10,8 @@
 :root {
   /* Surfaces: matte rack-metal neutrals. Depth comes from these tonal steps, not shadows. */
   --color-surface-ground: #16191d; /* the page ground, the top bar and the footer */
+  --color-surface-ground-evening: #2a251f; /* the ground at the end of a working day: the page
+     ground warmed by lamp light (ADR 0150) */
   --color-surface-panel: #1d2126; /* the side panel */
   --color-surface-raised: #23282e; /* the active row and pressed controls */
   --color-surface-terminal: #0f1114; /* the terminal, one step darker than the ground */
@@ -220,6 +222,7 @@
    four hues, so that the kinds of work stay apart. */
 :root[data-color-scheme="retro-crt"] {
   --color-surface-ground: #0b120d;
+  --color-surface-ground-evening: #282513;
   --color-surface-panel: #0f1812;
   --color-surface-raised: #15211a;
   --color-surface-terminal: #060a07; /* the dark glass of the tube */
@@ -278,6 +281,7 @@
    meet WCAG AA; base0 is too dark for body text, so the text is base2 and base1. */
 :root[data-color-scheme="solarized"] {
   --color-surface-ground: #002b36; /* base03 */
+  --color-surface-ground-evening: #163630;
   --color-surface-panel: #04303c;
   --color-surface-raised: #073642; /* base02 */
   --color-surface-terminal: #00212b; /* one step darker than base03 */
@@ -334,6 +338,7 @@
 /* High contrast: white text on black, and every text pair at least 7:1 (WCAG AAA, 1.4.6). */
 :root[data-color-scheme="high-contrast"] {
   --color-surface-ground: #000000;
+  --color-surface-ground-evening: #1f1207;
   --color-surface-panel: #0a0a0a;
   --color-surface-raised: #1f1f1f;
   --color-surface-terminal: #000000;

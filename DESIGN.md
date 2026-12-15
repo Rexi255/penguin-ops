@@ -140,6 +140,8 @@ text, 3:1 for the focus ring and control boundaries), and a test proves it for e
 ### Grounds
 
 - **Night Ground** (`night-ground`): the page ground and the top bar.
+  Over a chapter's working day the top bar and the footer warm towards **Evening Ground**
+  (`surface-ground-evening`), the ground in lamp light (ADR 0150).
 - **Night Panel** (`night-panel`) and **Night Raised** (`night-raised`): the side panel; inactive
   tabs, key caps and raised controls.
 - **Night Deep** (`night-deep`): the footer, and the under-edge of key caps.

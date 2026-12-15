@@ -1230,6 +1230,42 @@ pre {
   visibility: hidden;
 }
 
+/* The top bar and the footer are the page ground, which warms from morning to evening with the
+   chapter's working day (ADR 0150): their ground is the evening tone, covered by the page ground
+   in five steps of opacity, from fully in the morning to not at all in the evening. */
+.game-screen__top-bar,
+.game-screen__footer {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-surface-ground-evening);
+}
+
+.game-screen__top-bar::before,
+.game-screen__footer::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--color-surface-ground);
+  transition: opacity var(--motion-duration-reward) var(--motion-easing-reward);
+}
+
+.game-screen__frame[data-daylight="1"] > :is(.game-screen__top-bar, .game-screen__footer)::before {
+  opacity: 0.75;
+}
+
+.game-screen__frame[data-daylight="2"] > :is(.game-screen__top-bar, .game-screen__footer)::before {
+  opacity: 0.5;
+}
+
+.game-screen__frame[data-daylight="3"] > :is(.game-screen__top-bar, .game-screen__footer)::before {
+  opacity: 0.25;
+}
+
+.game-screen__frame[data-daylight="4"] > :is(.game-screen__top-bar, .game-screen__footer)::before {
+  opacity: 0;
+}
+
 .game-screen__top-bar {
   display: flex;
   grid-area: top-bar;
@@ -1273,6 +1309,28 @@ pre {
 
 /* The player's career at the top bar's end (ADR 0118): the rank on white label tape, the floor of
    the chapter in the building strip (ADR 0138), and the XP. */
+/* The clock of the workstation (ADR 0150): the time of the chapter's working day and the host, in
+   muted text with figures of equal width, before the career at the right. */
+.desk-clock {
+  margin: 0;
+  margin-inline-start: auto;
+  padding-inline-start: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-body-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--text-body-leading);
+  white-space: nowrap;
+}
+
+/* The compact layout keeps the top bar to the chapter, the ticket and the career. */
+.game-screen__frame[data-layout="compact"] .desk-clock {
+  display: none;
+}
+
+.desk-clock + .career {
+  margin-inline-start: 0;
+}
+
 .career {
   display: flex;
   align-items: center;

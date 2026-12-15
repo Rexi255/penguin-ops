@@ -319,6 +319,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "terminal.output": [],
   /** The accessible name of the terminal's input line. */
   "terminal.input": [],
+  /** The hidden label before the clock of the workstation in the top bar (ADR 0150). */
+  "desk-clock.label": [],
   /** The accessible name of the screen of the pager `less` (ADR 0149). */
   "terminal.pager": [],
   /** What the game command `hint` shows once every hint of the ticket is shown (ADR 0103). */

@@ -4,6 +4,9 @@ _Last updated: 2026-12-15_
 
 ## Recently completed
 
+- M4.D7a Workstation clock: every chapter is a working day from Mon 08:30 to 17:30 by its solved
+  tickets; the top bar shows `Mon 09:14 · itdesk`, and the top bar and the footer warm in five
+  steps to `--color-surface-ground-evening` (ADR 0150). M4.D7 is split into D7a to D7c.
 - M4.D6b Promotion moment (M4.D6 complete): a promotion fills the window; the badge printer prints
   the player's new employee badge (penguin, user name, new rank) next to Herbert Zwerg, the text
   and "Back to work"; new screenshot scene `small-promotion` (ADR 0146).
@@ -21,9 +24,9 @@ _Last updated: 2026-12-15_
 
 ## Next 3 steps
 
-1. ROADMAP M4.D7: atmosphere.
-2. ROADMAP M4.3: chapter 0 "First day" (with M4.D8's chapter map).
-3. ROADMAP M4.4: chapter 1 "What others left behind".
+1. ROADMAP M4.D7b: depth.
+2. ROADMAP M4.D7c: the penguin as a companion with hints.
+3. ROADMAP M4.3: chapter 0 "First day" (with M4.D8's chapter map).
 
 ## Blockers and open questions
 

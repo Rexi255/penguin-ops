@@ -2149,3 +2149,32 @@ describe("GameScreen: the compact layout (ADR 0124)", () => {
     expect(sidePanelArea().hasAttribute("inert")).toBe(true);
   });
 });
+
+describe("GameScreen: the workstation's clock (ADR 0150)", () => {
+  function clock() {
+    return screen.getByRole("banner").querySelector(".desk-clock");
+  }
+
+  test.each([
+    ["en", "Clock of your workstation: Mon 08:30 · itdesk"],
+    ["de", "Uhr deines Arbeitsplatzes: Mon 08:30 · itdesk"],
+  ] as const)("shows the morning of chapter 0's working day in %s", (language, text) => {
+    renderGameScreen(language);
+    expect(clock()?.textContent).toBe(text);
+    expect(clock()?.querySelector("time")?.getAttribute("dateTime")).toBe("08:30");
+    expect(frame().getAttribute("data-daylight")).toBe("0");
+  });
+
+  test("moves to the evening when the chapter's last ticket is solved", async () => {
+    renderGameScreen();
+    await userEvent.keyboard("cd welcome{Enter}");
+    expect(clock()?.querySelector("time")?.textContent).toBe("Mon 17:30");
+    expect(frame().getAttribute("data-daylight")).toBe("4");
+  });
+
+  test("shows the day of the open ticket's chapter", () => {
+    // tidying-up is the third chapter: a Wednesday, with none of its three tickets solved.
+    renderGameScreen("en", "project-folders");
+    expect(clock()?.querySelector("time")?.textContent).toBe("Wed 08:30");
+  });
+});
