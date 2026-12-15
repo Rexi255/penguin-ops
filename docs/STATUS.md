@@ -4,6 +4,9 @@ _Last updated: 2026-12-15_
 
 ## Recently completed
 
+- M4.D7c Penguin companion (M4.D7 complete): with every new hint of the open ticket the penguin
+  slides up at the bottom right of the terminal for 6 seconds with a bubble "Hint 2 of 3";
+  decorative and hidden from screen readers (ADR 0153).
 - M4.D7b Depth: the monitor bezel is brushed metal, fine grain with a band of sheen on its top
   edge, with the new decorative tokens `--color-bezel-grain` and `--color-bezel-sheen` (ADR 0151);
   the sheen has hard stops, as Chromium dithered its fade differently per run (ADR 0152).
@@ -17,8 +20,6 @@ _Last updated: 2026-12-15_
 - M4.2c Full-screen programs and `less` (M4.2 complete): a `full-screen` shell event, the pure
   pager model in the engine and the pager over the terminal in the UI, with less's keys, search
   and prompt (ADR 0149).
-- M4.2b `wc` after coreutils 9.7 with `-l`, `-w`, `-m`, `-c`, `-L` and `--total`, padded like
-  `compute_number_width` (ADR 0148).
 
 ## In progress
 
@@ -26,9 +27,9 @@ _Last updated: 2026-12-15_
 
 ## Next 3 steps
 
-1. ROADMAP M4.D7c: the penguin as a companion with hints.
-2. ROADMAP M4.3: chapter 0 "First day" (with M4.D8's chapter map).
-3. ROADMAP M4.4: chapter 1 "What others left behind".
+1. ROADMAP M4.3: chapter 0 "First day" (with M4.D8's chapter map).
+2. ROADMAP M4.4: chapter 1 "What others left behind".
+3. ROADMAP M4.5: chapter 2 "Tidying up".
 
 ## Blockers and open questions
 

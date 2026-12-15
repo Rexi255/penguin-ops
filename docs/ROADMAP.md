@@ -323,13 +323,13 @@ mockup with before and after images before it is built.
       promotion as a full-screen moment in which a new badge prints. Split into parts (ADR 0145):
   - [x] M4.D6a The save slots as employee badges, with the penguin as the player's photo.
   - [x] M4.D6b The promotion as a full-screen moment in which a new badge prints.
-- [ ] M4.D7 Atmosphere: some depth (soft shadows, a vignette or a fine metal texture), the time of
+- [x] M4.D7 Atmosphere: some depth (soft shadows, a vignette or a fine metal texture), the time of
       day in the top bar (`Mon 09:14 · it-pc03`) with a ground that warms from morning to
       evening, and the penguin as a companion that appears briefly with hints. Split into parts
       (ADR 0150):
   - [x] M4.D7a The clock of the chapter's working day in the top bar, and the warming ground.
   - [x] M4.D7b Depth: brushed metal on the monitor bezel (ADR 0151, ADR 0152).
-  - [ ] M4.D7c The penguin as a companion that appears briefly with hints.
+  - [x] M4.D7c The penguin as a companion that appears briefly with hints (ADR 0153).
 - [ ] M4.D8 Chapter map: a floor plan of the Gnomefield building in which each chapter is a room
       or floor that unlocks; built together with the chapters' places (M4.3 to M4.5).
 

@@ -2083,6 +2083,48 @@ pre {
    in (ADR 0137): it rises half a cell into its place with an exponential ease-out, fully opaque
    from the first frame, so it is readable throughout; "reduce motion" shows it at once. Its tape is
    violet mail tape with tape ink. */
+/* The penguin as a companion with a new hint (ADR 0153): it stands at the bottom right of the
+   terminal's area, inside the bezel, next to a speech bubble of paper, and slides up over an
+   ease-in. It is decoration and lets clicks through to the terminal under it. */
+.penguin-companion {
+  z-index: 1;
+  display: flex;
+  grid-area: terminal;
+  align-items: flex-end;
+  align-self: end;
+  justify-self: end;
+  gap: var(--space-2);
+  margin: var(--space-6);
+  pointer-events: none;
+  animation: companion-arrive var(--motion-duration-ease-in) var(--motion-easing-state) both;
+}
+
+@keyframes companion-arrive {
+  from {
+    transform: translateY(var(--space-4));
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.penguin-companion__bubble {
+  margin: 0;
+  margin-block-end: var(--space-4);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sheet);
+  border-end-end-radius: 0;
+  background: var(--color-paper);
+  color: var(--color-paper-ink);
+  box-shadow: var(--shadow-floating);
+  font-size: var(--text-hint-size);
+  font-weight: var(--font-weight-control);
+  line-height: var(--text-hint-leading);
+  white-space: nowrap;
+}
+
 .toasts {
   /* The containing block of visually hidden texts, so that they scroll with the stack instead of
      stretching the page (like .settings-frame__panel). */

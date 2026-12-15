@@ -23,6 +23,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { loadBundledContent } from "../content/bundled-content";
+import { COMPANION_DURATION_MS } from "../companion/penguin-companion";
 import { TOAST_DURATION_MS } from "../toasts/toasts";
 import { type PlaySound, SoundsProvider } from "../sounds/sounds-context";
 import { TextsProvider } from "../texts/texts-context";
@@ -2176,5 +2177,65 @@ describe("GameScreen: the workstation's clock (ADR 0150)", () => {
     // tidying-up is the third chapter: a Wednesday, with none of its three tickets solved.
     renderGameScreen("en", "project-folders");
     expect(clock()?.querySelector("time")?.textContent).toBe("Wed 08:30");
+  });
+});
+
+describe("GameScreen: the penguin as a companion (ADR 0153)", () => {
+  function companion() {
+    return document.querySelector(".penguin-companion");
+  }
+
+  test.each([
+    ["en", "Hint 1 of 3"],
+    ["de", "Hinweis 1 von 3"],
+  ] as const)(
+    "comes by with a new hint from F1 in %s, hidden from screen readers",
+    async (language, text) => {
+      renderGameScreen(language);
+      expect(companion()).toBeNull();
+      await userEvent.keyboard("{F1}");
+      expect(companion()?.getAttribute("aria-hidden")).toBe("true");
+      expect(companion()?.querySelector(".penguin-companion__bubble")?.textContent).toBe(text);
+      expect(companion()?.querySelector(".portrait")?.getAttribute("data-character")).toBe(
+        "penguin",
+      );
+    },
+  );
+
+  test("comes by with the game command hint and names the next hint", async () => {
+    renderGameScreen();
+    await userEvent.keyboard("{F1}");
+    await userEvent.keyboard("hint{Enter}");
+    expect(companion()?.textContent).toBe("Hint 2 of 3");
+  });
+
+  test("goes again after a few seconds", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderGameScreen();
+      await userEvent.keyboard("{F1}");
+      expect(companion()).not.toBeNull();
+      act(() => {
+        vi.advanceTimersByTime(COMPANION_DURATION_MS);
+      });
+      expect(companion()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("does not come when every hint is shown already", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderGameScreen();
+      await userEvent.keyboard("{F1}{F1}{F1}");
+      act(() => {
+        vi.advanceTimersByTime(COMPANION_DURATION_MS);
+      });
+      await userEvent.keyboard("{F1}");
+      expect(companion()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

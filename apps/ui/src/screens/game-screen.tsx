@@ -94,6 +94,7 @@ import {
 } from "react";
 
 import { CareerBar } from "../career/career-bar";
+import { COMPANION_DURATION_MS, PenguinCompanion } from "../companion/penguin-companion";
 import { DeskClock } from "../career/desk-clock";
 import { DossierPanel } from "../career/dossier-panel";
 import { PromotionCard } from "../career/promotion-card";
@@ -113,6 +114,7 @@ import { NextTicket, type NextTicketOffer } from "../tickets/next-ticket";
 import { TicketPanel } from "../tickets/ticket-panel";
 import {
   applyGameEvents,
+  HINT_COUNT,
   progressFromRecord,
   showNextHint,
   stepPosition,
@@ -343,6 +345,31 @@ export function GameScreen({
 
   const levelId = opened.levelId;
   const ticketProgress = progress.get(levelId) ?? TICKET_START;
+
+  // The penguin comes by for a few seconds with every new hint of the open ticket (ADR 0153): a
+  // hint count that grows in the same ticket, not one that differs because another ticket opened.
+  const [companion, setCompanion] = useState<{ readonly number: number } | undefined>(undefined);
+  const lastHints = useRef({ levelId, hintsShown: ticketProgress.hintsShown });
+  useEffect(() => {
+    const last = lastHints.current;
+    lastHints.current = { levelId, hintsShown: ticketProgress.hintsShown };
+    if (last.levelId === levelId && ticketProgress.hintsShown > last.hintsShown) {
+      setCompanion({ number: ticketProgress.hintsShown });
+    } else if (last.levelId !== levelId) {
+      setCompanion(undefined);
+    }
+  }, [levelId, ticketProgress.hintsShown]);
+  useEffect(() => {
+    if (companion === undefined) {
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setCompanion(undefined);
+    }, COMPANION_DURATION_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [companion]);
   const level = content.levels.get(levelId);
   const stepCount = level?.steps?.length ?? 0;
   const extraGoals = level?.extraGoals ?? NO_EXTRA_GOALS;
@@ -1000,6 +1027,9 @@ export function GameScreen({
             )}
           </p>
         </footer>
+        {companion !== undefined && (
+          <PenguinCompanion key={companion.number} number={companion.number} count={HINT_COUNT} />
+        )}
         <Toasts
           ref={toastArea}
           toasts={toasts}
