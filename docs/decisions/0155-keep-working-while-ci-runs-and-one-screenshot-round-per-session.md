@@ -1,6 +1,8 @@
 # 0155. Keep working while CI runs, and one screenshot round per session
 
-- Status: Accepted
+- Status: Accepted; partly superseded by
+  [0156](0156-cis-chromium-in-cloud-sessions-from-chrome-for-testing.md) (the screenshot round per
+  session)
 - Date: 2026-12-15
 - Supersedes: [0125](0125-screenshot-tests-of-the-built-renderer-in-playwrights-chromium-with-a-stub-of-the-desktop.md)
   (only the screenshot round of each visual change in cloud sessions)

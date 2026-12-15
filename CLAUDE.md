@@ -119,10 +119,6 @@ Reasons: [ADR 0027](docs/decisions/0027-work-directly-on-main.md).
 - Never force-push or rewrite published history on `main`.
 - After every push, give the user a short German summary of what was pushed.
 - For visual changes, show the user before/after screenshots before committing.
-- While the cloud cannot draw the approved screenshot images (ADR 0125), commit work packages
-  that change the look on the session's branch and get all their images in one CI run of one
-  temporary pull request at the end of the session; push them to `main` together with the
-  approved images after the user saw them (ADR 0155).
 - Cloud sessions also push to `main`. Only if the environment cannot push to `main`, push to the
   session's branch, open a pull request with the screenshots and squash-merge it as soon as all
   checks are green.
@@ -167,6 +163,9 @@ Commands are defined only as npm scripts in `package.json`. Existing:
   `playtest-results/` (used by `/playtest`, ADR 0128).
 - `npm run adr:new -- "Title"`: create the next decision record from the template; options
   `--supersedes <number>` and `--partly "<number>:<scope>"` (used by `/adr`).
+- `npm run chromium:ci`: install the headless Chromium that Playwright pins, from Chrome for
+  Testing, into Playwright's browser folder (Linux x64; for cloud sessions, whose setup script
+  runs it, ADR 0156). Afterwards the screenshot tests draw the same pixels as CI.
 - `npm run brand:rasters`: draw every raster brand file (app icons, favicon, Apple touch icon,
   social preview) from the logo SVGs in Playwright's Chromium after a logo change (ADR 0089).
 - `npm run schemas:update`: regenerate `content/schemas/level.schema.json` and

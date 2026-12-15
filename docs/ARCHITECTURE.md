@@ -914,7 +914,9 @@ apps/styleguide/
 
 axe-core is injected from `axe-core/axe.min.js`; `@axe-core/playwright` is not used (license
 exception only for axe-core). `STYLEGUIDE_CHROMIUM_PATH` points the tests at an installed
-Chromium where Playwright's own cannot be downloaded.
+Chromium where Playwright's own cannot be downloaded. Cloud sessions instead install Playwright's
+pinned headless shell from Chrome for Testing with `npm run chromium:ci`
+(`scripts/install-ci-chromium.ts`, ADR 0156), so that they draw the same images as CI.
 
 ## Testing and CI
 

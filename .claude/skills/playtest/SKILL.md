@@ -72,8 +72,8 @@ For each level, write at least:
 npm run playtest -- <play-file.json>
 ```
 
-- In a cloud session, set `STYLEGUIDE_CHROMIUM_PATH` to the preinstalled Chromium first
-  (`ls -d /opt/pw-browsers/chromium-*/chrome-linux64/chrome`); on other machines run
+- In a cloud session, run `npm run chromium:ci` first if the environment's setup script has not
+  installed Playwright's Chromium yet (ADR 0156); on other machines run
   `npx playwright install chromium` once.
 - The output goes to `playtest-results/<play file name>/` (`--out <folder>` for another one): per
   language `transcript-<language>.md` and a screenshot after the start and after every action.

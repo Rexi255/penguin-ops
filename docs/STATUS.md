@@ -4,9 +4,11 @@ _Last updated: 2026-12-15_
 
 ## Recently completed
 
-- Workflow (ADR 0155): no waiting for CI after a push, one screenshot round per session for
-  visual changes, targeted tests while working, and Claude proposes fixes for friction in the
-  workflow by itself.
+- CI's Chromium in the cloud (ADR 0156): `npm run chromium:ci` installs Playwright's pinned
+  headless shell from Chrome for Testing; the cloud draws all 317 screenshots exactly like CI in
+  about two minutes, so the temporary pull requests for images are gone.
+- Workflow (ADR 0155): no waiting for CI after a push, targeted tests while working, and Claude
+  proposes fixes for friction in the workflow by itself.
 - M4.3a Workstation `it-pc03`: the office world's host `itdesk` is now `it-pc03` with
   `/etc/hosts` for `it-pc03.gnomefield.internal`, and the characters `bernd`, `kai`, `jana` and
   `herbert` have accounts with private homes on it, so their names are reserved (ADR 0154).
@@ -14,10 +16,6 @@ _Last updated: 2026-12-15_
 - M4.D7c Penguin companion (M4.D7 complete): with every new hint of the open ticket the penguin
   slides up at the bottom right of the terminal for 6 seconds with a bubble "Hint 2 of 3";
   decorative and hidden from screen readers (ADR 0153).
-- M4.D7a Workstation clock: every chapter is a working day from Mon 08:30 to 17:30 by its solved
-  tickets; the top bar shows `Mon 09:14 · it-pc03`, and the top bar and the footer warm in five
-  steps to `--color-surface-ground-evening` (ADR 0150), a divider pair more in the high contrast
-  scheme. M4.D7 is split into D7a to D7c.
 - M4.D6b Promotion moment (M4.D6 complete): a promotion fills the window; the badge printer prints
   the player's new employee badge (penguin, user name, new rank) next to Herbert Zwerg, the text
   and "Back to work"; new screenshot scene `small-promotion` (ADR 0146).
@@ -28,10 +26,9 @@ _Last updated: 2026-12-15_
 
 ## Next 3 steps
 
-1. Chromium in the cloud as in CI, so that the cloud draws the approved screenshots itself
-   (ADR 0155).
-2. ROADMAP M4.3b: the ticket plan of chapter 0 "First day" with the owner.
-3. ROADMAP M4.3c: the levels of chapter 0 and the mail senders (with M4.D8's chapter map).
+1. ROADMAP M4.3b: the ticket plan of chapter 0 "First day" with the owner.
+2. ROADMAP M4.3c: the levels of chapter 0 and the mail senders (with M4.D8's chapter map).
+3. ROADMAP M4.3d: the trainee promotion moves to chapter 2; the new-game text is fixed.
 
 ## Blockers and open questions
 
@@ -53,12 +50,7 @@ _Last updated: 2026-12-15_
 
 - The owner has not heard the UI sounds yet (Claude cannot listen); their recipes in
   `apps/ui/src/sounds/ui-sounds.ts` may need tuning after the first game on Windows (ADR 0113).
-- The cloud's Chromium (158) draws a few pixels differently from CI's (159), so the screenshot
-  tests fail in the cloud. A visual change made in a cloud session gets its new images from the
-  artifact `browser-test-results` of a failed CI run on a temporary pull request (ADR 0125); the
-  cloud environment allows `productionresultssa0` to `-sa19.blob.core.windows.net` to download
-  it; GitHub may use another storage host. The pager of `less` (ADR 0149) has no screenshot scene
-  yet.
+- The pager of `less` (ADR 0149) has no screenshot scene yet.
 - At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
 - The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8
@@ -84,8 +76,8 @@ _Last updated: 2026-12-15_
   ideas) before v0.1.
 - Electron does not start in the cloud container (the end-to-end tests hang there); cloud
   sessions take UI screenshots of the built renderer in Playwright's Chromium with a stub of the
-  desktop API. CI still runs the real end-to-end tests. The styleguide tests run in the cloud
-  with `STYLEGUIDE_CHROMIUM_PATH` set to the preinstalled Chromium. Playwright's keyboard does
+  desktop API. CI still runs the real end-to-end tests. The styleguide and screenshot tests run in the
+  cloud with CI's Chromium from `npm run chromium:ci` (ADR 0156). Playwright's keyboard does
   not reach Electron's `before-input-event`, so the end-to-end tests press F11 with
   `sendInputEvent`.
 - Open findings of the code review of 2026-12-04: `commandsUsed` also counts a command that
