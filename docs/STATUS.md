@@ -35,9 +35,10 @@ _Last updated: 2026-12-15_
 
 - The motion of M4.D3 (the stamp landing, XP counting up, a window lighting up, toasts easing in,
   the logo's blink) and the office objects of M4.D4 (key caps, monitor bezel, ticket clipboard,
-  dossier folder), the employee badges of M4.D6a and the promotion moment of M4.D6b need the
-  owner's first look on Windows; the cloud sees them only with "reduce motion" in screenshots and
-  in unit tests.
+  dossier folder), the employee badges of M4.D6a, the promotion moment of M4.D6b and the
+  atmosphere of M4.D7 (the clock and the warming ground, the brushed bezel, the penguin coming by)
+  need the owner's first look on Windows; the cloud sees them only with "reduce motion" in
+  screenshots and in unit tests. The commands `rmdir`, `wc` and `less` need the owner's first try.
 - After `npm ci` on npm 11.20, `npm run dev` fails with "Electron uninstall" until
   `npx install-electron` downloads Electron's binary; npm also blocks `electron-winstaller`'s
   install script (ROADMAP ideas).
