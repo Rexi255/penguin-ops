@@ -1,6 +1,7 @@
 # 0151. Brushed metal on the monitor bezel
 
-- Status: Accepted
+- Status: Accepted; partly superseded by [0152](0152-a-hard-sheen-band-on-the-monitor-bezel.md) (the
+  sheen that fades into the bezel's colour)
 - Date: 2026-12-15
 - Supersedes: –
 

@@ -4,8 +4,9 @@ _Last updated: 2026-12-15_
 
 ## Recently completed
 
-- M4.D7b Depth: the monitor bezel is brushed metal, fine grain over a sheen from above, with the
-  new decorative tokens `--color-bezel-grain` and `--color-bezel-sheen` (ADR 0151).
+- M4.D7b Depth: the monitor bezel is brushed metal, fine grain with a band of sheen on its top
+  edge, with the new decorative tokens `--color-bezel-grain` and `--color-bezel-sheen` (ADR 0151);
+  the sheen has hard stops, as Chromium dithered its fade differently per run (ADR 0152).
 - M4.D7a Workstation clock: every chapter is a working day from Mon 08:30 to 17:30 by its solved
   tickets; the top bar shows `Mon 09:14 · itdesk`, and the top bar and the footer warm in five
   steps to `--color-surface-ground-evening` (ADR 0150), a divider pair more in the high contrast

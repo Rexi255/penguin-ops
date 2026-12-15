@@ -29,7 +29,7 @@ describe("the monitor bezel", () => {
     expect(bezel.get("position")).toBe("relative");
   });
 
-  test("is brushed metal: grain over a sheen that fades into the bezel's colour (ADR 0151)", () => {
+  test("is brushed metal: grain over the bezel, a sheen on its top edge (ADR 0151, ADR 0152)", () => {
     const background = declarations(".game-screen__terminal").get("background") ?? "";
     expect(background).toContain(
       "linear-gradient(var(--color-surface-terminal), var(--color-surface-terminal)) padding-box",
@@ -38,7 +38,7 @@ describe("the monitor bezel", () => {
       "repeating-linear-gradient(transparent 0 2px, var(--color-bezel-grain) 2px 3px) border-box",
     );
     expect(background).toContain(
-      "linear-gradient(var(--color-bezel-sheen), var(--color-bezel) 40%) border-box",
+      "linear-gradient(var(--color-bezel-sheen) 0 var(--space-1), var(--color-bezel) 0) border-box",
     );
   });
 
