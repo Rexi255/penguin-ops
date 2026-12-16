@@ -1,0 +1,29 @@
+# Chapter 1, ticket 6: Bernd's folder looks tidy, but ls -a shows his hidden folder with the
+# script that still runs every night (ADR 0132).
+format: 1
+id: hidden-files
+kind: main
+sender: kai
+teaches: [ls]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/it/bernd/notes.txt: |
+      see the other notes
+    /srv/it/bernd/switches/: {}
+    /srv/it/bernd/.scripts/cleanup.sh: |
+      #!/bin/sh
+      # runs every night at 03:00 - bernd
+      find /srv/it/tmp -mtime +7 -delete
+    /srv/it/bernd/.bash_history: |
+      ls
+      cd .scripts
+      ls
+goal:
+  cwd_is: /srv/it/bernd/.scripts
+tips:
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+solutions:
+  - [ls -a /srv/it/bernd, cd /srv/it/bernd/.scripts]
+  - [cd /srv/it/bernd, ls, ls -a, cd .scripts, ls -l]

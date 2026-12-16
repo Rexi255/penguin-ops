@@ -67,6 +67,43 @@ cat:
   examples:
     - Shows the file `notes.txt`.
     - Shows the file `notes.txt` with line numbers.
+less:
+  summary: Shows a file page by page.
+  text: |
+    `less` shows a file on the whole terminal, one page at a time, and leaves the screen as it was when you quit. It is the tool for long files that `cat` would rush past.
+
+    **Space** turns the page, **b** goes back, **Enter** moves one line. `/word` searches forward, `n` finds the next match. `g` jumps to the start, `G` to the end, and **q** quits.
+  examples:
+    - Shows the file `notes.txt` page by page.
+head:
+  summary: Shows the first lines of a file.
+  text: |
+    `head` prints the first ten lines of a file, so you see what it is about without reading all of it. With several files it prints a header with each file's name.
+  options:
+    "-n": Sets how many lines it prints, for example `-n 3`.
+  examples:
+    - Prints the first ten lines of `notes.txt`.
+    - Prints only its first three lines.
+tail:
+  summary: Shows the last lines of a file.
+  text: |
+    `tail` prints the last ten lines of a file. Logs grow at the end, so `tail` shows what happened most recently.
+  options:
+    "-n": Sets how many lines it prints, for example `-n 1`.
+  examples:
+    - Prints the last ten lines of the backup log.
+    - Prints only its very last line.
+wc:
+  summary: Counts the lines, words and bytes of a file.
+  text: |
+    `wc` (word count) counts the lines, words and bytes of files and prints them before each file's name. With several files it adds a line with the total.
+  options:
+    "-l": Counts only the lines.
+    "-w": Counts only the words.
+    "-c": Counts only the bytes.
+  examples:
+    - Prints the lines, words and bytes of `notes.txt`.
+    - Prints only how many lines it has.
 mkdir:
   summary: Creates directories.
   text: |

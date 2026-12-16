@@ -15,7 +15,12 @@ project uses [Semantic Versioning](https://semver.org/).
   `help` and `hint`, Herbert Zwerg looks for "the company folder", and at the end of the day you
   find the checklist that Kai lost somewhere below `/tmp/kai`. Mails from Herbert, Jana and Kai
   come with the day.
-- The handbook explains `history`, `help` and `hint`.
+- Chapter 1 "What others left behind" has nine tickets: on your second day you read files with
+  `cat`, page through Bernd's long notes with `less`, check the backup log with `head` and
+  `tail`, count the inventory with `wc`, find Bernd's hidden folder with `ls -a` and the owner of
+  a folder with `ls -l`, count Herbert's newsletter readers and finally put Bernd's hidden
+  handover back together. Herbert thanks you by mail.
+- The handbook explains `history`, `help`, `hint`, `less`, `head`, `tail` and `wc`.
 - A new game starts as an intern; the promotion to trainee comes after chapter 2 "Tidying up",
   with Herbert Zwerg's congratulations.
 - Your workstation is now called `it-pc03`, in the domain `gnomefield.internal`. Your

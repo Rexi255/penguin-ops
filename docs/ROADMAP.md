@@ -349,7 +349,7 @@ mockup with before and after images before it is built.
         ADR 0157).
   - [x] M4.3c The levels of chapter 0 and the mail senders.
   - [x] M4.3d The trainee promotion moves to `tidying-up`; the new-game text is fixed.
-- [ ] M4.4 Chapter 1 "What others left behind": tickets, review, side tickets, incident.
+- [x] M4.4 Chapter 1 "What others left behind": tickets, review, side tickets, incident.
 - [ ] M4.5 Chapter 2 "Tidying up": tickets, review, side tickets, incident "Disk full!".
 - [ ] M4.6 Extra goals and achievements for chapters 0–2.
 - [ ] M4.7 Handbook entries for every command of chapters 0–2.

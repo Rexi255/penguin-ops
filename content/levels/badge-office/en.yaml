@@ -1,0 +1,33 @@
+title: Where do I get a badge?
+ticket: |
+  Morning! As promised: today you read files. I copied yesterday's checklist into `~/welcome`, right where it belongs.
+
+  `cat` followed by a file name prints the file into the terminal. Read the checklist and find out which **room** the badge office is in. Without a badge the coffee machine won't let you in. Okay, it will. But still.
+hints:
+  - The checklist is a file in `~/welcome`. One command prints a file.
+  - "`cat` followed by the path prints the file: `cat ~/welcome/` and the file's name. `ls ~/welcome` shows the name."
+  - "Type `cat ~/welcome/checklist-first-day.txt`."
+explanation:
+  text: |
+    `cat` (concatenate) prints the content of files into the terminal. With several files it prints them one after the other, which is where its name comes from. It is the quickest way to read a short file.
+  options:
+    - ["cat file", "Print the content of the file."]
+    - ["cat -n file", "Print it with line numbers."]
+  example: cat -n ~/welcome/checklist-first-day.txt
+readme: |
+  Welcome to IT!
+  The checklist for your first day goes in this folder.
+  I'll put it here first thing in the morning.
+  - Kai
+checklist: |
+  Checklist for the first day
+  [x] Coffee
+  [x] Find the coffee machine
+  [ ] Meet the team
+  [ ] Get a badge (badge office, room 0.12, ground floor)
+  [ ] Learn the terminal
+  [x] Don't lose this checklist (well...)
+tip-directory: |
+  `cat` prints files, not folders. `ls` shows the files inside a folder.
+tip-spelling: |
+  The shell is picky about spelling. `ls ~/welcome` shows the exact name of the file, and **Tab** completes it.

@@ -1,0 +1,24 @@
+title: Who reads the newsletter?
+ticket: |
+  Hello! I write the newsletter myself, you know, every month. Now I would love to know how many colleagues read it. The list of subscribers is in `/srv/company/newsletter/subscribers.txt`, one line per person, the newest at the bottom.
+
+  Could you please find out:
+
+  1. how many **lines** the list has,
+  2. and who signed up **last**?
+hints:
+  - "Counting lines and showing the end of a file: you know a command for each."
+  - "`wc -l` counts the lines of the list, `tail` shows its last lines."
+  - "Type `wc -l /srv/company/newsletter/subscribers.txt`, then `tail -n 1 /srv/company/newsletter/subscribers.txt`."
+explanation:
+  text: |
+    The commands of this chapter work together: `cat` prints a whole file, `less` shows a long one page by page, `head` and `tail` show its start and end, and `wc` counts its lines, words and bytes. Thirteen colleagues read Herbert's newsletter, and the newest is Olga.
+  options:
+    - ["wc -l file", "Count the lines."]
+    - ["tail -n 1 file", "The last line."]
+    - ["head -n 1 file", "The first line."]
+  example: tail -n 3 /srv/company/newsletter/subscribers.txt
+step-count: |
+  Thirteen subscribers. Herbert will be thrilled. Now: who signed up last?
+tip-spelling: |
+  The shell is picky about spelling. `ls /srv/company/newsletter` shows the exact names.

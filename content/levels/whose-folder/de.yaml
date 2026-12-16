@@ -1,0 +1,18 @@
+title: Wem gehört der Ordner?
+ticket: |
+  Kleine Nebenaufgabe: Der Scanner legt jeden Scan in einen Ordner in `/srv/it/scans`, ein Ordner pro Person. Nur nennt er sie `scan-01`, `scan-02` und so weiter. Jana wartet auf ihre Scans.
+
+  `ls -l` listet einen Eintrag pro Zeile auf, mit seinem **Besitzer** in der dritten Spalte. Finde den Ordner, der `jana` gehört, und wechsle hinein.
+hints:
+  - "`ls` hat eine Option für eine ausführliche Liste mit mehr Details."
+  - "`ls -l /srv/it/scans` zeigt in der dritten Spalte den Besitzer jedes Ordners."
+  - "Janas Ordner ist `scan-03`. Tippe `cd /srv/it/scans/scan-03`."
+explanation:
+  text: |
+    `ls -l` (long, ausführlich) listet einen Eintrag pro Zeile auf: den Typ und die Rechte, die Anzahl der Links, den **Besitzer** und die **Gruppe**, die Größe, die Zeit der letzten Änderung und den Namen. Ein `d` ganz vorn kennzeichnet ein Verzeichnis.
+  options:
+    - ["ls -l", "Ein Eintrag pro Zeile mit seinen Details."]
+    - ["ls -la", "Dasselbe, versteckte Einträge eingeschlossen."]
+  example: ls -l /srv/it/scans
+tip-kai: |
+  Der gehört `kai`, wie `ls -l` zeigt. Kai scannt Pizzakarten. Such nach `jana`.

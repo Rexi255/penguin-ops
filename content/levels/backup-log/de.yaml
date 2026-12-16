@@ -1,0 +1,20 @@
+title: Lief das Backup?
+ticket: |
+  Hallo nochmal, hier ist Jana. Jede Nacht sichert ein Skript den Fileserver, und es schreibt, was es tut, nach `/var/log/backup.log`. Ich prüfe das jeden Morgen. Heute machst du das.
+
+  Ein Log wächst am Ende. `head` zeigt die ersten Zeilen einer Datei, `tail` die letzten. Schau dir mit `head` den **Anfang** des Logs an, dann mit `tail` sein **Ende**: Hat das Backup heute Nacht geklappt?
+hints:
+  - Zwei Befehle, einer für den Anfang einer Datei und einer für ihr Ende.
+  - "`head /var/log/backup.log` zeigt die ersten zehn Zeilen, `tail /var/log/backup.log` die letzten zehn."
+  - "Tippe `head -n 1 /var/log/backup.log`, dann `tail -n 1 /var/log/backup.log`."
+explanation:
+  text: |
+    `head` gibt die ersten zehn Zeilen einer Datei aus und `tail` die letzten zehn; `-n` legt fest, wie viele. Logs wachsen am Ende, deshalb zeigt `tail`, was zuletzt passiert ist. Hier: Das Backup auf `nas01` hat geklappt, das auf `nas02` ist fehlgeschlagen.
+  options:
+    - ["head -n 3 file", "Die ersten drei Zeilen."]
+    - ["tail -n 3 file", "Die letzten drei Zeilen."]
+  example: tail -n 3 /var/log/backup.log
+step-start: |
+  Das Log wurde am ersten Januar angelegt. Jetzt sein Ende: Was ist heute Nacht passiert?
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /var/log` zeigt den genauen Namen des Logs.

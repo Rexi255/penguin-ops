@@ -265,7 +265,7 @@ const SCENES: readonly Scene[] = [
     reach: async (page) => {
       await continueGame(page);
       await chooseTab(page, 1);
-      await expect(page.locator(".mail-row")).toHaveCount(4);
+      await expect(page.locator(".mail-row")).toHaveCount(5);
     },
   },
   {

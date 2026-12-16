@@ -1,0 +1,44 @@
+title: Die Übergabe
+ticket: |
+  Notfall! Herbert will Bernds Übergabe bis heute Abend auf dem Tisch haben. Bernd hat sogar eine geschrieben. Er hat sie nur, äh, in drei Teile geteilt und versteckt. Ich habe einen Zettel gefunden: „1 versteckt sich in meinem Ordner, 2 ist das Letzte, was ich geloggt habe, 3 ist die erste Zeile meiner Readme.“
+
+  Finde die drei Teile, einen nach dem anderen:
+
+  1. eine **versteckte** Datei in `/srv/it/bernd`,
+  2. die **letzte** Zeile von `/var/log/bernd.log`,
+  3. die **erste** Zeile von `/srv/it/bernd/readme.txt`.
+hints:
+  - "Alles, was du brauchst, ist aus diesem Kapitel: versteckte Dateien, das Ende einer Datei und ihr Anfang."
+  - "`ls -a /srv/it/bernd` zeigt die versteckte Datei, `cat` gibt sie aus. `tail` zeigt das Ende des Logs, `head` den Anfang der Readme."
+  - "Tippe `cat /srv/it/bernd/.handover.txt`, dann `tail -n 1 /var/log/bernd.log`, dann `head -n 1 /srv/it/bernd/readme.txt`."
+explanation:
+  text: |
+    Um zu lesen, was andere hinterlassen haben, verbinde die Befehle dieses Kapitels: `ls -a` findet versteckte Dateien, `cat` gibt kurze Dateien aus, `less` blättert durch lange, `head` und `tail` zeigen den Anfang und das Ende, und `wc` sagt dir, wie lang eine Datei ist, bevor du sie öffnest.
+  options:
+    - ["ls -a folder", "Versteckte Dateien finden."]
+    - ["tail -n 1 file", "Die letzte Zeile."]
+    - ["head -n 1 file", "Die erste Zeile."]
+  example: tail -n 1 /var/log/bernd.log
+step-part1: |
+  Teil 1: der Fileserver. Jetzt Teil 2, die letzte Zeile von Bernds Log.
+step-part2: |
+  Teil 2: der Druckserver. Und Teil 3, die erste Zeile der Readme.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau, auch beim Punkt versteckter Dateien. `ls -a` zeigt die genauen Namen.
+tip-directory: |
+  Das ist ein Ordner. `ls -a` zeigt, was darin ist, und `cat` liest die Dateien.
+mails:
+  handover-thanks:
+    from: Herbert Zwerg
+    subject: Bernds Übergabe
+    body: |
+      Hallo,
+
+      Kai erzählt mir, dass du Bernds Übergabe gefunden hast. Alle drei Teile! Ich habe sie ausgedruckt und in einen Ordner mit einem schönen Etikett gelegt. Jana sagt, das wäre nicht nötig gewesen. Jana irrt sich.
+
+      Jetzt wissen wir, welcher Server was tut. Das ist mehr, als ich heute Morgen wusste.
+
+      Morgen wird ein großer Tag: Jana will aufräumen. Bring Kaffee mit.
+
+      Herbert Zwerg
+      Geschäftsführer

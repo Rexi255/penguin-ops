@@ -1,0 +1,19 @@
+title: Wie viele Geräte?
+ticket: |
+  Bernd hat das Inventar aller Geräte in `/srv/it/inventory.csv` geführt, eine Zeile pro Gerät und oben eine Kopfzeile. Herbert will wissen, wie groß unsere IT ist, und ich zähle nicht von Hand.
+
+  `wc` zählt die Zeilen, Wörter und Bytes einer Datei, und `wc -l` nur die Zeilen. Finde heraus, wie viele **Zeilen** das Inventar hat.
+hints:
+  - Ein Befehl zählt Zeilen. Sein Name steht für „word count“.
+  - "`wc -l` gefolgt vom Pfad zählt die Zeilen der Datei."
+  - "Tippe `wc -l /srv/it/inventory.csv`."
+explanation:
+  text: |
+    `wc` (word count, Wörter zählen) zählt die Zeilen, Wörter und Bytes von Dateien und gibt sie vor dem Namen der Datei aus. `-l` zählt nur die Zeilen, `-w` nur die Wörter. Das Inventar hat 42 Zeilen: die Kopfzeile und 41 Geräte, eines davon die Kaffeemaschine.
+  options:
+    - ["wc -l file", "Die Zeilen zählen."]
+    - ["wc -w file", "Die Wörter zählen."]
+    - ["wc -c file", "Die Bytes zählen."]
+  example: wc -l /srv/it/inventory.csv
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/it` zeigt den genauen Namen der Datei.

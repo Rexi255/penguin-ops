@@ -1,0 +1,20 @@
+title: Did the backup run?
+ticket: |
+  Hello again, Jana here. Every night a script backs up the file server, and it writes what it does into `/var/log/backup.log`. I check it every morning. Today you do.
+
+  A log grows at the end. `head` shows the first lines of a file, `tail` the last ones. Look at the **start** of the log with `head`, then at its **end** with `tail`: did last night's backup work?
+hints:
+  - Two commands, one for the start of a file and one for its end.
+  - "`head /var/log/backup.log` shows the first ten lines, `tail /var/log/backup.log` the last ten."
+  - "Type `head -n 1 /var/log/backup.log`, then `tail -n 1 /var/log/backup.log`."
+explanation:
+  text: |
+    `head` prints the first ten lines of a file and `tail` the last ten; `-n` sets how many. Logs grow at the end, so `tail` shows what happened most recently. Here: the backup to `nas01` worked, the one to `nas02` failed.
+  options:
+    - ["head -n 3 file", "The first three lines."]
+    - ["tail -n 3 file", "The last three lines."]
+  example: tail -n 3 /var/log/backup.log
+step-start: |
+  The log was opened on the first of January. Now its end: what happened last night?
+tip-spelling: |
+  The shell is picky about spelling. `ls /var/log` shows the exact name of the log.

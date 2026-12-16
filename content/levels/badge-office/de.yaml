@@ -1,0 +1,33 @@
+title: Wo gibt es einen Ausweis?
+ticket: |
+  Moin! Wie versprochen: Heute liest du Dateien. Ich habe die Checkliste von gestern nach `~/welcome` kopiert, genau dorthin, wo sie hingehört.
+
+  `cat` gefolgt von einem Dateinamen gibt die Datei im Terminal aus. Lies die Checkliste und finde heraus, in welchem **Raum** die Ausweisstelle ist. Ohne Ausweis lässt dich die Kaffeemaschine nicht ran. Okay, doch. Aber trotzdem.
+hints:
+  - Die Checkliste ist eine Datei in `~/welcome`. Ein Befehl gibt eine Datei aus.
+  - "`cat` gefolgt vom Pfad gibt die Datei aus: `cat ~/welcome/` und der Name der Datei. `ls ~/welcome` zeigt den Namen."
+  - "Tippe `cat ~/welcome/checklist-first-day.txt`."
+explanation:
+  text: |
+    `cat` (concatenate, aneinanderhängen) gibt den Inhalt von Dateien im Terminal aus. Mit mehreren Dateien gibt es sie nacheinander aus, daher der Name. Es ist der schnellste Weg, eine kurze Datei zu lesen.
+  options:
+    - ["cat file", "Den Inhalt der Datei ausgeben."]
+    - ["cat -n file", "Mit Zeilennummern ausgeben."]
+  example: cat -n ~/welcome/checklist-first-day.txt
+readme: |
+  Willkommen in der IT!
+  Die Checkliste für deinen ersten Tag kommt in diesen Ordner.
+  Ich lege sie gleich morgens rein.
+  - Kai
+checklist: |
+  Checkliste für den ersten Tag
+  [x] Kaffee
+  [x] Kaffeemaschine finden
+  [ ] Das Team kennenlernen
+  [ ] Einen Ausweis holen (Ausweisstelle, Raum 0.12, Erdgeschoss)
+  [ ] Das Terminal lernen
+  [x] Diese Checkliste nicht verlieren (na ja ...)
+tip-directory: |
+  `cat` gibt Dateien aus, keine Ordner. `ls` zeigt die Dateien in einem Ordner.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls ~/welcome` zeigt den genauen Namen der Datei, und **Tab** ergänzt ihn.

@@ -1,0 +1,70 @@
+title: Bernds Notizen
+ticket: |
+  Nochmal Jana. Morgen aktualisieren wir die Switches, und ich will die Configs, die wirklich funktionieren. Bernds Notizen sagen, wo sie liegen: `/srv/it/bernd/notes.txt`. Die Datei ist lang, zu lang für `cat`.
+
+  `less` zeigt eine Datei Seite für Seite: **Leertaste** blättert weiter, **b** zurück, `/` sucht ein Wort und **q** beendet. Lies die Notizen, finde den Ordner mit den Switch-Configs, die funktionieren, und wechsle hinein.
+hints:
+  - Öffne die Notizen mit `less` und such den Teil über die Switches. `/switch` und Enter sucht danach.
+  - "Die Notizen nennen einen Ordner unter `/srv/it/bernd/switches`. Vorsicht: Es gibt mehr als einen."
+  - "Die Configs, die funktionieren, liegen in `known-good`. Tippe `cd /srv/it/bernd/switches/known-good`."
+explanation:
+  text: |
+    `less` zeigt eine Datei Seite für Seite im ganzen Terminal, ohne den Bildschirm damit zu füllen. **Leertaste** oder **Bild ab** blättert weiter, **b** zurück, `/wort` sucht vorwärts und `n` findet den nächsten Treffer, `g` springt an den Anfang und `G` ans Ende, **q** beendet. Der Name ist ein Witz auf den älteren Pager `more`: less is more.
+  options:
+    - ["Space / b", "Eine Seite vor oder zurück."]
+    - ["/word", "Ein Wort suchen; n findet das nächste."]
+    - ["q", "Beenden."]
+  example: less /srv/it/bernd/notes.txt
+notes: |
+  Notizen - Bernd
+  ===============
+
+  Dinge, die ich vor Jahren hätte aufschreiben sollen. Hier sind sie.
+
+  Allgemein
+  ---------
+  - Der Schlüssel zum Serverraum hängt hinter dem Feuerlöscher.
+  - Starte nie etwas an einem Freitagnachmittag neu.
+  - Wenn das Internet langsam ist, lädt die Kaffeemaschine Updates.
+  - Die Kaffeemaschine hat die IP 10.0.4.2. Sie ist noch nie abgestürzt.
+    Nicht ein Mal. Ich beneide sie.
+
+  Drucker
+  -------
+  - Der Drucker im zweiten Stock braucht einen Neustart. Immer.
+  - Seine Adresse steht in ~/tickets auf jedem IT-Arbeitsplatz.
+  - Kauft den Toner nie wieder beim Billigladen.
+
+  Benutzer
+  --------
+  - Herbert hat ein Konto auf jedem Rechner. Lasst es.
+  - Kais Ordner in /tmp sind nicht meine. Fragt nicht.
+  - Passwörter stehen NICHT in dieser Datei. Hört auf zu suchen.
+
+  Backups
+  -------
+  - Das Backup läuft jede Nacht um 02:00.
+  - Es schreibt nach /var/log/backup.log.
+  - nas02 ist unzuverlässig. Wollte ich mir mal ansehen.
+
+  Switches
+  --------
+  - Es gibt zwei Switches, sw-floor1 und sw-floor2.
+  - Ihre Configs liegen in /srv/it/bernd/switches.
+  - Die Configs, die funktionieren, liegen in switches/known-good.
+  - NICHT in switches/new. Neu heißt nicht gut.
+  - switches/test ist zum Testen. Natürlich.
+  - switches/old ist älter als alt. Trotzdem behalten.
+
+  Dinge, die ich nie fertig gemacht habe
+  --------------------------------------
+  - Das Netzwerk dokumentieren. (Ha.)
+  - Die Kabel im Serverraum beschriften.
+  - Herausfinden, was das Skript in meinem versteckten Ordner
+    jede Nacht eigentlich tut. Ich habe es geschrieben. Ich weiß nicht mehr, warum.
+
+  Falls du das liest: viel Glück. Du wirst es brauchen.
+tip-new: |
+  Das ist `switches/new`. Bernds Notizen sagen etwas dazu. Lies den Teil über die Switches noch einmal.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls` zeigt die genauen Namen, und **Tab** ergänzt sie.

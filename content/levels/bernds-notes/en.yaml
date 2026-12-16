@@ -1,0 +1,70 @@
+title: Bernd's notes
+ticket: |
+  Jana again. Tomorrow we update the switches, and I want the configs that actually work. Bernd's notes say where they are: `/srv/it/bernd/notes.txt`. The file is long, too long for `cat`.
+
+  `less` shows a file page by page: **Space** turns the page, **b** goes back, `/` searches for a word and **q** quits. Read the notes, find the folder with the switch configs that work and change into it.
+hints:
+  - Open the notes with `less` and look for the part about the switches. `/switch` and Enter searches for it.
+  - "The notes name a folder below `/srv/it/bernd/switches`. Careful: there is more than one."
+  - "The configs that work are in `known-good`. Type `cd /srv/it/bernd/switches/known-good`."
+explanation:
+  text: |
+    `less` shows a file page by page on the whole terminal, without filling the screen with it. **Space** or **PageDown** turns the page, **b** goes back, `/word` searches forward and `n` finds the next match, `g` jumps to the start and `G` to the end, **q** quits. Its name is a joke on the older pager `more`: less is more.
+  options:
+    - ["Space / b", "One page forward or back."]
+    - ["/word", "Search for a word; n finds the next one."]
+    - ["q", "Quit."]
+  example: less /srv/it/bernd/notes.txt
+notes: |
+  Notes - Bernd
+  ==============
+
+  Things I should have written down years ago. Here they are.
+
+  General
+  -------
+  - The server room key hangs behind the fire extinguisher.
+  - Never restart anything on a Friday afternoon.
+  - If the internet is slow, it is the coffee machine downloading updates.
+  - The coffee machine has the IP 10.0.4.2. It has never crashed.
+    Not once. I envy it.
+
+  Printers
+  --------
+  - The printer on the second floor needs a restart. Always.
+  - Its address is in ~/tickets on every IT workstation.
+  - Do not buy toner from the cheap shop again.
+
+  Users
+  -----
+  - Herbert has an account on every computer. Leave it.
+  - Kai's folders in /tmp are not mine. Do not ask.
+  - Passwords are NOT in this file. Stop looking.
+
+  Backups
+  -------
+  - The backup runs every night at 02:00.
+  - It writes to /var/log/backup.log.
+  - nas02 is unreliable. I meant to look into it.
+
+  Switches
+  --------
+  - There are two switches, sw-floor1 and sw-floor2.
+  - Their configs are in /srv/it/bernd/switches.
+  - The configs that work are in switches/known-good.
+  - NOT in switches/new. New does not mean good.
+  - switches/test is for testing. Obviously.
+  - switches/old is older than old. Keep it anyway.
+
+  Things I never finished
+  -----------------------
+  - Document the network. (Ha.)
+  - Label the cables in the server room.
+  - Find out what the script in my hidden folder actually does
+    every night. I wrote it. I don't remember why.
+
+  If you read this: good luck. You'll need less of it than I did.
+tip-new: |
+  That is `switches/new`. Bernd's notes say something about it. Read the part about the switches again.
+tip-spelling: |
+  The shell is picky about spelling. `ls` shows the exact names, and **Tab** completes them.

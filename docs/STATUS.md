@@ -4,6 +4,11 @@ _Last updated: 2026-12-16_
 
 ## Recently completed
 
+- M4.4 Chapter 1 "What others left behind": nine tickets on reading files (ADR 0162, written
+  without a workshop for the owner's review): `badge-office`, `printer-floor2`, `bernds-notes`
+  (`less`), `backup-log` (`head`, `tail`), `inventory-count` (`wc`), `hidden-files` (`ls -a`),
+  the side ticket `whose-folder` (`ls -l`), the review `newsletter-subscribers` and the incident
+  `handover` with Herbert's thanks mail; handbook entries for `less`, `head`, `tail` and `wc`.
 - M4.3c and M4.3d: chapter 0 "First day" has all eight tickets (`what-did-i-do` with `history`
   and Jana's rules mail, the side ticket `ask-for-help`, Herbert's review `herbert-folder` in
   `/srv/company`, the incident `lost-checklist` with Kai's thanks mail) and handbook entries for
@@ -14,8 +19,6 @@ _Last updated: 2026-12-16_
   hint` checks that the last input showed the text of `help` or `hint`, in every language.
 - Fixed the red CI run: a focus effect of the old ticket's render focused the old terminal right
   before it was replaced; the pending focus now waits for the opened ticket.
-- M4.3b Ticket plan of chapter 0 (ADR 0157); M4.3a the office world `it-pc03` (ADR 0154).
-- End-to-end tests in the cloud (ADR 0160) and UI tests on frozen test content (ADR 0159).
 
 ## In progress
 
@@ -23,9 +26,9 @@ _Last updated: 2026-12-16_
 
 ## Next 3 steps
 
-1. ROADMAP M4.4: chapter 1 "What others left behind".
-2. ROADMAP M4.5: chapter 2 "Tidying up".
-3. ROADMAP M4.D8: the chapter map.
+1. ROADMAP M4.5: chapter 2 "Tidying up".
+2. ROADMAP M4.6: extra goals and achievements for chapters 0–2.
+3. ROADMAP M4.7: handbook entries for every command of chapters 0–2.
 
 ## Blockers and open questions
 
@@ -52,6 +55,8 @@ _Last updated: 2026-12-16_
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
 - The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8
   (ADR 0121).
+- The ticket plan of chapter 1 (ADR 0162) was written without a workshop and needs the owner's
+  review, like its texts.
 - The portraits (ADR 0144), the texts of all eight tickets of chapter 0 and their three mails,
   Herbert's promotion text and the provisional sender of `switch-backup` (Jana) need the owner's
   review. The five achievements are provisional test content; M4.6 decides them.

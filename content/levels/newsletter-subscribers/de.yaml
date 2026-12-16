@@ -1,0 +1,24 @@
+title: Wer liest den Newsletter?
+ticket: |
+  Hallo! Ich schreibe den Newsletter selbst, weißt du, jeden Monat. Nun wüsste ich zu gern, wie viele Kolleginnen und Kollegen ihn lesen. Die Liste der Abonnenten liegt in `/srv/company/newsletter/subscribers.txt`, eine Zeile pro Person, die neueste ganz unten.
+
+  Könntest du bitte herausfinden:
+
+  1. wie viele **Zeilen** die Liste hat,
+  2. und wer sich **zuletzt** angemeldet hat?
+hints:
+  - "Zeilen zählen und das Ende einer Datei zeigen: Für beides kennst du einen Befehl."
+  - "`wc -l` zählt die Zeilen der Liste, `tail` zeigt ihre letzten Zeilen."
+  - "Tippe `wc -l /srv/company/newsletter/subscribers.txt`, dann `tail -n 1 /srv/company/newsletter/subscribers.txt`."
+explanation:
+  text: |
+    Die Befehle dieses Kapitels arbeiten zusammen: `cat` gibt eine ganze Datei aus, `less` zeigt eine lange Seite für Seite, `head` und `tail` zeigen ihren Anfang und ihr Ende, und `wc` zählt ihre Zeilen, Wörter und Bytes. Dreizehn Leute lesen Herberts Newsletter, und die neueste ist Olga.
+  options:
+    - ["wc -l file", "Die Zeilen zählen."]
+    - ["tail -n 1 file", "Die letzte Zeile."]
+    - ["head -n 1 file", "Die erste Zeile."]
+  example: tail -n 3 /srv/company/newsletter/subscribers.txt
+step-count: |
+  Dreizehn Abonnenten. Herbert wird begeistert sein. Jetzt: Wer hat sich zuletzt angemeldet?
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/company/newsletter` zeigt die genauen Namen.

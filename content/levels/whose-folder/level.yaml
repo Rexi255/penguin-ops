@@ -1,0 +1,28 @@
+# Chapter 1, ticket 7 (side): the scanner's folders belong to different people; ls -l shows the
+# owner.
+format: 1
+id: whose-folder
+kind: side
+sender: kai
+teaches: [ls]
+xp: 50
+start:
+  files:
+    ~/tickets/: {}
+    /srv/it/scans/scan-01/: { owner: bernd, group: bernd }
+    /srv/it/scans/scan-01/invoice-2025-11.pdf: { content: "%PDF-1.7\n", owner: bernd, group: bernd }
+    /srv/it/scans/scan-02/: { owner: kai, group: kai }
+    /srv/it/scans/scan-02/pizza-menu.pdf: { content: "%PDF-1.7\n", owner: kai, group: kai }
+    /srv/it/scans/scan-03/: { owner: jana, group: jana }
+    /srv/it/scans/scan-03/cable-labels.pdf: { content: "%PDF-1.7\n", owner: jana, group: jana }
+    /srv/it/scans/scan-04/: { owner: herbert, group: herbert }
+    /srv/it/scans/scan-04/gnome-magazine.pdf:
+      { content: "%PDF-1.7\n", owner: herbert, group: herbert }
+goal:
+  cwd_is: /srv/it/scans/scan-03
+tips:
+  - when: { cwd_is: /srv/it/scans/scan-02 }
+    say: tip-kai
+solutions:
+  - [ls -l /srv/it/scans, cd /srv/it/scans/scan-03]
+  - [cd /srv/it/scans, ls -l, cd scan-03, ls -l]

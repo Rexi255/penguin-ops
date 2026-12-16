@@ -89,9 +89,32 @@ const FIRST_DAY_MAILS = [
 /** The commands that the reference solutions of chapter 0 use. */
 const FIRST_DAY_COMMANDS = ["pwd", "ls", "cd", "history", "help", "hint"];
 
+/** The tickets of chapter 1 "What others left behind" but the printer, solved. */
+const LEFT_BEHIND_SOLVED = [
+  "badge-office",
+  "bernds-notes",
+  "backup-log",
+  "inventory-count",
+  "hidden-files",
+  "whose-folder",
+  "newsletter-subscribers",
+  "handover",
+].map((level) => solvedTicket(level));
+
+/** Herbert's thanks for the handover at the end of chapter 1, read. */
+const HANDOVER_MAIL = {
+  level: "handover",
+  mail: "handover-thanks",
+  received: GAME_START_TIME + 90 * MINUTE,
+  read: true,
+};
+
+/** The commands that chapter 1 adds. */
+const LEFT_BEHIND_COMMANDS = ["cat", "less", "head", "tail", "wc"];
+
 /**
  * Grace in Story mode after the first two chapters, in the multi-step ticket "project-folders"
- * with its first step done and one hint shown; one of her four mails is unread.
+ * with its first step done and one hint shown; one of her five mails is unread.
  */
 export const STORY_SAVE = saveFile({
   playerName: "Grace Hopper",
@@ -104,6 +127,7 @@ export const STORY_SAVE = saveFile({
   tickets: [
     ...FIRST_DAY_SOLVED,
     { level: "printer-floor2", solved: true, hintsShown: 1, reachedExtraGoals: [] },
+    ...LEFT_BEHIND_SOLVED,
     {
       level: "project-folders",
       solved: false,
@@ -120,8 +144,9 @@ export const STORY_SAVE = saveFile({
       received: GAME_START_TIME + 70 * MINUTE,
       read: false,
     },
+    HANDOVER_MAIL,
   ],
-  commandsUsed: [...FIRST_DAY_COMMANDS, "cat", "mkdir"],
+  commandsUsed: [...FIRST_DAY_COMMANDS, ...LEFT_BEHIND_COMMANDS, "mkdir"],
   achievements: [
     { id: "first-ticket", unlocked: GAME_START_TIME + 10 * MINUTE },
     { id: "settled-in", unlocked: GAME_START_TIME + 60 * MINUTE },
@@ -147,6 +172,7 @@ export function beforePromotionSave(mode: "story" | "sandbox"): StoredFile {
     tickets: [
       ...FIRST_DAY_SOLVED,
       solvedTicket("printer-floor2"),
+      ...LEFT_BEHIND_SOLVED,
       solvedTicket("project-folders", ["readme"]),
       solvedTicket("switch-backup"),
       { level: "disk-full", solved: false, hintsShown: 0, reachedExtraGoals: [] },
@@ -161,9 +187,10 @@ export function beforePromotionSave(mode: "story" | "sandbox"): StoredFile {
               received: GAME_START_TIME + 70 * MINUTE,
               read: true,
             },
+            HANDOVER_MAIL,
           ]
         : [],
-    commandsUsed: [...FIRST_DAY_COMMANDS, "cat", "mkdir", "cp", "mv"],
+    commandsUsed: [...FIRST_DAY_COMMANDS, ...LEFT_BEHIND_COMMANDS, "mkdir", "cp", "mv"],
     achievements: [
       { id: "first-ticket", unlocked: GAME_START_TIME + 10 * MINUTE },
       { id: "settled-in", unlocked: GAME_START_TIME + 60 * MINUTE },

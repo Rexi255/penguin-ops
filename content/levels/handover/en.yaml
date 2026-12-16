@@ -1,0 +1,44 @@
+title: The handover
+ticket: |
+  Emergency! Herbert wants Bernd's handover on his desk by tonight. Bernd did write one. He just, er, split it into three parts and hid them. I found a note: "1 hides in my folder, 2 is the last thing I logged, 3 is the first line of my readme."
+
+  Find the three parts, one after the other:
+
+  1. a **hidden** file in `/srv/it/bernd`,
+  2. the **last** line of `/var/log/bernd.log`,
+  3. the **first** line of `/srv/it/bernd/readme.txt`.
+hints:
+  - "Everything you need is from this chapter: hidden files, the end of a file and its start."
+  - "`ls -a /srv/it/bernd` shows the hidden file, `cat` prints it. `tail` shows the end of the log, `head` the start of the readme."
+  - "Type `cat /srv/it/bernd/.handover.txt`, then `tail -n 1 /var/log/bernd.log`, then `head -n 1 /srv/it/bernd/readme.txt`."
+explanation:
+  text: |
+    To read what others left behind, combine the commands of this chapter: `ls -a` finds hidden files, `cat` prints short files, `less` pages through long ones, `head` and `tail` show the start and the end, and `wc` tells you how long a file is before you open it.
+  options:
+    - ["ls -a folder", "Find hidden files."]
+    - ["tail -n 1 file", "The last line."]
+    - ["head -n 1 file", "The first line."]
+  example: tail -n 1 /var/log/bernd.log
+step-part1: |
+  Part 1: the file server. Now part 2, the last line of Bernd's log.
+step-part2: |
+  Part 2: the print server. And part 3, the first line of the readme.
+tip-spelling: |
+  The shell is picky about spelling, the dot of hidden files included. `ls -a` shows the exact names.
+tip-directory: |
+  That is a folder. `ls -a` shows what is inside, and `cat` reads the files.
+mails:
+  handover-thanks:
+    from: Herbert Zwerg
+    subject: Bernd's handover
+    body: |
+      Hello,
+
+      Kai tells me you found Bernd's handover. All three parts! I printed it and put it in a folder with a nice label. Jana says that was not necessary. Jana is wrong.
+
+      Now we know which server does what. That is more than I knew this morning.
+
+      Tomorrow is a big day: Jana wants to tidy up. Bring coffee.
+
+      Herbert Zwerg
+      Managing Director

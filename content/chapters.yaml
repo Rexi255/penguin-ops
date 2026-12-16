@@ -13,7 +13,18 @@ chapters:
         lost-checklist,
       ]
   - id: left-behind
-    levels: [printer-floor2]
+    levels:
+      [
+        badge-office,
+        printer-floor2,
+        bernds-notes,
+        backup-log,
+        inventory-count,
+        hidden-files,
+        whose-folder,
+        newsletter-subscribers,
+        handover,
+      ]
   - id: tidying-up
     levels: [project-folders, switch-backup, disk-full]
     promotion: trainee

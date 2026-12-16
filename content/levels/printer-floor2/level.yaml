@@ -1,5 +1,5 @@
-# Test content ported from the prototype's second level (ROADMAP M2.6); rewritten as a real
-# ticket in M4.
+# Chapter 1, ticket 2 (ADR 0162): the prototype's second level (ROADMAP M2.6); Bernd's handover
+# names the file with the printer's data, cat prints it.
 format: 1
 id: printer-floor2
 kind: main

@@ -1,0 +1,74 @@
+# Chapter 1, ticket 9 (incident): Bernd's handover lies in three parts in his traces; a hidden
+# file, the end of his log and the start of his readme.
+format: 1
+id: handover
+kind: incident
+sender: kai
+teaches: [cat, head, tail, ls]
+xp: 150
+start:
+  files:
+    ~/tickets/: {}
+    /srv/it/bernd/readme.txt: |
+      Part 3: web01 runs the intranet. Do not touch it, it works.
+      ---
+      The rest of this file is old and wrong.
+      web01: restart with care
+      web01: nobody remembers the admin password
+      web01: the intranet still says 2019 on the start page
+      web01: this is fine
+      web01: really
+      web01: I mean it
+      web01: ok
+      web01: bye
+    /srv/it/bernd/.handover.txt: |
+      Part 1: fileserver01 holds all shares. Its backups go to nas01 and nas02.
+    /srv/it/bernd/notes.txt: |
+      see the other notes
+    /var/log/bernd.log: |
+      2025-12-15 08:01:12 bernd: logged in
+      2025-12-15 08:03:40 bernd: coffee
+      2025-12-15 09:30:02 bernd: restarted the printer on the second floor
+      2025-12-16 08:00:51 bernd: logged in
+      2025-12-16 08:02:10 bernd: coffee
+      2025-12-16 11:45:00 bernd: wrote notes.txt
+      2025-12-17 08:00:33 bernd: logged in
+      2025-12-17 08:01:59 bernd: coffee
+      2025-12-17 14:12:20 bernd: hid the handover, nobody reads it anyway
+      2025-12-18 08:00:07 bernd: logged in
+      2025-12-18 08:02:44 bernd: coffee
+      2025-12-18 16:30:00 bernd: cleaned the desk
+      2025-12-19 08:00:15 bernd: logged in
+      2025-12-19 08:01:30 bernd: coffee
+      2025-12-19 17:59:59 bernd: Part 2: print01 serves every printer. Restart it on Mondays.
+steps:
+  - id: part1
+    goal: { output_contains: "Part 1: fileserver01" }
+    say: step-part1
+  - id: part2
+    goal: { output_contains: "Part 2: print01" }
+    say: step-part2
+  - id: part3
+    goal: { output_contains: "Part 3: web01" }
+tips:
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+  - when: { output_contains: "Is a directory" }
+    say: tip-directory
+mails:
+  - id: handover-thanks
+    on: solved
+    sender: herbert
+solutions:
+  - [
+      cat /srv/it/bernd/.handover.txt,
+      tail -n 1 /var/log/bernd.log,
+      head -n 1 /srv/it/bernd/readme.txt,
+    ]
+  - [cd /srv/it/bernd, ls -a, cat .handover.txt, tail /var/log/bernd.log, head readme.txt]
+  - [
+      ls -a /srv/it/bernd,
+      cat /srv/it/bernd/.handover.txt,
+      cat /var/log/bernd.log,
+      cat /srv/it/bernd/readme.txt,
+    ]

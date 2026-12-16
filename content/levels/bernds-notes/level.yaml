@@ -1,0 +1,38 @@
+# Chapter 1, ticket 3: Bernd's long notes name the folder of the switch configs that work; less.
+# The pager's text is no output for the rules (ADR 0149), so the goal is the folder the notes
+# name, not what the player read.
+format: 1
+id: bernds-notes
+kind: main
+sender: jana
+teaches: [less]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/it/bernd/notes.txt: { text: notes }
+    /srv/it/bernd/switches/new/sw-floor1.conf: |
+      hostname sw-floor1
+      vlan 10 name office
+      ! untested
+    /srv/it/bernd/switches/test/sw-floor1.conf: |
+      hostname sw-test
+    /srv/it/bernd/switches/old/sw-floor1.conf: |
+      hostname sw-floor1
+      vlan 1 name default
+    /srv/it/bernd/switches/known-good/sw-floor1.conf: |
+      hostname sw-floor1
+      vlan 10 name office
+      vlan 20 name production
+    /srv/it/bernd/switches/known-good/sw-floor2.conf: |
+      hostname sw-floor2
+      vlan 10 name office
+goal:
+  cwd_is: /srv/it/bernd/switches/known-good
+tips:
+  - when: { cwd_is: /srv/it/bernd/switches/new }
+    say: tip-new
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+solutions:
+  - [less /srv/it/bernd/notes.txt, cd /srv/it/bernd/switches/known-good]
+  - [cd /srv/it/bernd, ls, less notes.txt, cd switches, ls, cd known-good]

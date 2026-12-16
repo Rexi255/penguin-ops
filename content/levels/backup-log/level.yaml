@@ -1,0 +1,51 @@
+# Chapter 1, ticket 4: Jana checks the backup log; head for its start, tail for its end.
+format: 1
+id: backup-log
+kind: main
+sender: jana
+teaches: [head, tail]
+start:
+  files:
+    ~/tickets/: {}
+    /var/log/backup.log: |
+      2026-01-01 02:00:00 backup.sh: log opened
+      2026-01-01 02:00:01 backup.sh: started
+      2026-01-01 02:14:11 backup.sh: 1507 files copied to nas01
+      2026-01-01 02:14:21 backup.sh: finished
+      2026-01-02 02:00:01 backup.sh: started
+      2026-01-02 02:14:12 backup.sh: 1514 files copied to nas01
+      2026-01-02 02:14:22 backup.sh: finished
+      2026-01-03 02:00:01 backup.sh: started
+      2026-01-03 02:14:13 backup.sh: 1521 files copied to nas01
+      2026-01-03 02:14:23 backup.sh: finished
+      2026-01-04 02:00:01 backup.sh: started
+      2026-01-04 02:14:14 backup.sh: 1528 files copied to nas01
+      2026-01-04 02:14:24 backup.sh: finished
+      2026-01-05 02:00:01 backup.sh: started
+      2026-01-05 02:14:15 backup.sh: 1535 files copied to nas01
+      2026-01-05 02:14:25 backup.sh: finished
+      2026-01-06 02:00:01 backup.sh: started
+      2026-01-06 02:14:16 backup.sh: 1542 files copied to nas01
+      2026-01-06 02:14:26 backup.sh: finished
+      2026-01-07 02:00:01 backup.sh: started
+      2026-01-07 02:14:17 backup.sh: 1549 files copied to nas01
+      2026-01-07 02:14:27 backup.sh: finished
+      2026-01-08 02:00:01 backup.sh: started
+      2026-01-08 02:14:18 backup.sh: 1556 files copied to nas01
+      2026-01-08 02:14:28 backup.sh: finished
+      2026-01-09 02:00:01 backup.sh: started
+      2026-01-09 02:14:31 backup.sh: 1563 files copied to nas01
+      2026-01-09 02:15:02 backup.sh: ERROR copy to nas02 failed: nas02 unreachable
+steps:
+  - id: start
+    goal: { output_contains: "log opened" }
+    say: step-start
+  - id: end
+    goal: { output_contains: "nas02 unreachable" }
+tips:
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+solutions:
+  - [head -n 1 /var/log/backup.log, tail -n 1 /var/log/backup.log]
+  - [cd /var/log, head backup.log, tail backup.log]
+  - [cat /var/log/backup.log]

@@ -1,0 +1,42 @@
+# Chapter 1, ticket 8: the review of the chapter. Herbert wants to know how many people read the
+# newsletter and who signed up last; wc and tail, or cat.
+format: 1
+id: newsletter-subscribers
+kind: review
+sender: herbert
+teaches: [cat, head, tail, wc]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/company/newsletter/2026-01.txt: |
+      Gnomefield News 2026-01
+    /srv/company/newsletter/subscribers.txt: |
+      2025-03-02 herbert
+      2025-03-02 jana
+      2025-03-03 kai
+      2025-03-10 bernd
+      2025-04-01 lena
+      2025-04-15 tomas
+      2025-05-20 aylin
+      2025-06-11 piet
+      2025-07-01 greta
+      2025-08-08 jonas
+      2025-09-19 mira
+      2025-10-02 hannes
+      2025-11-27 olga
+steps:
+  - id: count
+    goal: { output_matches: "^ *13 " }
+    say: step-count
+  - id: last
+    goal: { output_contains: "2025-11-27 olga" }
+tips:
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+solutions:
+  - [
+      wc -l /srv/company/newsletter/subscribers.txt,
+      tail -n 1 /srv/company/newsletter/subscribers.txt,
+    ]
+  - [cd /srv/company/newsletter, ls, wc subscribers.txt, tail subscribers.txt]
+  - [cd /srv/company/newsletter, wc -l subscribers.txt, cat subscribers.txt]

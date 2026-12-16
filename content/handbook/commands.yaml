@@ -36,6 +36,24 @@ commands:
     examples:
       - cat notes.txt
       - cat -n notes.txt
+  - command: less
+    examples:
+      - less notes.txt
+  - command: head
+    options: ["-n"]
+    examples:
+      - head notes.txt
+      - head -n 3 notes.txt
+  - command: tail
+    options: ["-n"]
+    examples:
+      - tail /var/log/backup.log
+      - tail -n 1 /var/log/backup.log
+  - command: wc
+    options: ["-l", "-w", "-c"]
+    examples:
+      - wc notes.txt
+      - wc -l notes.txt
   - command: mkdir
     options: ["-p", "-v"]
     examples:

@@ -1,0 +1,18 @@
+title: Whose folder is it?
+ticket: |
+  Small side quest: the scanner puts every scan into a folder in `/srv/it/scans`, one folder per person. Only it calls them `scan-01`, `scan-02` and so on. Jana is waiting for her scans.
+
+  `ls -l` lists one entry per line, with its **owner** in the third column. Find the folder that belongs to `jana` and change into it.
+hints:
+  - "`ls` has an option for a long list with more details."
+  - "`ls -l /srv/it/scans` shows the owner of each folder in the third column."
+  - "Jana's folder is `scan-03`. Type `cd /srv/it/scans/scan-03`."
+explanation:
+  text: |
+    `ls -l` (long) lists one entry per line: the type and the permissions, the number of links, the **owner** and the **group**, the size, the time of the last change and the name. A `d` at the very start marks a directory.
+  options:
+    - ["ls -l", "One entry per line with its details."]
+    - ["ls -la", "The same, hidden entries included."]
+  example: ls -l /srv/it/scans
+tip-kai: |
+  That one belongs to `kai`, as `ls -l` shows. Kai scans pizza menus. Look for `jana`.

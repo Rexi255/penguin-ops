@@ -77,6 +77,25 @@ the levels were written in M4.3c; ticket 6 checks `help` and `hint` with the rul
 Mails: Herbert's welcome when ticket 1 opens, Jana's rules of the IT department when ticket 5
 opens, Kai's thanks after the incident ("tomorrow I'll show you how to read files").
 
+### Chapter 1 "What others left behind": ticket plan
+
+Written in M4.4 without a workshop, for the owner's review
+([ADR 0162](decisions/0162-the-ticket-plan-of-chapter-1.md)). The second working day, Tuesday.
+
+| # | Level ID | Kind | Sender | Content |
+|---|---|---|---|---|
+| 1 | `badge-office` | main | Kai | `cat` on yesterday's checklist: the badge office is in room `0.12` |
+| 2 | `printer-floor2` | main | (office) | `cat` on Bernd's handover and the printer's file: its IP address |
+| 3 | `bernds-notes` | main | Jana | `less` on Bernd's long notes, which name the folder of the switch configs that work |
+| 4 | `backup-log` | main | Jana | `head` and `tail` on the backup log: the backup to `nas02` failed |
+| 5 | `inventory-count` | main | Jana | `wc -l` counts the lines of the inventory |
+| 6 | `hidden-files` | main | Kai | `ls -a` finds Bernd's hidden folder `.scripts` |
+| 7 | `whose-folder` | side | Kai | `ls -l` shows which scanner folder belongs to `jana` |
+| 8 | `newsletter-subscribers` | review | Herbert | `wc -l` and `tail` on the newsletter's subscribers |
+| 9 | `handover` | incident | Kai | Bernd's handover in three parts: `ls -a` and `cat`, `tail`, `head` |
+
+Mails: the office's thanks after the printer ticket, Herbert's thanks after the incident.
+
 ## Later (ideas, not planned)
 
 Firewall (`ufw`, `nftables`), web server configuration (nginx), Docker basics, disks (`lsblk`,

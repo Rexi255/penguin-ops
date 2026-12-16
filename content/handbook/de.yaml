@@ -67,6 +67,43 @@ cat:
   examples:
     - Zeigt die Datei `notes.txt`.
     - Zeigt die Datei `notes.txt` mit Zeilennummern.
+less:
+  summary: Zeigt eine Datei Seite für Seite.
+  text: |
+    `less` zeigt eine Datei im ganzen Terminal, eine Seite nach der anderen, und lässt den Bildschirm beim Beenden, wie er war. Es ist das Werkzeug für lange Dateien, an denen `cat` vorbeirauschen würde.
+
+    **Leertaste** blättert weiter, **b** zurück, **Enter** geht eine Zeile weiter. `/wort` sucht vorwärts, `n` findet den nächsten Treffer. `g` springt an den Anfang, `G` ans Ende, und **q** beendet.
+  examples:
+    - Zeigt die Datei `notes.txt` Seite für Seite.
+head:
+  summary: Zeigt die ersten Zeilen einer Datei.
+  text: |
+    `head` gibt die ersten zehn Zeilen einer Datei aus, damit du siehst, worum es geht, ohne alles zu lesen. Bei mehreren Dateien schreibt es über jede eine Zeile mit ihrem Namen.
+  options:
+    "-n": Legt fest, wie viele Zeilen es ausgibt, zum Beispiel `-n 3`.
+  examples:
+    - Gibt die ersten zehn Zeilen von `notes.txt` aus.
+    - Gibt nur die ersten drei Zeilen aus.
+tail:
+  summary: Zeigt die letzten Zeilen einer Datei.
+  text: |
+    `tail` gibt die letzten zehn Zeilen einer Datei aus. Logs wachsen am Ende, deshalb zeigt `tail`, was zuletzt passiert ist.
+  options:
+    "-n": Legt fest, wie viele Zeilen es ausgibt, zum Beispiel `-n 1`.
+  examples:
+    - Gibt die letzten zehn Zeilen des Backup-Logs aus.
+    - Gibt nur seine allerletzte Zeile aus.
+wc:
+  summary: Zählt die Zeilen, Wörter und Bytes einer Datei.
+  text: |
+    `wc` (word count, Wörter zählen) zählt die Zeilen, Wörter und Bytes von Dateien und gibt sie vor dem Namen jeder Datei aus. Bei mehreren Dateien kommt eine Zeile mit der Summe dazu.
+  options:
+    "-l": Zählt nur die Zeilen.
+    "-w": Zählt nur die Wörter.
+    "-c": Zählt nur die Bytes.
+  examples:
+    - Gibt die Zeilen, Wörter und Bytes von `notes.txt` aus.
+    - Gibt nur aus, wie viele Zeilen sie hat.
 mkdir:
   summary: Legt Verzeichnisse an.
   text: |

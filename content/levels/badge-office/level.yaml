@@ -1,0 +1,22 @@
+# Chapter 1, ticket 1: the second day starts with reading the checklist that Kai found back; cat.
+format: 1
+id: badge-office
+kind: main
+sender: kai
+teaches: [cat]
+start:
+  files:
+    ~/welcome/readme.txt: { text: readme }
+    ~/welcome/checklist-first-day.txt: { text: checklist }
+    ~/tickets/: {}
+goal:
+  output_contains: "0.12"
+tips:
+  - when: { output_contains: "Is a directory" }
+    say: tip-directory
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+solutions:
+  - [cat ~/welcome/checklist-first-day.txt]
+  - [cd welcome, ls, cat checklist-first-day.txt]
+  - [cat -n ~/welcome/checklist-first-day.txt]
