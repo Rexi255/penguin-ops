@@ -3,6 +3,9 @@
 // many of its tickets are solved; each ticket is a row that opens it, with its kind's icon, its
 // title and its state in words. The ticket being played is framed in fibre orange and marked as
 // the current one for screen readers.
+//
+// Once the game has opened the playground (ADR 0165), a row below the chapters opens it
+// (ROADMAP M4.8b, ADR 0166); while the player visits it, that row is the current one.
 
 import type { RichTextInline } from "@penguin-ops/content";
 import type { InboxChapter, InboxTicket } from "@penguin-ops/gameplay";
@@ -11,6 +14,7 @@ import { type Ref, useId } from "react";
 import { Icon } from "../icons/icon";
 import { InlineText, Inlines } from "../texts/inline-text";
 import { useTexts } from "../texts/texts-context";
+import { paragraphOf } from "../texts/ui-texts";
 import { Stamp } from "./stamp";
 
 export interface InboxPanelProps {
@@ -18,15 +22,27 @@ export interface InboxPanelProps {
   readonly chapters: readonly InboxChapter[];
   /** The title of every ticket by its level's ID. */
   readonly titles: ReadonlyMap<string, readonly RichTextInline[]>;
-  /** The level of the ticket being played. */
+  /** The level of the ticket being played, or `"playground"` while the player visits it. */
   readonly current: string;
   /** Opens the ticket of the level `levelId`. */
   readonly onOpen: (levelId: string) => void;
-  /** The row of the ticket being played, for the game screen to focus. */
+  /** Opens the playground; `undefined` while the game has not opened it (ADR 0166). */
+  readonly onOpenPlayground?: (() => void) | undefined;
+  /** The row of the ticket being played or of the playground, for the game screen to focus. */
   readonly currentRef?: Ref<HTMLButtonElement>;
 }
 
-export function InboxPanel({ chapters, titles, current, onOpen, currentRef }: InboxPanelProps) {
+/** The inbox's `current` while the player visits the playground. */
+export const PLAYGROUND_CURRENT = "playground";
+
+export function InboxPanel({
+  chapters,
+  titles,
+  current,
+  onOpen,
+  onOpenPlayground,
+  currentRef,
+}: InboxPanelProps) {
   const ui = useTexts();
   const idPrefix = useId();
   const titleId = `${idPrefix}-title`;
@@ -68,7 +84,51 @@ export function InboxPanel({ chapters, titles, current, onOpen, currentRef }: In
           </section>
         );
       })}
+      {onOpenPlayground !== undefined && (
+        <PlaygroundRow
+          ref={current === PLAYGROUND_CURRENT ? currentRef : undefined}
+          isCurrent={current === PLAYGROUND_CURRENT}
+          onOpen={onOpenPlayground}
+        />
+      )}
     </section>
+  );
+}
+
+/**
+ * The row that opens the playground: a terminal in the handbook's green, because the playground
+ * is for practice, its title and that it is free practice. Framed like the ticket being played
+ * while the player visits it.
+ */
+function PlaygroundRow({
+  ref,
+  isCurrent,
+  onOpen,
+}: {
+  readonly ref: Ref<HTMLButtonElement> | undefined;
+  readonly isCurrent: boolean;
+  readonly onOpen: () => void;
+}) {
+  const ui = useTexts();
+  const title = paragraphOf(ui.playgroundText("title"), "playground.title");
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className="inbox-ticket inbox-ticket--playground"
+      aria-current={isCurrent ? "true" : undefined}
+      onClick={onOpen}
+    >
+      <span className="inbox-ticket__kind">
+        <Icon name="terminal" />
+      </span>
+      <span className="inbox-ticket__title">
+        <Inlines inlines={title} />
+      </span>{" "}
+      <span className="inbox-ticket__state">
+        <InlineText text={ui.rich("inbox.playground")} textKey="inbox.playground" />
+      </span>
+    </button>
   );
 }
 

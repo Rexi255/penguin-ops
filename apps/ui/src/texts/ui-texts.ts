@@ -13,6 +13,8 @@ import {
   promotionTextKey,
   rankNameKey,
   type MandatoryLanguage,
+  playgroundTextKey,
+  type PlaygroundTextField,
   type RichText,
   type RichTextInline,
   type TextValue,
@@ -271,6 +273,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "inbox.started": [],
   /** The button above a ticket that shows the inbox. */
   "inbox.back": [],
+  /** The state of the playground's row in the inbox: free practice that counts for nothing. */
+  "inbox.playground": [],
   /** The heading of the ticket offered after a solved one. */
   "inbox.next": [],
   /** Before the title of a chapter that solving the ticket opened. */
@@ -325,6 +329,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "terminal.pager": [],
   /** What the game command `hint` shows once every hint of the ticket is shown (ADR 0103). */
   "terminal.no-more-hints": [],
+  /** What the game command `hint` shows in the playground, which has no ticket (ADR 0166). */
+  "terminal.no-hints": [],
   /*
    * The game notices in the terminal (ADR 0102): the input used something the game does not
    * simulate yet, and the input stopped there. `command` is the command name as the player wrote
@@ -569,6 +575,11 @@ export interface Texts {
     achievementId: string,
     field: AchievementTextField,
   ) => readonly RichTextInline[];
+  /**
+   * The playground's title or intro (ADR 0165). The content loader makes sure that the catalogs
+   * have both.
+   */
+  readonly playgroundText: (field: PlaygroundTextField) => RichText;
 }
 
 /** The UI texts of the loaded catalogs in a language. */
@@ -619,6 +630,13 @@ export function createTexts(catalogs: UiCatalogs, language: MandatoryLanguage): 
         );
       }
       return paragraphOf(formatText(text), key);
+    },
+    playgroundText: (field) => {
+      const text = texts.get(playgroundTextKey(field));
+      if (text === undefined) {
+        throw new Error(`The UI catalog "${language}" has no ${field} of the playground.`);
+      }
+      return formatText(text);
     },
   };
 }

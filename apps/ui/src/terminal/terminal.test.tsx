@@ -9,7 +9,9 @@ import {
   GAME_START_TIME,
   type GameEvent,
   levelSetup,
+  playgroundSetup,
   startLevel,
+  startPlayground,
 } from "@penguin-ops/gameplay";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -333,12 +335,12 @@ describe("Terminal", () => {
   });
 });
 
-describe("the game commands", () => {
-  /** The game's lines as text, newest last. */
-  function gameLines(log: HTMLElement): string[] {
-    return [...log.querySelectorAll(".terminal__game")].map((line) => line.textContent);
-  }
+/** The game's lines as text, newest last. */
+function gameLines(log: HTMLElement): string[] {
+  return [...log.querySelectorAll(".terminal__game")].map((line) => line.textContent);
+}
 
+describe("the game commands", () => {
   test.each(MANDATORY_LANGUAGES)(
     "help shows the overview with every command in %s",
     async (language) => {
@@ -439,4 +441,38 @@ describe("Terminal: full-screen programs (ADR 0149)", () => {
     await userEvent.keyboard("echo x | less{Enter}");
     expect(screen.getByRole("document", { name: "Pager-Bildschirm" })).toBeDefined();
   });
+});
+
+describe("the playground's terminal (ADR 0166)", () => {
+  const NO_HINTS: Readonly<Record<MandatoryLanguage, string>> = {
+    en: "There is no ticket here, so there are no hints either. Type help to see the commands you can try.",
+    de: "Hier gibt es kein Ticket, also auch keine Hinweise. Mit help siehst du die Befehle, die du ausprobieren kannst.",
+  };
+
+  function renderPlayground(language: MandatoryLanguage) {
+    const clock = createGameClock(GAME_START_TIME);
+    const session = startPlayground(playgroundSetup(content, "max"), clock);
+    const onGameEvents = vi.fn<(events: readonly GameEvent[]) => void>();
+    render(
+      <TextsProvider texts={createTexts(content.uiCatalogs, language)}>
+        <Terminal initialState={createTerminal(session, clock.now())} onGameEvents={onGameEvents} />
+      </TextsProvider>,
+    );
+    screen.getByRole("textbox", { name: NAMES[language].input }).focus();
+    return { log: screen.getByRole("log", { name: NAMES[language].output }), onGameEvents };
+  }
+
+  test.each(MANDATORY_LANGUAGES)(
+    "runs commands on the practice files and says in %s that there are no hints",
+    async (language) => {
+      const { log, onGameEvents } = renderPlayground(language);
+      await userEvent.keyboard("cat practice/reports/report-q1.txt{Enter}hint{Enter}");
+      expect(lines(log).slice(0, 2)).toEqual([
+        "max@it-pc03:~$ cat practice/reports/report-q1.txt",
+        "Quarter 1: 12 400 gnomes sold",
+      ]);
+      expect(gameLines(log)).toEqual([NO_HINTS[language]]);
+      expect(onGameEvents).not.toHaveBeenCalled();
+    },
+  );
 });

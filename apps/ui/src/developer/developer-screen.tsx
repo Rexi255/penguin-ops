@@ -38,7 +38,7 @@ import {
 
 import { Terminal } from "../terminal/terminal";
 import { DEFAULT_COLUMNS } from "../terminal/terminal-keys";
-import type { TerminalState } from "../terminal/terminal-model";
+import { levelSessionOf, type TerminalState } from "../terminal/terminal-model";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { TicketPanel } from "../tickets/ticket-panel";
@@ -107,7 +107,7 @@ export function DeveloperScreen({ content, language, onBack }: DeveloperScreenPr
     [content, choice.levelId, choice.language],
   );
   const rules = useMemo(
-    () => inspectRules(terminal.session, terminal.output, terminal.gameOutput),
+    () => inspectRules(levelSessionOf(terminal), terminal.output, terminal.gameOutput),
     [terminal],
   );
 

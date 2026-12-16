@@ -2240,3 +2240,109 @@ describe("GameScreen: the penguin as a companion (ADR 0153)", () => {
     }
   });
 });
+
+describe("GameScreen: the playground (ADR 0166)", () => {
+  const PLAYGROUND: Readonly<
+    Record<MandatoryLanguage, { row: string; title: string; intro: string; chapter: string }>
+  > = {
+    en: {
+      row: "Playground Free practice",
+      title: "Playground",
+      intro: "Kai has set up a playground for you",
+      chapter: "First day",
+    },
+    de: {
+      row: "Spielwiese Freies Üben",
+      title: "Spielwiese",
+      intro: "Kai hat dir eine Spielwiese eingerichtet",
+      chapter: "Der erste Tag",
+    },
+  };
+
+  /** Goes to the inbox and opens the playground from its row. */
+  async function openPlayground(language: MandatoryLanguage = "en") {
+    await userEvent.click(screen.getByRole("button", { name: INBOX[language].back }));
+    await userEvent.click(screen.getByRole("button", { name: PLAYGROUND[language].row }));
+  }
+
+  test.each(MANDATORY_LANGUAGES)(
+    "opens the playground from the inbox of a sandbox game in %s",
+    async (language) => {
+      renderGameScreen(language, "first-steps", "sandbox");
+      await userEvent.keyboard("ls{Enter}");
+      await openPlayground(language);
+      const expected = PLAYGROUND[language];
+      const panel = screen.getByRole("article", { name: expected.title });
+      expect(panel.textContent).toContain(expected.intro);
+      expect(panel.querySelector(".stamp, .ticket__state")).toBeNull();
+      expect(guideWords().textContent).toBe(`${expected.chapter}${expected.title}`);
+      expect(screen.queryByRole("button", { name: EXPECTED[language].hintHint })).toBeNull();
+      // A fresh terminal of its own, which has the focus.
+      const input = screen.getByRole("textbox", { name: EXPECTED[language].input });
+      expect(input).toBe(document.activeElement);
+      expect(screen.getByRole("log").textContent).not.toContain("$ ls");
+      await userEvent.keyboard("cat practice/reports/report-q1.txt{Enter}");
+      expect(screen.getByRole("log").textContent).toContain("Quarter 1: 12 400 gnomes sold");
+    },
+  );
+
+  test("is missing from the inbox of a story game until the first chapter is solved", async () => {
+    renderGameScreen();
+    await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
+    expect(screen.queryByRole("button", { name: PLAYGROUND.en.row })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "First steps In progress" }));
+    await solve("first-steps");
+    await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
+    expect(screen.getByRole("button", { name: PLAYGROUND.en.row })).toBeDefined();
+  });
+
+  test("marks the playground's row as current in the inbox during a visit", async () => {
+    renderGameScreen("en", "first-steps", "sandbox");
+    await openPlayground();
+    await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
+    const row = screen.getByRole("button", { name: PLAYGROUND.en.row });
+    expect(row.getAttribute("aria-current")).toBe("true");
+    expect(row).toBe(document.activeElement);
+    expect(inboxRows()[0]?.tickets[0]?.current).toBe(false);
+    // The terminal stays the playground's while the inbox is shown.
+    await userEvent.click(commandLine());
+    await userEvent.keyboard("cat practice/reports/report-q2.txt{Enter}");
+    expect(screen.getByRole("log").textContent).toContain("Quarter 2: 18 900 gnomes sold");
+  });
+
+  test("changes nothing the game keeps: no XP, no commands used, no game time", async () => {
+    const { onProgress } = renderGameScreen("en", "first-steps", "sandbox");
+    const before = onProgress.mock.calls.length;
+    const saved = lastAutosave(onProgress);
+    await openPlayground();
+    await userEvent.keyboard("mkdir tmp; cd tmp; pwd; hint{Enter}{F1}");
+    expect(onProgress.mock.calls.length).toBe(before);
+    expect(lastAutosave(onProgress)).toEqual(saved);
+    expect(hintLabels()).toEqual([]);
+    expect(screen.getByRole("log").textContent).toContain(
+      "There is no ticket here, so there are no hints either.",
+    );
+    expect(within(screen.getByRole("banner")).getByText("0 XP")).toBeDefined();
+  });
+
+  test("goes back to the ticket where the player left it, and starts fresh on every visit", async () => {
+    renderGameScreen("en", "first-steps", "sandbox");
+    await userEvent.keyboard("pwd{Enter}");
+    await openPlayground();
+    await userEvent.keyboard("mkdir experiment{Enter}");
+    await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
+    await userEvent.click(screen.getByRole("button", { name: "First steps In progress" }));
+    expect(screen.getByRole("article", { name: "First steps" })).toBeDefined();
+    expect(commandLine()).toBe(document.activeElement);
+    const log = screen.getByRole("log");
+    expect(log.textContent).toContain("max@it-pc03:~$ pwd");
+    expect(log.textContent).not.toContain("experiment");
+    expect(screen.getByRole("button", { name: "F1 Hint" })).toBeDefined();
+
+    await openPlayground();
+    await userEvent.keyboard("cd experiment{Enter}");
+    expect(screen.getByRole("log").textContent).toContain(
+      "bash: cd: experiment: No such file or directory",
+    );
+  });
+});

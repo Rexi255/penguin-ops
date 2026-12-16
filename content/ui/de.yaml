@@ -139,6 +139,7 @@ inbox:
   new: Neu
   started: Begonnen
   back: Zurück zum Posteingang
+  playground: Freies Üben
   next: Nächstes Ticket
   chapter-open: "Ein neues Kapitel ist offen:"
   all-solved: Alle Tickets in deinem Posteingang sind gelöst.
@@ -164,6 +165,7 @@ terminal:
   input: Befehlszeile
   pager: Pager-Bildschirm
   no-more-hints: Du hast alle drei Hinweise zu diesem Ticket gesehen. Sie bleiben im Tab Tickets.
+  no-hints: "Hier gibt es kein Ticket, also auch keine Hinweise. Mit `help` siehst du die Befehle, die du ausprobieren kannst."
 notices:
   command-not-simulated: Den Befehl {command} simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   option-not-simulated: Die Option {option} von {command} simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.

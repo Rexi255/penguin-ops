@@ -102,10 +102,13 @@ export interface TerminalProps {
    * leaves and start it again from there (ROADMAP M3.5c, ADR 0099).
    */
   readonly onStateChange?: (state: TerminalState) => void;
-  /** The hints of the ticket the terminal plays, which the game command `hint` shows. */
-  readonly hints: TicketHints;
+  /**
+   * The hints of the ticket the terminal plays, which the game command `hint` shows; none in the
+   * playground (ADR 0166).
+   */
+  readonly hints?: TicketHints;
   /** How many of the hints the player has seen; the next `hint` shows the one after them. */
-  readonly hintsShown: number;
+  readonly hintsShown?: number;
 }
 
 export function Terminal({
@@ -114,7 +117,7 @@ export function Terminal({
   onGameEvents,
   onStateChange,
   hints,
-  hintsShown,
+  hintsShown = 0,
 }: TerminalProps) {
   const texts = useTexts();
   const [state, setState] = useState(initialState);
@@ -340,7 +343,7 @@ const Lines = memo(function Lines({
   hints,
 }: {
   readonly lines: readonly ScreenLine[];
-  readonly hints: TicketHints;
+  readonly hints: TicketHints | undefined;
 }) {
   return lines.map((line) => <Line key={line.id} line={line} hints={hints} />);
 });
@@ -350,7 +353,7 @@ const Line = memo(function Line({
   hints,
 }: {
   readonly line: ScreenLine;
-  readonly hints: TicketHints;
+  readonly hints: TicketHints | undefined;
 }) {
   const texts = useTexts();
   switch (line.kind) {

@@ -139,6 +139,7 @@ inbox:
   new: New
   started: In progress
   back: Back to the inbox
+  playground: Free practice
   next: Next ticket
   chapter-open: "A new chapter is open:"
   all-solved: Every ticket in your inbox is solved.
@@ -164,6 +165,7 @@ terminal:
   input: Command line
   pager: Pager screen
   no-more-hints: You have seen all three hints for this ticket. They stay in the Tickets tab.
+  no-hints: "There is no ticket here, so there are no hints either. Type `help` to see the commands you can try."
 notices:
   command-not-simulated: PenguinOps does not simulate the command {command} yet, so the input stopped here.
   option-not-simulated: PenguinOps does not simulate the option {option} of {command} yet, so the input stopped here.

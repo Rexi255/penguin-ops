@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Tests of the chapter inbox (ADR 0099) in both languages: the heading, each open chapter with its
 // title and how many of its tickets are solved, the rows with their kind's icon, title and state in
-// words, the current ticket, and the rows that open their ticket.
+// words, the current ticket, and the rows that open their ticket; the playground's row (ADR 0166).
 import { MANDATORY_LANGUAGES, type MandatoryLanguage } from "@penguin-ops/content";
 import { type InboxChapter } from "@penguin-ops/gameplay";
 import { cleanup, render, screen, within } from "@testing-library/react";
@@ -12,7 +12,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { loadTestContent } from "../content/test-content";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
-import { InboxPanel, titleOf } from "./inbox-panel";
+import { InboxPanel, PLAYGROUND_CURRENT, titleOf } from "./inbox-panel";
 import { ticketTexts } from "./ticket-texts";
 
 const content = loadTestContent();
@@ -73,7 +73,11 @@ function titles(language: MandatoryLanguage) {
   );
 }
 
-function renderInbox(language: MandatoryLanguage = "en", current = "switch-backup") {
+function renderInbox(
+  language: MandatoryLanguage = "en",
+  current = "switch-backup",
+  onOpenPlayground?: () => void,
+) {
   const onOpen = vi.fn<(levelId: string) => void>();
   const currentRef = createRef<HTMLButtonElement>();
   render(
@@ -83,6 +87,7 @@ function renderInbox(language: MandatoryLanguage = "en", current = "switch-backu
         titles={titles(language)}
         current={current}
         onOpen={onOpen}
+        onOpenPlayground={onOpenPlayground}
         currentRef={currentRef}
       />
     </TextsProvider>,
@@ -155,6 +160,47 @@ describe("InboxPanel", () => {
       screen.getByRole("button", { name: "Backup before the switch update In progress" }),
     );
     expect(onOpen).toHaveBeenCalledExactlyOnceWith("switch-backup");
+  });
+});
+
+describe("the playground's row (ADR 0166)", () => {
+  const ROW: Readonly<Record<MandatoryLanguage, string>> = {
+    en: "Playground Free practice",
+    de: "Spielwiese Freies Üben",
+  };
+
+  test.each(MANDATORY_LANGUAGES)("follows the chapters' tickets in %s", (language) => {
+    renderInbox(language, "switch-backup", vi.fn<() => void>());
+    const rows = screen.getAllByRole("button");
+    expect(rows.map((row) => row.textContent)).toEqual([...EXPECTED[language].rows, ROW[language]]);
+    expect(rows[4]?.querySelectorAll(".inbox-ticket__kind svg")).toHaveLength(1);
+    expect(rows[4]?.getAttribute("aria-current")).toBeNull();
+  });
+
+  test("is missing while the game has not opened the playground", () => {
+    renderInbox();
+    expect(screen.queryByRole("button", { name: ROW.en })).toBeNull();
+  });
+
+  test("opens the playground when clicked", async () => {
+    const onOpenPlayground = vi.fn<() => void>();
+    const { onOpen } = renderInbox("en", "switch-backup", onOpenPlayground);
+    await userEvent.click(screen.getByRole("button", { name: ROW.en }));
+    expect(onOpenPlayground).toHaveBeenCalledOnce();
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  test("is the current row during a visit and goes to the game screen", () => {
+    const { currentRef } = renderInbox("en", PLAYGROUND_CURRENT, vi.fn<() => void>());
+    const rows = screen.getAllByRole("button");
+    expect(rows.map((row) => row.getAttribute("aria-current"))).toEqual([
+      null,
+      null,
+      null,
+      null,
+      "true",
+    ]);
+    expect(currentRef.current).toBe(rows[4]);
   });
 });
 

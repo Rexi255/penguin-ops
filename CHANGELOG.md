@@ -8,6 +8,9 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The playground: Kai's practice workstation, a row in the inbox, open from the start in Sandbox
+  mode and after the first chapter in Story mode. Files to try every command of chapters 0 to 2
+  wait in `~/practice/`. Nothing there counts or is saved, and every visit starts fresh.
 - Chapter 0 "First day" has all its eight tickets now: Kai shows you around the screen and the
   terminal (`pwd`, `ls`, `cd`), you find your forms with `cd ..` and `cd`, look into `/etc` and
   `/var/log` with absolute paths, and let Tab complete Kai's very long folder names. Jana wants

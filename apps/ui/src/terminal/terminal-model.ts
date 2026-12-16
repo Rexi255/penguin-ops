@@ -3,7 +3,8 @@
 // in an xterm-compatible terminal. Every function is pure: it takes a state and returns the next
 // one, so the React component only stores states and draws them, and the tests need no DOM.
 //
-// The shell itself is the level session of the gameplay package; the engine computes the prompt,
+// The shell itself is a session of the gameplay package, a level's or the playground's (ADR 0165,
+// ADR 0166); the engine computes the prompt,
 // the completion and the history navigation. This module owns what readline and the terminal
 // emulator add: the line editing, when Tab lists, the question before long lists, Ctrl+C, Ctrl+L,
 // the continuation prompt and the scrollback.
@@ -24,14 +25,18 @@ import {
   type PagerSize,
   type PagerState,
   previousHistory,
+  type Session,
 } from "@penguin-ops/engine";
 import {
   completeInput,
   type GameEvent,
   interruptLevelInput,
   levelPrompt,
+  type InputOptions,
   type LevelSession,
+  type PlaygroundSession,
   runInput,
+  runPlaygroundInput,
   type TerminalEvent,
 } from "@penguin-ops/gameplay";
 
@@ -65,7 +70,17 @@ export type GameMessage =
   | { readonly kind: "help-topic"; readonly topic: string }
   | { readonly kind: "help-unknown"; readonly topic: string }
   | { readonly kind: "hint"; readonly number: number }
-  | { readonly kind: "no-more-hints" };
+  | { readonly kind: "no-more-hints" }
+  /** `hint` in the playground, which has no ticket and so no hints (ADR 0166). */
+  | { readonly kind: "no-hints" };
+
+/** The shell a terminal runs: a level being played, or a visit to the playground (ADR 0166). */
+export type TerminalSession = LevelSession | PlaygroundSession;
+
+/** Whether `session` is a visit to the playground rather than a level. */
+export function isPlaygroundSession(session: TerminalSession): session is PlaygroundSession {
+  return "playground" in session;
+}
 
 /** A finished line of the screen. `id` is unique within a terminal and never reused. */
 export type ScreenLine =
@@ -102,8 +117,8 @@ export interface CompletionQuestion {
 
 /** The whole state of a terminal. */
 export interface TerminalState {
-  /** The ticket being played: the world and the player's shell. */
-  readonly session: LevelSession;
+  /** The ticket being played or the playground: the world and the player's shell. */
+  readonly session: TerminalSession;
   /** The game time; every input that runs moves it forward (`runInput`). */
   readonly time: number;
   readonly screen: Screen;
@@ -153,8 +168,14 @@ export interface TerminalState {
 export interface RunningProgram {
   readonly pager: PagerState;
   readonly rest: readonly TerminalEvent[];
-  readonly hintsShown: number;
+  readonly hintsShown: HintsShown;
 }
+
+/**
+ * How many of the ticket's hints the player has seen, or `"no-ticket"` in the playground, where
+ * `hint` has none to show.
+ */
+type HintsShown = number | "no-ticket";
 
 /**
  * The most lines the terminal keeps. Debian's GNOME Terminal keeps 10,000 lines of scrollback by
@@ -171,8 +192,8 @@ const BELL = 0x07;
 /** DEL, which the Backspace key sends (readline's RUBOUT). */
 const DELETE = "\u007f";
 
-/** A new terminal for a level session that just started at the game time `time`. */
-export function createTerminal(session: LevelSession, time: number): TerminalState {
+/** A new terminal for a session that just started at the game time `time`. */
+export function createTerminal(session: TerminalSession, time: number): TerminalState {
   return {
     session,
     time,
@@ -361,15 +382,60 @@ export function pressTab(state: TerminalState, columns: number): TerminalState {
 }
 
 /**
+ * The level session of a terminal that plays a level, as the developer bench's rule view needs
+ * it. Throws for a terminal of the playground, which has no rules.
+ */
+export function levelSessionOf(state: TerminalState): LevelSession {
+  if (isPlaygroundSession(state.session)) {
+    throw new Error("The terminal plays the playground, not a level.");
+  }
+  return state.session;
+}
+
+/** `session` with the shell `shell`, of the same kind. */
+function withShell<State extends TerminalSession>(session: State, shell: Session): State {
+  return { ...session, shell };
+}
+
+/** What a session did with an input: a level's result, or the playground's without game events. */
+type SessionInputResult =
+  | { readonly kind: "incomplete" }
+  | {
+      readonly kind: "ran";
+      readonly session: TerminalSession;
+      readonly terminal: readonly TerminalEvent[];
+      readonly game: readonly GameEvent[];
+      readonly output: string;
+      readonly gameOutput: readonly GameOutputKind[];
+    };
+
+/** No game events: what every input in the playground gives. */
+const NO_GAME_EVENTS: readonly GameEvent[] = [];
+
+/** Runs `input` in a level with its rules, or in the playground without any (ADR 0165). */
+function runSessionInput(
+  session: TerminalSession,
+  input: string,
+  options: InputOptions,
+): SessionInputResult {
+  if (!isPlaygroundSession(session)) {
+    return runInput(session, input, options);
+  }
+  const result = runPlaygroundInput(session, input, options);
+  return result.kind === "ran" ? { ...result, game: NO_GAME_EVENTS } : result;
+}
+
+/**
  * Enter (`accept-line`). The prompt and the line stay on the screen. The line, after the earlier
- * lines of an incomplete input, goes to the level session: an input that needs another line
+ * lines of an incomplete input, goes to the session: an input that needs another line
  * waits for it behind the continuation prompt; any other input runs, and its output and notices
  * follow on the screen. The game time moves on as the session runs the input. While readline
  * asks its question, Enter changes nothing.
  *
  * `hintsShown` is how many of the ticket's hints the player has seen before this input; each
  * `hint` of the input shows the next one, or says that every hint is shown (ADR 0103). The game
- * screen counts them with the input's `hint-requested` game events.
+ * screen counts them with the input's `hint-requested` game events. In the playground, `hint`
+ * says that there are no hints, and no input has game events (ADR 0166).
  */
 export function submit(state: TerminalState, columns: number, hintsShown = 0): TerminalState {
   if (state.question !== undefined) {
@@ -377,12 +443,12 @@ export function submit(state: TerminalState, columns: number, hintsShown = 0): T
   }
   const screen = finishLine(state.screen, currentLineSpans(state));
   const input = state.pending === undefined ? state.line : `${state.pending}\n${state.line}`;
-  const session: LevelSession = {
-    ...state.session,
-    shell: acceptHistoryLine(state.session.shell, state.navigation),
-  };
+  const session = withShell(
+    state.session,
+    acceptHistoryLine(state.session.shell, state.navigation),
+  );
   const clock = createGameClock(state.time);
-  const result = runInput(session, input, { clock, terminal: { columns } });
+  const result = runSessionInput(session, input, { clock, terminal: { columns } });
   const next: TerminalState = {
     ...state,
     line: "",
@@ -397,7 +463,11 @@ export function submit(state: TerminalState, columns: number, hintsShown = 0): T
     case "ran":
       return {
         ...next,
-        ...showEvents(screen, result.terminal, hintsShown),
+        ...showEvents(
+          screen,
+          result.terminal,
+          isPlaygroundSession(result.session) ? "no-ticket" : hintsShown,
+        ),
         session: result.session,
         pending: undefined,
         // A copy, so that every input that runs has a list of its own (see `gameEvents`).
@@ -532,7 +602,7 @@ export function programKey(state: TerminalState, key: string, size: PagerSize): 
 function showEvents(
   screen: Screen,
   events: readonly TerminalEvent[],
-  hintsShown: number,
+  hintsShown: HintsShown,
 ): { readonly screen: Screen; readonly program: RunningProgram | undefined } {
   let hints = hintsShown;
   let current = screen;
@@ -557,9 +627,13 @@ function showEvents(
         const finished = finishPartial(current);
         let message: GameMessage;
         if (event.output.kind === "hint") {
-          hints += 1;
-          message =
-            hints <= HINT_COUNT ? { kind: "hint", number: hints } : { kind: "no-more-hints" };
+          if (hints === "no-ticket") {
+            message = { kind: "no-hints" };
+          } else {
+            hints += 1;
+            message =
+              hints <= HINT_COUNT ? { kind: "hint", number: hints } : { kind: "no-more-hints" };
+          }
         } else {
           message = event.output;
         }

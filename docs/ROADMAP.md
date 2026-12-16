@@ -353,10 +353,10 @@ mockup with before and after images before it is built.
 - [x] M4.5 Chapter 2 "Tidying up": tickets, review, side tickets, incident "Disk full!".
 - [x] M4.6 Extra goals and achievements for chapters 0–2.
 - [x] M4.7 Handbook entries for every command of chapters 0–2.
-- [ ] M4.8 Playground world (Sandbox mode, and Story mode after chapter 0). Split into parts:
+- [x] M4.8 Playground world (Sandbox mode, and Story mode after chapter 0). Split into parts:
   - [x] M4.8a The playground's content (`content/playground.yaml`, its texts), a session
         without rules that starts fresh on every visit, and its mode rule (ADR 0165).
-  - [ ] M4.8b Its entry in the inbox and a game screen without ticket, XP or save.
+  - [x] M4.8b Its entry in the inbox and a game screen without ticket, XP or save (ADR 0166).
 
 **Done when:** chapters 0–2 (about 25–30 tickets) are playable in both languages in Story and
 Sandbox mode, and the owner has played them once.
@@ -390,6 +390,8 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
+- Announce the playground when Story mode opens it after the first chapter, with a toast or a
+  mail from Kai; it appears in the inbox silently for now (ADR 0166).
 - A guided tour of the game screen that highlights the ticket, the terminal, the tabs and the
   F-keys one after another; chapter 0 explains them as text for now (ADR 0157).
 - Let the player choose a photo for their employee badge when starting a new game, instead of

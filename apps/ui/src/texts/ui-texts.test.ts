@@ -256,3 +256,33 @@ describe("createTexts", () => {
     expect(() => texts.rich(key)).toThrow('The UI catalog "de" has no text "start.menu".');
   });
 });
+
+describe("playgroundText", () => {
+  test("gives the playground's title and intro in the chosen language", () => {
+    expect(createTexts(uiCatalogs, "en").playgroundText("title")).toEqual([
+      { type: "paragraph", content: [{ type: "text", text: "Playground" }] },
+    ]);
+    expect(createTexts(uiCatalogs, "de").playgroundText("title")).toEqual([
+      { type: "paragraph", content: [{ type: "text", text: "Spielwiese" }] },
+    ]);
+    const intro = createTexts(catalogs({ "playground.intro": "Try `ls`." }), "en").playgroundText(
+      "intro",
+    );
+    expect(intro).toEqual([
+      {
+        type: "paragraph",
+        content: [
+          { type: "text", text: "Try " },
+          { type: "code", text: "ls" },
+          { type: "text", text: "." },
+        ],
+      },
+    ]);
+  });
+
+  test("throws for a missing text", () => {
+    expect(() => createTexts(catalogs({}), "de").playgroundText("intro")).toThrow(
+      'The UI catalog "de" has no intro of the playground.',
+    );
+  });
+});

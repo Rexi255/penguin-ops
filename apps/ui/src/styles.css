@@ -1962,6 +1962,11 @@ pre {
   color: var(--color-cable-ticket);
 }
 
+/* The playground's terminal is green like the handbook: practice, not work. */
+.inbox-ticket--playground .inbox-ticket__kind {
+  color: var(--color-cable-handbook);
+}
+
 .inbox-ticket__title {
   font-weight: var(--font-weight-control);
   overflow-wrap: anywhere;

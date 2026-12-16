@@ -715,7 +715,12 @@ Below 90 cells of width the game screen uses the compact layout (ADR 0124):
 in the stylesheet (`useCompactLayout`, with a `ResizeObserver`) and the frame's `data-layout` tells
 the stylesheet; the terminal fills the width, and F3 or its key hint, which only this layout shows,
 puts the side panel in its place as the main landmark, the other part being `inert` and hidden. The Tickets tab shows the ticket below "Back to the inbox", with the next ticket after
-solving, or the chapter inbox (ADR 0099). Esc opens
+solving, or the chapter inbox (ADR 0099). Once `isPlaygroundOpen` holds, the inbox ends with the
+playground's row; opening it starts a visit (ADR 0166): a fresh `startPlayground` session in a
+terminal of its own, `src/tickets/playground-panel.tsx` with the playground's title and intro in
+the Tickets tab, and the playground's title in the guide words. A visit reports no game events and
+nothing to the save: the game screen leaves the progress, the commands used, the game time and the
+current ticket alone, and F1 and its key hint are gone. Opening a ticket ends the visit. Esc opens
 `src/screens/pause-menu.tsx`, a modal dialog (Continue, Settings, Main menu) over the game, whose
 frame is `inert` while it is open; the pause state lives in the game screen (ADR 0092), which shows
 the settings dialog that the app supplies (`settingsDialog`) in place of the menu.
@@ -772,11 +777,12 @@ F2, the footer's "F2 Handbook" hint and the pause menu's Handbook entry bring th
 and give the search field the focus.
 
 Terminal (ADR 0095): `src/terminal/terminal-model.ts` holds the whole state of a terminal as an
-immutable value (the level session, the game time, the screen with its finished lines, page start
+immutable value (the session, a level's or the playground's (`TerminalSession`, ADR 0166), the game time, the screen with its finished lines, page start
 and partial line, the input line and cursor, an incomplete input, the history navigation, the
 Tab state, readline's question and the game events of the last input that ran) and has one pure
 function per key: editing, history, Tab
-with its list and question, Enter (which runs the input with `runInput` and shows its events),
+with its list and question, Enter (which runs the input with `runInput`, or in the playground with
+`runPlaygroundInput` and no game events, and shows its events),
 Ctrl+C and Ctrl+L. `src/terminal/terminal-keys.ts` maps key presses to these actions (typed
 characters come from the input field, never from key codes) and counts the columns that fit.
 `src/terminal/terminal.tsx` draws the state as a scrolling log with the page after the last
@@ -787,7 +793,8 @@ hint icon; it measures the cell width of the monospace face for the terminal's w
 `notices.<key>` by the command notice's key or the unsupported feature (ADR 0102).
 `src/terminal/game-line.tsx` writes the texts of the game commands (ADR 0103): `help`'s overview
 with `COMMAND_NAMES`, a command's description (`help-topics.<name>`), and the ticket's hint with
-its number, which the terminal model gives each `hint` after the hints seen so far.
+its number, which the terminal model gives each `hint` after the hints seen so far; in the
+playground, `hint` says that there are none (`terminal.no-hints`, ADR 0166).
 
 Accessibility (ADR 0122): `src/accessibility.test.tsx` runs axe-core in jsdom on every main
 screen and visible state of the whole app (colour contrast excepted, which the token tests and the

@@ -260,6 +260,22 @@ const SCENES: readonly Scene[] = [
     },
   },
   {
+    // A visit to the playground (ADR 0166): its intro in place of a ticket, no F1 key hint, and
+    // the practice files in a fresh terminal.
+    name: "playground",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await continueGame(page);
+      await page.locator(".back-button").press("Enter");
+      await page.locator(".inbox-ticket--playground").press("Enter");
+      await expect(page.locator(".terminal__input")).toBeFocused();
+      await run(page, "ls practice/reports");
+      await run(page, "head -n 3 practice/inventory.csv");
+      await run(page, "hint");
+      await expect(page.locator(".terminal__game")).toHaveCount(1);
+    },
+  },
+  {
     name: "mail-list",
     game: { slots: FULL_SLOTS },
     reach: async (page) => {

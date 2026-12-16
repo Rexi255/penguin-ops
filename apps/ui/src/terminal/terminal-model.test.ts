@@ -1,9 +1,9 @@
 // Tests of the terminal model: line editing, Enter with output, notices and continuation lines,
 // the game events of an input, Ctrl+C, Ctrl+L and clear, the history keys, Tab with its list and
 // question, and the scrollback.
-import { baseWorldSchema, levelSchema } from "@penguin-ops/content";
+import { baseWorldSchema, levelSchema, playgroundSchema } from "@penguin-ops/content";
 import { COMPLETION_QUERY_ITEMS, createGameClock, TIME_PER_INPUT } from "@penguin-ops/engine";
-import { startLevel } from "@penguin-ops/gameplay";
+import { startLevel, startPlayground } from "@penguin-ops/gameplay";
 import { describe, expect, test } from "vitest";
 
 import {
@@ -16,6 +16,8 @@ import {
   historyUp,
   insertText,
   interrupt,
+  isPlaygroundSession,
+  levelSessionOf,
   moveLeft,
   moveRight,
   moveToEnd,
@@ -74,6 +76,17 @@ function terminal(): TerminalState {
     { level: LEVEL, world: WORLD, fileTexts: new Map(), player: "alice" },
     clock,
   );
+  return createTerminal(session, clock.now());
+}
+
+const PLAYGROUND = playgroundSchema.parse({
+  format: 1,
+  start: { files: { "~/practice/notes.txt": "practice\n" } },
+});
+
+function playgroundTerminal(): TerminalState {
+  const clock = createGameClock(START_TIME);
+  const session = startPlayground({ playground: PLAYGROUND, world: WORLD, player: "alice" }, clock);
   return createTerminal(session, clock.now());
 }
 
@@ -206,7 +219,7 @@ describe("Enter", () => {
   test("shows the new working directory in the next prompt", () => {
     const state = run(terminal(), "cd /var/log");
     expect(shownLine(state)).toBe("alice@desk:/var/log$ | ");
-    expect(state.session.solved).toBe(true);
+    expect(levelSessionOf(state).solved).toBe(true);
   });
 
   test("shows standard error like standard output", () => {
@@ -642,5 +655,56 @@ describe("full-screen programs (ADR 0149)", () => {
     const state = run(terminal(), "hint; less /var/log/syslog; hint");
     expect(state.program?.hintsShown).toBe(1);
     expect(screenText(programKey(state, "q", SIZE)).slice(-2)).toEqual(["[hint 1]", "[hint 2]"]);
+  });
+});
+
+describe("the playground (ADR 0166)", () => {
+  test("runs inputs in the playground's world without game events", () => {
+    const state = run(playgroundTerminal(), "cat practice/notes.txt; cd /var/log");
+    expect(screenText(state)).toEqual([
+      "alice@desk:~$ cat practice/notes.txt; cd /var/log",
+      "practice",
+    ]);
+    expect(state.gameEvents).toEqual([]);
+    expect(state.time).toBe(START_TIME + TIME_PER_INPUT);
+    expect(isPlaygroundSession(state.session)).toBe(true);
+    expect(state.session.commandsUsed).toEqual(["cat", "cd"]);
+  });
+
+  test("gives every input that runs a list of its own, also an empty one", () => {
+    const first = run(playgroundTerminal(), "pwd");
+    expect(run(first, "pwd").gameEvents).not.toBe(first.gameEvents);
+  });
+
+  test("keeps the playground session across an input that needs another line", () => {
+    const state = run(playgroundTerminal(), "echo 'open");
+    expect(state.pending).toBe("echo 'open");
+    expect(isPlaygroundSession(state.session)).toBe(true);
+    expect(screenText(run(state, "quote'")).slice(-2)).toEqual(["open", "quote"]);
+  });
+
+  test("hint says that the playground has no hints, also after a program", () => {
+    const state = run(playgroundTerminal(), "hint; less practice/notes.txt; hint");
+    expect(screenText(state).slice(1)).toEqual(["[no-hints]"]);
+    expect(state.gameEvents).toEqual([]);
+    const quit = programKey(state, "q", { rows: 5, columns: COLUMNS });
+    expect(screenText(quit).slice(1)).toEqual(["[no-hints]", "[no-hints]"]);
+  });
+
+  test("a level's terminal is no playground", () => {
+    expect(isPlaygroundSession(terminal().session)).toBe(false);
+  });
+});
+
+describe("levelSessionOf", () => {
+  test("gives the level session of a level's terminal", () => {
+    const state = terminal();
+    expect(levelSessionOf(state)).toBe(state.session);
+  });
+
+  test("throws for the playground's terminal", () => {
+    expect(() => levelSessionOf(playgroundTerminal())).toThrow(
+      "The terminal plays the playground, not a level.",
+    );
   });
 });

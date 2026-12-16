@@ -51,6 +51,12 @@
 // pause menu's Handbook entry and a toast show the side panel too; opening a ticket goes back to
 // the terminal. A hint asked for with F1 is announced by the ticket panel, one asked for with the
 // game command `hint` only by the terminal, where the player typed it (ADR 0123).
+//
+// Once the game has opened the playground (ADR 0165), the inbox opens it (M4.8b, ADR 0166): the
+// terminal then runs a fresh playground session, and the Tickets tab shows its title and intro.
+// A visit has no ticket and no hints, and changes nothing the game keeps: it gives no XP, its
+// commands count for no achievement, the game time and the save's current ticket stay as they
+// were, and every visit starts fresh. Opening a ticket ends the visit.
 
 import type { Content, ExtraGoal, RichTextInline } from "@penguin-ops/content";
 import { createGameClock } from "@penguin-ops/engine";
@@ -65,6 +71,7 @@ import {
   type GameEvent,
   type GameMode,
   inbox,
+  isPlaygroundOpen,
   isTicketOpen,
   learnedCommands,
   levelSetup,
@@ -73,9 +80,11 @@ import {
   modeRules,
   newTicketRecord,
   nextTicket,
+  playgroundSetup,
   rankOf,
   resumeTicket,
   type SaveGame,
+  startPlayground,
   type TicketRecord,
   ticketState,
   unlockAchievements,
@@ -109,8 +118,10 @@ import { Terminal } from "../terminal/terminal";
 import { createTerminal, type TerminalState } from "../terminal/terminal-model";
 import { InlineText, Inlines } from "../texts/inline-text";
 import { useTexts } from "../texts/texts-context";
-import { InboxPanel, titleOf } from "../tickets/inbox-panel";
+import { paragraphOf } from "../texts/ui-texts";
+import { InboxPanel, PLAYGROUND_CURRENT, titleOf } from "../tickets/inbox-panel";
 import { NextTicket, type NextTicketOffer } from "../tickets/next-ticket";
+import { PlaygroundPanel } from "../tickets/playground-panel";
 import { TicketPanel } from "../tickets/ticket-panel";
 import {
   applyGameEvents,
@@ -181,6 +192,20 @@ export type TicketsView = "ticket" | "inbox";
 interface OpenedTicket {
   readonly levelId: string;
   readonly terminal: TerminalState;
+}
+
+/**
+ * A visit to the playground (ADR 0166): the terminal it starts with, and its number, so that
+ * every visit gets a terminal of its own.
+ */
+interface PlaygroundVisit {
+  readonly number: number;
+  readonly terminal: TerminalState;
+}
+
+/** What the playground's terminal does with game events: nothing, since it never has any. */
+function ignoreGameEvents(): void {
+  // The playground evaluates nothing (ADR 0165), so its terminal reports no game events.
 }
 
 /** The keys of the tickets in `progress` that match `test`. */
@@ -269,6 +294,9 @@ export function GameScreen({
     }
     return { levelId: record.level, terminal: resumeTerminal(record) };
   });
+  // The visit to the playground while the player is there, in place of the ticket (ADR 0166).
+  const [visit, setVisit] = useState<PlaygroundVisit | undefined>(undefined);
+  const visits = useRef(0);
   // The latest terminal of every ticket the player opened, to go on there when they come back.
   const terminals = useRef(new Map<string, TerminalState>());
   // The latest progress, for reports that do not come with a change of it.
@@ -340,15 +368,19 @@ export function GameScreen({
     | "side-panel"
     | undefined
   >(undefined);
-  // The ticket whose screen the pending focus waits for. Opening a ticket replaces the terminal,
-  // and React runs the effects of a render that showed the old ticket before it renders the new
-  // one; the focus must not go to the old terminal, which goes away right after.
-  const pendingFocusLevel = useRef<string | undefined>(undefined);
+  // The terminal whose screen the pending focus waits for (`terminalKey`). Opening a ticket or the
+  // playground replaces the terminal, and React runs the effects of a render that showed the old
+  // one before it renders the new one; the focus must not go to the old terminal, which goes away
+  // right after.
+  const pendingFocusTerminal = useRef<string | undefined>(undefined);
   // The element that had the focus when the pause menu opened; it gets the focus back.
   const focusBeforePause = useRef<HTMLElement | null>(null);
 
   const levelId = opened.levelId;
   const ticketProgress = progress.get(levelId) ?? TICKET_START;
+  // Each ticket and each visit to the playground has a terminal of its own.
+  const terminalKey =
+    visit === undefined ? levelId : `${PLAYGROUND_CURRENT}-${String(visit.number)}`;
 
   // The penguin comes by for a few seconds with every new hint of the open ticket (ADR 0153): a
   // hint count that grows in the same ticket, not one that differs because another ticket opened.
@@ -380,6 +412,7 @@ export function GameScreen({
   const sender = level?.sender;
   const started = useMemo(() => new Set(progress.keys()), [progress]);
   const solved = useMemo(() => levelsWhere(progress, (entry) => entry.solved), [progress]);
+  const playgroundOpen = isPlaygroundOpen(chapters, mode, solved);
   const rank = useMemo(() => rankOf(content, solved), [content, solved]);
   // The rank the player last had, to tell a promotion from a resumed game's rank.
   const lastRank = useRef(rank);
@@ -658,7 +691,7 @@ export function GameScreen({
   // from the save, and gives its terminal the focus. Its terminal goes on at the game time.
   const openTicket = useCallback(
     (id: string) => {
-      if (id !== levelId) {
+      if (id !== levelId || visit !== undefined) {
         if (!terminals.current.has(levelId)) {
           terminals.current.set(levelId, opened.terminal);
         }
@@ -673,6 +706,7 @@ export function GameScreen({
               )
             : { ...kept, time: Math.max(kept.time, gameTime.current) };
         setOpened({ levelId: id, terminal });
+        setVisit(undefined);
         setProgress((current) =>
           current.has(id) ? current : new Map(current).set(id, TICKET_START),
         );
@@ -681,10 +715,27 @@ export function GameScreen({
       // The player plays the ticket in the terminal, which the compact layout shows again.
       setPanelOpen(false);
       pendingFocus.current = "terminal";
-      pendingFocusLevel.current = id;
+      pendingFocusTerminal.current = id;
     },
-    [levelId, opened.terminal, progress, content, resumeTerminal],
+    [levelId, visit, opened.terminal, progress, content, resumeTerminal],
   );
+
+  // Opening the playground starts a fresh visit at the game time (ADR 0166); the ticket's terminal
+  // is kept, to go on there when the player opens the ticket again. The visit's own time runs on
+  // only in its terminal.
+  const openPlayground = useCallback(() => {
+    if (!terminals.current.has(levelId)) {
+      terminals.current.set(levelId, opened.terminal);
+    }
+    const clock = createGameClock(gameTime.current);
+    const session = startPlayground(playgroundSetup(content, userName), clock);
+    visits.current += 1;
+    setVisit({ number: visits.current, terminal: createTerminal(session, clock.now()) });
+    setTicketsView("ticket");
+    setPanelOpen(false);
+    pendingFocus.current = "terminal";
+    pendingFocusTerminal.current = `${PLAYGROUND_CURRENT}-${String(visits.current)}`;
+  }, [levelId, opened.terminal, content, userName]);
 
   const showInbox = useCallback(() => {
     setTicketsView("inbox");
@@ -695,6 +746,10 @@ export function GameScreen({
   // announces it (ADR 0123). The focus stays where it is, unless the compact layout covers the
   // terminal with the side panel: then the chosen tab gets it (ADR 0124).
   const showHint = useCallback(() => {
+    // The playground has no ticket and so no hints.
+    if (visit !== undefined) {
+      return;
+    }
     setProgress((current) =>
       new Map(current).set(levelId, showNextHint(current.get(levelId) ?? TICKET_START)),
     );
@@ -705,7 +760,7 @@ export function GameScreen({
       setPanelOpen(true);
       pendingFocus.current = "side-panel";
     }
-  }, [levelId, panelShown]);
+  }, [levelId, visit, panelShown]);
 
   // F2 or its key hint brings the handbook to the front with the focus in its search field.
   const showHandbook = useCallback(() => {
@@ -748,14 +803,17 @@ export function GameScreen({
   // to a hint or the explanation after this.
   useLayoutEffect(() => {
     ticketsTop.current?.scrollIntoView({ block: "start" });
-  }, [ticketsView, levelId]);
+  }, [ticketsView, terminalKey]);
 
   // The focus goes to its target after a render that shows it. A render that started before the
   // change that set the target can commit first, with the target's panel still hidden, or still
   // covered in the compact layout; the target then waits for the next render instead of being
   // lost.
   useEffect(() => {
-    if (pendingFocusLevel.current !== undefined && pendingFocusLevel.current !== levelId) {
+    if (
+      pendingFocusTerminal.current !== undefined &&
+      pendingFocusTerminal.current !== terminalKey
+    ) {
       return;
     }
     const element = pendingFocusElement(pendingFocus.current);
@@ -766,7 +824,7 @@ export function GameScreen({
       return;
     }
     pendingFocus.current = undefined;
-    pendingFocusLevel.current = undefined;
+    pendingFocusTerminal.current = undefined;
     element.focus();
   });
 
@@ -813,10 +871,19 @@ export function GameScreen({
         <InboxPanel
           chapters={inbox(chapters, mode, { started, solved })}
           titles={titles}
-          current={levelId}
+          current={visit === undefined ? levelId : PLAYGROUND_CURRENT}
           onOpen={openTicket}
+          onOpenPlayground={playgroundOpen ? openPlayground : undefined}
           currentRef={currentRow}
         />
+      ) : visit !== undefined ? (
+        <>
+          <button type="button" className="back-button" onClick={showInbox}>
+            <Icon name="ticket" />
+            <InlineText text={texts.rich("inbox.back")} textKey="inbox.back" />
+          </button>
+          <PlaygroundPanel />
+        </>
       ) : (
         <>
           <button type="button" className="back-button" onClick={showInbox}>
@@ -901,13 +968,17 @@ export function GameScreen({
           <h1 className="visually-hidden">
             <InlineText text={texts.rich("game.title")} textKey="game.title" />
           </h1>
-          <GuideWords
-            chapterTitle={chapterTitle}
-            ticket={ticket}
-            stepCount={stepCount}
-            progress={ticketProgress}
-          />
-          <DeskClock clock={clock} host={opened.terminal.session.shell.host} />
+          {visit === undefined ? (
+            <GuideWords
+              chapterTitle={chapterTitle}
+              ticket={ticket}
+              stepCount={stepCount}
+              progress={ticketProgress}
+            />
+          ) : (
+            <PlaygroundGuideWords chapterTitle={chapterTitle} />
+          )}
+          <DeskClock clock={clock} host={(visit ?? opened).terminal.session.shell.host} />
           <CareerBar rank={rank} chapterId={chapter.id} chapter={progressOfChapter} xp={xp} />
         </header>
         {/* The compact layout shows the side panel or the terminal; the other one is inert. The
@@ -966,24 +1037,37 @@ export function GameScreen({
           aria-label={texts.plain("game.terminal")}
           inert={!terminalShown}
         >
-          {/* Each ticket has a terminal of its own, which starts where the player left it. */}
-          <Terminal
-            key={levelId}
-            ref={terminalInput}
-            initialState={opened.terminal}
-            onGameEvents={onGameEvents}
-            onStateChange={onTerminalChange}
-            hints={ticket.hints}
-            hintsShown={ticketProgress.hintsShown}
-          />
+          {/* Each ticket has a terminal of its own, which starts where the player left it; each
+              visit to the playground starts a fresh one, which the game keeps nothing of. */}
+          {visit === undefined ? (
+            <Terminal
+              key={terminalKey}
+              ref={terminalInput}
+              initialState={opened.terminal}
+              onGameEvents={onGameEvents}
+              onStateChange={onTerminalChange}
+              hints={ticket.hints}
+              hintsShown={ticketProgress.hintsShown}
+            />
+          ) : (
+            <Terminal
+              key={terminalKey}
+              ref={terminalInput}
+              initialState={visit.terminal}
+              onGameEvents={ignoreGameEvents}
+            />
+          )}
         </main>
         <footer className="game-screen__footer">
-          <button type="button" className="key-hint" aria-keyshortcuts="F1" onClick={showHint}>
-            <kbd className="key-hint__key">
-              <InlineText text={texts.rich("keys.f1")} textKey="keys.f1" />
-            </kbd>{" "}
-            <InlineText text={texts.rich("game.hint")} textKey="game.hint" />
-          </button>
+          {/* The playground has no hints, so F1 does nothing there and has no key hint. */}
+          {visit === undefined && (
+            <button type="button" className="key-hint" aria-keyshortcuts="F1" onClick={showHint}>
+              <kbd className="key-hint__key">
+                <InlineText text={texts.rich("keys.f1")} textKey="keys.f1" />
+              </kbd>{" "}
+              <InlineText text={texts.rich("game.hint")} textKey="game.hint" />
+            </button>
+          )}
           <button type="button" className="key-hint" aria-keyshortcuts="F2" onClick={showHandbook}>
             <kbd className="key-hint__key">
               <InlineText text={texts.rich("keys.f2")} textKey="keys.f2" />
@@ -1135,6 +1219,28 @@ function GuideWords({
           <InlineText text={texts.rich("ticket.solved")} textKey="ticket.solved" />
         </span>
       )}
+    </p>
+  );
+}
+
+/**
+ * The top bar's guide words during a visit to the playground: the chapter's title, as the working
+ * day goes on, and the playground's title in place of a ticket's (ADR 0166).
+ */
+function PlaygroundGuideWords({
+  chapterTitle,
+}: {
+  readonly chapterTitle: readonly RichTextInline[];
+}) {
+  const texts = useTexts();
+  return (
+    <p className="guide-words">
+      <span className="guide-words__chapter">
+        <Inlines inlines={chapterTitle} />
+      </span>
+      <span className="guide-words__ticket">
+        <Inlines inlines={paragraphOf(texts.playgroundText("title"), "playground.title")} />
+      </span>
     </p>
   );
 }

@@ -4,6 +4,10 @@ _Last updated: 2026-12-16_
 
 ## Recently completed
 
+- M4.8b The playground in the game (ADR 0166): a row "Playground" at the end of the inbox, open
+  from the start in Sandbox mode and after chapter 0 in Story mode, opens a fresh visit in place
+  of the ticket: Kai's intro in the Tickets tab, no F1, `hint` says there are none, and nothing
+  of a visit counts or is saved. M4.8 is complete.
 - M4.8a The playground's content and session (ADR 0165): `content/playground.yaml` puts practice
   files for chapters 0 to 2 into `~/practice/` on `it-pc03`, its title and intro are UI texts,
   a session without rules starts fresh on every visit, and it opens from the start in Sandbox
@@ -16,10 +20,6 @@ _Last updated: 2026-12-16_
 - M4.6 Achievements and extra goals (ADR 0164, for the owner's review): twelve achievements from
   "First ticket closed" to "Clean desk", and four new extra goals (`hidden-files`,
   `inventory-count`, `quarter-reports`, `newsletter-subscribers`), eight in all.
-- M4.5 Chapter 2 "Tidying up": eight tickets (ADR 0163, for the owner's review), with the new
-  `empty-folders` (`rmdir`), `sort-scans` (`*`), `quarter-reports` (`?`, `[1-3]`), the side
-  ticket `rename-files` and Herbert's review `herbert-desktop`; a handbook entry for `rmdir`.
-  `disk-full` shows `rm -v` instead of `rm -i`, which the game does not simulate.
 
 ## In progress
 
@@ -27,10 +27,9 @@ _Last updated: 2026-12-16_
 
 ## Next 3 steps
 
-1. ROADMAP M4.8b: the playground's entry in the inbox and a game screen without ticket, XP or
-   save; the terminal model accepts a playground session (ADR 0165).
-2. ROADMAP M4.D8: the chapter map.
-3. ROADMAP M5.2: the player README.
+1. ROADMAP M4.D8: the chapter map, first as a mockup with before and after images for the owner.
+2. ROADMAP M5.2: the player README.
+3. ROADMAP M5.3: the release pipeline.
 
 ## Blockers and open questions
 
@@ -55,8 +54,9 @@ _Last updated: 2026-12-16_
 - The pager of `less` (ADR 0149) has no screenshot scene yet.
 - At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
-- The playground's practice files and intro (ADR 0165) were written without the owner's review.
-  Commands run there count for no achievement; M4.8b may revisit this.
+- The playground's practice files and intro (ADR 0165) and its place in the inbox (ADR 0166) were
+  made without the owner's review. Commands run there count for no achievement; Story mode opens
+  it silently after chapter 0.
 - The ticket plans of chapters 1 and 2 (ADR 0162, ADR 0163) and the achievements (ADR 0164)
   were written without a workshop and need the owner's review, like their texts.
 - The portraits (ADR 0144), the texts of all eight tickets of chapter 0 and their three mails,

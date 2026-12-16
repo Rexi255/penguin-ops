@@ -2,7 +2,7 @@
 // own face with an icon, like a game notice, never in the shell's. `help` shows the game's
 // overview with the commands the game simulates, `help NAME` a command's description or that
 // the game does not know it, and `hint` the ticket's next hint with its number, or that every
-// hint is shown.
+// hint is shown, or in the playground that there are none (ADR 0166).
 
 import type { RichText } from "@penguin-ops/content";
 import { COMMAND_NAMES } from "@penguin-ops/gameplay";
@@ -21,8 +21,8 @@ export type TicketHints = TicketTexts["hints"];
 
 export interface GameLineProps {
   readonly message: GameMessage;
-  /** The hints of the ticket the terminal plays. */
-  readonly hints: TicketHints;
+  /** The hints of the ticket the terminal plays; the playground has none (ADR 0166). */
+  readonly hints: TicketHints | undefined;
 }
 
 export function GameLine({ message, hints }: GameLineProps) {
@@ -44,6 +44,7 @@ const ICONS: Readonly<Record<GameMessage["kind"], IconName>> = {
   "help-unknown": "handbook",
   hint: "hint",
   "no-more-hints": "hint",
+  "no-hints": "hint",
 };
 
 function GameText({ message, hints, texts }: GameLineProps & { readonly texts: Texts }) {
@@ -84,6 +85,8 @@ function GameText({ message, hints, texts }: GameLineProps & { readonly texts: T
       );
     case "no-more-hints":
       return <RichTextBlocks text={texts.rich("terminal.no-more-hints")} />;
+    case "no-hints":
+      return <RichTextBlocks text={texts.rich("terminal.no-hints")} />;
   }
 }
 
@@ -100,8 +103,8 @@ function helpTopic(texts: Texts, name: string): RichText {
 }
 
 /** The hint with the number `number`, counted from 1. */
-function hintText(hints: TicketHints, number: number): RichText {
-  const hint = hints[number - 1];
+function hintText(hints: TicketHints | undefined, number: number): RichText {
+  const hint = hints?.[number - 1];
   if (hint === undefined) {
     throw new RangeError(`A ticket has no hint ${String(number)}.`);
   }

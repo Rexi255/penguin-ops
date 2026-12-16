@@ -2,7 +2,7 @@ import { DeveloperModeError } from "@penguin-ops/gameplay";
 import { describe, expect, test } from "vitest";
 
 import { loadTestContent } from "../content/test-content";
-import { insertText, type ScreenLine } from "../terminal/terminal-model";
+import { insertText, levelSessionOf, type ScreenLine } from "../terminal/terminal-model";
 import {
   BENCH_PLAYERS,
   type BenchChoice,
@@ -46,14 +46,14 @@ describe("startBenchTicket", () => {
       reachedExtraGoals: [],
       hintsShown: 0,
     });
-    expect(ticket.terminal.session.completedSteps).toBe(0);
+    expect(levelSessionOf(ticket.terminal).completedSteps).toBe(0);
     expect(ticket.terminal.screen.lines).toEqual([]);
     expect(ticket.terminal.time).toBe(TIME);
   });
 
   test("starts at a later step with the steps before it completed", () => {
     const ticket = startBenchTicket(content, { ...STEPS, step: "notes" }, TIME);
-    expect(ticket.terminal.session.completedSteps).toBe(1);
+    expect(levelSessionOf(ticket.terminal).completedSteps).toBe(1);
     expect(ticket.progress.completedSteps).toBe(1);
     expect(ticket.progress.messages).toEqual([{ kind: "step", say: "step-folders" }]);
     // The checkpoint replays the first reference solution up to the step, so its folders exist.
@@ -63,7 +63,7 @@ describe("startBenchTicket", () => {
   test("starts at the first step like from the beginning", () => {
     const ticket = startBenchTicket(content, { ...STEPS, step: "folders" }, TIME);
     expect(ticket.progress.completedSteps).toBe(0);
-    expect(ticket.terminal.session.completedSteps).toBe(0);
+    expect(levelSessionOf(ticket.terminal).completedSteps).toBe(0);
   });
 
   test("plays as each reference player in each language", () => {
@@ -105,7 +105,7 @@ describe("playSolution", () => {
     ]);
     expect(screen).toContain("/home/alice");
     expect(played.progress.solved).toBe(true);
-    expect(played.terminal.session.solved).toBe(true);
+    expect(levelSessionOf(played.terminal).solved).toBe(true);
     expect(played.terminal.line).toBe("");
   });
 
@@ -156,7 +156,7 @@ describe("switchBenchLanguage", () => {
     const german = switchBenchLanguage(content, ticket, typed, "de");
     expect(german.choice).toEqual({ ...STEPS, step: "notes", language: "de" });
     expect(german.progress).toBe(ticket.progress);
-    expect(german.terminal.session.completedSteps).toBe(1);
+    expect(levelSessionOf(german.terminal).completedSteps).toBe(1);
     expect(german.terminal.screen.lines).toEqual([]);
     expect(german.terminal.line).toBe("");
     expect(german.terminal.time).toBeGreaterThanOrEqual(typed.time);
@@ -166,7 +166,7 @@ describe("switchBenchLanguage", () => {
     const ticket = startBenchTicket(content, STEPS, TIME);
     const played = playSolution(ticket, ticket.terminal, 1, COLUMNS);
     const german = switchBenchLanguage(content, played, played.terminal, "de");
-    expect(german.terminal.session.solved).toBe(true);
+    expect(levelSessionOf(german.terminal).solved).toBe(true);
     expect(german.progress.solved).toBe(true);
   });
 });
