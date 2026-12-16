@@ -1,13 +1,14 @@
 # Status
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-16_
 
 ## Recently completed
 
 - M4.3c, part 1: chapter 0 has its first four tickets (`first-steps` rewritten with the tour of
   the screen and Herbert's welcome mail, `welcome-folder`, `absolute-paths`, `long-names`). The
   end-to-end tests play the whole chapter to the promotion, and the screenshots show the new
-  chapter.
+  chapter. The screenshot scenes wait for the first ticket's toasts before they open the next
+  ticket; opening it while they arrived sometimes left the terminal without the focus in CI.
 - End-to-end tests in the cloud (ADR 0160): `npm run e2e:cloud` runs them as an ordinary user
   under `xvfb-run`; all 102 pass in about two minutes, without a CI run.
 - UI tests on frozen test content (ADR 0159): `apps/ui/test-content/` keeps the prototype

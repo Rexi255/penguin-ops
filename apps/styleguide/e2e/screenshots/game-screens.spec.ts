@@ -74,6 +74,9 @@ async function openNextTicket(page: Page): Promise<void> {
  */
 async function solveFirstChapter(page: Page, mode: "story" | "sandbox"): Promise<void> {
   await solveFirstTicket(page, mode);
+  // The ticket opens only after the first ticket's toasts are gone, as in the scene
+  // "game-solved": opening it while they arrive sometimes left the terminal without the focus.
+  await waitForToasts(page);
   await openNextTicket(page);
   for (const input of ["cd welcome/forms", "cd ..", "cd"]) {
     await run(page, input);
@@ -226,9 +229,10 @@ const SCENES: readonly Scene[] = [
   {
     name: "game-sandbox-toasts",
     reach: async (page) => {
-      // In Sandbox mode the achievements and the promotion print out as toasts (ADR 0120).
+      // In Sandbox mode the achievements and the promotion print out as toasts (ADR 0120):
+      // completing the chapter unlocks "Settled in" and promotes the player.
       await solveFirstChapter(page, "sandbox");
-      await expect(page.locator(".toast")).toHaveCount(3);
+      await expect(page.locator(".toast")).toHaveCount(2);
     },
   },
   { name: "game-terminal", game: { slots: FULL_SLOTS }, reach: terminalWithOutput },
