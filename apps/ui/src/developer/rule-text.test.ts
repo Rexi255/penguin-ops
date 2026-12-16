@@ -16,6 +16,7 @@ describe("ruleText", () => {
     [{ kind: "same_content", paths: ["~/a", "~/b"] }, "same_content: [~/a, ~/b]"],
     [{ kind: "output_contains", text: "disk full" }, 'output_contains: "disk full"'],
     [{ kind: "output_matches", pattern: "^\\d+$" }, 'output_matches: "^\\\\d+$"'],
+    [{ kind: "game_output", output: "help-topic" }, "game_output: help-topic"],
     [{ kind: "all", rules: [] }, "all:"],
     [{ kind: "any", rules: [] }, "any:"],
     [{ kind: "not", rule: { kind: "exists", path: "~/x" } }, "not:"],

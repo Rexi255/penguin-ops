@@ -5,7 +5,13 @@
 // tests use `levelSetup` too.
 
 import { type Content, DEFAULT_WORLD_ID, levelTexts } from "@penguin-ops/content";
-import { evaluateRule, type GameClock, type Rule, type RuleContext } from "@penguin-ops/engine";
+import {
+  evaluateRule,
+  type GameClock,
+  type GameOutputKind,
+  type Rule,
+  type RuleContext,
+} from "@penguin-ops/engine";
 
 import {
   type InputOptions,
@@ -162,11 +168,16 @@ export interface LevelRuleStates {
 /**
  * The state of every rule of the session's level, as the rules see the session's world and
  * shell and `output`, the terminal output of the last input (`terminalOutput`; "" before the
- * first input). It shows what holds now; whether the game has already acted on a rule (a
+ * first input), and `gameOutput`, the kinds of the game commands' texts it showed. It shows what
+ * holds now; whether the game has already acted on a rule (a
  * completed step, a shown tip, a reached extra goal) comes from the session.
  */
-export function inspectRules(session: LevelSession, output: string): LevelRuleStates {
-  const context: RuleContext = { world: session.world, session: session.shell, output };
+export function inspectRules(
+  session: LevelSession,
+  output: string,
+  gameOutput: readonly GameOutputKind[] = [],
+): LevelRuleStates {
+  const context: RuleContext = { world: session.world, session: session.shell, output, gameOutput };
   const state = (rule: Rule): RuleState => ruleState(rule, context);
   const { level } = session;
   return {
@@ -222,6 +233,7 @@ function innerRules(rule: Rule): readonly Rule[] {
     case "same_content":
     case "output_contains":
     case "output_matches":
+    case "game_output":
       return [];
   }
 }

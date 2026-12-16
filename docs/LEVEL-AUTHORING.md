@@ -353,6 +353,7 @@ Planned later: `{ generate: <generator>, seed: <n>, ... }` for deterministic gen
 | `same_content: [<path>, <path>]` | Both files exist with identical content. |
 | `output_contains: <text>` | Output of the last command contains the text. |
 | `output_matches: <regex>` | Output of the last command matches the regular expression. |
+| `game_output: <kind>` | The last input showed the text of a game command: `help` (the overview), `help-topic` (a command's description), `help-unknown` (an unknown name) or `hint` (ADR 0161). |
 | `all: [<rule>, ...]` | All rules are true. |
 | `any: [<rule>, ...]` | At least one rule is true. |
 | `not: <rule>` | The rule is false. |
@@ -371,6 +372,8 @@ How rules see the world (ADR 0067):
 - `output_matches` takes a JavaScript regular expression; it is found anywhere in the output,
   and `^` and `$` also match at line breaks (flags `m` and `u`).
 - `all` and `any` need at least one rule.
+- The texts of the game commands `help` and `hint` are the game's, in the player's language, so
+  they are not output; `game_output` sees which of them the last input showed.
 
 New rule types (e.g. `mode_is`, `owner_is`, `service_running`, `script_works`) are added to this
 table when the engine gains them.

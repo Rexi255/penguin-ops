@@ -106,7 +106,10 @@ export function DeveloperScreen({ content, language, onBack }: DeveloperScreenPr
     () => ticketTexts(content, choice.levelId, choice.language),
     [content, choice.levelId, choice.language],
   );
-  const rules = useMemo(() => inspectRules(terminal.session, terminal.output), [terminal]);
+  const rules = useMemo(
+    () => inspectRules(terminal.session, terminal.output, terminal.gameOutput),
+    [terminal],
+  );
 
   /** Puts `next` on the bench with a new terminal, which gets the focus. */
   const show = useCallback((next: BenchTicket) => {

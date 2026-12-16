@@ -200,6 +200,9 @@ export { createRandom, type RandomGenerator } from "./random";
 export {
   checkRule,
   evaluateRule,
+  GAME_OUTPUT_KINDS,
+  type GameOutputKind,
+  gameOutputKinds,
   InvalidRuleError,
   type Rule,
   type RuleContext,

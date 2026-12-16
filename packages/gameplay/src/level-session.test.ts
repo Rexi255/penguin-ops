@@ -531,6 +531,36 @@ describe("runInput: the game commands", () => {
     expect(events).toEqual([]);
   });
 
+  test("game_output rules see the kinds of the game commands' texts of the last input", () => {
+    const game = start({
+      steps: [
+        { id: "help", goal: { game_output: "help" } },
+        { id: "topic", goal: { game_output: "help-topic" } },
+      ],
+    });
+    const ran = runInput(game.session, "help; cd /tmp", {
+      clock: game.clock,
+      terminal: { columns: 80 },
+    });
+    expect(ran).toMatchObject({ kind: "ran", gameOutput: ["help"] });
+    if (ran.kind !== "ran") {
+      throw new Error("the input is incomplete");
+    }
+    game.session = ran.session;
+    expect(ran.game).toEqual([{ kind: "step-completed", step: "help" }]);
+    expect(play(game, "pwd").game).toEqual([]);
+    expect(play(game, "help cd nothing").game).toEqual([
+      { kind: "step-completed", step: "topic" },
+      { kind: "solved" },
+    ]);
+  });
+
+  test("a game command that stopped shows no text for game_output rules", () => {
+    const game = start({ goal: { game_output: "hint" } });
+    expect(play(game, "hint | cat").game).toEqual([]);
+    expect(play(game, "hint").game).toEqual([{ kind: "hint-requested" }, { kind: "solved" }]);
+  });
+
   test("Tab completes the game commands like the other commands", () => {
     const game = start(CD_GOAL);
     expect(completeInput(game.session, "hi", 2).matches.map((match) => match.name)).toEqual([

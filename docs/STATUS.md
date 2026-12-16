@@ -4,6 +4,9 @@ _Last updated: 2026-12-16_
 
 ## Recently completed
 
+- A rule on the game commands' texts (ADR 0161): `game_output: help | help-topic | help-unknown |
+  hint` checks that the last input showed the text of `help` or `hint`, in every language; the
+  developer bench shows it. Ticket 6 of chapter 0 (`ask-for-help`) needs it.
 - Fixed the red CI run: opening the next ticket while the first ticket's toasts arrived ran a
   focus effect of the old ticket's render first, which focused the old terminal right before it
   was replaced; the pending focus now waits for the opened ticket. The screenshot scenes wait for

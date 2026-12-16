@@ -16,6 +16,7 @@ import {
   CONTINUATION_PROMPT,
   createGameClock,
   formatCompletionList,
+  type GameOutputKind,
   type HistoryNavigation,
   nextHistory,
   openPager,
@@ -134,6 +135,11 @@ export interface TerminalState {
    */
   readonly output: string;
   /**
+   * The kinds of the game commands' texts that the last input that ran showed (none before the
+   * first one), which `game_output` rules see, for the same view (ADR 0161).
+   */
+  readonly gameOutput: readonly GameOutputKind[];
+  /**
    * The full-screen program that runs on the whole terminal (ADR 0149), with the events of its
    * input that follow it; `undefined` while the shell has the terminal.
    */
@@ -179,6 +185,7 @@ export function createTerminal(session: LevelSession, time: number): TerminalSta
     question: undefined,
     gameEvents: [],
     output: "",
+    gameOutput: [],
     program: undefined,
   };
 }
@@ -396,6 +403,7 @@ export function submit(state: TerminalState, columns: number, hintsShown = 0): T
         // A copy, so that every input that runs has a list of its own (see `gameEvents`).
         gameEvents: [...result.game],
         output: result.output,
+        gameOutput: result.gameOutput,
       };
   }
 }

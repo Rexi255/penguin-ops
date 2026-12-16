@@ -6,7 +6,7 @@
 
 import type { FsNode } from "./fs-node";
 import { toGid, toUid } from "./ids";
-import type { ShellEvent } from "./interpreter";
+import type { GameOutput, ShellEvent } from "./interpreter";
 import { lookup } from "./lookup";
 import type { Session } from "./session";
 import { findHost, findUserByUid, type Host, type World } from "./world";
@@ -29,12 +29,25 @@ export type Rule =
   | { readonly kind: "output_contains"; readonly text: string }
   /** The output of the last input matches the regular expression (see `checkRule`). */
   | { readonly kind: "output_matches"; readonly pattern: string }
+  /** The last input showed the text of a game command of this kind (`help`, `hint`, ADR 0161). */
+  | { readonly kind: "game_output"; readonly output: GameOutputKind }
   /** All rules are true. */
   | { readonly kind: "all"; readonly rules: readonly Rule[] }
   /** At least one rule is true. */
   | { readonly kind: "any"; readonly rules: readonly Rule[] }
   /** The rule is false. */
   | { readonly kind: "not"; readonly rule: Rule };
+
+/** The kind of a game command's text: `help`, `help-topic`, `help-unknown` or `hint`. */
+export type GameOutputKind = GameOutput["kind"];
+
+/** Every kind of a game command's text, as `game_output` rules may name them. */
+export const GAME_OUTPUT_KINDS: readonly GameOutputKind[] = [
+  "help",
+  "help-topic",
+  "help-unknown",
+  "hint",
+];
 
 /** What rules are checked against. */
 export interface RuleContext {
@@ -46,6 +59,11 @@ export interface RuleContext {
   readonly session: Session;
   /** The output of the last input, as `terminalOutput` collects it; "" before the first one. */
   readonly output: string;
+  /**
+   * The kinds of the game commands' texts that the last input showed, in order (`gameOutputKinds`);
+   * none when left out. They are not output: the texts are the game's, in the player's language.
+   */
+  readonly gameOutput?: readonly GameOutputKind[];
 }
 
 /** Thrown by `checkRule` and `evaluateRule` for a rule that breaks the rules of the format. */
@@ -66,7 +84,8 @@ const ROOT = { uid: toUid(0), gid: toGid(0), groups: [toGid(0)] };
  *   home may be written with `~`, so that rules never name the player);
  * - an `output_matches` pattern that is not a valid JavaScript regular expression with the `u`
  *   flag;
- * - an `all` or `any` without rules.
+ * - an `all` or `any` without rules;
+ * - a `game_output` rule with a kind that is not one of `GAME_OUTPUT_KINDS`.
  */
 export function checkRule(rule: Rule): void {
   switch (rule.kind) {
@@ -84,6 +103,13 @@ export function checkRule(rule: Rule): void {
       return;
     case "output_matches":
       outputPattern(rule.pattern);
+      return;
+    case "game_output":
+      if (!GAME_OUTPUT_KINDS.includes(rule.output)) {
+        throw new InvalidRuleError(
+          `"${rule.output}" is not a kind of game output; the kinds are ${GAME_OUTPUT_KINDS.join(", ")}`,
+        );
+      }
       return;
     case "all":
     case "any":
@@ -109,6 +135,7 @@ export function checkRule(rule: Rule): void {
  * - `file_contains` and `same_content` need regular files; a directory never matches.
  * - `output_contains` and `output_matches` look at the output of the last input;
  *   `output_matches` finds the pattern anywhere, with `^` and `$` also at line breaks.
+ * - `game_output` holds if the last input showed a game command's text of its kind.
  * - `all` holds if every rule holds, `any` if one does, `not` if its rule does not.
  *
  * Throws an InvalidRuleError if the rule is invalid (see `checkRule`) and an Error if the
@@ -126,6 +153,11 @@ export function evaluateRule(rule: Rule, context: RuleContext): boolean {
  */
 export function terminalOutput(events: readonly ShellEvent[]): string {
   return events.map((event) => (event.kind === "output" ? event.text : "")).join("");
+}
+
+/** The kinds of the game commands' texts among the events of an input, in order. */
+export function gameOutputKinds(events: readonly ShellEvent[]): GameOutputKind[] {
+  return events.flatMap((event) => (event.kind === "game-output" ? [event.output.kind] : []));
 }
 
 function holds(rule: Rule, context: RuleContext): boolean {
@@ -148,6 +180,8 @@ function holds(rule: Rule, context: RuleContext): boolean {
       return context.output.includes(rule.text);
     case "output_matches":
       return outputPattern(rule.pattern).test(context.output);
+    case "game_output":
+      return (context.gameOutput ?? []).includes(rule.output);
     case "all":
       return rule.rules.every((inner) => holds(inner, context));
     case "any":

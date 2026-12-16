@@ -6,6 +6,7 @@ import type { ShellEvent } from "./interpreter";
 import {
   checkRule,
   evaluateRule,
+  gameOutputKinds,
   InvalidRuleError,
   type Rule,
   type RuleContext,
@@ -197,6 +198,22 @@ describe("evaluateRule: output", () => {
   });
 });
 
+describe("evaluateRule: game output", () => {
+  test("game_output holds if the last input showed a game command's text of its kind", () => {
+    const shown: RuleContext = { ...context(), gameOutput: ["help-topic", "hint"] };
+    expect(holds({ kind: "game_output", output: "hint" }, shown)).toBe(true);
+    expect(holds({ kind: "game_output", output: "help-topic" }, shown)).toBe(true);
+    expect(holds({ kind: "game_output", output: "help" }, shown)).toBe(false);
+  });
+
+  test("game_output holds nothing without game output, whatever the terminal output says", () => {
+    expect(holds({ kind: "game_output", output: "help" }, context("/", "help\n"))).toBe(false);
+    expect(holds({ kind: "game_output", output: "hint" }, { ...context(), gameOutput: [] })).toBe(
+      false,
+    );
+  });
+});
+
 describe("evaluateRule: combinations", () => {
   const yes: Rule = { kind: "exists", path: "/etc" };
   const no: Rule = { kind: "exists", path: "/nothing" };
@@ -229,6 +246,7 @@ describe("checkRule", () => {
         { kind: "same_content", paths: ["/a", "~/b"] },
         { kind: "output_contains", text: "" },
         { kind: "output_matches", pattern: "a+" },
+        { kind: "game_output", output: "help-unknown" },
         { kind: "not", rule: { kind: "dir_exists", path: "/" } },
       ],
     };
@@ -243,6 +261,7 @@ describe("checkRule", () => {
     ["another user's home", { kind: "dir_exists", path: "~bob/x" }],
     ["a relative second path", { kind: "same_content", paths: ["/a", "b"] }],
     ["an invalid pattern", { kind: "output_matches", pattern: "(" }],
+    ["an unknown kind of game output", { kind: "game_output", output: "man" as "help" }],
     ["an empty all", { kind: "all", rules: [] }],
     ["an empty any", { kind: "any", rules: [] }],
     ["an invalid rule inside not", { kind: "not", rule: { kind: "cwd_is", path: "." } }],
@@ -266,5 +285,18 @@ describe("terminalOutput", () => {
     ];
     expect(terminalOutput(events)).toBe("a\ncat: x: No such file or directory\nb\n");
     expect(terminalOutput([])).toBe("");
+  });
+});
+
+describe("gameOutputKinds", () => {
+  test("lists the kinds of the game commands' texts in order, without other events", () => {
+    const events: ShellEvent[] = [
+      { kind: "output", stream: "stdout", text: "a\n" },
+      { kind: "game-output", output: { kind: "help" } },
+      { kind: "game-output", output: { kind: "help-topic", topic: "ls" } },
+      { kind: "game-output", output: { kind: "hint" } },
+    ];
+    expect(gameOutputKinds(events)).toEqual(["help", "help-topic", "hint"]);
+    expect(gameOutputKinds([])).toEqual([]);
   });
 });

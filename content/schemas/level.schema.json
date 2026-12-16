@@ -363,6 +363,16 @@
           "type": "string",
           "description": "The output of the last input matches the regular expression."
         },
+        "game_output": {
+          "type": "string",
+          "enum": [
+            "help",
+            "help-topic",
+            "help-unknown",
+            "hint"
+          ],
+          "description": "The last input showed the text of a game command of this kind: help (the overview), help-topic (a command's description), help-unknown (an unknown name) or hint."
+        },
         "all": {
           "minItems": 1,
           "type": "array",

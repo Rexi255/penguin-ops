@@ -36,6 +36,7 @@ describe("ruleSchema: every rule type", () => {
       { output_matches: "^total \\d+$" },
       { kind: "output_matches", pattern: "^total \\d+$" },
     ],
+    ["game_output", { game_output: "hint" }, { kind: "game_output", output: "hint" }],
   ])("%s becomes the engine's rule", (_type, input, rule) => {
     expect(ruleSchema.parse(input)).toEqual(rule);
   });
@@ -85,7 +86,7 @@ describe("ruleSchema: invalid rules", () => {
       {
         path: [],
         message:
-          "a rule needs one rule type: cwd_is, exists, file_exists, dir_exists, file_contains, same_content, output_contains, output_matches, all, any, not",
+          "a rule needs one rule type: cwd_is, exists, file_exists, dir_exists, file_contains, same_content, output_contains, output_matches, game_output, all, any, not",
       },
     ]);
   });
@@ -102,7 +103,7 @@ describe("ruleSchema: invalid rules", () => {
 
   test("an unknown rule type is an error, also next to a known one", () => {
     const types =
-      "cwd_is, exists, file_exists, dir_exists, file_contains, same_content, output_contains, output_matches, all, any, not";
+      "cwd_is, exists, file_exists, dir_exists, file_contains, same_content, output_contains, output_matches, game_output, all, any, not";
     expect(problems({ cwd_iss: "~" })).toEqual([
       { path: ["cwd_iss"], message: `unknown rule type "cwd_iss"; the rule types are ${types}` },
     ]);

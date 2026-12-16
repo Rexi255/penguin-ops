@@ -66,6 +66,7 @@ describe("levelJsonSchema", () => {
       "same_content",
       "output_contains",
       "output_matches",
+      "game_output",
       "all",
       "any",
       "not",

@@ -18,6 +18,8 @@ import {
   createSession,
   evaluateRule,
   type GameClock,
+  type GameOutputKind,
+  gameOutputKinds,
   lookup,
   type ParseError,
   type ParseMissingInput,
@@ -127,6 +129,11 @@ export type InputResult =
        * live view of the rules (`inspectRules`, ADR 0079, ADR 0127).
        */
       readonly output: string;
+      /**
+       * The kinds of the game commands' texts that the input showed (`gameOutputKinds`), which
+       * `game_output` rules see, for the same live view.
+       */
+      readonly gameOutput: readonly GameOutputKind[];
     };
 
 /** What running an input needs besides the session. */
@@ -236,9 +243,11 @@ export function runInput(session: LevelSession, input: string, options: InputOpt
   const commandsUsed =
     newCommands.length === 0 ? session.commandsUsed : [...session.commandsUsed, ...newCommands];
   const output = terminalOutput(shellEvents);
+  const gameOutput = gameOutputKinds(shellEvents);
   const { session: evaluated, game } = evaluate(
     { ...session, world: result.world, shell: result.session, commandsUsed },
     output,
+    gameOutput,
   );
   const hints = shellEvents
     .filter((event) => event.kind === "game-output" && event.output.kind === "hint")
@@ -249,6 +258,7 @@ export function runInput(session: LevelSession, input: string, options: InputOpt
     terminal: result.events,
     game: [...hints, ...game],
     output,
+    gameOutput,
   };
 }
 
@@ -339,14 +349,16 @@ export function lastCompletedStep(session: LevelSession): string | undefined {
  *    solved.
  * 3. While the ticket is still not solved, every tip that was not shown yet and holds is shown.
  *
- * Each rule sees the world, the shell and the output of this input (ADR 0067).
+ * Each rule sees the world, the shell, the output of this input (ADR 0067) and the kinds of the
+ * game commands' texts it showed (ADR 0161).
  */
 export function evaluate(
   session: LevelSession,
   output: string,
+  gameOutput: readonly GameOutputKind[] = [],
 ): { readonly session: LevelSession; readonly game: readonly GameEvent[] } {
   const holds = (rule: Rule): boolean =>
-    evaluateRule(rule, { world: session.world, session: session.shell, output });
+    evaluateRule(rule, { world: session.world, session: session.shell, output, gameOutput });
   const { level } = session;
   const game: GameEvent[] = [];
   let { completedSteps, solved } = session;

@@ -20,6 +20,8 @@ export function ruleText(rule: Rule): string {
       return `output_contains: ${JSON.stringify(rule.text)}`;
     case "output_matches":
       return `output_matches: ${JSON.stringify(rule.pattern)}`;
+    case "game_output":
+      return `game_output: ${rule.output}`;
     case "all":
     case "any":
     case "not":

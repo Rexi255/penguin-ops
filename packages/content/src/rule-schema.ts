@@ -5,9 +5,10 @@
 // The content package may only import types from the engine (ADR 0006), so the checks of the
 // engine's `checkRule` are repeated here: paths are absolute or start with `~/`, `all` and `any`
 // need at least one rule, and `output_matches` takes a valid JavaScript regular expression with
-// the flags `m` and `u`. A gameplay test makes sure that both agree.
+// the flags `m` and `u`, and `game_output` names one of the engine's kinds of game output
+// (`GAME_OUTPUT_KINDS`). A gameplay test makes sure that both agree.
 
-import type { Rule } from "@penguin-ops/engine";
+import type { GameOutputKind, Rule } from "@penguin-ops/engine";
 import { z } from "zod";
 
 /** The YAML form of a rule, as a level file writes it. */
@@ -20,6 +21,7 @@ export interface RuleInput {
   readonly same_content?: readonly [string, string] | undefined;
   readonly output_contains?: string | undefined;
   readonly output_matches?: string | undefined;
+  readonly game_output?: GameOutputKind | undefined;
   readonly all?: readonly RuleInput[] | undefined;
   readonly any?: readonly RuleInput[] | undefined;
   readonly not?: RuleInput | undefined;
@@ -42,6 +44,12 @@ export const rulePathSchema = z
     pattern: "^(?:/|~$|~/)",
   });
 
+/** The kinds of a game command's text, as the engine's `GAME_OUTPUT_KINDS` lists them. */
+const gameOutputSchema = z.enum(["help", "help-topic", "help-unknown", "hint"] satisfies readonly [
+  GameOutputKind,
+  ...GameOutputKind[],
+]);
+
 const outputPatternSchema = z
   .string()
   .refine(isValidOutputPattern, {
@@ -62,6 +70,8 @@ const RULE_TYPES = {
   same_content: "[path, path]: regular files exist at both paths and have the same content.",
   output_contains: "The output of the last input contains the text.",
   output_matches: "The output of the last input matches the regular expression.",
+  game_output:
+    "The last input showed the text of a game command of this kind: help (the overview), help-topic (a command's description), help-unknown (an unknown name) or hint.",
   all: "All rules are true.",
   any: "At least one rule is true.",
   not: "The rule is false.",
@@ -100,6 +110,7 @@ const ruleObjectSchema: z.ZodType<RuleInput, RuleInput> = z
       .optional(),
     output_contains: z.string().meta({ description: RULE_TYPES.output_contains }).optional(),
     output_matches: outputPatternSchema.meta({ description: RULE_TYPES.output_matches }).optional(),
+    game_output: gameOutputSchema.meta({ description: RULE_TYPES.game_output }).optional(),
     get all() {
       return ruleList("all").optional();
     },
@@ -168,6 +179,9 @@ function toRule(input: RuleInput): Rule {
   }
   if (input.output_matches !== undefined) {
     return { kind: "output_matches", pattern: input.output_matches };
+  }
+  if (input.game_output !== undefined) {
+    return { kind: "game_output", output: input.game_output };
   }
   if (input.all !== undefined) return { kind: "all", rules: input.all.map(toRule) };
   if (input.any !== undefined) return { kind: "any", rules: input.any.map(toRule) };

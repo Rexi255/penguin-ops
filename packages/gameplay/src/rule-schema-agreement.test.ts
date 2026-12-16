@@ -3,7 +3,7 @@
 // tests make sure that the schema accepts exactly the rules that the engine accepts.
 
 import { ruleSchema } from "@penguin-ops/content";
-import { checkRule, InvalidRuleError, type Rule } from "@penguin-ops/engine";
+import { checkRule, GAME_OUTPUT_KINDS, InvalidRuleError, type Rule } from "@penguin-ops/engine";
 import { describe, expect, test } from "vitest";
 
 /** Rule paths, valid and invalid ones, in the engine's notation. */
@@ -63,6 +63,14 @@ describe("the rule schema agrees with the engine's checkRule", () => {
     expect(parsed.success).toBe(engineAccepts({ kind: "output_matches", pattern }));
   });
 
+  test.each([...GAME_OUTPUT_KINDS, "man", "Help", ""])(
+    "on the kind of game output %j",
+    (output) => {
+      const parsed = ruleSchema.safeParse({ game_output: output });
+      expect(parsed.success).toBe(engineAccepts({ kind: "game_output", output } as Rule));
+    },
+  );
+
   test.each(["all", "any"] as const)("on an empty %s", (kind) => {
     expect(ruleSchema.safeParse({ [kind]: [] }).success).toBe(false);
     expect(engineAccepts({ kind, rules: [] })).toBe(false);
@@ -78,6 +86,7 @@ describe("the rule schema agrees with the engine's checkRule", () => {
         { file_contains: ["~/a", "x"] },
         { same_content: ["~/a", "/tmp/a"] },
         { output_contains: "x" },
+        { game_output: "help-topic" },
         { any: [{ output_matches: "^x$" }, { not: { cwd_is: "/" } }] },
       ],
     };
