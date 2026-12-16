@@ -330,8 +330,9 @@ mockup with before and after images before it is built.
   - [x] M4.D7a The clock of the chapter's working day in the top bar, and the warming ground.
   - [x] M4.D7b Depth: brushed metal on the monitor bezel (ADR 0151, ADR 0152).
   - [x] M4.D7c The penguin as a companion that appears briefly with hints (ADR 0153).
-- [ ] M4.D8 Chapter map: a floor plan of the Gnomefield building in which each chapter is a room
-      or floor that unlocks; built together with the chapters' places (M4.3 to M4.5).
+- [x] M4.D8 Chapter map: a floor plan of the Gnomefield building in which each chapter is a room
+      or floor that unlocks; built together with the chapters' places (M4.3 to M4.5). Built as
+      the building in elevation, opened from the inbox (ADR 0167).
 
 - [x] M4.2 Engine additions for chapters 0–2: full-screen program mechanism and `less`; `wc`;
       `rmdir`; `ls -l` details; glob brackets `[ ]`. Split into parts; `ls -l` (M1.8b-2, ADR 0055)
@@ -390,6 +391,8 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
+- A reward moment on the chapter map when a floor unlocks: its lights switching on one after
+  another the first time the player opens the map after the chapter opened (ADR 0167).
 - Announce the playground when Story mode opens it after the first chapter, with a toast or a
   mail from Kai; it appears in the inbox silently for now (ADR 0166).
 - A guided tour of the game screen that highlights the ticket, the terminal, the tabs and the

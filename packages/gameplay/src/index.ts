@@ -20,6 +20,7 @@ export {
   type StatsContent,
   unlockAchievements,
 } from "./achievements";
+export { chapterMap, type MapFloor } from "./chapter-map";
 export {
   checkHandbook,
   formatHandbookProblem,

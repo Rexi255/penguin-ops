@@ -4,8 +4,9 @@
 // practices: the start screen, the save slot screen with its slot menu and the question before a
 // slot is deleted, the new game screen, the settings in every category, the game screen with the
 // terminal, the ticket, its hints and its explanation, the inbox, the mail, the handbook, the
-// dossier, the toasts, the promotion's card, the pause menu, the settings dialog with its question
-// before a new language, Sandbox mode and the compact layout (ADR 0124). jsdom lays nothing out,
+// dossier, the toasts, the promotion's card, the chapter map, the playground, the pause menu, the
+// settings dialog with its question before a new language, Sandbox mode and the compact layout
+// (ADR 0124). jsdom lays nothing out,
 // so colour contrast is left to the token contrast tests and the end-to-end tests in the real
 // window, which run axe-core there too.
 //
@@ -331,6 +332,14 @@ describe("axe-core on every screen and state", () => {
       await userEvent.click(screen.getByRole("tab", { name: "Tickets" }));
       await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
       expect(screen.getByRole("heading", { level: 2, name: "Inbox" })).toBeDefined();
+      await expectNoViolations();
+      // The chapter map (ADR 0167), then a visit to the playground (ADR 0166).
+      await userEvent.click(screen.getByRole("button", { name: "Chapter map" }));
+      expect(screen.getByRole("dialog", { name: "The Gnomefield building" })).toBeDefined();
+      await expectNoViolations();
+      await userEvent.keyboard("{Escape}");
+      await userEvent.click(screen.getByRole("button", { name: "Playground Free practice" }));
+      expect(screen.getByRole("article", { name: "Playground" })).toBeDefined();
       await expectNoViolations();
       // The pause menu, the settings dialog and its question before a new language.
       await userEvent.keyboard("{Escape}");

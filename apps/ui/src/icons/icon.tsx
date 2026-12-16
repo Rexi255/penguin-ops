@@ -14,6 +14,7 @@ export const ICON_NAMES = [
   "settings",
   "terminal",
   "network-map",
+  "building",
   "server",
   "user",
   "lock",

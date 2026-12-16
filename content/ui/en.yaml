@@ -112,6 +112,13 @@ toasts:
   dismiss: Dismiss
   achievement: Achievement
   promoted: "You are now {rank}."
+chapter-map:
+  open: "Chapter map"
+  title: "The Gnomefield building"
+  intro: "Every chapter is a floor of the building, and every solved ticket switches on a light. Choose an open floor to see its tickets."
+  locked: "Locked"
+  here: "You are here"
+  close: "Back to work"
 promotion:
   label: Promotion
   continue: Back to work

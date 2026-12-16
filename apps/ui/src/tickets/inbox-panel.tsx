@@ -5,7 +5,8 @@
 // the current one for screen readers.
 //
 // Once the game has opened the playground (ADR 0165), a row below the chapters opens it
-// (ROADMAP M4.8b, ADR 0166); while the player visits it, that row is the current one.
+// (ROADMAP M4.8b, ADR 0166); while the player visits it, that row is the current one. A button
+// next to the heading opens the chapter map (M4.D8, ADR 0167).
 
 import type { RichTextInline } from "@penguin-ops/content";
 import type { InboxChapter, InboxTicket } from "@penguin-ops/gameplay";
@@ -26,6 +27,8 @@ export interface InboxPanelProps {
   readonly current: string;
   /** Opens the ticket of the level `levelId`. */
   readonly onOpen: (levelId: string) => void;
+  /** Opens the chapter map (ADR 0167); without it, the inbox has no map button. */
+  readonly onOpenMap?: (() => void) | undefined;
   /** Opens the playground; `undefined` while the game has not opened it (ADR 0166). */
   readonly onOpenPlayground?: (() => void) | undefined;
   /** The row of the ticket being played or of the playground, for the game screen to focus. */
@@ -40,6 +43,7 @@ export function InboxPanel({
   titles,
   current,
   onOpen,
+  onOpenMap,
   onOpenPlayground,
   currentRef,
 }: InboxPanelProps) {
@@ -48,14 +52,27 @@ export function InboxPanel({
   const titleId = `${idPrefix}-title`;
   return (
     <section className="inbox" aria-labelledby={titleId}>
-      <h2 id={titleId} className="inbox__title">
-        <InlineText text={ui.rich("inbox.title")} textKey="inbox.title" />
-      </h2>
+      <div className="inbox__head">
+        <h2 id={titleId} className="inbox__title">
+          <InlineText text={ui.rich("inbox.title")} textKey="inbox.title" />
+        </h2>
+        {onOpenMap !== undefined && (
+          <button type="button" className="back-button" onClick={onOpenMap}>
+            <Icon name="building" />
+            <InlineText text={ui.rich("chapter-map.open")} textKey="chapter-map.open" />
+          </button>
+        )}
+      </div>
       {chapters.map((chapter) => {
         const chapterId = `${idPrefix}-${chapter.id}`;
         const solved = chapter.tickets.filter((ticket) => ticket.state === "solved").length;
         return (
-          <section key={chapter.id} className="inbox__chapter" aria-labelledby={chapterId}>
+          <section
+            key={chapter.id}
+            className="inbox__chapter"
+            aria-labelledby={chapterId}
+            data-chapter={chapter.id}
+          >
             <h3 id={chapterId} className="inbox__chapter-title">
               <Inlines inlines={ui.chapterTitle(chapter.id)} />
             </h3>
@@ -165,6 +182,7 @@ export function TicketRow({ ref, ticket, title, isCurrent, onOpen }: TicketRowPr
       type="button"
       className="inbox-ticket"
       aria-current={isCurrent ? "true" : undefined}
+      data-level={ticket.levelId}
       onClick={() => {
         onOpen(ticket.levelId);
       }}

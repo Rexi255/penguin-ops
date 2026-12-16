@@ -204,6 +204,50 @@ describe("the playground's row (ADR 0166)", () => {
   });
 });
 
+describe("the chapter map's button (ADR 0167)", () => {
+  test.each([
+    ["en", "Chapter map"],
+    ["de", "Kapitelkarte"],
+  ] as const)("opens the map from the inbox's head in %s", async (language, name) => {
+    const onOpenMap = vi.fn<() => void>();
+    render(
+      <TextsProvider texts={createTexts(content.uiCatalogs, language)}>
+        <InboxPanel
+          chapters={CHAPTERS}
+          titles={titles(language)}
+          current="switch-backup"
+          onOpen={vi.fn<(levelId: string) => void>()}
+          onOpenMap={onOpenMap}
+        />
+      </TextsProvider>,
+    );
+    const button = screen.getByRole("button", { name });
+    expect(button.closest(".inbox__head")?.querySelector("h2")).not.toBeNull();
+    await userEvent.click(button);
+    expect(onOpenMap).toHaveBeenCalledOnce();
+  });
+
+  test("is missing without a way to open the map", () => {
+    renderInbox();
+    expect(screen.queryByRole("button", { name: "Chapter map" })).toBeNull();
+  });
+
+  test("names each row's level and each chapter for the game screen", () => {
+    renderInbox();
+    expect(screen.getAllByRole("button").map((row) => row.getAttribute("data-level"))).toEqual([
+      "first-steps",
+      "project-folders",
+      "switch-backup",
+      "disk-full",
+    ]);
+    expect(
+      [...document.querySelectorAll(".inbox__chapter")].map((chapter) =>
+        chapter.getAttribute("data-chapter"),
+      ),
+    ).toEqual(["first-day", "tidying-up"]);
+  });
+});
+
 describe("titleOf", () => {
   test("is the title of the level", () => {
     expect(titleOf(titles("en"), "disk-full")).toEqual([{ type: "text", text: "Disk full!" }]);

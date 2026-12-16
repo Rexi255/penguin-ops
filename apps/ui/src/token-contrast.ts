@@ -148,6 +148,12 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
     "the lit windows and the frames of the dark windows on the facade of the building strip",
   ),
   ...allOn(
+    ["--color-focus", "--color-paper"],
+    ["--color-scene-wall"],
+    "non-text",
+    "the focus ring and the edge of the chapter map's nameplates on the facade",
+  ),
+  ...allOn(
     ["--color-cable-incident"],
     ["--color-surface-terminal"],
     "non-text",

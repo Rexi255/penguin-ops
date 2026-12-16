@@ -305,6 +305,18 @@ export const UI_TEXT_PLACEHOLDERS = {
   "promotion.continue": [],
   /** The label on the new employee badge that a promotion prints (ADR 0146). */
   "promotion.badge-label": [],
+  /** The button in the inbox that opens the chapter map (ADR 0167). */
+  "chapter-map.open": [],
+  /** The heading of the chapter map. */
+  "chapter-map.title": [],
+  /** The line under the chapter map's heading that says how to read it. */
+  "chapter-map.intro": [],
+  /** The state of a floor whose chapter the game has not opened yet. */
+  "chapter-map.locked": [],
+  /** On the floor of the open ticket's chapter. */
+  "chapter-map.here": [],
+  /** The button that closes the chapter map and returns to the game. */
+  "chapter-map.close": [],
   /** The label of the handbook's search field (ADR 0117). */
   "handbook.search": [],
   /** The heading of the handbook's list of learned commands. */

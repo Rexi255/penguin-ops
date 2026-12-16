@@ -112,6 +112,13 @@ toasts:
   dismiss: Ausblenden
   achievement: Erfolg
   promoted: "Du bist jetzt {rank}."
+chapter-map:
+  open: "Kapitelkarte"
+  title: "Das Gnomefield-Gebäude"
+  intro: "Jedes Kapitel ist ein Stockwerk des Gebäudes, und jedes gelöste Ticket schaltet ein Licht an. Wähle ein offenes Stockwerk, um seine Tickets zu sehen."
+  locked: "Gesperrt"
+  here: "Du bist hier"
+  close: "Zurück an die Arbeit"
 promotion:
   label: Beförderung
   continue: Zurück an die Arbeit

@@ -8,6 +8,9 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The chapter map: the "Chapter map" button in the inbox shows Gnomefield's building, one floor per
+  chapter, with a light in every window of a solved ticket, the locked chapters still ahead and
+  "You are here" on your floor. Choose a floor to jump to its next ticket.
 - The playground: Kai's practice workstation, a row in the inbox, open from the start in Sandbox
   mode and after the first chapter in Story mode. Files to try every command of chapters 0 to 2
   wait in `~/practice/`. Nothing there counts or is saved, and every visit starts fresh.

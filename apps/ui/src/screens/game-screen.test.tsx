@@ -2346,3 +2346,79 @@ describe("GameScreen: the playground (ADR 0166)", () => {
     );
   });
 });
+
+describe("GameScreen: the chapter map (ADR 0167)", () => {
+  /** Goes to the inbox and opens the chapter map with its button. */
+  async function openMap() {
+    await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
+    await userEvent.click(screen.getByRole("button", { name: "Chapter map" }));
+    return screen.getByRole("dialog", { name: "The Gnomefield building" });
+  }
+
+  function plates(dialog: HTMLElement) {
+    return [...dialog.querySelectorAll(".chapter-map__plate")].map((plate) => plate.textContent);
+  }
+
+  test("shows the floors of a new story game, all but the first locked, and pauses the game", async () => {
+    renderGameScreen();
+    const dialog = await openMap();
+    expect(plates(dialog)).toEqual([
+      "First day 0 of 1 solved You are here",
+      "What others left behind Locked",
+      "Tidying up Locked",
+    ]);
+    expect(frame().hasAttribute("inert")).toBe(true);
+    // F1 shows no hint while the map is open.
+    await userEvent.keyboard("{F1}");
+    expect(hintLabels()).toEqual([]);
+  });
+
+  test("gives the focus back to its button when it closes with Esc or the button", async () => {
+    renderGameScreen();
+    await openMap();
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: "Chapter map" })).toBe(document.activeElement);
+    expect(pauseMenu()).toBeNull();
+
+    await userEvent.keyboard("{Enter}");
+    await userEvent.click(screen.getByRole("button", { name: "Back to work" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: "Chapter map" })).toBe(document.activeElement);
+  });
+
+  test("leads from an open floor to its next ticket in the inbox", async () => {
+    renderGameScreen("en", "project-folders");
+    await solve("project-folders");
+    const dialog = await openMap();
+    expect(plates(dialog)).toEqual([
+      "First day 0 of 1 solved",
+      "What others left behind 0 of 1 solved",
+      "Tidying up 1 of 3 solved You are here",
+    ]);
+    await userEvent.click(within(dialog).getByRole("button", { name: /^Tidying up/u }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    const row = screen.getByRole("button", { name: "Backup before the switch update New" });
+    expect(row).toBe(document.activeElement);
+    expect(screen.getByRole("heading", { level: 2, name: "Inbox" })).toBeDefined();
+  });
+
+  test("leads to the first ticket of a solved chapter", async () => {
+    // Sandbox mode, whose promotion is a toast instead of a card over the game.
+    renderGameScreen("en", "first-steps", "sandbox");
+    await solve("first-steps");
+    const dialog = await openMap();
+    await userEvent.click(within(dialog).getByRole("button", { name: /^First day/u }));
+    expect(screen.getByRole("button", { name: "First steps Solved" })).toBe(document.activeElement);
+  });
+
+  test("shows the floor of the open ticket as the current one during a playground visit", async () => {
+    renderGameScreen("en", "switch-backup");
+    await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
+    await userEvent.click(screen.getByRole("button", { name: "Playground Free practice" }));
+    const dialog = await openMap();
+    expect(within(dialog).getByRole("button", { name: /You are here$/u }).textContent).toBe(
+      "Tidying up 0 of 3 solved You are here",
+    );
+  });
+});

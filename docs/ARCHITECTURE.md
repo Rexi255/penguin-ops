@@ -720,7 +720,11 @@ playground's row; opening it starts a visit (ADR 0166): a fresh `startPlayground
 terminal of its own, `src/tickets/playground-panel.tsx` with the playground's title and intro in
 the Tickets tab, and the playground's title in the guide words. A visit reports no game events and
 nothing to the save: the game screen leaves the progress, the commands used, the game time and the
-current ticket alone, and F1 and its key hint are gone. Opening a ticket ends the visit. Esc opens
+current ticket alone, and F1 and its key hint are gone. Opening a ticket ends the visit. The
+inbox's "Chapter map" button opens `src/career/chapter-map.tsx` over the game like the pause menu
+(ADR 0167): the floors of `chapterMap` (gameplay, `src/chapter-map.ts`), one per chapter with its
+nameplate and windows; an open floor's plate closes the map and focuses the floor's next ticket
+in the inbox (`data-level` on the rows), Esc or "Back to work" gives the focus back to the button. Esc opens
 `src/screens/pause-menu.tsx`, a modal dialog (Continue, Settings, Main menu) over the game, whose
 frame is `inert` while it is open; the pause state lives in the game screen (ADR 0092), which shows
 the settings dialog that the app supplies (`settingsDialog`) in place of the menu.

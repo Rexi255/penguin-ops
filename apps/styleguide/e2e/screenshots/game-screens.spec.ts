@@ -276,6 +276,29 @@ const SCENES: readonly Scene[] = [
     },
   },
   {
+    // The chapter map (ADR 0167) of a game in chapter 2: every floor open, lights on the solved
+    // tickets, "You are here" on the floor of the open ticket.
+    name: "chapter-map",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await continueGame(page);
+      await page.locator(".back-button").press("Enter");
+      await page.locator(".inbox__head .back-button").press("Enter");
+      await expect(page.locator(".chapter-map .button")).toBeFocused();
+    },
+  },
+  {
+    // The chapter map of a new Story game: the floors above the first are locked.
+    name: "chapter-map-new",
+    reach: async (page) => {
+      await startNewGame(page, "story");
+      await waitForToasts(page);
+      await page.locator(".back-button").press("Enter");
+      await page.locator(".inbox__head .back-button").press("Enter");
+      await expect(page.locator(".chapter-map__plate--locked")).toHaveCount(2);
+    },
+  },
+  {
     name: "mail-list",
     game: { slots: FULL_SLOTS },
     reach: async (page) => {

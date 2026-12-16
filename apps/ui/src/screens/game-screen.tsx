@@ -57,12 +57,17 @@
 // A visit has no ticket and no hints, and changes nothing the game keeps: it gives no XP, its
 // commands count for no achievement, the game time and the save's current ticket stay as they
 // were, and every visit starts fresh. Opening a ticket ends the visit.
+//
+// The inbox's "Chapter map" button opens the chapter map over the game (M4.D8, ADR 0167), which
+// pauses it like the pause menu. Choosing an open floor shows its chapter in the inbox with the
+// focus on the floor's next ticket; closing the map gives the focus back to the button.
 
 import type { Content, ExtraGoal, RichTextInline } from "@penguin-ops/content";
 import { createGameClock } from "@penguin-ops/engine";
 import {
   type AchievementRecord,
   addCommandsUsed,
+  chapterMap,
   chapterOf,
   chapterProgress,
   deliverMails,
@@ -76,6 +81,7 @@ import {
   learnedCommands,
   levelSetup,
   type MailRecord,
+  type MapFloor,
   markMailRead,
   modeRules,
   newTicketRecord,
@@ -103,6 +109,7 @@ import {
 } from "react";
 
 import { CareerBar } from "../career/career-bar";
+import { ChapterMap } from "../career/chapter-map";
 import { COMPANION_DURATION_MS, PenguinCompanion } from "../companion/penguin-companion";
 import { DeskClock } from "../career/desk-clock";
 import { DossierPanel } from "../career/dossier-panel";
@@ -171,10 +178,10 @@ export interface GameScreenProps {
 }
 
 /**
- * What floats over the game: nothing, the pause menu, the settings in its place, or the card of a
- * promotion (ADR 0120).
+ * What floats over the game: nothing, the pause menu, the settings in its place, the card of a
+ * promotion (ADR 0120), or the chapter map (ADR 0167).
  */
-type GameMenu = "none" | "pause" | "settings" | "promotion";
+type GameMenu = "none" | "pause" | "settings" | "promotion" | "map";
 
 /** The extra goals of a level without any, one value so that the ticket panel keeps its props. */
 const NO_EXTRA_GOALS: readonly ExtraGoal[] = [];
@@ -366,8 +373,11 @@ export function GameScreen({
     | "handbook-search"
     | "achievements"
     | "side-panel"
+    | "level-row"
     | undefined
   >(undefined);
+  // The ticket whose inbox row the focus target "level-row" names: a floor's next ticket.
+  const pendingFocusRow = useRef<string | undefined>(undefined);
   // The terminal whose screen the pending focus waits for (`terminalKey`). Opening a ticket or the
   // playground replaces the terminal, and React runs the effects of a render that showed the old
   // one before it renders the new one; the focus must not go to the old terminal, which goes away
@@ -375,6 +385,8 @@ export function GameScreen({
   const pendingFocusTerminal = useRef<string | undefined>(undefined);
   // The element that had the focus when the pause menu opened; it gets the focus back.
   const focusBeforePause = useRef<HTMLElement | null>(null);
+  // Whether the menu that closes leaves the focus to a pending target instead of giving it back.
+  const focusPendingAfterMenu = useRef(false);
 
   const levelId = opened.levelId;
   const ticketProgress = progress.get(levelId) ?? TICKET_START;
@@ -413,6 +425,7 @@ export function GameScreen({
   const started = useMemo(() => new Set(progress.keys()), [progress]);
   const solved = useMemo(() => levelsWhere(progress, (entry) => entry.solved), [progress]);
   const playgroundOpen = isPlaygroundOpen(chapters, mode, solved);
+  const floors = useMemo(() => chapterMap(chapters, mode, solved), [chapters, mode, solved]);
   const rank = useMemo(() => rankOf(content, solved), [content, solved]);
   // The rank the player last had, to tell a promotion from a resumed game's rank.
   const lastRank = useRef(rank);
@@ -450,6 +463,28 @@ export function GameScreen({
     focusBeforePause.current = active instanceof HTMLElement ? active : null;
     setPauseFocus("continue");
     setMenu("pause");
+  }, []);
+
+  // The chapter map pauses the game like the pause menu and gives the focus back when it closes.
+  const openMap = useCallback(() => {
+    const active = document.activeElement;
+    focusBeforePause.current = active instanceof HTMLElement ? active : null;
+    setMenu("map");
+  }, []);
+
+  const closeMap = useCallback(() => {
+    setMenu("none");
+  }, []);
+
+  // An open floor leads to its chapter in the inbox, with the focus on the floor's next ticket.
+  const chooseFloor = useCallback((floor: MapFloor) => {
+    setTab("tickets");
+    setTicketsView("inbox");
+    setPanelOpen(true);
+    pendingFocus.current = "level-row";
+    pendingFocusRow.current = floor.next;
+    focusPendingAfterMenu.current = true;
+    setMenu("none");
   }, []);
 
   const closePauseMenu = useCallback(() => {
@@ -843,6 +878,12 @@ export function GameScreen({
         return handbookSearch.current;
       case "achievements":
         return achievementsHeading.current;
+      case "level-row":
+        return (
+          sidePanelArea.current?.querySelector<HTMLElement>(
+            `[data-level="${pendingFocusRow.current ?? ""}"]`,
+          ) ?? null
+        );
       case "side-panel":
         return (
           sidePanelArea.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ??
@@ -873,6 +914,7 @@ export function GameScreen({
           titles={titles}
           current={visit === undefined ? levelId : PLAYGROUND_CURRENT}
           onOpen={openTicket}
+          onOpenMap={openMap}
           onOpenPlayground={playgroundOpen ? openPlayground : undefined}
           currentRef={currentRow}
         />
@@ -914,6 +956,10 @@ export function GameScreen({
     }
     const target = focusBeforePause.current;
     focusBeforePause.current = null;
+    if (focusPendingAfterMenu.current) {
+      focusPendingAfterMenu.current = false;
+      return;
+    }
     if (target !== null && target !== document.body && target.isConnected) {
       target.focus();
     } else {
@@ -1143,6 +1189,14 @@ export function GameScreen({
         />
       )}
       {menu === "settings" && settingsDialog(closeSettings)}
+      {menu === "map" && (
+        <ChapterMap
+          floors={floors}
+          current={chapter.id}
+          onChoose={chooseFloor}
+          onClose={closeMap}
+        />
+      )}
       {menu === "promotion" && promotedTo !== undefined && (
         <PromotionCard rank={promotedTo} userName={userName} onContinue={closePromotion} />
       )}

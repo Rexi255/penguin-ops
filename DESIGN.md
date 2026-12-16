@@ -259,6 +259,11 @@ over the scene's left edge, solid for 40 columns and gone by column 72, so the m
 on the ground; the scene is anchored at its right edge, and below 45rem it is not drawn
 (ADR 0134).
 
+The chapter map covers the window like a promotion: a heading and a line on how to read it over
+Gnomefield's building in elevation, one floor of the facade per chapter from the ground up, each
+with a paper nameplate on the left and one window per ticket on the right, lit like the building
+strip's; the button back to work stands below (ADR 0167).
+
 ### Settings
 
 The settings use the whole window (ADR 0114): a top bar with the title, a vertical list of
