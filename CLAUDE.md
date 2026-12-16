@@ -174,9 +174,9 @@ Commands are defined only as npm scripts in `package.json`. Existing:
   runs it, ADR 0156). Afterwards the screenshot tests draw the same pixels as CI.
 - `npm run brand:rasters`: draw every raster brand file (app icons, favicon, Apple touch icon,
   social preview) from the logo SVGs in Playwright's Chromium after a logo change (ADR 0089).
-- `npm run schemas:update`: regenerate `content/schemas/level.schema.json` and
-  `content/schemas/world.schema.json` from the zod schemas after a schema change (a test fails
-  while one is stale).
+- `npm run schemas:update`: regenerate `content/schemas/level.schema.json`,
+  `content/schemas/world.schema.json` and `content/schemas/playground.schema.json` from the zod
+  schemas after a schema change (a test fails while one is stale).
 
 Planned:
 
