@@ -30,10 +30,11 @@ _Last updated: 2026-12-16_
 
 ## Next 3 steps
 
-1. The owner plays chapters 0 to 2 once on Windows in both modes (M4's done criterion) and
-   reviews the playground and the chapter map.
-2. ROADMAP M5.2: the player README.
-3. ROADMAP M5.3: the release pipeline.
+1. ROADMAP M5.2: the player README.
+2. ROADMAP M5.3: the release pipeline (changes `.github/workflows/`: needs the owner's OK).
+3. ROADMAP M5.6: the owner's full playthrough on Windows in both languages, which also covers
+   M4's done criterion (chapters 0 to 2 played once) and the review of the playground and the
+   chapter map.
 
 ## Blockers and open questions
 
