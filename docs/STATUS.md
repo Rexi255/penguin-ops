@@ -7,7 +7,8 @@ _Last updated: 2026-12-16_
 - The browser version (ADR 0168), asked for by the owner, who cannot run Node.js or an unsigned
   `.exe` on some computers: `npm run build:web` builds the game as a static page on the browser's
   desktop, with saves in a claude.ai artifact's private store or `localStorage`; published as a
-  private artifact of the owner.
+  private artifact of the owner, who played it with a colleague for about an hour without
+  finding bugs and deletes the artifact afterwards.
 - M4.D8 The chapter map (ADR 0167): a "Chapter map" button in the inbox opens Gnomefield's
   building in elevation, one floor per chapter with lit windows for solved tickets, locked floors
   with a lock, "You are here" on the open ticket's floor; an open floor leads to its next ticket.
