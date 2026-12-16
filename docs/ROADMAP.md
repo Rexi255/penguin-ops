@@ -391,6 +391,8 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
+- A CI job for the browser version (ADR 0168): `npm run build:web` and a Playwright test that
+  starts a game, plays a ticket, reloads and continues; and publishing the artifact on a tag.
 - A reward moment on the chapter map when a floor unlocks: its lights switching on one after
   another the first time the player opens the map after the chapter opened (ADR 0167).
 - Announce the playground when Story mode opens it after the first chapter, with a toast or a

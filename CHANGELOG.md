@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- A browser version of the game: it runs in any current browser without installing anything,
+  with its saves in the browser or, on claude.ai, in your account.
 - The chapter map: the "Chapter map" button in the inbox shows Gnomefield's building, one floor per
   chapter, with a light in every window of a solved ticket, the locked chapters still ahead and
   "You are here" on your floor. Choose a floor to jump to its next ticket.

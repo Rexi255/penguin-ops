@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- The browser version (ADR 0168). Unlike apps/ui/index.html it sets no Content Security Policy of
+         its own: the page it is served in sets one, such as a claude.ai artifact's, and the game
+         loads nothing but its own bundle. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PenguinOps</title>
+    <meta
+      name="claude:search"
+      content="PenguinOps, a learning game for Linux commands: you solve support tickets of a small company's IT department in a simulated terminal. A dark office at night with a server rack, a ticket clipboard and a terminal. Also known as a Linux terminal tutorial game or command-line training."
+    />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="../ui/src/web/main.tsx"></script>
+  </body>
+</html>

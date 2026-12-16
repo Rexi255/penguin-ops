@@ -4,6 +4,10 @@ _Last updated: 2026-12-16_
 
 ## Recently completed
 
+- The browser version (ADR 0168), asked for by the owner, who cannot run Node.js or an unsigned
+  `.exe` on some computers: `npm run build:web` builds the game as a static page on the browser's
+  desktop, with saves in a claude.ai artifact's private store or `localStorage`; published as a
+  private artifact of the owner.
 - M4.D8 The chapter map (ADR 0167): a "Chapter map" button in the inbox opens Gnomefield's
   building in elevation, one floor per chapter with lit windows for solved tickets, locked floors
   with a lock, "You are here" on the open ticket's floor; an open floor leads to its next ticket.
@@ -18,9 +22,6 @@ _Last updated: 2026-12-16_
   mode and after the first chapter in Story mode. Not visible in the game until M4.8b.
 - A command that stopped with a game notice (an option not simulated, `hint` in a pipe) no longer
   joins the commands used, so it unlocks no achievement such as "Less is more".
-- M4.7 Handbook: all 17 commands of chapters 0 to 2 have entries; the prototype entries got
-  examples with patterns (`cp`, `mv`, `rm`), `ls -la`, an absolute `cd` and the options `cp -v`
-  and `rm -v`.
 
 ## In progress
 
@@ -59,6 +60,9 @@ _Last updated: 2026-12-16_
 - The playground's practice files and intro (ADR 0165) and its place in the inbox (ADR 0166) were
   made without the owner's review. Commands run there count for no achievement; Story mode opens
   it silently after chapter 0.
+- The browser version (ADR 0168) is built and published by hand; CI neither builds nor tests it
+  (ROADMAP ideas). `CLAUDE.md`'s list of commands still lacks `npm run build:web`, which needs
+  the owner's OK as a change of `CLAUDE.md`.
 - The chapter map (ADR 0167) was built without a mockup review, against the design pass's rule,
   because the owner asked to finish M4 in one go; it needs the owner's look.
 - The ticket plans of chapters 1 and 2 (ADR 0162, ADR 0163) and the achievements (ADR 0164)

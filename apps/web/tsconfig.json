@@ -1,0 +1,13 @@
+// The build configuration of the browser version (ADR 0168). It runs in Node.js; the page's code
+// lives in apps/ui and is type-checked there.
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "${configDir}",
+    "outDir": "${configDir}/dist",
+    "tsBuildInfoFile": "${configDir}/dist/tsconfig.tsbuildinfo",
+    "lib": ["ES2024"],
+    "types": ["node"]
+  },
+  "include": ["${configDir}/vite.config.ts"]
+}

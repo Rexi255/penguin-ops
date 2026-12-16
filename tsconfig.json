@@ -9,6 +9,7 @@
     { "path": "apps/ui" },
     { "path": "apps/desktop" },
     { "path": "apps/styleguide" },
+    { "path": "apps/web" },
     { "path": "tests/content" },
     { "path": "tsconfig.tooling.json" }
   ]

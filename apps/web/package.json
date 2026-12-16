@@ -1,0 +1,16 @@
+{
+  "name": "@penguin-ops/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Build of the browser version of the game: the renderer of apps/ui on the browser's desktop (ADR 0168).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "vite": "^8.4.0"
+  }
+}

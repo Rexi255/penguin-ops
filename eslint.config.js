@@ -28,6 +28,8 @@ const BOUNDARIES = [
   // (ADR 0083). The screenshot tests type their stub of the desktop with the preload contract of
   // apps/ui (ADR 0125).
   { folder: "apps/styleguide", allowed: [], typeOnly: ["ui"], node: true },
+  // The build of the browser version; its page's code is in apps/ui (ADR 0168).
+  { folder: "apps/web", allowed: [], typeOnly: [], node: true },
   // The content tests read content/ from disk and play it (ADR 0078).
   { folder: "tests/content", allowed: ["engine", "content", "gameplay"], typeOnly: [], node: true },
 ];

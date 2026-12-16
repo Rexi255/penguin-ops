@@ -46,6 +46,7 @@ penguin-ops/
     desktop/     Electron main process, preload, packaging config
     styleguide/  development server and browser tests of the styleguide page, screenshot
                  tests of the game's screens (ADR 0083, ADR 0125)
+    web/         build of the browser version: index.html and its Vite build (ADR 0168)
   content/       data only
     schemas/     generated JSON Schemas for editors (level.schema.json, world.schema.json)
     chapters.yaml
@@ -74,6 +75,12 @@ penguin-ops/
   eslint.config.js     lint rules, including the package boundaries
   .prettierrc.json     formatting (Markdown is excluded, see .prettierignore)
 ```
+
+The browser version (ADR 0168): `apps/ui/src/start-app.tsx` starts the game on any `DesktopApi`;
+the desktop app's `main.tsx` gives it the preload's, `src/web/main.tsx` the browser's
+(`src/web/browser-desktop.ts`), whose save slots and settings live in a `TextStore`
+(`src/web/text-store.ts`): a claude.ai artifact's private documents (`src/web/claude-host.ts`,
+chosen in `src/web/web-host.ts`), else `localStorage`, else memory. `apps/web` builds the page.
 
 Allowed dependencies: `engine` ← `content` ← `gameplay` ← `ui` ← `desktop`. The engine
 depends on nothing project-internal (ADR 0006). `apps/styleguide` imports only types of the preload
