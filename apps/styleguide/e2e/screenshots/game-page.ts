@@ -128,7 +128,7 @@ export async function openNewGame(page: Page): Promise<void> {
 
 /**
  * Starts a new game in the first of three empty slots as Ada Lovelace in `mode`, and waits for the
- * terminal's focus.
+ * terminal's focus and, in Story mode, the welcome mail's toast.
  */
 export async function startNewGame(page: Page, mode: "story" | "sandbox"): Promise<void> {
   await openNewGame(page);
@@ -138,6 +138,11 @@ export async function startNewGame(page: Page, mode: "story" | "sandbox"): Promi
   await expect(modeInput).toBeChecked();
   await page.locator(".field__input").first().press("Enter");
   await expect(page.locator(".terminal__input")).toBeFocused();
+  if (mode === "story") {
+    // The welcome mail's toast arrives a moment after the terminal; a test that waited for the
+    // toasts before it arrived would leave it on screen, as the page's clock stands still.
+    await expect(page.locator(".toast--mail")).toHaveCount(1);
+  }
 }
 
 /** Continues the game in the first slot from the start screen. */

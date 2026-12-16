@@ -59,6 +59,9 @@ async function solveFirstTicket(page: Page, mode: "story" | "sandbox"): Promise<
   await waitForToasts(page);
   await run(page, "cd welcome");
   await expect(page.locator(".stamp")).toBeAttached();
+  // The achievement's toast arrives a moment after the stamp; waiting for the toasts before it
+  // arrived would leave it on screen, as the page's clock stands still.
+  await expect(page.locator(".toast--achievement")).not.toHaveCount(0);
 }
 
 /** Opens the ticket that the solved one offers next. */
@@ -75,7 +78,7 @@ async function openNextTicket(page: Page): Promise<void> {
 async function solveFirstChapter(page: Page, mode: "story" | "sandbox"): Promise<void> {
   await solveFirstTicket(page, mode);
   // The ticket opens only after the first ticket's toasts are gone, as in the scene
-  // "game-solved": opening it while they arrive sometimes left the terminal without the focus.
+  // "game-solved".
   await waitForToasts(page);
   await openNextTicket(page);
   for (const input of ["cd welcome/forms", "cd ..", "cd"]) {

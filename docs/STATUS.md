@@ -4,11 +4,14 @@ _Last updated: 2026-12-16_
 
 ## Recently completed
 
+- Fixed the red CI run: opening the next ticket while the first ticket's toasts arrived ran a
+  focus effect of the old ticket's render first, which focused the old terminal right before it
+  was replaced; the pending focus now waits for the opened ticket. The screenshot scenes wait for
+  the achievement's and the welcome mail's toasts before they let the toasts go.
 - M4.3c, part 1: chapter 0 has its first four tickets (`first-steps` rewritten with the tour of
   the screen and Herbert's welcome mail, `welcome-folder`, `absolute-paths`, `long-names`). The
   end-to-end tests play the whole chapter to the promotion, and the screenshots show the new
-  chapter. The screenshot scenes wait for the first ticket's toasts before they open the next
-  ticket; opening it while they arrived sometimes left the terminal without the focus in CI.
+  chapter.
 - End-to-end tests in the cloud (ADR 0160): `npm run e2e:cloud` runs them as an ordinary user
   under `xvfb-run`; all 102 pass in about two minutes, without a CI run.
 - UI tests on frozen test content (ADR 0159): `apps/ui/test-content/` keeps the prototype
@@ -16,9 +19,6 @@ _Last updated: 2026-12-16_
 - M4.3b Ticket plan of chapter 0: eight tickets (`first-steps` to the incident `lost-checklist`
   in `/tmp/kai/`), three mails and a tour of the screen as text, agreed with the owner and
   recorded in `docs/CURRICULUM.md` (ADR 0157).
-- CI's Chromium in the cloud (ADR 0156): `npm run chromium:ci` installs Playwright's pinned
-  headless shell from Chrome for Testing; the cloud draws all 317 screenshots exactly like CI in
-  about two minutes, so the temporary pull requests for images are gone.
 
 ## In progress
 
@@ -33,13 +33,6 @@ _Last updated: 2026-12-16_
 
 ## Blockers and open questions
 
-- CI on `main` is red (run 49679969793): after the first ticket of chapter 0 is solved, opening
-  the next ticket with the keyboard sometimes leaves the terminal without the focus, while the
-  first ticket's toasts arrive. It fails in the packaged app on Windows
-  (`accessibility.spec.ts`, "plays the first chapter") and made the screenshot
-  `game-sandbox-toasts-en-retro-crt` differ; waiting for the toasts in the screenshot scenes
-  (commit `ad3c2ad`) did not remove it. It looks like a bug of the game screen's focus, not of
-  the tests; fix it before anything else is pushed.
 - The motion of M4.D3 (the stamp landing, XP counting up, a window lighting up, toasts easing in,
   the logo's blink) and the office objects of M4.D4 (key caps, monitor bezel, ticket clipboard,
   dossier folder), the employee badges of M4.D6a, the promotion moment of M4.D6b and the

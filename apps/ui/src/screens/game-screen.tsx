@@ -340,6 +340,10 @@ export function GameScreen({
     | "side-panel"
     | undefined
   >(undefined);
+  // The ticket whose screen the pending focus waits for. Opening a ticket replaces the terminal,
+  // and React runs the effects of a render that showed the old ticket before it renders the new
+  // one; the focus must not go to the old terminal, which goes away right after.
+  const pendingFocusLevel = useRef<string | undefined>(undefined);
   // The element that had the focus when the pause menu opened; it gets the focus back.
   const focusBeforePause = useRef<HTMLElement | null>(null);
 
@@ -677,6 +681,7 @@ export function GameScreen({
       // The player plays the ticket in the terminal, which the compact layout shows again.
       setPanelOpen(false);
       pendingFocus.current = "terminal";
+      pendingFocusLevel.current = id;
     },
     [levelId, opened.terminal, progress, content, resumeTerminal],
   );
@@ -750,6 +755,9 @@ export function GameScreen({
   // covered in the compact layout; the target then waits for the next render instead of being
   // lost.
   useEffect(() => {
+    if (pendingFocusLevel.current !== undefined && pendingFocusLevel.current !== levelId) {
+      return;
+    }
     const element = pendingFocusElement(pendingFocus.current);
     if (
       element === undefined ||
@@ -758,6 +766,7 @@ export function GameScreen({
       return;
     }
     pendingFocus.current = undefined;
+    pendingFocusLevel.current = undefined;
     element.focus();
   });
 
