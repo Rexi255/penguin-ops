@@ -41,6 +41,7 @@ describe("readContentFiles", () => {
       "content/schemas/level.schema.json": "{}",
       "content/handbook/commands.yaml": "handbook",
       "content/handbook/en.yaml": "handbook en",
+      "content/playground.yaml": "playground",
     });
     expect(readContentFiles(root)).toEqual({
       files: {
@@ -58,12 +59,13 @@ describe("readContentFiles", () => {
         worlds: [{ file: "content/worlds/office.yaml", text: "office" }],
         handbook: { file: "content/handbook/commands.yaml", text: "handbook" },
         handbookCatalogs: [{ file: "content/handbook/en.yaml", text: "handbook en" }],
+        playground: { file: "content/playground.yaml", text: "playground" },
       },
       problems: [],
     });
   });
 
-  test("reports files that are not content and a missing chapters, progression or handbook file", () => {
+  test("reports files that are not content and a missing chapters, progression, handbook or playground file", () => {
     const root = repository({
       "content/README.md": "",
       "content/levels/a/level.yml": "",
@@ -72,14 +74,16 @@ describe("readContentFiles", () => {
     });
     const folder = readContentFiles(root);
     const notContent =
-      "not a content file: content/ holds chapters.yaml, progression.yaml, levels/<level-id>/*.yaml, " +
-      "ui/*.yaml, worlds/*.yaml, handbook/*.yaml and the generated schemas/*.schema.json";
+      "not a content file: content/ holds chapters.yaml, progression.yaml, playground.yaml, " +
+      "levels/<level-id>/*.yaml, ui/*.yaml, worlds/*.yaml, handbook/*.yaml and the generated " +
+      "schemas/*.schema.json";
     expect(folder.problems).toEqual([
       `content/README.md:1:1: ${notContent}`,
       "content/chapters.yaml:1:1: the chapters file is missing",
       "content/handbook/commands.yaml:1:1: the handbook file is missing",
       `content/levels/a/level.yml:1:1: ${notContent}`,
       `content/levels/a/old/level.yaml:1:1: ${notContent}`,
+      "content/playground.yaml:1:1: the playground file is missing",
       "content/progression.yaml:1:1: the progression file is missing",
       `content/worlds/office.json:1:1: ${notContent}`,
     ]);

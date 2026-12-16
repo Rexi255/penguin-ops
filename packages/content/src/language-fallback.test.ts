@@ -7,6 +7,9 @@ import type { CatalogText } from "./message";
 /** The progression file of the tests: the one rank `intern` (ADR 0118). */
 const PROGRESSION = { file: "content/progression.yaml", text: "format: 1\nranks: [intern]\n" };
 
+/** A valid playground file (ADR 0165). */
+const PLAYGROUND = { file: "content/playground.yaml", text: "format: 1\n" };
+
 /**
  * Handbook files with an entry for each of `commands` (ADR 0117), complete in English, German and
  * the further `languages`, so that only the level and UI catalogs miss texts; handbook.test.ts
@@ -100,6 +103,9 @@ const UI_CATALOGS: readonly ContentFile[] = [
       "  a: Chapter a",
       "ranks:",
       "  intern: Intern",
+      "playground:",
+      "  title: Playground",
+      "  intro: Intro",
     ),
   },
   {
@@ -112,6 +118,9 @@ const UI_CATALOGS: readonly ContentFile[] = [
       "  a: Kapitel a",
       "ranks:",
       "  intern: Praktikant",
+      "playground:",
+      "  title: Spielwiese",
+      "  intro: Einleitung",
     ),
   },
 ];
@@ -126,6 +135,7 @@ function load(
   );
   const result = loadContent({
     progression: PROGRESSION,
+    playground: PLAYGROUND,
     ...handbookFiles(
       ["cat"],
       [...new Set(languages)].filter((language) => language !== "en" && language !== "de"),
@@ -265,6 +275,7 @@ describe("levelTexts", () => {
     };
     const result = loadContent({
       progression: PROGRESSION,
+      playground: PLAYGROUND,
       ...handbookFiles(["cat"], ["fr"]),
       chapters: {
         file: "content/chapters.yaml",
@@ -321,6 +332,7 @@ describe("levelTexts", () => {
     );
     const result = loadContent({
       progression: PROGRESSION,
+      playground: PLAYGROUND,
       ...handbookFiles(["cat"], ["fr"]),
       chapters: {
         file: "content/chapters.yaml",
@@ -346,7 +358,14 @@ describe("levelTexts", () => {
         {
           language: "fr",
           catalogMissing: true,
-          keys: ["menu.new-game", "menu.quit", "chapters.a", "ranks.intern"],
+          keys: [
+            "menu.new-game",
+            "menu.quit",
+            "chapters.a",
+            "ranks.intern",
+            "playground.title",
+            "playground.intro",
+          ],
         },
         {
           language: "fr",
@@ -372,6 +391,8 @@ describe("uiTexts", () => {
         ["menu.quit", t("en", "Quit")],
         ["chapters.a", t("en", "Chapter a")],
         ["ranks.intern", t("en", "Intern")],
+        ["playground.title", t("en", "Playground")],
+        ["playground.intro", t("en", "Intro")],
       ]),
     );
     expect(uiTexts(content.uiCatalogs, "de")).toEqual(
@@ -380,6 +401,8 @@ describe("uiTexts", () => {
         ["menu.quit", t("de", "Beenden")],
         ["chapters.a", t("de", "Kapitel a")],
         ["ranks.intern", t("de", "Praktikant")],
+        ["playground.title", t("de", "Spielwiese")],
+        ["playground.intro", t("de", "Einleitung")],
       ]),
     );
   });
@@ -391,6 +414,8 @@ describe("uiTexts", () => {
         ["menu.quit", t("en", "Quit")],
         ["chapters.a", t("en", "Chapter a")],
         ["ranks.intern", t("en", "Intern")],
+        ["playground.title", t("en", "Playground")],
+        ["playground.intro", t("en", "Intro")],
       ]),
     );
   });
@@ -438,13 +463,26 @@ describe("missingTexts", () => {
       {
         language: "es",
         catalogMissing: true,
-        keys: ["menu.new-game", "menu.quit", "chapters.a", "ranks.intern"],
+        keys: [
+          "menu.new-game",
+          "menu.quit",
+          "chapters.a",
+          "ranks.intern",
+          "playground.title",
+          "playground.intro",
+        ],
       },
       { language: "es", level: "x", catalogMissing: true, keys: all },
       {
         language: "fr",
         catalogMissing: false,
-        keys: ["menu.new-game", "chapters.a", "ranks.intern"],
+        keys: [
+          "menu.new-game",
+          "chapters.a",
+          "ranks.intern",
+          "playground.title",
+          "playground.intro",
+        ],
       },
       {
         language: "fr",

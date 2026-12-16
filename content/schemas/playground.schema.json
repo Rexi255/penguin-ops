@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PenguinOps playground",
+  "description": "The playground of PenguinOps: content/playground.yaml.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "number",
+      "const": 1,
+      "description": "Playground format version."
+    },
+    "world": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Base world from content/worlds/. Default: the standard office world."
+    },
+    "start": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "host": {
+          "type": "string",
+          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+          "description": "The host the session starts on. Default: the world's default host."
+        },
+        "cwd": {
+          "default": "~",
+          "description": "The start directory. Default: \"~\", the player's home.",
+          "type": "string",
+          "pattern": "^(?:/|~$|~/)"
+        },
+        "files": {
+          "description": "Files and directories to create, by path; ~/ is the player's home.",
+          "default": {},
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "description": "An absolute path or a path that starts with \"~/\"; a directory if it ends with \"/\".",
+            "pattern": "^(?:/|~/)"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Literal content of a file: technical, always English."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "description": "Literal content: technical, always English."
+                  },
+                  "owner": {
+                    "type": "string",
+                    "pattern": "^[^\\s:/]+$",
+                    "description": "Name of the owning user."
+                  },
+                  "group": {
+                    "type": "string",
+                    "pattern": "^[^\\s:/]+$",
+                    "description": "Name of the owning group."
+                  },
+                  "mode": {
+                    "description": "Permission bits like ls -l shows them, for example \"rw-r-----\".",
+                    "type": "string",
+                    "pattern": "^[r-][w-][xsS-][r-][w-][xsS-][r-][w-][xtT-]$"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ],
+            "description": "A file (literal content or { content, owner, group, mode }) or, for a path that ends with \"/\", a directory ({} or { owner, group, mode })."
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "format"
+  ],
+  "additionalProperties": false
+}

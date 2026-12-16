@@ -6,6 +6,9 @@ import { checkHandbook, formatHandbookProblem, learnedCommands } from "./handboo
 /** The progression file of the tests: the one rank `intern` (ADR 0118). */
 const PROGRESSION = { file: "content/progression.yaml", text: "format: 1\nranks: [intern]\n" };
 
+/** A valid playground file (ADR 0165). */
+const PLAYGROUND = { file: "content/playground.yaml", text: "format: 1\n" };
+
 function yaml(...lines: string[]): string {
   return `${lines.join("\n")}\n`;
 }
@@ -31,7 +34,15 @@ function content(commands: readonly string[]): Content {
     "hints: [a, b, c]",
     "explanation: { text: E }",
   );
-  const ui = yaml("chapters:", "  a: Chapter a", "ranks:", "  intern: Intern");
+  const ui = yaml(
+    "chapters:",
+    "  a: Chapter a",
+    "ranks:",
+    "  intern: Intern",
+    "playground:",
+    "  title: Playground",
+    "  intro: Intro",
+  );
   const names = commands.map((line) => /command: ([a-z]+)/u.exec(line)?.[1] ?? "");
   const handbookCatalog = yaml(
     ...names.map(
@@ -41,6 +52,7 @@ function content(commands: readonly string[]): Content {
   );
   const result = loadContent({
     progression: PROGRESSION,
+    playground: PLAYGROUND,
     chapters: {
       file: "content/chapters.yaml",
       text: yaml("format: 1", "chapters:", "  - id: a", "    levels: [x, y]"),

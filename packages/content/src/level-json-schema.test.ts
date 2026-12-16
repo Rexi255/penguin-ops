@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { levelJsonSchema, worldJsonSchema } from "./level-json-schema";
+import { levelJsonSchema, playgroundJsonSchema, worldJsonSchema } from "./level-json-schema";
 
 describe("levelJsonSchema", () => {
   test("content/schemas/level.schema.json is up to date (npm run schemas:update updates it)", async () => {
@@ -12,6 +12,22 @@ describe("levelJsonSchema", () => {
   test("content/schemas/world.schema.json is up to date (npm run schemas:update updates it)", async () => {
     await expect(`${JSON.stringify(worldJsonSchema(), null, 2)}
 `).toMatchFileSnapshot("../../../content/schemas/world.schema.json");
+  });
+
+  test("content/schemas/playground.schema.json is up to date (npm run schemas:update updates it)", async () => {
+    await expect(`${JSON.stringify(playgroundJsonSchema(), null, 2)}\n`).toMatchFileSnapshot(
+      "../../../content/schemas/playground.schema.json",
+    );
+  });
+
+  test("describes the input form of the playground file for editors", () => {
+    expect(playgroundJsonSchema()).toMatchObject({
+      title: "PenguinOps playground",
+      type: "object",
+      additionalProperties: false,
+      required: ["format"],
+      properties: { format: { const: 1 }, start: { type: "object" } },
+    });
   });
 
   test("describes the input form of world files for editors", () => {

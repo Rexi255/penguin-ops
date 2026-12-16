@@ -11,8 +11,12 @@ import {
   checkUserName,
   formatHandbookProblem,
   formatSolutionProblem,
+  playgroundSetup,
   reservedUserNames,
+  runPlaygroundInput,
+  startPlayground,
 } from "@penguin-ops/gameplay";
+import { createGameClock } from "@penguin-ops/engine";
 import { describe, expect, test } from "vitest";
 
 import { readContentFiles } from "./read-content-files";
@@ -43,6 +47,22 @@ describe("content/", () => {
   test("every handbook entry is taught by a level and works in the terminal", () => {
     expect(checkHandbook(content()).map(formatHandbookProblem)).toEqual([]);
   });
+
+  test.each(["kai-brenner", "x"])(
+    "the playground starts for the player %s with its practice files (ADR 0165)",
+    (player) => {
+      const clock = createGameClock(Date.UTC(2026, 0, 5, 8));
+      const session = startPlayground(playgroundSetup(content(), player), clock);
+      expect(session.shell.cwd).toBe(`/home/${player}`);
+      const result = runPlaygroundInput(session, "ls -a practice", {
+        clock,
+        terminal: { columns: 200 },
+      });
+      expect(result.kind === "ran" ? result.output : "").toBe(
+        " .   ..  'a file with spaces.txt'   empty-folder   .hidden-settings   inventory.csv   logs   projects   reports   scans\n",
+      );
+    },
+  );
 
   test("the office world is the workstation it-pc03 of gnomefield.internal (ADR 0131)", () => {
     const [host] = content().worlds.get("office")?.hosts ?? [];

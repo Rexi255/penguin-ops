@@ -36,7 +36,7 @@ export {
   PLAYER_ID,
   WORLD_FORMAT_VERSION,
 } from "./world-schema";
-export { levelJsonSchema, worldJsonSchema } from "./level-json-schema";
+export { levelJsonSchema, playgroundJsonSchema, worldJsonSchema } from "./level-json-schema";
 export { type RuleInput, rulePathSchema, ruleSchema } from "./rule-schema";
 export {
   type ContentProblem,
@@ -58,6 +58,8 @@ export {
   type AchievementTextField,
   chapterTitleKey,
   CONTENT_TEXT_GROUPS,
+  playgroundTextKey,
+  type PlaygroundTextField,
   promotionTextKey,
   rankNameKey,
   type Content,
@@ -89,6 +91,12 @@ export {
   PROGRESSION_FORMAT_VERSION,
   progressionSchema,
 } from "./progression-schema";
+export {
+  type Playground,
+  PLAYGROUND_FORMAT_VERSION,
+  type PlaygroundInput,
+  playgroundSchema,
+} from "./playground-schema";
 export { CONTENT_FOLDER, sortContentFiles, type SortedContentFiles } from "./content-files";
 export {
   type Catalogs,

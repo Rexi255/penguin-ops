@@ -24,6 +24,7 @@
 content/
   chapters.yaml                 order of chapters and their levels, promotions
   progression.yaml              the ranks and the achievements
+  playground.yaml               the playground: its world and start files
   levels/<level-id>/
     level.yaml                  data: world, goal, tips, extra goals, solutions
     de.yaml                     German texts
@@ -40,10 +41,11 @@ hyphens), for example `printer-floor2`. It is stored in save files and must neve
 
 ## Editor support
 
-`content/schemas/level.schema.json` and `content/schemas/world.schema.json` are JSON Schemas
-generated from the zod schemas. VS Code with the recommended YAML extension
-(`redhat.vscode-yaml`) uses them for every `content/levels/*/level.yaml` and every
-`content/worlds/*.yaml` (`.vscode/settings.json`): completion, descriptions and error
+`content/schemas/level.schema.json`, `content/schemas/world.schema.json` and
+`content/schemas/playground.schema.json` are JSON Schemas generated from the zod schemas. VS Code
+with the recommended YAML extension (`redhat.vscode-yaml`) uses them for every
+`content/levels/*/level.yaml`, every `content/worlds/*.yaml` and `content/playground.yaml`
+(`.vscode/settings.json`): completion, descriptions and error
 highlighting. The zod schema stays the authority: some checks (duplicate IDs, valid regular
 expressions, "a directory has no content") only `npm run check` finds. After a schema change,
 run `npm run schemas:update`.
@@ -215,6 +217,40 @@ content/levels/printer-floor2/level.yaml:6:3: start.host: the world "office" has
 
 The loader also checks that a level's world exists, that its `start.host` is a host of the
 world, and that the owners and groups of its start files are users and groups of the start host.
+
+## The playground: `content/playground.yaml`
+
+The playground (ADR 0017, ADR 0165) is a terminal session without a ticket: no goal, no rules,
+no XP and no save. It starts fresh on every visit. Its file names the world and the start like a
+level does:
+
+```yaml
+format: 1
+world: office          # optional, default: the standard office world
+start:
+  host: it-pc03        # optional, default: the world's first host
+  cwd: "~"             # optional, default: the player's home
+  files:
+    ~/practice/inventory.csv: |
+      item,room,count
+      monitor,office-1.04,6
+    ~/practice/empty-folder/: {}
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `format` | yes | Playground format version: `1`. |
+| `world` | no | Base world ID from `content/worlds/` (default: the standard office world). |
+| `start.host`, `start.cwd` | no | As in `level.yaml`. |
+| `start.files` | no | Files and directories, written like a world's files: always literal. |
+
+- The playground has no catalogs, so its files are always literal (technical, English);
+  `{ text: <key> }` is not allowed. Its title and intro are the UI texts `playground.title` and
+  `playground.intro` (see "UI texts").
+- The loader checks the world, the start host and the owners and groups of the start files as
+  for a level. The content test starts the playground with two player names.
+- Fill the playground with material for the commands of the chapters it opens after (logs,
+  lists, files for patterns, hidden files, nested and empty folders); never with prose.
 
 ## `level.yaml`
 
@@ -592,6 +628,14 @@ achievements:
   not-a-pet:
     title: Not a pet
     description: Read a file with `cat`.
+```
+
+The group `playground` holds the playground's `title` and `intro` (ADR 0165), and nothing else:
+
+```yaml
+playground:
+  title: Playground
+  intro: "Kai has set up a playground for you: your workstation, without tickets."
 ```
 
 ## The handbook: `content/handbook/`

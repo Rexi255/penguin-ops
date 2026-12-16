@@ -11,7 +11,9 @@
 // ranks (ADR 0118): every chapter's promotion is one of them, the promotions rise in the order of
 // the chapters, every rank has a name in the UI catalogs, and every promotion a text (ADR 0120). It also lists the achievements (ADR
 // 0119): each has a title and a description in the UI catalogs, and a command it waits for has a
-// handbook entry. All problems of all files are reported together. Like the level loader, this module never reads files (ADR 0006).
+// handbook entry. `content/playground.yaml` (ADR 0165) names the playground's world and start like
+// a level does, and its title and intro live in the UI catalogs. All problems of all files are
+// reported together. Like the level loader, this module never reads files (ADR 0006).
 
 import type { z } from "zod";
 
@@ -50,7 +52,8 @@ import {
 } from "./handbook";
 import { type ContentProblem, type LoadResult, sortProblems } from "./content-problem";
 import { readYaml } from "./level-loader";
-import { type Level, levelSchema } from "./level-schema";
+import { type Level, levelSchema, type LevelStart } from "./level-schema";
+import { type Playground, playgroundSchema } from "./playground-schema";
 import { type Achievement, progressionSchema } from "./progression-schema";
 import { type BaseWorld, baseWorldSchema, DEFAULT_WORLD_ID } from "./world-schema";
 import { textLocale } from "./message";
@@ -86,6 +89,8 @@ export interface ContentFiles {
   readonly worlds: readonly ContentFile[];
   /** `content/handbook/commands.yaml`: the handbook's commands, options and examples. */
   readonly handbook: ContentFile;
+  /** `content/playground.yaml`: the playground's world and start (ADR 0165). */
+  readonly playground: ContentFile;
   /** Every other `.yaml` file in `content/handbook/`: the catalogs `<language>.yaml`. */
   readonly handbookCatalogs: readonly ContentFile[];
 }
@@ -114,6 +119,8 @@ export interface Content {
   readonly worlds: ReadonlyMap<string, BaseWorld>;
   /** The handbook: an entry for every command the levels teach (ADR 0117). */
   readonly handbook: Handbook;
+  /** The playground: a session without a ticket (ADR 0017, ADR 0165). */
+  readonly playground: Playground;
 }
 
 /** A level file and what reading it gave. */
@@ -201,6 +208,27 @@ export function loadContent(files: ContentFiles): LoadResult<Content> {
   const uiCatalogs = ui.catalogs;
   const worlds = readWorlds(files.worlds, problems);
   problems.push(...levelWorldProblems(levels, worlds, files.chapters.file));
+  const playground = readYaml(playgroundSchema, files.playground.file, files.playground.text);
+  if (playground.result.ok) {
+    problems.push(
+      ...worldStartProblems(
+        {
+          file: files.playground.file,
+          source: playground.source,
+          what: "playground",
+          idPath: ["format"],
+        },
+        playground.result.value,
+        worlds,
+        files.chapters.file,
+      ),
+    );
+  } else {
+    problems.push(...playground.result.problems);
+  }
+  if (uiCatalogs !== undefined) {
+    problems.push(...playgroundTextProblems(uiCatalogs.en, ui.sources.get("en"), files.playground));
+  }
   const handbook = readHandbook(files.handbook, files.handbookCatalogs, problems);
   if (handbook.commands !== undefined) {
     problems.push(...teachesProblems(levels, handbook.commands, files.handbook.file));
@@ -315,7 +343,8 @@ export function loadContent(files: ContentFiles): LoadResult<Content> {
     !chapters.result.ok ||
     !progression.result.ok ||
     uiCatalogs === undefined ||
-    handbook.value === undefined
+    handbook.value === undefined ||
+    !playground.result.ok
   ) {
     return { ok: false, problems: sortProblems(problems) };
   }
@@ -342,6 +371,7 @@ export function loadContent(files: ContentFiles): LoadResult<Content> {
       uiCatalogs,
       worlds: validWorlds(worlds),
       handbook: handbook.value,
+      playground: playground.result.value,
     },
   };
 }
@@ -516,46 +546,73 @@ function levelWorldProblems(
   chaptersFile: string,
 ): ContentProblem[] {
   const problems: ContentProblem[] = [];
-  const folder = chaptersFile.slice(0, chaptersFile.lastIndexOf("/") + 1);
   for (const { file, level, source } of levels.values()) {
     if (level === undefined) {
       continue;
     }
-    const id = level.world ?? DEFAULT_WORLD_ID;
-    const entry = worlds.get(id);
-    if (entry === undefined) {
-      problems.push(
-        level.world === undefined
-          ? located(
-              file,
-              source,
-              ["id"],
-              `the level uses the standard world "${id}", which does not exist (no file ${folder}worlds/${id}.yaml)`,
-            )
-          : located(
-              file,
-              source,
-              ["world"],
-              `there is no world "${id}" (no file ${folder}worlds/${id}.yaml)`,
-            ),
-      );
-      continue;
-    }
-    if (entry.world !== undefined) {
-      problems.push(...startProblems(file, source, level, entry.world));
-    }
+    problems.push(
+      ...worldStartProblems(
+        { file, source, what: "level", idPath: ["id"] },
+        level,
+        worlds,
+        chaptersFile,
+      ),
+    );
   }
   return problems;
 }
 
-/** Checks the start host and the owners and groups of the start files of a level. */
+/** Where a level or the playground lies, for the problems of its world and start. */
+interface StartFile {
+  readonly file: string;
+  readonly source: YamlSource | undefined;
+  /** What the file holds, for messages: "level" or "playground". */
+  readonly what: string;
+  /** Where a missing standard world is reported. */
+  readonly idPath: readonly PropertyKey[];
+}
+
+/**
+ * Checks a level or the playground against its world: the world exists, and if its file is
+ * valid, the start host and the owners and groups of the start files (see `startProblems`).
+ */
+function worldStartProblems(
+  { file, source, what, idPath }: StartFile,
+  { world, start }: { readonly world?: string; readonly start: LevelStart },
+  worlds: ReadonlyMap<string, WorldEntry>,
+  chaptersFile: string,
+): ContentProblem[] {
+  const folder = chaptersFile.slice(0, chaptersFile.lastIndexOf("/") + 1);
+  const id = world ?? DEFAULT_WORLD_ID;
+  const entry = worlds.get(id);
+  if (entry === undefined) {
+    return [
+      world === undefined
+        ? located(
+            file,
+            source,
+            idPath,
+            `the ${what} uses the standard world "${id}", which does not exist (no file ${folder}worlds/${id}.yaml)`,
+          )
+        : located(
+            file,
+            source,
+            ["world"],
+            `there is no world "${id}" (no file ${folder}worlds/${id}.yaml)`,
+          ),
+    ];
+  }
+  return entry.world === undefined ? [] : startProblems(file, source, start, entry.world);
+}
+
+/** Checks the start host and the owners and groups of the start files. */
 function startProblems(
   file: string,
   source: YamlSource | undefined,
-  level: Level,
+  start: LevelStart,
   world: BaseWorld,
 ): ContentProblem[] {
-  const hostName = level.start.host;
+  const hostName = start.host;
   const host =
     hostName === undefined
       ? world.hosts[0]
@@ -573,7 +630,7 @@ function startProblems(
   const problems: ContentProblem[] = [];
   const users = new Set(host.users.map((user) => user.name));
   const groups = new Set(host.groups.map((group) => group.name));
-  for (const entry of level.start.files) {
+  for (const entry of start.files) {
     const path = ["start", "files", entry.kind === "directory" ? `${entry.path}/` : entry.path];
     if (entry.owner !== undefined && !users.has(entry.owner)) {
       problems.push(
@@ -926,16 +983,90 @@ const ACHIEVEMENT_TEXT_FIELDS: readonly AchievementTextField[] = ["title", "desc
 /** The group of the UI catalogs that holds the texts of the achievements by achievement ID. */
 const ACHIEVEMENT_TEXT_GROUP = "achievements";
 
+/** The texts of the playground in the UI catalogs (ADR 0165). */
+export type PlaygroundTextField = "title" | "intro";
+
+const PLAYGROUND_TEXT_FIELDS: readonly PlaygroundTextField[] = ["title", "intro"];
+
+/** The group of the UI catalogs that holds the texts of the playground. */
+const PLAYGROUND_TEXT_GROUP = "playground";
+
+/** The UI text key of the playground's text `field`, `title` or `intro` (ADR 0165). */
+export function playgroundTextKey(field: PlaygroundTextField): string {
+  return `${PLAYGROUND_TEXT_GROUP}.${field}`;
+}
+
 /**
  * The groups of the UI catalogs whose texts belong to the content, not to the UI's code: the
- * chapter titles, the rank names, the texts of the promotions and the texts of the achievements.
+ * chapter titles, the rank names, the texts of the promotions, the texts of the achievements
+ * and the texts of the playground.
  */
 export const CONTENT_TEXT_GROUPS: readonly string[] = [
   CHAPTER_TITLE_GROUP,
   RANK_NAME_GROUP,
   PROMOTION_TEXT_GROUP,
   ACHIEVEMENT_TEXT_GROUP,
+  PLAYGROUND_TEXT_GROUP,
 ];
+
+/**
+ * Checks the playground's texts in the English UI catalog (ADR 0165): it has a title and an
+ * intro, and the group holds nothing else. The completeness checks of the UI catalogs carry this
+ * over to German and further languages.
+ */
+function playgroundTextProblems(
+  english: UiCatalog,
+  englishSource: YamlSource | undefined,
+  playground: ContentFile,
+): ContentProblem[] {
+  const problems: ContentProblem[] = [];
+  for (const field of PLAYGROUND_TEXT_FIELDS) {
+    const key = playgroundTextKey(field);
+    if (!english.has(key)) {
+      problems.push(
+        fileProblem(
+          playground.file,
+          `the playground has no ${field}: the UI catalog ui/en.yaml needs "${key}"`,
+        ),
+      );
+    }
+  }
+  if (englishSource === undefined) {
+    return problems;
+  }
+  const reported = new Set<string>();
+  for (const key of english.keys()) {
+    const [group, field = "", ...rest] = key.split(".");
+    if (group !== PLAYGROUND_TEXT_GROUP) {
+      continue;
+    }
+    const known = (PLAYGROUND_TEXT_FIELDS as readonly string[]).includes(field);
+    const path = [group, field];
+    if (reported.has(field)) {
+      continue;
+    }
+    if (!known) {
+      reported.add(field);
+      problems.push(
+        sourceProblem(
+          englishSource,
+          path,
+          `the playground's texts are only ${PLAYGROUND_TEXT_FIELDS.join(" and ")}`,
+        ),
+      );
+    } else if (rest.length > 0) {
+      reported.add(field);
+      problems.push(
+        sourceProblem(
+          englishSource,
+          path,
+          `the playground's ${field} is a text, not a group of texts`,
+        ),
+      );
+    }
+  }
+  return problems;
+}
 
 /**
  * Checks that every command of a `command_used` condition has an entry in the handbook (ADR

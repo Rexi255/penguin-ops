@@ -350,3 +350,6 @@ achievements:
   clean-desk:
     title: Aufgeräumter Schreibtisch
     description: Schließe drei Kapitel ab.
+playground:
+  title: Spielwiese
+  intro: "Kai hat dir eine Spielwiese eingerichtet: deinen Rechner, nur ohne Tickets. Probier aus, was du willst. Hier zählt nichts und nichts geht kaputt, denn bei jedem Besuch fängt die Spielwiese frisch an. In `~/practice/` warten Übungsdateien auf dich."

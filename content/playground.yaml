@@ -1,0 +1,64 @@
+# The playground (ADR 0017, ADR 0165): the player's workstation in the office world without a
+# ticket, rules, XP or save. It starts fresh on every visit. The folder ~/practice/ holds files to
+# try every command of chapters 0 to 2 on: logs to read with less, head, tail and wc, files for
+# patterns with *, ? and [...], hidden files, nested and empty folders. Its texts are
+# playground.title and playground.intro in the UI catalogs.
+format: 1
+start:
+  cwd: "~"
+  files:
+    ~/practice/logs/backup.log: |
+      2026-01-02 01:00:01 backup started
+      2026-01-02 01:00:04 copying /srv/shared/sales
+      2026-01-02 01:03:17 copying /srv/shared/production
+      2026-01-02 01:09:52 copying /srv/shared/gnome-designs
+      2026-01-02 01:21:30 backup finished: 3 folders, 0 errors
+      2026-01-03 01:00:01 backup started
+      2026-01-03 01:00:05 copying /srv/shared/sales
+      2026-01-03 01:02:58 copying /srv/shared/production
+      2026-01-03 01:10:14 copying /srv/shared/gnome-designs
+      2026-01-03 01:22:02 backup finished: 3 folders, 0 errors
+      2026-01-04 01:00:01 backup started
+      2026-01-04 01:00:03 copying /srv/shared/sales
+      2026-01-04 01:03:40 copying /srv/shared/production
+      2026-01-04 01:04:12 error: disk full on backup01
+      2026-01-04 01:04:12 backup aborted: 1 error
+    ~/practice/logs/printer.log: |
+      2026-01-05 07:58:12 printer-floor2: ready
+      2026-01-05 08:14:40 printer-floor2: job 311 printed (2 pages)
+      2026-01-05 08:15:03 printer-floor2: paper jam in tray 2
+      2026-01-05 08:31:27 printer-floor2: ready
+      2026-01-05 09:02:55 printer-floor2: job 312 printed (14 pages)
+      2026-01-05 09:03:10 printer-floor2: toner low
+    ~/practice/inventory.csv: |
+      item,room,count
+      monitor,office-1.04,6
+      keyboard,office-1.04,7
+      mouse,office-1.04,7
+      monitor,office-2.11,4
+      keyboard,office-2.11,4
+      laptop,storage,3
+      cable-hdmi,storage,25
+      cable-network,storage,40
+      garden-gnome,reception,1
+    ~/practice/scans/scan-001.pdf: "%PDF-1.7 delivery note 1\n"
+    ~/practice/scans/scan-002.pdf: "%PDF-1.7 delivery note 2\n"
+    ~/practice/scans/scan-003.pdf: "%PDF-1.7 delivery note 3\n"
+    ~/practice/scans/scan-004.jpg: "JPEG photo of a delivery note\n"
+    ~/practice/scans/scan-005.jpg: "JPEG photo of a delivery note\n"
+    ~/practice/reports/report-q1.txt: "Quarter 1: 12 400 gnomes sold\n"
+    ~/practice/reports/report-q2.txt: "Quarter 2: 18 900 gnomes sold\n"
+    ~/practice/reports/report-q3.txt: "Quarter 3: 21 300 gnomes sold\n"
+    ~/practice/reports/report-q4.txt: "Quarter 4: 9 800 gnomes sold\n"
+    ~/practice/reports/report-draft.txt: "Quarter 5: to be continued\n"
+    ~/practice/projects/garden-show/plan.txt: |
+      booth: hall 3, stand 12
+      gnomes: 40
+      monitors: 2
+    ~/practice/projects/garden-show/photos/: {}
+    ~/practice/projects/new-website/: {}
+    ~/practice/empty-folder/: {}
+    ~/practice/.hidden-settings: |
+      theme=dark
+      sound=on
+    ~/practice/a file with spaces.txt: "spaces in a name need quotes\n"

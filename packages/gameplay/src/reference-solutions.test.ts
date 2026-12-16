@@ -11,6 +11,9 @@ import {
 /** The progression file of the tests: the one rank `intern` (ADR 0118). */
 const PROGRESSION = { file: "content/progression.yaml", text: "format: 1\nranks: [intern]\n" };
 
+/** A valid playground file (ADR 0165). */
+const PLAYGROUND = { file: "content/playground.yaml", text: "format: 1\n" };
+
 /** Handbook files with an entry for each of `commands`, in English and German (ADR 0117). */
 function handbookFiles(...commands: readonly string[]) {
   const entries = commands.map((command) => `  - { command: ${command}, examples: [${command}] }`);
@@ -66,9 +69,13 @@ function content({ level, en, de, extra = [], world = WORLD_LINES }: Files): Con
     "  a: Chapter a",
     "ranks:",
     "  intern: Intern",
+    "playground:",
+    "  title: Playground",
+    "  intro: Intro",
   );
   const result = loadContent({
     progression: PROGRESSION,
+    playground: PLAYGROUND,
     ...handbookFiles("cd"),
     chapters: {
       file: "content/chapters.yaml",

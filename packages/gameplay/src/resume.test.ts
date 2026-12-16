@@ -11,6 +11,9 @@ import type { SaveGame, TicketRecord } from "./save-game";
 /** The progression file of the tests: the one rank `intern` (ADR 0118). */
 const PROGRESSION = { file: "content/progression.yaml", text: "format: 1\nranks: [intern]\n" };
 
+/** A valid playground file (ADR 0165). */
+const PLAYGROUND = { file: "content/playground.yaml", text: "format: 1\n" };
+
 /** Handbook files with an entry for each of `commands`, in English and German (ADR 0117). */
 function handbookFiles(...commands: readonly string[]) {
   const entries = commands.map((command) => `  - { command: ${command}, examples: [${command}] }`);
@@ -62,6 +65,9 @@ function loadTestContent(): Content {
     "  two: Two",
     "ranks:",
     "  intern: Intern",
+    "playground:",
+    "  title: Playground",
+    "  intro: Intro",
   );
   const level = (id: string, ...lines: string[]) => ({
     file: `content/levels/${id}/level.yaml`,
@@ -69,6 +75,7 @@ function loadTestContent(): Content {
   });
   const result = loadContent({
     progression: PROGRESSION,
+    playground: PLAYGROUND,
     ...handbookFiles("mkdir"),
     chapters: {
       file: "content/chapters.yaml",

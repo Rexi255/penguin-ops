@@ -6,6 +6,9 @@ import { formatProblem } from "./content-problem";
 /** The progression file of the tests: the one rank `intern` (ADR 0118). */
 const PROGRESSION = { file: "content/progression.yaml", text: "format: 1\nranks: [intern]\n" };
 
+/** A valid playground file (ADR 0165). */
+const PLAYGROUND = { file: "content/playground.yaml", text: "format: 1\n" };
+
 /** Handbook files with an entry for each of `commands`, in English and German (ADR 0117). */
 function handbookFiles(...commands: readonly string[]) {
   const entries = commands.map((command) => `  - { command: ${command}, examples: [${command}] }`);
@@ -85,6 +88,9 @@ const UI = yaml(
   "  a: Chapter a",
   "ranks:",
   "  intern: Intern",
+  "playground:",
+  "  title: Playground",
+  "  intro: Intro",
 );
 
 /** The standard world that levels without `world` use. */
@@ -112,6 +118,7 @@ interface Files {
 function load({ level = LEVEL, en, de, extra = [], ui }: Files) {
   return loadContent({
     progression: PROGRESSION,
+    playground: PLAYGROUND,
     ...handbookFiles("cat"),
     chapters: CHAPTERS,
     levels: [{ file: "content/levels/x/level.yaml", text: level }],
@@ -337,6 +344,9 @@ describe("UI catalogs against English", () => {
               "  a: Kapitel a",
               "ranks:",
               "  intern: Praktikant",
+              "playground:",
+              "  title: Spielwiese",
+              "  intro: Einleitung",
             ),
           ],
           ["fr", yaml("menu:", "  load: Charger")],
@@ -362,6 +372,7 @@ describe("UI catalogs against English", () => {
               "d: '{x} and {y}'",
               "chapters: { a: Chapter a }",
               "ranks: { intern: Intern }",
+              "playground: { title: P, intro: I }",
             ),
           ],
           [
@@ -373,6 +384,7 @@ describe("UI catalogs against English", () => {
               "d: '{y} und {x}'",
               "chapters: { a: Kapitel a }",
               "ranks: { intern: Praktikant }",
+              "playground: { title: P, intro: I }",
             ),
           ],
           ["fr", yaml("a: Salut")],

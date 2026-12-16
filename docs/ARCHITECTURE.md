@@ -49,9 +49,10 @@ penguin-ops/
   content/       data only
     schemas/     generated JSON Schemas for editors (level.schema.json, world.schema.json)
     chapters.yaml
+    playground.yaml
     levels/<level-id>/level.yaml, de.yaml, en.yaml
     ui/de.yaml, ui/en.yaml
-    worlds/      shared base worlds (e.g. the company network, the playground)
+    worlds/      shared base worlds (e.g. the company network)
   assets/brand/  logo SVGs and web icons, with usage rules (ADR 0040, ADR 0088, ADR 0089)
   docs/          documentation (see CLAUDE.md, "Where to find what")
   types/         shared type declarations (zod-url.d.ts: a type-only URL for the pure packages)
@@ -430,12 +431,19 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   the option table as a whole), and each text keeps its own language for formatting.
   `missingTexts(content)` lists the texts of further languages that fall back, per catalog; they
   are reported, not errors.
+- Playground (`src/playground-schema.ts`, ADR 0165): `playgroundSchema` checks
+  `content/playground.yaml` (format, world, a start with literal files; `startFieldSchemas` and
+  `toLevelStart` are shared with the level schema). `loadContent` takes it as `playground`,
+  checks its world, start host and file owners like a level's (`worldStartProblems`) and that the
+  English UI catalog holds `playground.title` and `playground.intro` and nothing else in the
+  group (`playgroundTextKey`), and returns it as `Content.playground`. `src/level-json-schema.ts`
+  also generates `content/schemas/playground.schema.json`.
 - Format details: `docs/LEVEL-AUTHORING.md`.
 
 ## Gameplay (`packages/gameplay`)
 
 - Level world (`src/level-world.ts`, ADR 0076): `levelWorldSpec` turns a base world and a level
-  into the engine's `WorldSpec` for one player: the player's account (UID and GID 1000, home
+  (or the playground, anything with a `start`: `WorldStart`) into the engine's `WorldSpec` for one player: the player's account (UID and GID 1000, home
   `/home/<name>` with mode 0700) on every host, the start files after the world's files on the
   start host, `~/` as the home and prose files from the catalogs. `isValidPlayerName` checks the
   player's name with the user name rules.
@@ -448,6 +456,11 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   `NewGame`, what a save slot holds once the player has started a game. `GAME_START_TIME` is the
   game time a new game starts at (Monday, 2026-01-05, 08:00 UTC), and `startingLevelId` the
   first level of the first chapter, which a new game plays (ADR 0095).
+- Shell core (`src/level-session.ts`, ADR 0165): `ShellState` is what every terminal session
+  holds (world, shell, commands used); `startShell` builds a start's world and logs the player
+  in, and `runShellInput` runs an input without rules (history, parse, run or reject, the
+  commands used). `levelPrompt`, `completeInput` and `interruptLevelInput` take any
+  `ShellState`.
 - Level session (`src/level-session.ts`, ADR 0077): `startLevel` builds the world, logs the
   player in on the start host in `start.cwd` and can resume at a checkpoint by replaying the
   first reference solution. `runInput` returns `incomplete` for an input that needs another
@@ -503,14 +516,17 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   solved if it was and with its reached extra goals, and `newTicketRecord` is the record of a
   ticket opened for the first time. `fitSaveToContent` also drops mails the content no longer
   has and delivers the mails a save lacks; a save of a mode without mail keeps none (ADR 0121).
-- Mode rules (`src/mode-rules.ts`, ADR 0017, ADR 0121): `modeRules` gives what a game of a mode
-  opens and shows: the chapters one after another or all open, mail or none, a promotion as a
-  card or a toast. The inbox, `fitSaveToContent` and the game screen ask these rules instead of
+- Mode rules (`src/mode-rules.ts`, ADR 0017, ADR 0121, ADR 0165): `modeRules` gives what a game
+  of a mode opens and shows: the chapters one after another or all open, the playground from the
+  start or after the first chapter, mail or none, a promotion as a card or a toast. The inbox, `fitSaveToContent` and the game screen ask these rules instead of
   comparing the mode; XP, ranks and achievements count alike in both modes.
 - Mail (`src/mail.ts`, ADR 0115): `deliverMails` adds the due mails of the opened and solved
   tickets, unread at a game time (the same list when none is new), `markMailRead` marks one read,
   `unreadMailCount` counts the unread ones and `mailsInContent` keeps those the content still has.
-- Campaign, still planned: the playground (ADR 0017).
+- Playground (`src/playground.ts`, ADR 0017, ADR 0165): `playgroundSetup` takes the content's
+  playground and its world, `startPlayground` starts a fresh visit with `startShell`, and
+  `runPlaygroundInput` runs an input with `runShellInput` only: no rules, no game events, nothing
+  kept between visits. `isPlaygroundOpen` (`src/inbox.ts`) answers the mode rule `playground`.
 - Progression (`src/progression.ts`, ADR 0018, ADR 0118): XP and the rank are derived from the
   tickets, never saved. `ticketXp` gives a solved ticket's level XP plus the bonus XP of its
   reached extra goals, `gameXp` adds them up, `rankOf` is the highest rank that a completed

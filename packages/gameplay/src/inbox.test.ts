@@ -5,6 +5,7 @@ import {
   type CampaignProgress,
   chapterOf,
   inbox,
+  isPlaygroundOpen,
   isTicketOpen,
   nextTicket,
   openChapters,
@@ -73,6 +74,28 @@ describe("openChapters", () => {
 
   test.each(GAME_MODES)("gives no chapter for content without chapters in %s", (mode) => {
     expect(openChapters([], mode, solved())).toEqual([]);
+  });
+});
+
+describe("isPlaygroundOpen", () => {
+  test("is closed in a new story game", () => {
+    expect(isPlaygroundOpen(CHAPTERS, "story", solved())).toBe(false);
+  });
+
+  test("stays closed in story mode while one ticket of the first chapter is unsolved", () => {
+    expect(isPlaygroundOpen(CHAPTERS, "story", solved("a1", "a2", "b1", "b2", "c1"))).toBe(false);
+  });
+
+  test("opens in story mode when every ticket of the first chapter is solved", () => {
+    expect(isPlaygroundOpen(CHAPTERS, "story", solved("a1", "a2", "a3"))).toBe(true);
+  });
+
+  test("is open from the start of a sandbox game", () => {
+    expect(isPlaygroundOpen(CHAPTERS, "sandbox", solved())).toBe(true);
+  });
+
+  test.each(GAME_MODES)("is open for content without chapters in %s", (mode) => {
+    expect(isPlaygroundOpen([], mode, solved())).toBe(true);
   });
 });
 

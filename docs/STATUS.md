@@ -4,6 +4,10 @@ _Last updated: 2026-12-16_
 
 ## Recently completed
 
+- M4.8a The playground's content and session (ADR 0165): `content/playground.yaml` puts practice
+  files for chapters 0 to 2 into `~/practice/` on `it-pc03`, its title and intro are UI texts,
+  a session without rules starts fresh on every visit, and it opens from the start in Sandbox
+  mode and after the first chapter in Story mode. Not visible in the game until M4.8b.
 - A command that stopped with a game notice (an option not simulated, `hint` in a pipe) no longer
   joins the commands used, so it unlocks no achievement such as "Less is more".
 - M4.7 Handbook: all 17 commands of chapters 0 to 2 have entries; the prototype entries got
@@ -16,11 +20,6 @@ _Last updated: 2026-12-16_
   `empty-folders` (`rmdir`), `sort-scans` (`*`), `quarter-reports` (`?`, `[1-3]`), the side
   ticket `rename-files` and Herbert's review `herbert-desktop`; a handbook entry for `rmdir`.
   `disk-full` shows `rm -v` instead of `rm -i`, which the game does not simulate.
-- M4.4 Chapter 1 "What others left behind": nine tickets on reading files (ADR 0162, written
-  without a workshop for the owner's review): `badge-office`, `printer-floor2`, `bernds-notes`
-  (`less`), `backup-log` (`head`, `tail`), `inventory-count` (`wc`), `hidden-files` (`ls -a`),
-  the side ticket `whose-folder` (`ls -l`), the review `newsletter-subscribers` and the incident
-  `handover` with Herbert's thanks mail; handbook entries for `less`, `head`, `tail` and `wc`.
 
 ## In progress
 
@@ -28,11 +27,8 @@ _Last updated: 2026-12-16_
 
 ## Next 3 steps
 
-1. ROADMAP M4.8: the playground world. Proposed split: M4.8a the playground's content (its own
-   files on the office world, an intro text) with a loader and a level session without rules,
-   and a mode rule (open from the start in Sandbox mode, after chapter 0 in Story mode); M4.8b
-   its entry in the inbox and a game screen without ticket, XP or save. Open question for the
-   owner: may the playground keep its files between visits (a save field) or start fresh?
+1. ROADMAP M4.8b: the playground's entry in the inbox and a game screen without ticket, XP or
+   save; the terminal model accepts a playground session (ADR 0165).
 2. ROADMAP M4.D8: the chapter map.
 3. ROADMAP M5.2: the player README.
 
@@ -59,8 +55,8 @@ _Last updated: 2026-12-16_
 - The pager of `less` (ADR 0149) has no screenshot scene yet.
 - At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
-- The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8
-  (ADR 0121).
+- The playground's practice files and intro (ADR 0165) were written without the owner's review.
+  Commands run there count for no achievement; M4.8b may revisit this.
 - The ticket plans of chapters 1 and 2 (ADR 0162, ADR 0163) and the achievements (ADR 0164)
   were written without a workshop and need the owner's review, like their texts.
 - The portraits (ADR 0144), the texts of all eight tickets of chapter 0 and their three mails,

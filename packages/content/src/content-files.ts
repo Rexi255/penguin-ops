@@ -1,6 +1,7 @@
 // Sorts the files of the content folder into the inputs of `loadContent` (ADR 0078, ADR 0090):
 // `content/chapters.yaml`, `content/progression.yaml` (ADR 0118), the files of every level
-// folder, the UI catalogs, the base worlds and the handbook (ADR 0117).
+// folder, the UI catalogs, the base worlds, the handbook (ADR 0117) and `content/playground.yaml`
+// (ADR 0165).
 // Any other file is reported, so that a misplaced file is not silently ignored; the generated
 // JSON Schemas in `content/schemas/` are not content and are skipped. The callers read the files
 // (the content tests from disk, the app from its bundle); this module never reads files
@@ -28,6 +29,7 @@ type FileKind =
   | "world"
   | "handbook"
   | "handbook-catalog"
+  | "playground"
   | "schema";
 
 const KINDS: readonly (readonly [RegExp, FileKind])[] = [
@@ -39,12 +41,14 @@ const KINDS: readonly (readonly [RegExp, FileKind])[] = [
   [/^worlds\/[^/]+\.yaml$/u, "world"],
   [/^handbook\/commands\.yaml$/u, "handbook"],
   [/^handbook\/[^/]+\.yaml$/u, "handbook-catalog"],
+  [/^playground\.yaml$/u, "playground"],
   [/^schemas\/[^/]+\.schema\.json$/u, "schema"],
 ];
 
 const NOT_CONTENT =
-  "not a content file: content/ holds chapters.yaml, progression.yaml, levels/<level-id>/*.yaml, " +
-  "ui/*.yaml, worlds/*.yaml, handbook/*.yaml and the generated schemas/*.schema.json";
+  "not a content file: content/ holds chapters.yaml, progression.yaml, playground.yaml, " +
+  "levels/<level-id>/*.yaml, ui/*.yaml, worlds/*.yaml, handbook/*.yaml and the generated " +
+  "schemas/*.schema.json";
 
 /** A problem with a whole file, reported at its start. */
 function fileProblem(file: string, message: string): ContentProblem {
@@ -66,6 +70,7 @@ export function sortContentFiles(files: readonly ContentFile[]): SortedContentFi
   const worlds: ContentFile[] = [];
   let handbook: ContentFile | undefined;
   const handbookCatalogs: ContentFile[] = [];
+  let playground: ContentFile | undefined;
   const prefix = `${CONTENT_FOLDER}/`;
   for (const content of [...files].sort((a, b) => compareText(a.file, b.file))) {
     const path = content.file.startsWith(prefix) ? content.file.slice(prefix.length) : undefined;
@@ -100,6 +105,9 @@ export function sortContentFiles(files: readonly ContentFile[]): SortedContentFi
       case "handbook-catalog":
         handbookCatalogs.push(content);
         break;
+      case "playground":
+        playground = content;
+        break;
       case "schema":
         break;
     }
@@ -116,6 +124,10 @@ export function sortContentFiles(files: readonly ContentFile[]): SortedContentFi
   if (handbook === undefined) {
     problems.push(fileProblem(handbookFile, "the handbook file is missing"));
   }
+  const playgroundFile = `${CONTENT_FOLDER}/playground.yaml`;
+  if (playground === undefined) {
+    problems.push(fileProblem(playgroundFile, "the playground file is missing"));
+  }
   return {
     files: {
       chapters: chapters ?? { file: chaptersFile, text: "" },
@@ -126,6 +138,7 @@ export function sortContentFiles(files: readonly ContentFile[]): SortedContentFi
       worlds,
       handbook: handbook ?? { file: handbookFile, text: "" },
       handbookCatalogs,
+      playground: playground ?? { file: playgroundFile, text: "" },
     },
     problems: sortProblems(problems),
   };

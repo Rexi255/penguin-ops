@@ -47,7 +47,7 @@ import {
   type PromptParts,
 } from "@penguin-ops/engine";
 
-import { LevelSetupError, levelWorldSpec, startHost } from "./level-world";
+import { LevelSetupError, levelWorldSpec, startHost, type WorldStart } from "./level-world";
 
 /** What a level session needs to start. */
 export interface LevelSetup {
@@ -60,12 +60,25 @@ export interface LevelSetup {
   readonly player: string;
 }
 
-/** The state of a level being played. */
-export interface LevelSession {
-  readonly level: Level;
+/**
+ * The state of a terminal session in the game: the world, the player's shell and the commands
+ * that ran. A level session and a playground session (ADR 0165) both are one.
+ */
+export interface ShellState {
   readonly world: World;
   /** The player's shell. */
   readonly shell: Session;
+  /**
+   * The names of the commands that ran in this session, each once, in the order first run
+   * (ADR 0119): a simulated command or builtin that the shell found, whatever its exit status. A
+   * command that bash cannot find is not one.
+   */
+  readonly commandsUsed: readonly string[];
+}
+
+/** The state of a level being played. */
+export interface LevelSession extends ShellState {
+  readonly level: Level;
   /** How many steps are completed, in order; always 0 for a level with a single goal. */
   readonly completedSteps: number;
   /** Whether the ticket is solved: its goal or its last step was reached. It stays solved. */
@@ -74,12 +87,6 @@ export interface LevelSession {
   readonly shownTips: readonly number[];
   /** The IDs of the extra goals reached so far, in the order reached. */
   readonly reachedExtraGoals: readonly string[];
-  /**
-   * The names of the commands that ran in this session, each once, in the order first run
-   * (ADR 0119): a simulated command or builtin that the shell found, whatever its exit status. A
-   * command that bash cannot find is not one.
-   */
-  readonly commandsUsed: readonly string[];
 }
 
 /** What the terminal shows for an input: the shell's events, or syntax the game lacks. */
@@ -112,13 +119,27 @@ export type GameEvent =
   /** A tip for a typical mistake; `say` is its text key. */
   | { readonly kind: "tip"; readonly say: string };
 
+/** An input that needs another line; the session is unchanged. */
+export interface IncompleteInput {
+  readonly kind: "incomplete";
+  readonly missing: ParseMissingInput;
+}
+
+/** What a shell session did with an input that ran (`runShellInput`). */
+export interface ShellInputResult<State extends ShellState> {
+  readonly kind: "ran";
+  /** The session with the new world, shell and commands used. */
+  readonly session: State;
+  readonly terminal: readonly TerminalEvent[];
+  /** The output of the input as rules see it (`terminalOutput`). */
+  readonly output: string;
+  /** The kinds of the game commands' texts that the input showed (`gameOutputKinds`). */
+  readonly gameOutput: readonly GameOutputKind[];
+}
+
 /** The result of submitting an input. */
 export type InputResult =
-  | {
-      /** The input needs another line; the session is unchanged. */
-      readonly kind: "incomplete";
-      readonly missing: ParseMissingInput;
-    }
+  | IncompleteInput
   | {
       readonly kind: "ran";
       readonly session: LevelSession;
@@ -181,9 +202,7 @@ export const COMMAND_NAMES: readonly string[] = COMMANDS.map((command) => comman
  */
 export function startLevel(setup: LevelSetup, clock: GameClock, checkpoint?: string): LevelSession {
   const { level, world: baseWorld, player } = setup;
-  const world = buildWorld(levelWorldSpec(baseWorld, level, player, setup.fileTexts), clock);
-  const host = startHost(baseWorld, level).name;
-  const shell = inStartDirectory(world, createSession(world, host, player), level.start.cwd);
+  const { world, shell } = startShell(baseWorld, level, player, setup.fileTexts, clock);
   const session: LevelSession = {
     level,
     world,
@@ -195,6 +214,24 @@ export function startLevel(setup: LevelSetup, clock: GameClock, checkpoint?: str
     commandsUsed: [],
   };
   return checkpoint === undefined ? session : restoreCheckpoint(session, checkpoint, clock);
+}
+
+/**
+ * Builds the world of a start (`levelWorldSpec`) at the clock's time and logs the player in on
+ * the start host in the start directory (`start.cwd`, which must be a directory; `~` is the
+ * player's home). Throws what `startLevel` throws for its start.
+ */
+export function startShell(
+  baseWorld: BaseWorld,
+  owner: WorldStart,
+  player: string,
+  fileTexts: ReadonlyMap<string, string>,
+  clock: GameClock,
+): { readonly world: World; readonly shell: Session } {
+  const world = buildWorld(levelWorldSpec(baseWorld, owner, player, fileTexts), clock);
+  const host = startHost(baseWorld, owner).name;
+  const shell = inStartDirectory(world, createSession(world, host, player), owner.start.cwd);
+  return { world, shell };
 }
 
 /**
@@ -215,6 +252,29 @@ export function startLevel(setup: LevelSetup, clock: GameClock, checkpoint?: str
  * `commandsUsed` (ADR 0119), unless it stopped with a game notice.
  */
 export function runInput(session: LevelSession, input: string, options: InputOptions): InputResult {
+  const ran = runShellInput(session, input, options);
+  if (ran.kind === "incomplete") {
+    return ran;
+  }
+  const { session: evaluated, game } = evaluate(ran.session, ran.output, ran.gameOutput);
+  const hints = ran.terminal
+    .filter((event) => event.kind === "game-output" && event.output.kind === "hint")
+    .map((): GameEvent => ({ kind: "hint-requested" }));
+  return { ...ran, session: evaluated, game: [...hints, ...game] };
+}
+
+/**
+ * Runs an input of the player in a shell session like interactive bash 5.2 runs a line, without
+ * any rules (see `runInput` for the steps): an input that needs another line gives
+ * "incomplete"; every other input is saved in the history, moves the clock forward and runs, or
+ * reports bash's syntax error or the game's notice for unsupported syntax. Every command that
+ * the shell found and ran joins `commandsUsed` (ADR 0119), unless it stopped with a game notice.
+ */
+export function runShellInput<State extends ShellState>(
+  session: State,
+  input: string,
+  options: InputOptions,
+): IncompleteInput | ShellInputResult<State> {
   const parsed = parse(input);
   if (!parsed.ok && parsed.error.kind === "incomplete") {
     return { kind: "incomplete", missing: parsed.error.missing };
@@ -250,28 +310,17 @@ export function runInput(session: LevelSession, input: string, options: InputOpt
   const newCommands = [...new Set(ran)].filter((name) => !session.commandsUsed.includes(name));
   const commandsUsed =
     newCommands.length === 0 ? session.commandsUsed : [...session.commandsUsed, ...newCommands];
-  const output = terminalOutput(shellEvents);
-  const gameOutput = gameOutputKinds(shellEvents);
-  const { session: evaluated, game } = evaluate(
-    { ...session, world: result.world, shell: result.session, commandsUsed },
-    output,
-    gameOutput,
-  );
-  const hints = shellEvents
-    .filter((event) => event.kind === "game-output" && event.output.kind === "hint")
-    .map((): GameEvent => ({ kind: "hint-requested" }));
   return {
     kind: "ran",
-    session: evaluated,
+    session: { ...session, world: result.world, shell: result.session, commandsUsed },
     terminal: result.events,
-    game: [...hints, ...game],
-    output,
-    gameOutput,
+    output: terminalOutput(shellEvents),
+    gameOutput: gameOutputKinds(shellEvents),
   };
 }
 
 /** The primary prompt of the player's shell (Debian 13's `PS1`, see `primaryPrompt`). */
-export function levelPrompt(session: LevelSession): PromptParts {
+export function levelPrompt(session: ShellState): PromptParts {
   return primaryPrompt(session.world, session.shell);
 }
 
@@ -280,7 +329,7 @@ export function levelPrompt(session: LevelSession): PromptParts {
  * with the simulated commands as the command names (`complete`, ADR 0065). Throws a RangeError
  * if the cursor is not inside the line.
  */
-export function completeInput(session: LevelSession, line: string, cursor: number): Completion {
+export function completeInput(session: ShellState, line: string, cursor: number): Completion {
   return complete({
     world: session.world,
     session: session.shell,
@@ -295,7 +344,7 @@ export function completeInput(session: LevelSession, line: string, cursor: numbe
  * (`interruptInput`). Nothing runs, the clock stands still and no rule is evaluated, because
  * nothing in the world or the output changed.
  */
-export function interruptLevelInput(session: LevelSession): LevelSession {
+export function interruptLevelInput<State extends ShellState>(session: State): State {
   return { ...session, shell: interruptInput(session.shell) };
 }
 

@@ -12,6 +12,9 @@ import { missingTexts } from "./language-fallback";
 /** The progression file of the tests: the one rank `intern` (ADR 0118). */
 const PROGRESSION = { file: "content/progression.yaml", text: "format: 1\nranks: [intern]\n" };
 
+/** A valid playground file (ADR 0165). */
+const PLAYGROUND = { file: "content/playground.yaml", text: "format: 1\n" };
+
 function yaml(...lines: string[]): string {
   return `${lines.join("\n")}\n`;
 }
@@ -46,7 +49,15 @@ const LEVEL_CATALOG = yaml(
   "  text: Explanation",
 );
 
-const UI_CATALOG = yaml("chapters:", "  a: Chapter a", "ranks:", "  intern: Intern");
+const UI_CATALOG = yaml(
+  "chapters:",
+  "  a: Chapter a",
+  "ranks:",
+  "  intern: Intern",
+  "playground:",
+  "  title: Playground",
+  "  intro: Intro",
+);
 
 const OFFICE_WORLD: ContentFile = {
   file: "content/worlds/office.yaml",
@@ -98,6 +109,7 @@ function load({ teaches, commands = COMMANDS, catalogs }: Files = {}) {
   const handbookCatalogs = catalogs ?? { en: catalog("en"), de: catalog("de") };
   return loadContent({
     progression: PROGRESSION,
+    playground: PLAYGROUND,
     chapters: CHAPTERS,
     levels: [level(teaches)],
     levelCatalogs: ["en", "de"].map((language) => ({

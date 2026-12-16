@@ -71,8 +71,17 @@ const PROGRESSION: ContentFile = {
   text: yaml("format: 1", "ranks: [intern]"),
 };
 
+/** A valid playground file (ADR 0165). */
+const PLAYGROUND = { file: "content/playground.yaml", text: "format: 1\n" };
+
 /** The name of the rank `intern` in a UI catalog, at its end. */
-const RANK_NAMES = ["ranks:", "  intern: Intern"];
+const RANK_NAMES = [
+  "ranks:",
+  "  intern: Intern",
+  "playground:",
+  "  title: Playground",
+  "  intro: Intro",
+];
 
 /** A valid UI catalog with a title for each chapter of `chapterIds` and the rank names. */
 function uiText(chapterIds: readonly string[]): string {
@@ -140,6 +149,7 @@ function load(files: Files) {
     uiCatalogs: uiCatalogsFor(files.chapters),
     worlds: [OFFICE_WORLD],
     progression: PROGRESSION,
+    playground: PLAYGROUND,
     ...files,
   });
 }
@@ -349,6 +359,8 @@ describe("loadContent: catalogs", () => {
       ["menu.new-game", "New game"],
       ["chapters.a", "Chapter a"],
       ["ranks.intern", "Intern"],
+      ["playground.title", "Playground"],
+      ["playground.intro", "Intro"],
     ]);
     expect(uiCatalogs.en).toEqual(english);
     expect(uiCatalogs.de).toEqual(english);
@@ -836,6 +848,9 @@ describe("loadContent: ranks and promotions", () => {
       ...ranks.map((rank) => `  ${rank}: Rank ${rank}`),
       ...(promoted.length > 0 ? ["promotions:"] : []),
       ...promoted.map((rank) => `  ${rank}: Promoted to ${rank}`),
+      "playground:",
+      "  title: Playground",
+      "  intro: Intro",
     );
     return [
       { file: "content/ui/en.yaml", text },
@@ -966,6 +981,9 @@ describe("loadContent: ranks and promotions", () => {
       "  boss: Boss",
       "  trainee:",
       "    name: Trainee",
+      "playground:",
+      "  title: Playground",
+      "  intro: Intro",
     );
     expect(
       problemsOf({
@@ -1140,11 +1158,11 @@ describe("loadContent: achievements", () => {
       'content/progression.yaml:5:7: achievements[1].id: the achievement "two" has no description: the UI catalog ui/en.yaml needs "achievements.two.description"',
       'content/progression.yaml:5:7: achievements[1].id: the achievement "two" has no title: the UI catalog ui/en.yaml needs "achievements.two.title"',
       'content/progression.yaml:6:7: achievements[2].id: the achievement "three" has no description: the UI catalog ui/en.yaml needs "achievements.three.description"',
-      "content/ui/en.yaml:9:5: achievements.one.hint: an achievement's texts are only title and description",
-      "content/ui/en.yaml:10:5: achievements.one.note: an achievement's texts are only title and description",
-      "content/ui/en.yaml:11:3: achievements.two: an achievement's texts are a group of the texts title and description, not one text",
-      "content/ui/en.yaml:14:5: achievements.three.description: the description of the achievement is a text, not a group of texts",
-      'content/ui/en.yaml:17:3: achievements.gone: there is no achievement "gone" in content/progression.yaml',
+      "content/ui/en.yaml:12:5: achievements.one.hint: an achievement's texts are only title and description",
+      "content/ui/en.yaml:13:5: achievements.one.note: an achievement's texts are only title and description",
+      "content/ui/en.yaml:14:3: achievements.two: an achievement's texts are a group of the texts title and description, not one text",
+      "content/ui/en.yaml:17:5: achievements.three.description: the description of the achievement is a text, not a group of texts",
+      'content/ui/en.yaml:20:3: achievements.gone: there is no achievement "gone" in content/progression.yaml',
     ]);
   });
 });
@@ -1220,6 +1238,7 @@ describe("loadContent: worlds", () => {
   test("the standard world office must exist for a level without a world", () => {
     expect(problemsOf({ chapters: CHAPTER_X, levels: [levelWith()], worlds: [] })).toEqual([
       `${levelPath("x")}:2:1: id: the level uses the standard world "office", which does not exist (no file content/worlds/office.yaml)`,
+      'content/playground.yaml:1:1: format: the playground uses the standard world "office", which does not exist (no file content/worlds/office.yaml)',
     ]);
   });
 
@@ -1268,5 +1287,195 @@ describe("loadContent: worlds", () => {
         worlds: [{ file: "content/worlds/office.yaml", text: yaml("format: 1", "id: office") }],
       }),
     ).toEqual(['content/worlds/office.yaml:1:1: hosts: the required field "hosts" is missing']);
+  });
+});
+
+describe("loadContent: playground", () => {
+  const CHAPTER_X = chaptersFile(["a", "x"]);
+
+  function playground(...lines: string[]): ContentFile {
+    return { file: "content/playground.yaml", text: yaml("format: 1", ...lines) };
+  }
+
+  /** The UI catalogs of chapter `a` with `playground` as the lines of the playground's texts. */
+  function uiWithPlayground(...playgroundLines: string[]): ContentFile[] {
+    const text = yaml(
+      "menu:",
+      "  new-game: New game",
+      "chapters:",
+      "  a: Chapter a",
+      "ranks:",
+      "  intern: Intern",
+      ...playgroundLines,
+    );
+    return [
+      { file: "content/ui/en.yaml", text },
+      { file: "content/ui/de.yaml", text },
+    ];
+  }
+
+  const LAB_WORLD: ContentFile = {
+    file: "content/worlds/lab.yaml",
+    text: yaml(
+      "format: 1",
+      "id: lab",
+      "hosts:",
+      "  - name: bench",
+      "    groups: [{ name: root, gid: 0 }]",
+      "    users: [{ name: root, uid: 0 }]",
+      "  - name: rack",
+      "    groups: [{ name: root, gid: 0 }, { name: staff, gid: 50 }]",
+      "    users: [{ name: root, uid: 0 }]",
+    ),
+  };
+
+  test("returns the playground with its world, start and literal files", () => {
+    const result = load({
+      chapters: CHAPTER_X,
+      levels: [levelFile("x")],
+      worlds: [OFFICE_WORLD, LAB_WORLD],
+      playground: playground(
+        "world: lab",
+        "start:",
+        "  host: rack",
+        "  cwd: ~/practice",
+        "  files:",
+        '    ~/practice/notes.txt: "a\\n"',
+        "    /srv/share/: { group: staff, mode: rwxrwx--- }",
+      ),
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.playground).toEqual({
+        format: 1,
+        world: "lab",
+        start: {
+          host: "rack",
+          cwd: "~/practice",
+          files: [
+            {
+              kind: "file",
+              path: "~/practice/notes.txt",
+              source: { kind: "content", content: "a\n" },
+            },
+            { kind: "directory", path: "/srv/share", group: "staff", mode: 0o770 },
+          ],
+        },
+      });
+    }
+  });
+
+  test("a playground of only its format starts in the home of the standard world", () => {
+    const result = load({ chapters: CHAPTER_X, levels: [levelFile("x")] });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.value.playground).toEqual({ format: 1, start: { cwd: "~", files: [] } });
+    }
+  });
+
+  test("a broken playground file is reported with its problems", () => {
+    expect(
+      problemsOf({
+        chapters: CHAPTER_X,
+        levels: [levelFile("x")],
+        playground: {
+          file: "content/playground.yaml",
+          text: yaml(
+            "format: 2",
+            "goal: { output_contains: x }",
+            "start:",
+            "  files:",
+            "    notes.txt: a",
+          ),
+        },
+      }),
+    ).toEqual([
+      "content/playground.yaml:1:1: format: the playground format version must be 1",
+      'content/playground.yaml:2:1: goal: unknown field "goal"',
+      `content/playground.yaml:5:5: start.files["notes.txt"]: a start file path must be absolute or start with "~/" (the player's home)`,
+    ]);
+  });
+
+  test("the playground's start files are literal: a prose file has no catalog to come from", () => {
+    expect(
+      problemsOf({
+        chapters: CHAPTER_X,
+        levels: [levelFile("x")],
+        playground: playground("start:", "  files:", "    ~/notes.txt: { text: notes }"),
+      }),
+    ).toEqual([
+      'content/playground.yaml:4:5: start.files["~/notes.txt"]: a file needs content; end the path with "/" for a directory',
+      'content/playground.yaml:4:20: start.files["~/notes.txt"].text: unknown field "text"',
+    ]);
+  });
+
+  test("the playground's world, start host and the owners and groups of its files must exist", () => {
+    expect(
+      problemsOf({
+        chapters: CHAPTER_X,
+        levels: [levelFile("x")],
+        playground: playground("world: moon"),
+      }),
+    ).toEqual([
+      'content/playground.yaml:2:1: world: there is no world "moon" (no file content/worlds/moon.yaml)',
+    ]);
+    expect(
+      problemsOf({
+        chapters: CHAPTER_X,
+        levels: [levelFile("x")],
+        worlds: [OFFICE_WORLD, LAB_WORLD],
+        playground: playground("world: lab", "start: { host: desk }"),
+      }),
+    ).toEqual(['content/playground.yaml:3:10: start.host: the world "lab" has no host "desk"']);
+    expect(
+      problemsOf({
+        chapters: CHAPTER_X,
+        levels: [levelFile("x")],
+        worlds: [OFFICE_WORLD, LAB_WORLD],
+        playground: playground(
+          "world: lab",
+          "start:",
+          "  host: rack",
+          "  files:",
+          '    /srv/a: { content: "", owner: anna, group: wheel }',
+        ),
+      }),
+    ).toEqual([
+      'content/playground.yaml:6:5: start.files["/srv/a"]: the group "wheel" is no group of the host "rack"',
+      'content/playground.yaml:6:5: start.files["/srv/a"]: the owner "anna" is no user of the host "rack"',
+    ]);
+  });
+
+  test("the playground needs a title and an intro in the English UI catalog, and nothing else", () => {
+    expect(
+      problemsOf({
+        chapters: CHAPTER_X,
+        levels: [levelFile("x")],
+        uiCatalogs: uiWithPlayground("playground:", "  title: Playground"),
+      }),
+    ).toEqual([
+      'content/playground.yaml:1:1: the playground has no intro: the UI catalog ui/en.yaml needs "playground.intro"',
+    ]);
+    expect(
+      problemsOf({
+        chapters: CHAPTER_X,
+        levels: [levelFile("x")],
+        uiCatalogs: uiWithPlayground(
+          "playground:",
+          "  title: Playground",
+          "  intro:",
+          "    first: Intro",
+          "    second: More",
+          "  outro: Bye",
+          "  hints:",
+          "    one: Hint",
+        ),
+      }),
+    ).toEqual([
+      'content/playground.yaml:1:1: the playground has no intro: the UI catalog ui/en.yaml needs "playground.intro"',
+      "content/ui/en.yaml:9:3: playground.intro: the playground's intro is a text, not a group of texts",
+      "content/ui/en.yaml:12:3: playground.outro: the playground's texts are only title and intro",
+      "content/ui/en.yaml:13:3: playground.hints: the playground's texts are only title and intro",
+    ]);
   });
 });

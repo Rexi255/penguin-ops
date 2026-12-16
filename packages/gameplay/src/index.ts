@@ -32,6 +32,7 @@ export {
   inbox,
   type InboxChapter,
   type InboxTicket,
+  isPlaygroundOpen,
   isTicketOpen,
   nextTicket,
   openChapters,
@@ -43,6 +44,7 @@ export {
   completeInput,
   evaluate,
   type GameEvent,
+  type IncompleteInput,
   type InputOptions,
   type InputResult,
   interruptLevelInput,
@@ -51,9 +53,21 @@ export {
   type LevelSession,
   type LevelSetup,
   runInput,
+  runShellInput,
+  type ShellInputResult,
+  type ShellState,
   startLevel,
+  startShell,
   type TerminalEvent,
 } from "./level-session";
+export {
+  type PlaygroundInputResult,
+  type PlaygroundSession,
+  type PlaygroundSetup,
+  playgroundSetup,
+  runPlaygroundInput,
+  startPlayground,
+} from "./playground";
 export {
   deliverMails,
   type MailTicket,
@@ -61,7 +75,13 @@ export {
   markMailRead,
   unreadMailCount,
 } from "./mail";
-export { type ChapterUnlock, modeRules, type ModeRules, type PromotionDisplay } from "./mode-rules";
+export {
+  type ChapterUnlock,
+  modeRules,
+  type ModeRules,
+  type PlaygroundUnlock,
+  type PromotionDisplay,
+} from "./mode-rules";
 export {
   isValidPlayerName,
   LevelSetupError,
@@ -69,6 +89,7 @@ export {
   PLAYER_HOME_MODE,
   playerHome,
   startHost,
+  type WorldStart,
 } from "./level-world";
 export {
   checkPlayerName,

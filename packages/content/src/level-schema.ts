@@ -157,27 +157,45 @@ const textKeySchema = z
   })
   .meta({ description: "A key of the level's text catalogs (de.yaml, en.yaml)." });
 
-const startFilesSchema = proseFileEntriesSchema("start file", textKeySchema);
+/**
+ * The fields of a start besides its files (ADR 0165): the host and the start directory. The
+ * playground's start uses them too, with literal files.
+ */
+export const startFieldSchemas = {
+  host: z
+    .string()
+    .regex(HOST_NAME_PATTERN, { error: "not a valid host name" })
+    .meta({ description: "The host the session starts on. Default: the world's default host." })
+    .optional(),
+  cwd: rulePathSchema
+    .default("~")
+    .meta({ description: 'The start directory. Default: "~", the player\'s home.' }),
+};
 
-const startSchema = z
-  .strictObject({
-    host: z
-      .string()
-      .regex(HOST_NAME_PATTERN, { error: "not a valid host name" })
-      .meta({ description: "The host the session starts on. Default: the world's default host." })
-      .optional(),
-    cwd: rulePathSchema
-      .default("~")
-      .meta({ description: 'The start directory. Default: "~", the player\'s home.' }),
-    files: startFilesSchema
-      .prefault({})
-      .meta({ description: "Files and directories to create, by path." }),
-  })
-  .transform((start): LevelStart => ({
+/** A start as its schema reads it. */
+interface StartFields {
+  readonly host?: string | undefined;
+  readonly cwd: string;
+  readonly files: readonly FileEntry[];
+}
+
+/** Turns a start that its schema read into a `LevelStart`. */
+export function toLevelStart(start: StartFields): LevelStart {
+  return {
     ...(start.host === undefined ? {} : { host: start.host }),
     cwd: start.cwd,
     files: start.files,
-  }));
+  };
+}
+
+const levelStartSchema = z
+  .strictObject({
+    ...startFieldSchemas,
+    files: proseFileEntriesSchema("start file", textKeySchema)
+      .prefault({})
+      .meta({ description: "Files and directories to create, by path." }),
+  })
+  .transform(toLevelStart);
 
 const stepSchema = z
   .strictObject({
@@ -258,7 +276,7 @@ const levelObjectSchema = z
     world: idSchema("a world ID")
       .meta({ description: "Base world from content/worlds/. Default: the standard office world." })
       .optional(),
-    start: startSchema.prefault({}),
+    start: levelStartSchema.prefault({}),
     goal: ruleSchema.optional(),
     steps: z
       .array(stepSchema)

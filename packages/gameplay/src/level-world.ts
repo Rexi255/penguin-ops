@@ -7,7 +7,7 @@ import {
   type BaseWorld,
   type BaseWorldHost,
   type FileEntry,
-  type Level,
+  type LevelStart,
   PLAYER_ID,
 } from "@penguin-ops/content";
 import type { HostSpec, NodeSpec, WorldSpec } from "@penguin-ops/engine";
@@ -38,9 +38,19 @@ export function playerHome(player: string): string {
   return `/home/${player}`;
 }
 
-/** The host of `world` that a level starts on: `start.host`, or the world's first host. */
-export function startHost(world: BaseWorld, level: Level): BaseWorldHost {
-  const name = level.start.host;
+/**
+ * What a world starts with: the `start` of a level or of the playground (ADR 0165).
+ */
+export interface WorldStart {
+  readonly start: LevelStart;
+}
+
+/**
+ * The host of `world` that a level or the playground starts on: `start.host`, or the world's
+ * first host.
+ */
+export function startHost(world: BaseWorld, { start }: WorldStart): BaseWorldHost {
+  const name = start.host;
   const host =
     name === undefined ? world.hosts[0] : world.hosts.find((candidate) => candidate.name === name);
   if (host === undefined) {
@@ -50,7 +60,8 @@ export function startHost(world: BaseWorld, level: Level): BaseWorldHost {
 }
 
 /**
- * The world of a level for the player `player`, ready for the engine's `buildWorld`:
+ * The world of a level or of the playground for the player `player`, ready for the engine's
+ * `buildWorld`:
  *
  * - every host of the base world gets the player's account: a group and a user with the
  *   player's name, UID and GID 1000 (`PLAYER_ID`), home `/home/<player>` with mode 0700;
@@ -63,7 +74,7 @@ export function startHost(world: BaseWorld, level: Level): BaseWorldHost {
  */
 export function levelWorldSpec(
   world: BaseWorld,
-  level: Level,
+  level: WorldStart,
   player: string,
   fileTexts: ReadonlyMap<string, string>,
 ): WorldSpec {

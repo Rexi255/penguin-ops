@@ -50,6 +50,7 @@ checking permissions).
 | Servers named in Bernd's handover | `fileserver01` (all shares, backed up to `nas01` and the unreliable `nas02`), `print01` (every printer; restart it on Mondays), `web01` (the intranet, which still says 2019) |
 | Herbert's desktop folder | `~/desktop`, "a cry for help" (Jana): the catalogue `gnome-catalog-2026.pdf` and its copies, newsletter drafts (chapter 2) |
 | Badge office | Room `0.12` on the ground floor |
+| Playground | Kai set it up for the player: `it-pc03` without tickets, with practice files in `~/practice/` (logs, an inventory list, scans and quarter reports, a hidden settings file, a file name with spaces). Nothing counts and nothing breaks there; it starts fresh on every visit (ADR 0165) |
 | In-game OS | Debian 13 (ADR 0004) |
 | Calendar | Working idea: chapters as training weeks or months; in-game day shown in the top bar |
 

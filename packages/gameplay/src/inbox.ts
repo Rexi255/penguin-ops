@@ -7,6 +7,7 @@
 // chapters open one after another: the first chapter is open from the start, and each further
 // chapter opens when every ticket of the chapters before it is solved. In Sandbox mode every
 // chapter is open from the start. Inside an open chapter the tickets can be played in any order.
+// The mode also decides when the playground opens (`isPlaygroundOpen`, ADR 0165).
 
 import type { Chapter } from "@penguin-ops/content";
 
@@ -71,6 +72,26 @@ export function openChapters(
         }
       }
       return open;
+    }
+  }
+}
+
+/**
+ * Whether a game of `mode` has opened the playground (ADR 0165): from the start in Sandbox mode;
+ * in Story mode once every ticket of the first chapter is solved. Content without chapters
+ * opens it from the start.
+ */
+export function isPlaygroundOpen(
+  chapters: readonly Chapter[],
+  mode: GameMode,
+  solved: ReadonlySet<string>,
+): boolean {
+  switch (modeRules(mode).playground) {
+    case "from-start":
+      return true;
+    case "after-first-chapter": {
+      const first = chapters[0];
+      return first === undefined || first.levels.every((levelId) => solved.has(levelId));
     }
   }
 }

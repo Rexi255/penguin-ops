@@ -350,3 +350,6 @@ achievements:
   clean-desk:
     title: Clean desk
     description: Complete three chapters.
+playground:
+  title: Playground
+  intro: "Kai has set up a playground for you: your workstation, without tickets. Try out whatever you like. Nothing here counts and nothing can break, because the playground starts fresh every time you come back. Practice files are waiting in `~/practice/`."
