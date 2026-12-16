@@ -44,16 +44,6 @@ async function typeInputs(page: Page, inputs: readonly string[]): Promise<void> 
   }
 }
 
-/** Closes the promotion's card that solving a chapter's last ticket shows (ADR 0120). */
-async function closePromotion(page: Page, rank: string): Promise<void> {
-  const promotion = page.getByRole("dialog", { name: `Promotion ${rank}` });
-  await expect(promotion.getByRole("button", { name: "Back to work" })).toBeFocused();
-  await expectVisibleFocus(page);
-  await page.keyboard.press("Enter");
-  await expect(promotion).toHaveCount(0);
-  await expect(commandLine(page)).toBeFocused();
-}
-
 /** Makes the window the smallest the game supports, out of fullscreen. */
 async function useSmallestWindow(electronApp: ElectronApplication): Promise<void> {
   await electronApp.evaluate(({ BrowserWindow }) => {
@@ -93,9 +83,21 @@ test("plays the first chapter with the keyboard alone and always shows the focus
   await expect(page.locator(".ticket__state")).toHaveText("Solved");
   await openNextTicket(page, "Final, really final");
   await typeInputs(page, ["cd ~/welcome/onboarding-documents-2026-final-v3"]);
-  // The chapter's last ticket promotes the player (ADR 0120).
-  await closePromotion(page, "Trainee");
   await expect(page.locator(".ticket__state")).toHaveText("Solved");
+  await openNextTicket(page, "What did you do?");
+  await typeInputs(page, ["cd /var/log", "cd", "history"]);
+  await expect(page.locator(".ticket__state")).toHaveText("Solved");
+  await openNextTicket(page, "Ask the terminal");
+  await typeInputs(page, ["help", "help ls", "hint"]);
+  await expect(page.locator(".ticket__state")).toHaveText("Solved");
+  await openNextTicket(page, "The company folder");
+  await typeInputs(page, ["cd /srv/company", "cd newsletter", "cd ../photos/summer-party-2025"]);
+  await expect(page.locator(".ticket__state")).toHaveText("Solved");
+  await openNextTicket(page, "The lost checklist");
+  await typeInputs(page, ["cd /tmp/kai/stuff-old/new"]);
+  await expect(page.locator(".ticket__state")).toHaveText("Solved");
+  // Chapter 0 promotes nobody: the promotion to trainee follows chapter 2 (ADR 0132).
+  await expect(page.locator(".promotion")).toHaveCount(0);
   await expectVisibleFocus(page);
   // The side panel's tabs, one after the other, then back to the terminal.
   await page.keyboard.press("Shift+Tab");

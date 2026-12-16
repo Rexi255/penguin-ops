@@ -30,6 +30,32 @@ cd:
     - Geht eine Ebene nach oben.
     - Bringt dich zurück in dein Home-Verzeichnis.
     - Geht zurück in das Verzeichnis, in dem du vorher warst.
+history:
+  summary: Listet die Befehle auf, die du eingegeben hast.
+  text: |
+    `history` listet die Befehle auf, die du in diesem Terminal eingegeben hast, jeden mit einer Nummer, den ältesten zuerst. Das ist dein eigenes Protokoll.
+
+    Um einen Befehl zu wiederholen, brauchst du sie nicht: **Pfeil nach oben** holt den vorigen Befehl zurück, immer weiter, und **Pfeil nach unten** geht wieder vor. Ändere die Zeile, wenn du willst, und drück **Enter**.
+  options:
+    "-c": Leert die Liste.
+  examples:
+    - Listet alle Befehle auf, die du eingegeben hast.
+    - Listet nur die letzten fünf auf.
+help:
+  summary: Zeigt die Befehle des Spiels und was sie tun.
+  text: |
+    `help` ist ein Befehl des Spiels: Allein listet er die Befehle auf, die das Spiel kennt. Mit einem Befehlsnamen sagt er, was dieser Befehl tut.
+
+    Das Handbuch hat die ausführlichen Erklärungen; `help` ist der schnelle Blick, ohne das Terminal zu verlassen.
+  examples:
+    - Listet die Befehle auf, die das Spiel kennt.
+    - Sagt, was `ls` tut.
+hint:
+  summary: Zeigt den nächsten Hinweis zu deinem Ticket.
+  text: |
+    `hint` ist ein Befehl des Spiels: Er zeigt den nächsten Hinweis zu dem Ticket, an dem du arbeitest, direkt im Terminal, genau wie **F1**. Die Hinweise werden einer nach dem anderen konkreter, und der letzte zeigt die Lösung.
+  examples:
+    - Zeigt den nächsten Hinweis.
 cat:
   summary: Zeigt den Inhalt von Dateien.
   text: |

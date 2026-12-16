@@ -1,0 +1,28 @@
+title: Frag das Terminal
+ticket: |
+  Kurz zwischendurch: Ich bin nicht immer an meinem Platz. (Na gut, selten.) Das Terminal kennt zwei Befehle des Spiels, die dir helfen, wenn ich nicht da bin.
+
+  Tippe `help`, um die Befehle zu sehen, die das Spiel kennt. Dann `help` mit dem Namen eines Befehls, zum Beispiel `help ls`. Und wenn du bei einem Ticket festhängst, zeigt `hint` einen Hinweis, wie **F1**. Probier es hier aus.
+hints:
+  - Drei Befehle des Spiels nacheinander. Fang mit `help` allein an.
+  - "Tippe nach `help` noch `help ls`. Dann `hint`."
+  - "Tippe `help`, dann `help ls`, dann `hint`."
+explanation:
+  text: |
+    `help` listet die Befehle auf, die das Spiel kennt, und `help` mit einem Befehlsnamen sagt, was dieser Befehl tut. `hint` zeigt den nächsten Hinweis zu deinem Ticket im Terminal, wie **F1**. Das Handbuch (**F2**) hat die ausführlichen Erklärungen.
+  options:
+    - ["help", "Die Befehle des Spiels auflisten."]
+    - ["help cd", "Was tut `cd`?"]
+    - ["hint", "Den nächsten Hinweis zeigen."]
+  example: help cd
+readme: |
+  Willkommen in der IT!
+  Die Checkliste für deinen ersten Tag kommt in diesen Ordner.
+  Ich lege sie gleich morgens rein.
+  - Kai
+step-overview: |
+  Das ist alles, was das Spiel bisher kennt. Jetzt frag nach einem Befehl: `help ls`.
+step-topic: |
+  Kurz und knapp. Jetzt das Letzte: `hint`.
+tip-unknown: |
+  Diesen Befehl kennt das Spiel (noch) nicht. Tippe `help` allein, um die Befehle zu sehen, die es kennt.

@@ -53,7 +53,7 @@ const EXPECTED: Readonly<Record<MandatoryLanguage, Expected>> = {
     modeFixed: "The mode belongs to this save slot and cannot be changed later.",
     story: "Career",
     storyDescription:
-      "Start as a trainee in the IT department and work your way up, chapter by chapter.",
+      "Start as an intern in the IT department and work your way up, chapter by chapter.",
     sandbox: "Sandbox",
     sandboxDescription:
       "Every chapter and ticket is open from the start, without story scenes and mail.",
@@ -81,7 +81,7 @@ const EXPECTED: Readonly<Record<MandatoryLanguage, Expected>> = {
     modeFixed: "Der Modus gehört zu diesem Spielstand und lässt sich später nicht ändern.",
     story: "Karriere",
     storyDescription:
-      "Fang als Azubi in der IT-Abteilung an und arbeite dich Kapitel für Kapitel hoch.",
+      "Fang als Praktikant in der IT-Abteilung an und arbeite dich Kapitel für Kapitel hoch.",
     sandbox: "Sandbox",
     sandboxDescription:
       "Alle Kapitel und Tickets sind von Anfang an offen, ohne Story-Szenen und Mails.",

@@ -30,6 +30,32 @@ cd:
     - Goes up one level.
     - Takes you back to your home directory.
     - Goes back to the directory you were in before.
+history:
+  summary: Lists the commands you typed.
+  text: |
+    `history` lists the commands you typed in this terminal, each with a number, the oldest first. It is your own record of what you did.
+
+    You don't need it to repeat a command: **Arrow up** brings back the command before, again and again, and **Arrow down** goes forward. Change the line if you like and press **Enter**.
+  options:
+    "-c": Clears the list.
+  examples:
+    - Lists every command you typed.
+    - Lists only the last five.
+help:
+  summary: Shows the game's commands and what they do.
+  text: |
+    `help` is a command of the game: on its own it lists the commands the game knows. With a command name it says what that command does.
+
+    The handbook has the full explanations; `help` is the quick look without leaving the terminal.
+  examples:
+    - Lists the commands the game knows.
+    - Says what `ls` does.
+hint:
+  summary: Shows the next hint for your ticket.
+  text: |
+    `hint` is a command of the game: it shows the next hint for the ticket you are working on, right in the terminal, just like **F1**. The hints get more concrete one after the other, and the last one shows the solution.
+  examples:
+    - Shows the next hint.
 cat:
   summary: Shows the contents of files.
   text: |

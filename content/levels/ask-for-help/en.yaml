@@ -1,0 +1,28 @@
+title: Ask the terminal
+ticket: |
+  Quick one between two tickets: I'm not always at my desk. (Okay, rarely.) The terminal knows two commands of the game that help you when I'm not there.
+
+  Type `help` to see the commands the game knows. Then `help` with the name of a command, for example `help ls`. And when you're stuck on a ticket, `hint` shows a hint, like **F1**. Try it here.
+hints:
+  - Three commands of the game, one after another. Start with `help` on its own.
+  - "After `help`, type `help ls`. Then `hint`."
+  - "Type `help`, then `help ls`, then `hint`."
+explanation:
+  text: |
+    `help` lists the commands the game knows, and `help` with a command name says what that command does. `hint` shows the next hint for your ticket in the terminal, like **F1**. The handbook (**F2**) has the full explanations.
+  options:
+    - ["help", "List the commands of the game."]
+    - ["help cd", "What does `cd` do?"]
+    - ["hint", "Show the next hint."]
+  example: help cd
+readme: |
+  Welcome to IT!
+  The checklist for your first day goes in this folder.
+  I'll put it here first thing in the morning.
+  - Kai
+step-overview: |
+  That's everything the game knows so far. Now ask about one command: `help ls`.
+step-topic: |
+  Short and to the point. Now the last one: `hint`.
+tip-unknown: |
+  The game doesn't know that command (yet). Type `help` on its own to see the commands it knows.

@@ -6,8 +6,16 @@
 // A new screen or visible state gets a scene here (.claude/rules/ui.md). Approved images change
 // only for intentional changes, after the owner saw them (ADR 0027).
 import { expect, type Page, test } from "@playwright/test";
+import type { StoredSlot } from "@penguin-ops/ui";
 
-import { COLOR_SCHEMES, EMPTY_SLOT, FULL_SLOTS, LANGUAGES, SANDBOX_SAVE } from "./game-data";
+import {
+  beforePromotionSave,
+  COLOR_SCHEMES,
+  EMPTY_SLOT,
+  FULL_SLOTS,
+  LANGUAGES,
+  SANDBOX_SAVE,
+} from "./game-data";
 import {
   chooseSettingsCategory,
   chooseTab,
@@ -64,33 +72,18 @@ async function solveFirstTicket(page: Page, mode: "story" | "sandbox"): Promise<
   await expect(page.locator(".toast--achievement")).not.toHaveCount(0);
 }
 
-/** Opens the ticket that the solved one offers next. */
-async function openNextTicket(page: Page): Promise<void> {
-  await page.locator(".next-ticket button").press("Enter");
-  await expect(page.locator(".stamp")).toHaveCount(0);
-  await expect(page.locator(".terminal__input")).toBeFocused();
+/** The slots with a game in `mode` before the promotion, and two empty slots. */
+function beforePromotionSlots(mode: "story" | "sandbox"): readonly StoredSlot[] {
+  return [{ save: beforePromotionSave(mode), backup: { kind: "missing" } }, EMPTY_SLOT, EMPTY_SLOT];
 }
 
 /**
- * Plays the four tickets of the first chapter (ADR 0157) of a new game in `mode`; solving the last
- * one promotes the player (ADR 0120).
+ * Continues the game before the promotion and solves the last ticket of chapter 2, which promotes
+ * the player (ADR 0120, ADR 0132).
  */
-async function solveFirstChapter(page: Page, mode: "story" | "sandbox"): Promise<void> {
-  await solveFirstTicket(page, mode);
-  // The ticket opens only after the first ticket's toasts are gone, as in the scene
-  // "game-solved".
-  await waitForToasts(page);
-  await openNextTicket(page);
-  for (const input of ["cd welcome/forms", "cd ..", "cd"]) {
-    await run(page, input);
-  }
-  await expect(page.locator(".stamp")).toBeAttached();
-  await openNextTicket(page);
-  await run(page, "ls /etc");
-  await run(page, "cd /var/log");
-  await expect(page.locator(".stamp")).toBeAttached();
-  await openNextTicket(page);
-  await run(page, "cd ~/welcome/onboarding-documents-2026-final-v3");
+async function solveTidyingUp(page: Page): Promise<void> {
+  await continueGame(page);
+  await run(page, "rm ~/logs/old/*.log");
   await expect(page.locator(".stamp")).toBeAttached();
 }
 
@@ -214,8 +207,9 @@ const SCENES: readonly Scene[] = [
   },
   {
     name: "game-promotion",
+    game: { slots: beforePromotionSlots("story") },
     reach: async (page) => {
-      await solveFirstChapter(page, "story");
+      await solveTidyingUp(page);
       await expect(page.locator(".promotion__dialog button")).toBeFocused();
     },
   },
@@ -231,10 +225,12 @@ const SCENES: readonly Scene[] = [
   },
   {
     name: "game-sandbox-toasts",
+    game: { slots: beforePromotionSlots("sandbox") },
     reach: async (page) => {
       // In Sandbox mode the achievements and the promotion print out as toasts (ADR 0120):
-      // completing the chapter unlocks "Settled in" and promotes the player.
-      await solveFirstChapter(page, "sandbox");
+      // the second extra goal unlocks "Above and beyond", and completing chapter 2 promotes the
+      // player.
+      await solveTidyingUp(page);
       await expect(page.locator(".toast")).toHaveCount(2);
     },
   },
@@ -269,7 +265,7 @@ const SCENES: readonly Scene[] = [
     reach: async (page) => {
       await continueGame(page);
       await chooseTab(page, 1);
-      await expect(page.locator(".mail-row")).toHaveCount(2);
+      await expect(page.locator(".mail-row")).toHaveCount(4);
     },
   },
   {
@@ -369,8 +365,9 @@ const SCENES: readonly Scene[] = [
     // The promotion covers the whole window; in the smallest one its columns stack (ADR 0146).
     name: "small-promotion",
     small: true,
+    game: { slots: beforePromotionSlots("story") },
     reach: async (page) => {
-      await solveFirstChapter(page, "story");
+      await solveTidyingUp(page);
       await expect(page.locator(".promotion__dialog button")).toBeFocused();
     },
   },

@@ -62,9 +62,36 @@ function saveFile(save: Record<string, unknown>): StoredFile {
   };
 }
 
+/** A solved ticket of `level` without hints or extra goals. */
+function solvedTicket(level: string, reachedExtraGoals: readonly string[] = []) {
+  return { level, solved: true, hintsShown: 0, reachedExtraGoals };
+}
+
+/** The eight tickets of chapter 0 "First day" (ADR 0157), solved. */
+const FIRST_DAY_SOLVED = [
+  "first-steps",
+  "welcome-folder",
+  "absolute-paths",
+  "long-names",
+  "what-did-i-do",
+  "ask-for-help",
+  "herbert-folder",
+  "lost-checklist",
+].map((level) => solvedTicket(level));
+
+/** The mails of chapter 0, read. */
+const FIRST_DAY_MAILS = [
+  { level: "first-steps", mail: "welcome", received: GAME_START_TIME, read: true },
+  { level: "what-did-i-do", mail: "it-rules", received: GAME_START_TIME + 40 * MINUTE, read: true },
+  { level: "lost-checklist", mail: "thanks", received: GAME_START_TIME + 60 * MINUTE, read: true },
+];
+
+/** The commands that the reference solutions of chapter 0 use. */
+const FIRST_DAY_COMMANDS = ["pwd", "ls", "cd", "history", "help", "hint"];
+
 /**
  * Grace in Story mode after the first two chapters, in the multi-step ticket "project-folders"
- * with its first step done and one hint shown; one of her two mails is unread.
+ * with its first step done and one hint shown; one of her four mails is unread.
  */
 export const STORY_SAVE = saveFile({
   playerName: "Grace Hopper",
@@ -75,10 +102,7 @@ export const STORY_SAVE = saveFile({
   lastPlayed: REAL_TIME - 26 * 60 * MINUTE,
   currentTicket: "project-folders",
   tickets: [
-    { level: "first-steps", solved: true, hintsShown: 0, reachedExtraGoals: [] },
-    { level: "welcome-folder", solved: true, hintsShown: 0, reachedExtraGoals: [] },
-    { level: "absolute-paths", solved: true, hintsShown: 0, reachedExtraGoals: [] },
-    { level: "long-names", solved: true, hintsShown: 0, reachedExtraGoals: [] },
+    ...FIRST_DAY_SOLVED,
     { level: "printer-floor2", solved: true, hintsShown: 1, reachedExtraGoals: [] },
     {
       level: "project-folders",
@@ -89,7 +113,7 @@ export const STORY_SAVE = saveFile({
     },
   ],
   mails: [
-    { level: "first-steps", mail: "welcome", received: GAME_START_TIME, read: true },
+    ...FIRST_DAY_MAILS,
     {
       level: "printer-floor2",
       mail: "printer-thanks",
@@ -97,14 +121,57 @@ export const STORY_SAVE = saveFile({
       read: false,
     },
   ],
-  commandsUsed: ["pwd", "ls", "cd", "cat", "mkdir"],
+  commandsUsed: [...FIRST_DAY_COMMANDS, "cat", "mkdir"],
   achievements: [
     { id: "first-ticket", unlocked: GAME_START_TIME + 10 * MINUTE },
-    { id: "settled-in", unlocked: GAME_START_TIME + 10 * MINUTE },
-    { id: "not-a-pet", unlocked: GAME_START_TIME + 60 * MINUTE },
-    { id: "half-a-kilo", unlocked: GAME_START_TIME + 70 * MINUTE },
+    { id: "settled-in", unlocked: GAME_START_TIME + 60 * MINUTE },
+    { id: "half-a-kilo", unlocked: GAME_START_TIME + 50 * MINUTE },
+    { id: "not-a-pet", unlocked: GAME_START_TIME + 65 * MINUTE },
   ],
 });
+
+/**
+ * A game of Lin in `mode` before the last ticket of chapter 2 "Tidying up", "disk-full", whose
+ * solution promotes the player to trainee (ADR 0132). One extra goal is reached, so the extra
+ * goal of "disk-full" unlocks "Above and beyond" too.
+ */
+export function beforePromotionSave(mode: "story" | "sandbox"): StoredFile {
+  return saveFile({
+    playerName: "Lin Ada",
+    userName: "lin",
+    mode,
+    gameTime: GAME_START_TIME + 140 * MINUTE,
+    playTime: 7_200_000,
+    lastPlayed: REAL_TIME - 60 * MINUTE,
+    currentTicket: "disk-full",
+    tickets: [
+      ...FIRST_DAY_SOLVED,
+      solvedTicket("printer-floor2"),
+      solvedTicket("project-folders", ["readme"]),
+      solvedTicket("switch-backup"),
+      { level: "disk-full", solved: false, hintsShown: 0, reachedExtraGoals: [] },
+    ],
+    mails:
+      mode === "story"
+        ? [
+            ...FIRST_DAY_MAILS,
+            {
+              level: "printer-floor2",
+              mail: "printer-thanks",
+              received: GAME_START_TIME + 70 * MINUTE,
+              read: true,
+            },
+          ]
+        : [],
+    commandsUsed: [...FIRST_DAY_COMMANDS, "cat", "mkdir", "cp", "mv"],
+    achievements: [
+      { id: "first-ticket", unlocked: GAME_START_TIME + 10 * MINUTE },
+      { id: "settled-in", unlocked: GAME_START_TIME + 60 * MINUTE },
+      { id: "half-a-kilo", unlocked: GAME_START_TIME + 50 * MINUTE },
+      { id: "not-a-pet", unlocked: GAME_START_TIME + 65 * MINUTE },
+    ],
+  });
+}
 
 /** Ada in Sandbox mode after the first ticket (the save of the desktop end-to-end tests). */
 export const SANDBOX_SAVE = saveFile({

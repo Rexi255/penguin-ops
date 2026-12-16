@@ -1,0 +1,26 @@
+# Chapter 0, ticket 6 (ADR 0157): a side ticket on the game commands help and hint (ADR 0161).
+format: 1
+id: ask-for-help
+kind: side
+sender: kai
+teaches: [help, hint]
+xp: 50
+start:
+  files:
+    ~/welcome/readme.txt: { text: readme }
+    ~/tickets/: {}
+steps:
+  - id: overview
+    goal: { game_output: help }
+    say: step-overview
+  - id: topic
+    goal: { game_output: help-topic }
+    say: step-topic
+  - id: hint
+    goal: { game_output: hint }
+tips:
+  - when: { game_output: help-unknown }
+    say: tip-unknown
+solutions:
+  - [help, help ls, hint]
+  - [help, help pwd cd, pwd, hint]

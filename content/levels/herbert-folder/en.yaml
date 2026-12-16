@@ -1,0 +1,37 @@
+title: The company folder
+ticket: |
+  Hello! Somebody told me the company folder is "in srv", whatever that is. The newsletter is in there, and the photos of our summer party. Wonderful pictures, I'm told!
+
+  Could you please:
+
+  1. go to the company folder `/srv/company`,
+  2. open the folder `newsletter` in there,
+  3. and then the photos of the summer party in `photos`?
+
+  From the newsletter you don't have to start at `/` again: `..` leads one folder up.
+hints:
+  - Start with the absolute path `/srv/company`, then go on from there.
+  - "`cd newsletter` works from `/srv/company`. From the newsletter, `cd ../photos` goes one up and into `photos`. `ls` shows what is there."
+  - "Type `cd /srv/company`, then `cd newsletter`, then `cd ../photos/summer-party-2025`."
+explanation:
+  text: |
+    An **absolute** path starts at the root `/` and works from anywhere. A **relative** path starts where you are: `newsletter` is the folder `newsletter` right here. `..` is the folder above, and `.` is the folder you are in, so `./newsletter` is the same as `newsletter`. Paths can combine them: `../photos` goes up one level and into `photos`.
+  options:
+    - ["cd /srv/company", "Absolute: from the root, works from anywhere."]
+    - ["cd newsletter", "Relative: a folder where you are."]
+    - ["cd ../photos", "Up one level, then into `photos`."]
+    - ["ls .", "List the folder you are in."]
+  example: cd ../photos
+readme: |
+  Welcome to IT!
+  The checklist for your first day goes in this folder.
+  I'll put it here first thing in the morning.
+  - Kai
+step-company: |
+  Found it. Now into the folder `newsletter`, right here.
+step-newsletter: |
+  The newsletter. Now the photos of the summer party: `..` leads one folder up.
+tip-srv: |
+  You are in `/srv`. `ls` shows the folder `company`; change into it.
+tip-spelling: |
+  The shell is picky about spelling. Use `ls` to see the exact names of the folders.

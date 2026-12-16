@@ -1,0 +1,47 @@
+title: Die verlorene Checkliste
+ticket: |
+  Äh. Kleines Problem. Die Checkliste für deinen ersten Tag, die in `~/welcome` liegen sollte? Ich habe sie irgendwo unter `/tmp/kai` gespeichert. Glaube ich. In einem meiner Ordner. Die haben alle sehr eindeutige Namen.
+
+  Finde sie mit `ls` und `cd` und wechsle in den Ordner, in dem sie liegt. Dann weiß ich auch, wo sie ist.
+hints:
+  - Fang in `/tmp/kai` an und schau dich mit `ls` um. Schau in jeden Ordner, dessen Name passen könnte.
+  - "`ls /tmp/kai` listet Kais Ordner auf, und `ls` mit einem Pfad schaut in einen Ordner, ohne dorthin zu gehen. In `stuff` ist die Checkliste nicht."
+  - "Sie liegt in `/tmp/kai/stuff-old/new`. Tippe `cd /tmp/kai/stuff-old/new`."
+explanation:
+  text: |
+    Um etwas zu finden, geh Schritt für Schritt vor: `ls` zeigt, was in einem Ordner ist, `cd` bringt dich einen Ordner tiefer und `cd ..` wieder hoch, wenn es der falsche war. `ls` mit einem Pfad schaut in einen Ordner, ohne dorthin zu gehen. Und nächstes Mal: Dinge dorthin legen, wo sie hingehören.
+  options:
+    - ["ls /tmp/kai", "Von dort aus, wo du bist, in einen Ordner schauen."]
+    - ["cd ..", "Zurück nach oben, wenn es der falsche Ordner war."]
+  example: ls /tmp/kai/stuff-old
+readme: |
+  Willkommen in der IT!
+  Die Checkliste für deinen ersten Tag kommt in diesen Ordner.
+  Ich lege sie gleich morgens rein.
+  - Kai
+checklist: |
+  Checkliste für den ersten Tag
+  [x] Kaffee
+  [x] Kaffeemaschine finden
+  [ ] Das Team kennenlernen
+  [ ] Einen Ausweis holen
+  [ ] Das Terminal lernen
+  [ ] Diese Checkliste nicht verlieren
+tip-coffee: |
+  Kais Entkalkungsplan für die Kaffeemaschine. Wichtig, aber nicht das, was du suchst. `cd ..` bringt dich zurück.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. Mit `ls` siehst du die genauen Namen der Ordner.
+mails:
+  thanks:
+    from: Kai Brenner
+    subject: Du hast sie gefunden!
+    body: |
+      Hey,
+
+      du hast meine Checkliste gefunden! In `stuff-old/new`, natürlich. Ergibt total Sinn, wenn man ich ist.
+
+      Ich lasse sie erst mal dort. Morgen zeige ich dir, wie man Dateien liest, ohne sie in einem Texteditor zu öffnen. Dann kannst du sie endlich abhaken.
+
+      Guter erster Tag. Geh nach Hause, es ist halb sechs.
+
+      Kai

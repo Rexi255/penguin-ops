@@ -8,10 +8,16 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Chapter 0 "First day" has four tickets now: Kai shows you around the screen and the terminal
-  (`pwd`, `ls`, `cd`), you find your forms with `cd ..` and `cd`, look into `/etc` and `/var/log`
-  with absolute paths, and let Tab complete Kai's very long folder names. Herbert Zwerg welcomes
-  you to Gnomefield by mail, and the promotion to trainee follows the fourth ticket.
+- Chapter 0 "First day" has all its eight tickets now: Kai shows you around the screen and the
+  terminal (`pwd`, `ls`, `cd`), you find your forms with `cd ..` and `cd`, look into `/etc` and
+  `/var/log` with absolute paths, and let Tab complete Kai's very long folder names. Jana wants
+  everything on record (`history` and the arrow keys), Kai shows you the game's own commands
+  `help` and `hint`, Herbert Zwerg looks for "the company folder", and at the end of the day you
+  find the checklist that Kai lost somewhere below `/tmp/kai`. Mails from Herbert, Jana and Kai
+  come with the day.
+- The handbook explains `history`, `help` and `hint`.
+- A new game starts as an intern; the promotion to trainee comes after chapter 2 "Tidying up",
+  with Herbert Zwerg's congratulations.
 - Your workstation is now called `it-pc03`, in the domain `gnomefield.internal`. Your
   colleagues Kai, Jana and Herbert and your predecessor Bernd have accounts on it, so you cannot
   take their user names.

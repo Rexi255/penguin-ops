@@ -1,0 +1,48 @@
+title: Was hast du gemacht?
+ticket: |
+  Hallo, ich bin Jana. In dieser Abteilung wird alles protokolliert, auch das, was du tippst. Die Shell führt dafür eine Liste für dich.
+
+  Geh zu den Logs in `/var/log`, dann zurück in dein Home-Verzeichnis. Zeig mir danach mit `history` die Liste dessen, was du gemacht hast.
+
+  Noch etwas: Du musst keinen Befehl zweimal tippen. **Pfeil nach oben** holt den vorigen zurück.
+hints:
+  - "Drei Dinge nacheinander: nach `/var/log`, zurück nach Hause, dann die Liste."
+  - "`cd /var/log` bringt dich zu den Logs, `cd` allein nach Hause. Tippe dann `history`."
+  - "Tippe `cd /var/log`, dann `cd`, dann `history`."
+explanation:
+  text: |
+    `history` listet die Befehle auf, die du in diesem Terminal eingegeben hast, jeden mit einer Nummer. **Pfeil nach oben** holt den vorigen Befehl zurück und **Pfeil nach unten** geht wieder vor; ändere die Zeile, wenn du willst, und drück **Enter**. Das spart Tipparbeit und zeigt dir, was du gemacht hast.
+  options:
+    - ["history 5", "Nur die letzten fünf Befehle."]
+    - ["history -c", "Die Liste leeren."]
+  example: history
+readme: |
+  Willkommen in der IT!
+  Die Checkliste für deinen ersten Tag kommt in diesen Ordner.
+  Ich lege sie gleich morgens rein.
+  - Kai
+step-logs: |
+  Die Logs. Jeder Dienst schreibt hier hinein, was er tut. Jetzt zurück nach Hause.
+step-home: |
+  Wieder zu Hause. Jetzt `history`: Was hast du gemacht?
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. Drück **Pfeil nach oben**, korrigiere die Zeile und drück **Enter**.
+mails:
+  it-rules:
+    from: Jana Petersen
+    subject: Die Regeln der IT-Abteilung
+    body: |
+      Hallo und willkommen!
+
+      Weil Kai es dir nicht sagen wird, mache ich es. Die Regeln unserer Abteilung:
+
+      1. Jede Änderung bekommt ein Ticket.
+      2. Alles, was du tust, wird protokolliert.
+      3. Bevor du etwas löschst, mach ein Backup. Dann ein zweites.
+      4. Beschriftet wird alles: Kabel, Ordner, Kaffeetassen.
+      5. Die Kaffeemaschine ist kein Server. Starte sie nicht neu.
+
+      Wenn etwas unklar ist, frag mich. Dafür habe ich eine Checkliste.
+
+      Jana Petersen
+      IT-Abteilung

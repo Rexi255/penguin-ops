@@ -1,0 +1,37 @@
+# Chapter 0, ticket 8 (ADR 0157): the incident of the chapter. Kai mislaid the checklist of the
+# player's first day below /tmp/kai/; it is found with ls and cd alone and read the next day.
+format: 1
+id: lost-checklist
+kind: incident
+sender: kai
+teaches: [ls, cd]
+xp: 150
+start:
+  files:
+    ~/welcome/readme.txt: { text: readme }
+    ~/tickets/: {}
+    /tmp/kai/stuff/cables/patch-cable-3m.txt: |
+      patch cable, 3 m, blue, 12 pieces
+    /tmp/kai/stuff/drivers/printer-p4200.txt: |
+      Inkwell P4200 driver 2.1.7
+    /tmp/kai/stuff-old/backup-2023/: {}
+    /tmp/kai/stuff-old/new/checklist-first-day.txt: { text: checklist }
+    /tmp/kai/misc/coffee/descaling.txt: |
+      descale every 4 weeks
+    /tmp/kai/misc/passwords-do-not-open/: {}
+    /tmp/kai/todo/: {}
+goal:
+  cwd_is: /tmp/kai/stuff-old/new
+tips:
+  - when: { cwd_is: /tmp/kai/misc/coffee }
+    say: tip-coffee
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+mails:
+  - id: thanks
+    on: solved
+    sender: kai
+solutions:
+  - [cd /tmp/kai/stuff-old/new]
+  - [cd /tmp/kai, ls, cd stuff-old, ls, cd new, ls]
+  - [ls /tmp/kai, ls /tmp/kai/stuff-old, ls /tmp/kai/stuff-old/new, cd /tmp/kai/stuff-old/new]

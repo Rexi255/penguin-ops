@@ -1,0 +1,48 @@
+title: What did you do?
+ticket: |
+  Hello, I'm Jana. In this department everything goes on record, and that includes what you type. The shell keeps a list of it for you.
+
+  Go to the logs in `/var/log`, then back to your home directory. Then show me the list of what you did with `history`.
+
+  One more thing: you don't have to type a command twice. **Arrow up** brings back the previous one.
+hints:
+  - "Three things in a row: to `/var/log`, back home, then the list."
+  - "`cd /var/log` takes you to the logs, `cd` on its own takes you home. Then type `history`."
+  - "Type `cd /var/log`, then `cd`, then `history`."
+explanation:
+  text: |
+    `history` lists the commands you typed in this terminal, each with a number. **Arrow up** brings back the previous command and **Arrow down** goes forward again; change the line if you like and press **Enter**. That saves typing and shows you what you did.
+  options:
+    - ["history 5", "Only the last five commands."]
+    - ["history -c", "Clear the list."]
+  example: history
+readme: |
+  Welcome to IT!
+  The checklist for your first day goes in this folder.
+  I'll put it here first thing in the morning.
+  - Kai
+step-logs: |
+  The logs. Every service writes here what it does. Now back home.
+step-home: |
+  Home again. Now `history`: what did you do?
+tip-spelling: |
+  The shell is picky about spelling. Press **Arrow up**, correct the line and press **Enter**.
+mails:
+  it-rules:
+    from: Jana Petersen
+    subject: The rules of the IT department
+    body: |
+      Hello and welcome!
+
+      Since Kai won't tell you, I will. The rules of our department:
+
+      1. Every change gets a ticket.
+      2. Everything you do goes on record.
+      3. Before you delete anything, make a backup. Then a second one.
+      4. Labels go on everything: cables, folders, coffee mugs.
+      5. The coffee machine is not a server. Do not restart it.
+
+      If anything is unclear, ask me. I have a checklist for that.
+
+      Jana Petersen
+      IT department

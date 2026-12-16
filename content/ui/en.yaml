@@ -57,7 +57,7 @@ slots:
   back: Back
 modes:
   story: Career
-  story-description: Start as a trainee in the IT department and work your way up, chapter by chapter.
+  story-description: Start as an intern in the IT department and work your way up, chapter by chapter.
   sandbox: Sandbox
   sandbox-description: Every chapter and ticket is open from the start, without story scenes and mail.
 new-game:
@@ -312,7 +312,7 @@ ranks:
   senior-linux-admin: Senior Linux Admin
   lead-linux-engineer: Lead Linux Engineer
 promotions:
-  trainee: "The Head of IT stops by your desk: “Your first day went better than expected. Welcome aboard, from now on as a trainee!”"
+  trainee: "Herbert Zwerg stops by your desk: “Three days, and our IT is tidier than it has been in years. Even Jana is impressed, and that means something! From today on, you are our trainee. Welcome to the team, properly this time!”"
 achievements:
   first-ticket:
     title: First ticket closed

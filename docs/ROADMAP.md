@@ -339,7 +339,7 @@ mockup with before and after images before it is built.
   - [x] M4.2a `rmdir` with `-p`, `-v` and `--ignore-fail-on-non-empty` (ADR 0147).
   - [x] M4.2b `wc` with `-l`, `-w`, `-m`, `-c`, `-L` and `--total` (ADR 0148).
   - [x] M4.2c The full-screen program mechanism and `less` (ADR 0149).
-- [ ] M4.3 Chapter 0 "First day": tutorial tickets including the UI tour, review ticket,
+- [x] M4.3 Chapter 0 "First day": tutorial tickets including the UI tour, review ticket,
       incident. Moves the trainee promotion from `first-day` to `tidying-up` with a new text from
       Herbert Zwerg and its tests and screenshots, and fixes the new-game text that says the
       player starts as a trainee (ADR 0132). Split into parts:
@@ -347,8 +347,8 @@ mockup with before and after images before it is built.
         (ADR 0154).
   - [x] M4.3b The ticket plan of chapter 0 with the owner (tickets, senders, anecdotes;
         ADR 0157).
-  - [ ] M4.3c The levels of chapter 0 and the mail senders.
-  - [ ] M4.3d The trainee promotion moves to `tidying-up`; the new-game text is fixed.
+  - [x] M4.3c The levels of chapter 0 and the mail senders.
+  - [x] M4.3d The trainee promotion moves to `tidying-up`; the new-game text is fixed.
 - [ ] M4.4 Chapter 1 "What others left behind": tickets, review, side tickets, incident.
 - [ ] M4.5 Chapter 2 "Tidying up": tickets, review, side tickets, incident "Disk full!".
 - [ ] M4.6 Extra goals and achievements for chapters 0–2.

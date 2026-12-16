@@ -1,9 +1,19 @@
 format: 1
 chapters:
   - id: first-day
-    levels: [first-steps, welcome-folder, absolute-paths, long-names]
-    promotion: trainee
+    levels:
+      [
+        first-steps,
+        welcome-folder,
+        absolute-paths,
+        long-names,
+        what-did-i-do,
+        ask-for-help,
+        herbert-folder,
+        lost-checklist,
+      ]
   - id: left-behind
     levels: [printer-floor2]
   - id: tidying-up
     levels: [project-folders, switch-backup, disk-full]
+    promotion: trainee

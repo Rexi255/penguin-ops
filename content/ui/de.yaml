@@ -57,7 +57,7 @@ slots:
   back: Zurück
 modes:
   story: Karriere
-  story-description: Fang als Azubi in der IT-Abteilung an und arbeite dich Kapitel für Kapitel hoch.
+  story-description: Fang als Praktikant in der IT-Abteilung an und arbeite dich Kapitel für Kapitel hoch.
   sandbox: Sandbox
   sandbox-description: Alle Kapitel und Tickets sind von Anfang an offen, ohne Story-Szenen und Mails.
 new-game:
@@ -312,7 +312,7 @@ ranks:
   senior-linux-admin: Senior Linux-Admin
   lead-linux-engineer: Lead Linux Engineer
 promotions:
-  trainee: "Die IT-Leitung kommt an deinem Platz vorbei: „Dein erster Tag lief besser als gedacht. Willkommen an Bord, ab jetzt als Azubi!“"
+  trainee: "Herbert Zwerg kommt an deinem Platz vorbei: „Drei Tage, und unsere IT ist so aufgeräumt wie seit Jahren nicht mehr. Sogar Jana ist beeindruckt, und das will etwas heißen! Ab heute bist du bei uns in der Ausbildung. Willkommen im Team, diesmal richtig!“"
 achievements:
   first-ticket:
     title: Erstes Ticket erledigt

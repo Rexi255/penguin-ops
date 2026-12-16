@@ -19,6 +19,18 @@ commands:
       - cd ..
       - cd
       - cd -
+  - command: history
+    options: ["-c"]
+    examples:
+      - history
+      - history 5
+  - command: help
+    examples:
+      - help
+      - help ls
+  - command: hint
+    examples:
+      - hint
   - command: cat
     options: ["-n"]
     examples:

@@ -44,6 +44,8 @@ checking permissions).
 | Host names | Purely functional, English, lower case. Servers: function and two digits (`fileserver01`, `web01`, `print01`). Workstations: department, `pc` and two digits (`it-pc03`) |
 | Player's workstation (chapters 0–2) | `it-pc03` (`it-pc03.gnomefield.internal`), the office world's host; the accounts `bernd`, `kai`, `jana` and `herbert` are on it, with private homes (ADR 0154). Herbert insists on an account on every computer, even if he never logs in |
 | User names | Lower-case first names (`kai`, `jana`); the player's own name is derived as in ADR 0093 |
+| Company folder | `/srv/company` on `it-pc03`, with the newsletter, the party photos and the letter templates; Herbert calls it "the company folder" and has no idea where `/srv` is (chapter 0, `herbert-folder`) |
+| Jana's rules of the IT department | Every change gets a ticket; everything goes on record; a backup before deleting, then a second one; labels on everything; the coffee machine is not a server (chapter 0, `what-did-i-do`) |
 | In-game OS | Debian 13 (ADR 0004) |
 | Calendar | Working idea: chapters as training weeks or months; in-game day shown in the top bar |
 
@@ -78,7 +80,8 @@ Ideas:
 
 - A colleague asks whether the cloud must be switched off when it rains.
 - Kai keeps his things in `/tmp/kai/`, in folders such as `stuff`, `stuff-old` and `misc`; the
-  checklist of the player's first day got lost there (chapter 0's incident, ADR 0157).
+  checklist of the player's first day got lost there, in `stuff-old/new` of all places
+  (chapter 0's incident `lost-checklist`, ADR 0157).
 - Kai names his versions like `onboarding-documents-2026-final-v2` and `...-final-v3`, so
   nobody types them by hand; tab completion was made for him (chapter 0, `long-names`).
 

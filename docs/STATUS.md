@@ -4,34 +4,27 @@ _Last updated: 2026-12-16_
 
 ## Recently completed
 
+- M4.3c and M4.3d: chapter 0 "First day" has all eight tickets (`what-did-i-do` with `history`
+  and Jana's rules mail, the side ticket `ask-for-help`, Herbert's review `herbert-folder` in
+  `/srv/company`, the incident `lost-checklist` with Kai's thanks mail) and handbook entries for
+  `history`, `help` and `hint`. The promotion to trainee follows chapter 2 with Herbert's text,
+  and a new game starts as an intern. The screenshot scenes of the promotion start from a save
+  before the last ticket of chapter 2.
 - A rule on the game commands' texts (ADR 0161): `game_output: help | help-topic | help-unknown |
-  hint` checks that the last input showed the text of `help` or `hint`, in every language; the
-  developer bench shows it. Ticket 6 of chapter 0 (`ask-for-help`) needs it.
-- Fixed the red CI run: opening the next ticket while the first ticket's toasts arrived ran a
-  focus effect of the old ticket's render first, which focused the old terminal right before it
-  was replaced; the pending focus now waits for the opened ticket. The screenshot scenes wait for
-  the achievement's and the welcome mail's toasts before they let the toasts go.
-- M4.3c, part 1: chapter 0 has its first four tickets (`first-steps` rewritten with the tour of
-  the screen and Herbert's welcome mail, `welcome-folder`, `absolute-paths`, `long-names`). The
-  end-to-end tests play the whole chapter to the promotion, and the screenshots show the new
-  chapter.
-- End-to-end tests in the cloud (ADR 0160): `npm run e2e:cloud` runs them as an ordinary user
-  under `xvfb-run`; all 102 pass in about two minutes, without a CI run.
-- UI tests on frozen test content (ADR 0159): `apps/ui/test-content/` keeps the prototype
-  levels for the UI tests, so writing the chapters no longer breaks them.
-- M4.3b Ticket plan of chapter 0: eight tickets (`first-steps` to the incident `lost-checklist`
-  in `/tmp/kai/`), three mails and a tour of the screen as text, agreed with the owner and
-  recorded in `docs/CURRICULUM.md` (ADR 0157).
+  hint` checks that the last input showed the text of `help` or `hint`, in every language.
+- Fixed the red CI run: a focus effect of the old ticket's render focused the old terminal right
+  before it was replaced; the pending focus now waits for the opened ticket.
+- M4.3b Ticket plan of chapter 0 (ADR 0157); M4.3a the office world `it-pc03` (ADR 0154).
+- End-to-end tests in the cloud (ADR 0160) and UI tests on frozen test content (ADR 0159).
 
 ## In progress
 
-- M4.3c, parts 2 and 3: tickets 5 to 8 of chapter 0, up to the incident `lost-checklist`
-  (ADR 0157).
+- Nothing.
 
 ## Next 3 steps
 
-1. ROADMAP M4.3c: the eight levels of chapter 0 and the mail senders (ADR 0157).
-2. ROADMAP M4.3d: the trainee promotion moves to chapter 2; the new-game text is fixed.
+1. ROADMAP M4.4: chapter 1 "What others left behind".
+2. ROADMAP M4.5: chapter 2 "Tidying up".
 3. ROADMAP M4.D8: the chapter map.
 
 ## Blockers and open questions
@@ -59,12 +52,9 @@ _Last updated: 2026-12-16_
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
 - The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8
   (ADR 0121).
-- The portraits (ADR 0144), the texts of the first four tickets of chapter 0 and the provisional
-  sender of `switch-backup` (Jana) need the owner's review; the
-  promotion shows Herbert next to the provisional "Head of IT" text until M4.3.
-- The trainee promotion still follows chapter 0 with the provisional "Head of IT" text, and the
-  new-game text says the player starts as a trainee; M4.3 moves the promotion to chapter 2 and
-  fixes both (ADR 0132). The five achievements are provisional test content; M4.6 decides them.
+- The portraits (ADR 0144), the texts of all eight tickets of chapter 0 and their three mails,
+  Herbert's promotion text and the provisional sender of `switch-backup` (Jana) need the owner's
+  review. The five achievements are provisional test content; M4.6 decides them.
 - "Junior Linux Admin from about level 20": recorded as about chapter 20; confirm with the owner
   when later chapters are planned. The owner's real-life anecdotes are still to come; chapter 0
   has none yet.

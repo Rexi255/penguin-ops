@@ -1227,14 +1227,14 @@ describe("GameScreen: promotions (ADR 0120)", () => {
   const PROMOTION = {
     en: {
       name: "Promotion Trainee",
-      text: "The Head of IT stops by your desk: “Your first day went better than expected. Welcome aboard, from now on as a trainee!”",
+      text: "Herbert Zwerg stops by your desk: “Three days, and our IT is tidier than it has been in years. Even Jana is impressed, and that means something! From today on, you are our trainee. Welcome to the team, properly this time!”",
       button: "Back to work",
       rank: "Trainee",
       badge: "New",
     },
     de: {
       name: "Beförderung Azubi",
-      text: "Die IT-Leitung kommt an deinem Platz vorbei: „Dein erster Tag lief besser als gedacht. Willkommen an Bord, ab jetzt als Azubi!“",
+      text: "Herbert Zwerg kommt an deinem Platz vorbei: „Drei Tage, und unsere IT ist so aufgeräumt wie seit Jahren nicht mehr. Sogar Jana ist beeindruckt, und das will etwas heißen! Ab heute bist du bei uns in der Ausbildung. Willkommen im Team, diesmal richtig!“",
       button: "Zurück an die Arbeit",
       rank: "Azubi",
       badge: "Neu",

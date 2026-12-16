@@ -1,0 +1,32 @@
+# Chapter 0, ticket 5 (ADR 0157): Jana wants everything on record; history and the arrow keys.
+format: 1
+id: what-did-i-do
+kind: main
+sender: jana
+teaches: [history]
+start:
+  files:
+    ~/welcome/readme.txt: { text: readme }
+    ~/tickets/: {}
+steps:
+  - id: logs
+    goal: { cwd_is: /var/log }
+    say: step-logs
+  - id: home
+    goal: { cwd_is: "~" }
+    say: step-home
+  - id: record
+    # The numbered list of `history`: a number right-aligned in five columns, two spaces, a
+    # command.
+    goal: { output_matches: "^ *\\d+  \\S" }
+tips:
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+mails:
+  - id: it-rules
+    on: opened
+    sender: jana
+solutions:
+  - [cd /var/log, cd, history]
+  - [cd /var, cd log, cd ~, history 3]
+  - [cd /var/log, ls, cd ~, history]

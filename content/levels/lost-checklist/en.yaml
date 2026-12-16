@@ -1,0 +1,47 @@
+title: The lost checklist
+ticket: |
+  Er. Small problem. The checklist for your first day, the one that should be in `~/welcome`? I saved it somewhere below `/tmp/kai`. I think. In one of my folders. They all have very clear names.
+
+  Find it with `ls` and `cd` and change into the folder it is in. Then I'll know where it is too.
+hints:
+  - Start in `/tmp/kai` and look around with `ls`. Look into every folder whose name could fit.
+  - "`ls /tmp/kai` lists Kai's folders, and `ls` with a path looks into one without going there. The checklist is not in `stuff`."
+  - "It is in `/tmp/kai/stuff-old/new`. Type `cd /tmp/kai/stuff-old/new`."
+explanation:
+  text: |
+    To find something, go step by step: `ls` shows what is in a folder, `cd` takes you one folder deeper, and `cd ..` back up when it is the wrong one. `ls` with a path looks into a folder without going there. And next time, put things where they belong.
+  options:
+    - ["ls /tmp/kai", "Look into a folder from where you are."]
+    - ["cd ..", "Back up when the folder was the wrong one."]
+  example: ls /tmp/kai/stuff-old
+readme: |
+  Welcome to IT!
+  The checklist for your first day goes in this folder.
+  I'll put it here first thing in the morning.
+  - Kai
+checklist: |
+  Checklist for the first day
+  [x] Coffee
+  [x] Find the coffee machine
+  [ ] Meet the team
+  [ ] Get a badge
+  [ ] Learn the terminal
+  [ ] Don't lose this checklist
+tip-coffee: |
+  Kai's descaling schedule for the coffee machine. Important, but not what you are looking for. `cd ..` takes you back.
+tip-spelling: |
+  The shell is picky about spelling. Use `ls` to see the exact names of the folders.
+mails:
+  thanks:
+    from: Kai Brenner
+    subject: You found it!
+    body: |
+      Hey,
+
+      you found my checklist! In `stuff-old/new`, of course. Makes perfect sense, if you're me.
+
+      I'll leave it there for now. Tomorrow I'll show you how to read files without opening them in a text editor. Then you can finally tick it off.
+
+      Good first day. Go home, it's half past five.
+
+      Kai

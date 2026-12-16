@@ -60,7 +60,8 @@ content and rewritten as real tickets in M4):
 ### Chapter 0 "First day": ticket plan
 
 Agreed with the owner in M4.3b ([ADR 0157](decisions/0157-the-ticket-plan-of-chapter-0-and-a-text-based-ui-tour.md));
-the levels are written in M4.3c. One working day, Monday 08:30 to 17:30.
+the levels were written in M4.3c; ticket 6 checks `help` and `hint` with the rule `game_output`
+([ADR 0161](decisions/0161-a-rule-on-the-game-commands-texts.md)). One working day, Monday 08:30 to 17:30.
 
 | # | Level ID | Kind | Sender | Content |
 |---|---|---|---|---|

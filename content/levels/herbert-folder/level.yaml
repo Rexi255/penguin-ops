@@ -1,0 +1,38 @@
+# Chapter 0, ticket 7 (ADR 0157): the review of the chapter. Herbert looks for "the company
+# folder"; absolute and relative paths, `..` and `.`.
+format: 1
+id: herbert-folder
+kind: review
+sender: herbert
+teaches: [cd, ls, pwd]
+start:
+  files:
+    ~/welcome/readme.txt: { text: readme }
+    ~/tickets/: {}
+    /srv/company/newsletter/2026-01.txt: |
+      Gnomefield News 2026-01
+    /srv/company/newsletter/2026-02.txt: |
+      Gnomefield News 2026-02
+    /srv/company/photos/summer-party-2025/: {}
+    /srv/company/photos/christmas-party-2025/: {}
+    /srv/company/templates/letter.txt: |
+      Gnomefield GmbH
+      Gnomeway 1
+steps:
+  - id: company
+    goal: { cwd_is: /srv/company }
+    say: step-company
+  - id: newsletter
+    goal: { cwd_is: /srv/company/newsletter }
+    say: step-newsletter
+  - id: photos
+    goal: { cwd_is: /srv/company/photos/summer-party-2025 }
+tips:
+  - when: { cwd_is: /srv }
+    say: tip-srv
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+solutions:
+  - [cd /srv/company, cd newsletter, cd ../photos/summer-party-2025]
+  - [cd /srv/company, ls, cd ./newsletter, ls, cd .., cd photos, ls, cd summer-party-2025, pwd]
+  - [cd /srv/company, cd ./newsletter, cd /srv/company/photos/summer-party-2025]

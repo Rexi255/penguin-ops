@@ -1,0 +1,37 @@
+title: Der Firmenordner
+ticket: |
+  Hallo! Man hat mir gesagt, der Firmenordner liege „in srv“, was auch immer das ist. Darin sind der Newsletter und die Fotos von unserem Sommerfest. Wunderbare Bilder, wie man hört!
+
+  Könntest du bitte:
+
+  1. zum Firmenordner `/srv/company` gehen,
+  2. dort den Ordner `newsletter` öffnen,
+  3. und dann die Fotos vom Sommerfest in `photos`?
+
+  Vom Newsletter aus musst du nicht wieder bei `/` anfangen: `..` führt einen Ordner nach oben.
+hints:
+  - Fang mit dem absoluten Pfad `/srv/company` an und geh von dort aus weiter.
+  - "Von `/srv/company` aus geht `cd newsletter`. Vom Newsletter aus geht `cd ../photos` eine Ebene hoch und in `photos`. `ls` zeigt, was da ist."
+  - "Tippe `cd /srv/company`, dann `cd newsletter`, dann `cd ../photos/summer-party-2025`."
+explanation:
+  text: |
+    Ein **absoluter** Pfad beginnt an der Wurzel `/` und funktioniert von überall. Ein **relativer** Pfad beginnt dort, wo du bist: `newsletter` ist der Ordner `newsletter` genau hier. `..` ist der Ordner darüber, und `.` ist der Ordner, in dem du bist, also ist `./newsletter` dasselbe wie `newsletter`. Pfade können beides verbinden: `../photos` geht eine Ebene hoch und in `photos`.
+  options:
+    - ["cd /srv/company", "Absolut: von der Wurzel aus, funktioniert von überall."]
+    - ["cd newsletter", "Relativ: ein Ordner dort, wo du bist."]
+    - ["cd ../photos", "Eine Ebene hoch, dann in `photos`."]
+    - ["ls .", "Den Ordner auflisten, in dem du bist."]
+  example: cd ../photos
+readme: |
+  Willkommen in der IT!
+  Die Checkliste für deinen ersten Tag kommt in diesen Ordner.
+  Ich lege sie gleich morgens rein.
+  - Kai
+step-company: |
+  Gefunden. Jetzt in den Ordner `newsletter`, genau hier.
+step-newsletter: |
+  Der Newsletter. Jetzt die Fotos vom Sommerfest: `..` führt einen Ordner nach oben.
+tip-srv: |
+  Du bist in `/srv`. `ls` zeigt den Ordner `company`; wechsle hinein.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. Mit `ls` siehst du die genauen Namen der Ordner.
