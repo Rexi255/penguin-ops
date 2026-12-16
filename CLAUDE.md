@@ -154,6 +154,8 @@ Commands are defined only as npm scripts in `package.json`. Existing:
   only, ADR 0160).
 - `npm run e2e:packaged`: run the end-to-end tests against the app from the last
   `npm run package`.
+- `npm run build:web`: build the browser version (ADR 0168) as a static page with relative paths
+  into `apps/web/out`; publishing it, for example as a claude.ai artifact, is a separate step.
 - `npm run styleguide`: serve the styleguide page of the design tokens with hot reload and open
   it in the browser.
 - `npm run styleguide:test`: run the styleguide's Playwright tests with axe-core and, on Linux, the

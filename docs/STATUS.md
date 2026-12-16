@@ -62,8 +62,7 @@ _Last updated: 2026-12-16_
   made without the owner's review. Commands run there count for no achievement; Story mode opens
   it silently after chapter 0.
 - The browser version (ADR 0168) is built and published by hand; CI neither builds nor tests it
-  (ROADMAP ideas). `CLAUDE.md`'s list of commands still lacks `npm run build:web`, which needs
-  the owner's OK as a change of `CLAUDE.md`.
+  (ROADMAP ideas).
 - The chapter map (ADR 0167) was built without a mockup review, against the design pass's rule,
   because the owner asked to finish M4 in one go; it needs the owner's look.
 - The ticket plans of chapters 1 and 2 (ADR 0162, ADR 0163) and the achievements (ADR 0164)
