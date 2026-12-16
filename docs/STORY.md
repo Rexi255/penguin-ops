@@ -79,6 +79,8 @@ Ideas:
 - A colleague asks whether the cloud must be switched off when it rains.
 - Kai keeps his things in `/tmp/kai/`, in folders such as `stuff`, `stuff-old` and `misc`; the
   checklist of the player's first day got lost there (chapter 0's incident, ADR 0157).
+- Kai names his versions like `onboarding-documents-2026-final-v2` and `...-final-v3`, so
+  nobody types them by hand; tab completion was made for him (chapter 0, `long-names`).
 
 ## Owner's real-life anecdotes
 

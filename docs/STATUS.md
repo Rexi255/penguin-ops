@@ -33,6 +33,13 @@ _Last updated: 2026-12-16_
 
 ## Blockers and open questions
 
+- CI on `main` is red (run 49679969793): after the first ticket of chapter 0 is solved, opening
+  the next ticket with the keyboard sometimes leaves the terminal without the focus, while the
+  first ticket's toasts arrive. It fails in the packaged app on Windows
+  (`accessibility.spec.ts`, "plays the first chapter") and made the screenshot
+  `game-sandbox-toasts-en-retro-crt` differ; waiting for the toasts in the screenshot scenes
+  (commit `ad3c2ad`) did not remove it. It looks like a bug of the game screen's focus, not of
+  the tests; fix it before anything else is pushed.
 - The motion of M4.D3 (the stamp landing, XP counting up, a window lighting up, toasts easing in,
   the logo's blink) and the office objects of M4.D4 (key caps, monitor bezel, ticket clipboard,
   dossier folder), the employee badges of M4.D6a, the promotion moment of M4.D6b and the
