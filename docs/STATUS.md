@@ -4,6 +4,9 @@ _Last updated: 2026-12-16_
 
 ## Recently completed
 
+- M4.6 Achievements and extra goals (ADR 0164, for the owner's review): twelve achievements from
+  "First ticket closed" to "Clean desk", and four new extra goals (`hidden-files`,
+  `inventory-count`, `quarter-reports`, `newsletter-subscribers`), eight in all.
 - M4.5 Chapter 2 "Tidying up": eight tickets (ADR 0163, for the owner's review), with the new
   `empty-folders` (`rmdir`), `sort-scans` (`*`), `quarter-reports` (`?`, `[1-3]`), the side
   ticket `rename-files` and Herbert's review `herbert-desktop`; a handbook entry for `rmdir`.
@@ -19,8 +22,6 @@ _Last updated: 2026-12-16_
   `history`, `help` and `hint`. The promotion to trainee follows chapter 2 with Herbert's text,
   and a new game starts as an intern. The screenshot scenes of the promotion start from a save
   before the last ticket of chapter 2.
-- A rule on the game commands' texts (ADR 0161): `game_output: help | help-topic | help-unknown |
-  hint` checks that the last input showed the text of `help` or `hint`, in every language.
 
 ## In progress
 
@@ -28,9 +29,9 @@ _Last updated: 2026-12-16_
 
 ## Next 3 steps
 
-1. ROADMAP M4.6: extra goals and achievements for chapters 0–2.
-2. ROADMAP M4.7: handbook entries for every command of chapters 0–2.
-3. ROADMAP M4.8: the playground world.
+1. ROADMAP M4.7: handbook entries for every command of chapters 0–2.
+2. ROADMAP M4.8: the playground world.
+3. ROADMAP M4.D8: the chapter map.
 
 ## Blockers and open questions
 
@@ -57,11 +58,11 @@ _Last updated: 2026-12-16_
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
 - The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8
   (ADR 0121).
-- The ticket plans of chapters 1 and 2 (ADR 0162, ADR 0163) were written without a workshop and
-  need the owner's review, like their texts.
+- The ticket plans of chapters 1 and 2 (ADR 0162, ADR 0163) and the achievements (ADR 0164)
+  were written without a workshop and need the owner's review, like their texts.
 - The portraits (ADR 0144), the texts of all eight tickets of chapter 0 and their three mails,
   Herbert's promotion text and the provisional sender of `switch-backup` (Jana) need the owner's
-  review. The five achievements are provisional test content; M4.6 decides them.
+  review, like the achievements and extra goals of ADR 0164.
 - "Junior Linux Admin from about level 20": recorded as about chapter 20; confirm with the owner
   when later chapters are planned. The owner's real-life anecdotes are still to come; chapter 0
   has none yet.

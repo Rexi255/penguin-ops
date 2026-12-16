@@ -56,6 +56,10 @@ goal:
 tips:
   - when: { output_contains: "No such file or directory" }
     say: tip-spelling
+extra_goals:
+  - id: header
+    when: { output_contains: "device,type,location,owner" }
+    xp: 20
 solutions:
   - [wc -l /srv/it/inventory.csv]
   - [cd /srv/it, ls, wc inventory.csv]

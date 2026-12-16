@@ -2,7 +2,7 @@ title: Too tidy
 ticket: |
   Strange thing: every night, files vanish from `/srv/it/tmp`. Nobody deletes them. Jana suspects Bernd. Bernd's folder `/srv/it/bernd` looks harmless, though. Too harmless.
 
-  Names that start with a dot are **hidden**: plain `ls` leaves them out, `ls -a` shows them. Find Bernd's hidden folder and change into it.
+  Names that start with a dot are **hidden**: plain `ls` leaves them out, `ls -a` shows them. Find Bernd's hidden folder and change into it. Bonus: find out what's inside.
 hints:
   - "`ls` with an option shows hidden files and folders too."
   - "`ls -a /srv/it/bernd` shows everything, also the names with a dot in front. One of them is a folder."
@@ -16,3 +16,5 @@ explanation:
   example: ls -a ~
 tip-spelling: |
   The shell is picky about spelling, the dot included. `ls -a /srv/it/bernd` shows the exact names.
+extra_goals:
+  script: Read the script in Bernd's hidden folder with `cat`.

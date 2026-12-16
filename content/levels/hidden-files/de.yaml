@@ -2,7 +2,7 @@ title: Zu aufgeräumt
 ticket: |
   Seltsame Sache: Jede Nacht verschwinden Dateien aus `/srv/it/tmp`. Niemand löscht sie. Jana verdächtigt Bernd. Bernds Ordner `/srv/it/bernd` sieht aber harmlos aus. Zu harmlos.
 
-  Namen, die mit einem Punkt beginnen, sind **versteckt**: einfaches `ls` lässt sie weg, `ls -a` zeigt sie. Finde Bernds versteckten Ordner und wechsle hinein.
+  Namen, die mit einem Punkt beginnen, sind **versteckt**: einfaches `ls` lässt sie weg, `ls -a` zeigt sie. Finde Bernds versteckten Ordner und wechsle hinein. Bonus: Finde heraus, was darin ist.
 hints:
   - "`ls` mit einer Option zeigt auch versteckte Dateien und Ordner."
   - "`ls -a /srv/it/bernd` zeigt alles, auch die Namen mit einem Punkt davor. Einer davon ist ein Ordner."
@@ -16,3 +16,5 @@ explanation:
   example: ls -a ~
 tip-spelling: |
   Die Shell nimmt es mit der Schreibweise genau, auch beim Punkt. `ls -a /srv/it/bernd` zeigt die genauen Namen.
+extra_goals:
+  script: Lies das Skript in Bernds verstecktem Ordner mit `cat`.

@@ -2,7 +2,7 @@ title: How many devices?
 ticket: |
   Bernd kept the inventory of every device in `/srv/it/inventory.csv`, one line per device and a header line on top. Herbert wants to know how big our IT is, and I'm not counting by hand.
 
-  `wc` counts the lines, words and bytes of a file, and `wc -l` only the lines. Find out how many **lines** the inventory has.
+  `wc` counts the lines, words and bytes of a file, and `wc -l` only the lines. Find out how many **lines** the inventory has. Bonus: show me only the header line, so I know the columns.
 hints:
   - One command counts lines. Its name stands for "word count".
   - "`wc -l` followed by the path counts the lines of the file."
@@ -17,3 +17,5 @@ explanation:
   example: wc -l /srv/it/inventory.csv
 tip-spelling: |
   The shell is picky about spelling. `ls /srv/it` shows the exact name of the file.
+extra_goals:
+  header: Show only the header line with `head -n 1`.

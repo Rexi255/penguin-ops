@@ -33,6 +33,10 @@ steps:
 tips:
   - when: { output_contains: "No such file or directory" }
     say: tip-spelling
+extra_goals:
+  - id: first-reader
+    when: { output_contains: "2025-03-02 herbert" }
+    xp: 20
 solutions:
   - [
       wc -l /srv/company/newsletter/subscribers.txt,

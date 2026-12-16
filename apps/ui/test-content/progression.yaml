@@ -8,11 +8,28 @@ ranks: [intern, trainee, junior-linux-admin, linux-admin, senior-linux-admin, le
 achievements:
   - id: first-ticket
     when: { tickets_solved: 1 }
-  - id: not-a-pet
-    when: { command_used: cat }
-  - id: above-and-beyond
-    when: { extra_goals_reached: 2 }
   - id: settled-in
     when: { chapters_completed: 1 }
+  # The achievements that the real content added later (ADR 0164), in its order, so that the UI
+  # texts fit; their conditions cannot hold with the five test levels, so they never unlock in
+  # the UI tests.
+  - id: on-the-record
+    when: { tickets_solved: 100 }
+  - id: not-a-pet
+    when: { command_used: cat }
+  - id: less-is-more
+    when: { tickets_solved: 101 }
+  - id: routine
+    when: { tickets_solved: 102 }
+  - id: above-and-beyond
+    when: { extra_goals_reached: 2 }
   - id: half-a-kilo
     when: { xp: 500 }
+  - id: getting-the-hang
+    when: { chapters_completed: 10 }
+  - id: gold-star
+    when: { extra_goals_reached: 50 }
+  - id: a-kilo
+    when: { xp: 100000 }
+  - id: clean-desk
+    when: { chapters_completed: 11 }

@@ -317,15 +317,36 @@ achievements:
   first-ticket:
     title: Erstes Ticket erledigt
     description: Löse dein erstes Ticket.
-  not-a-pet:
-    title: Kein Haustier
-    description: Lies eine Datei mit `cat`.
-  above-and-beyond:
-    title: Mehr als verlangt
-    description: Erreiche zwei Extraziele.
   settled-in:
     title: Angekommen
     description: Löse jedes Ticket eines Kapitels.
+  on-the-record:
+    title: Zu Protokoll
+    description: Sieh dir mit `history` an, was du getippt hast.
+  not-a-pet:
+    title: Kein Haustier
+    description: Lies eine Datei mit `cat`.
+  less-is-more:
+    title: Weniger ist mehr
+    description: Blättere mit `less` durch eine Datei.
+  routine:
+    title: Routine
+    description: Löse zehn Tickets.
+  above-and-beyond:
+    title: Mehr als verlangt
+    description: Erreiche zwei Extraziele.
   half-a-kilo:
     title: Ein Pfund XP
     description: Sammle 500 XP.
+  getting-the-hang:
+    title: Eingearbeitet
+    description: Schließe zwei Kapitel ab.
+  gold-star:
+    title: Fleißsternchen
+    description: Erreiche fünf Extraziele.
+  a-kilo:
+    title: Ein Kilo XP
+    description: Sammle 1000 XP.
+  clean-desk:
+    title: Aufgeräumter Schreibtisch
+    description: Schließe drei Kapitel ab.

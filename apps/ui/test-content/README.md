@@ -9,3 +9,6 @@ from `content/` on 2026-12-15 (the five prototype levels). The UI tests load it 
 Change these files only for a test that needs other content, or when the UI catalogs no longer
 fit them (for example a new chapter title or achievement text in `content/ui/`). Never use them
 in the app.
+
+`progression.yaml` lists the achievements of ADR 0164 in the real order, so that the UI texts
+fit; the ones added after 2026-12-15 have conditions that the five test levels never meet.

@@ -317,15 +317,36 @@ achievements:
   first-ticket:
     title: First ticket closed
     description: Solve your first ticket.
-  not-a-pet:
-    title: Not a pet
-    description: Read a file with `cat`.
-  above-and-beyond:
-    title: Above and beyond
-    description: Reach two extra goals.
   settled-in:
     title: Settled in
     description: Complete every ticket of a chapter.
+  on-the-record:
+    title: On the record
+    description: Look at what you typed with `history`.
+  not-a-pet:
+    title: Not a pet
+    description: Read a file with `cat`.
+  less-is-more:
+    title: Less is more
+    description: Page through a file with `less`.
+  routine:
+    title: Routine
+    description: Solve ten tickets.
+  above-and-beyond:
+    title: Above and beyond
+    description: Reach two extra goals.
   half-a-kilo:
     title: Half a kilo of XP
     description: Earn 500 XP.
+  getting-the-hang:
+    title: Getting the hang of it
+    description: Complete two chapters.
+  gold-star:
+    title: Gold star
+    description: Reach five extra goals.
+  a-kilo:
+    title: A kilo of XP
+    description: Earn 1000 XP.
+  clean-desk:
+    title: Clean desk
+    description: Complete three chapters.

@@ -6,6 +6,8 @@ ticket: |
 
   1. wie viele **Zeilen** die Liste hat,
   2. und wer sich **zuletzt** angemeldet hat?
+
+  Und wenn du magst: Wer war der Allererste?
 hints:
   - "Zeilen zählen und das Ende einer Datei zeigen: Für beides kennst du einen Befehl."
   - "`wc -l` zählt die Zeilen der Liste, `tail` zeigt ihre letzten Zeilen."
@@ -22,3 +24,5 @@ step-count: |
   Dreizehn Abonnenten. Herbert wird begeistert sein. Jetzt: Wer hat sich zuletzt angemeldet?
 tip-spelling: |
   Die Shell nimmt es mit der Schreibweise genau. `ls /srv/company/newsletter` zeigt die genauen Namen.
+extra_goals:
+  first-reader: Finde heraus, wer sich als Erstes angemeldet hat.

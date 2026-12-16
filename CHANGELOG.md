@@ -24,6 +24,8 @@ project uses [Semantic Versioning](https://semver.org/).
   folders, `mv` and `cp` with the patterns `*`, `?` and `[1-3]`, Kai's folder finally renamed,
   Herbert's desktop folder and the full disk. Completing it promotes you to trainee.
 - The handbook explains `history`, `help`, `hint`, `less`, `head`, `tail`, `wc` and `rmdir`.
+- Twelve achievements to unlock in the Dossier, from "First ticket closed" to "Clean desk", and
+  eight extra goals in the tickets of chapters 0 to 2.
 - A new game starts as an intern; the promotion to trainee comes after chapter 2 "Tidying up",
   with Herbert Zwerg's congratulations.
 - Your workstation is now called `it-pc03`, in the domain `gnomefield.internal`. Your

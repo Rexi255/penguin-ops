@@ -228,10 +228,10 @@ const SCENES: readonly Scene[] = [
     game: { slots: beforePromotionSlots("sandbox") },
     reach: async (page) => {
       // In Sandbox mode the achievements and the promotion print out as toasts (ADR 0120):
-      // the second extra goal unlocks "Above and beyond", and completing chapter 2 promotes the
-      // player.
+      // the second extra goal unlocks "Above and beyond", and completing chapter 2 unlocks
+      // "Clean desk" and promotes the player.
       await solveTidyingUp(page);
-      await expect(page.locator(".toast")).toHaveCount(2);
+      await expect(page.locator(".toast")).toHaveCount(3);
     },
   },
   { name: "game-terminal", game: { slots: FULL_SLOTS }, reach: terminalWithOutput },
@@ -312,7 +312,7 @@ const SCENES: readonly Scene[] = [
     reach: async (page) => {
       await continueGame(page);
       await chooseTab(page, 3);
-      await expect(page.locator(".achievement--unlocked")).toHaveCount(4);
+      await expect(page.locator(".achievement--unlocked")).toHaveCount(9);
     },
   },
   {

@@ -3,16 +3,30 @@
 # promotes the player to. The rank names live in the UI catalogs (content/ui/<language>.yaml).
 format: 1
 ranks: [intern, trainee, junior-linux-admin, linux-admin, senior-linux-admin, lead-linux-engineer]
-# The achievements in the order the Personnel file lists them (ADR 0119). Each has one condition;
+# The achievements in the order the Dossier lists them (ADR 0119, ADR 0164). Each has one condition;
 # its title and description live in the UI catalogs (achievements.<id>.title, .description).
 achievements:
   - id: first-ticket
     when: { tickets_solved: 1 }
-  - id: not-a-pet
-    when: { command_used: cat }
-  - id: above-and-beyond
-    when: { extra_goals_reached: 2 }
   - id: settled-in
     when: { chapters_completed: 1 }
+  - id: on-the-record
+    when: { command_used: history }
+  - id: not-a-pet
+    when: { command_used: cat }
+  - id: less-is-more
+    when: { command_used: less }
+  - id: routine
+    when: { tickets_solved: 10 }
+  - id: above-and-beyond
+    when: { extra_goals_reached: 2 }
   - id: half-a-kilo
     when: { xp: 500 }
+  - id: getting-the-hang
+    when: { chapters_completed: 2 }
+  - id: gold-star
+    when: { extra_goals_reached: 5 }
+  - id: a-kilo
+    when: { xp: 1000 }
+  - id: clean-desk
+    when: { chapters_completed: 3 }

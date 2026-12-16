@@ -109,6 +109,22 @@ const HANDOVER_MAIL = {
   read: true,
 };
 
+/**
+ * The achievements (ADR 0164) that a game unlocked after solving chapters 0 and 1: their
+ * tickets, `history`, `cat`, `less` and their XP.
+ */
+const TWO_CHAPTERS_ACHIEVEMENTS = [
+  { id: "first-ticket", unlocked: GAME_START_TIME + 10 * MINUTE },
+  { id: "on-the-record", unlocked: GAME_START_TIME + 40 * MINUTE },
+  { id: "half-a-kilo", unlocked: GAME_START_TIME + 50 * MINUTE },
+  { id: "settled-in", unlocked: GAME_START_TIME + 60 * MINUTE },
+  { id: "not-a-pet", unlocked: GAME_START_TIME + 65 * MINUTE },
+  { id: "routine", unlocked: GAME_START_TIME + 70 * MINUTE },
+  { id: "less-is-more", unlocked: GAME_START_TIME + 75 * MINUTE },
+  { id: "a-kilo", unlocked: GAME_START_TIME + 85 * MINUTE },
+  { id: "getting-the-hang", unlocked: GAME_START_TIME + 90 * MINUTE },
+];
+
 /** The commands that chapter 1 adds. */
 const LEFT_BEHIND_COMMANDS = ["cat", "less", "head", "tail", "wc"];
 
@@ -147,18 +163,13 @@ export const STORY_SAVE = saveFile({
     HANDOVER_MAIL,
   ],
   commandsUsed: [...FIRST_DAY_COMMANDS, ...LEFT_BEHIND_COMMANDS, "mkdir"],
-  achievements: [
-    { id: "first-ticket", unlocked: GAME_START_TIME + 10 * MINUTE },
-    { id: "settled-in", unlocked: GAME_START_TIME + 60 * MINUTE },
-    { id: "half-a-kilo", unlocked: GAME_START_TIME + 50 * MINUTE },
-    { id: "not-a-pet", unlocked: GAME_START_TIME + 65 * MINUTE },
-  ],
+  achievements: TWO_CHAPTERS_ACHIEVEMENTS,
 });
 
 /**
  * A game of Lin in `mode` before the last ticket of chapter 2 "Tidying up", "disk-full", whose
  * solution promotes the player to trainee (ADR 0132). One extra goal is reached, so the extra
- * goal of "disk-full" unlocks "Above and beyond" too.
+ * goal of "disk-full" unlocks "Above and beyond" too, and completing the chapter "Clean desk".
  */
 export function beforePromotionSave(mode: "story" | "sandbox"): StoredFile {
   return saveFile({
@@ -205,12 +216,7 @@ export function beforePromotionSave(mode: "story" | "sandbox"): StoredFile {
       "mv",
       "rm",
     ],
-    achievements: [
-      { id: "first-ticket", unlocked: GAME_START_TIME + 10 * MINUTE },
-      { id: "settled-in", unlocked: GAME_START_TIME + 60 * MINUTE },
-      { id: "half-a-kilo", unlocked: GAME_START_TIME + 50 * MINUTE },
-      { id: "not-a-pet", unlocked: GAME_START_TIME + 65 * MINUTE },
-    ],
+    achievements: TWO_CHAPTERS_ACHIEVEMENTS,
   });
 }
 

@@ -1180,14 +1180,14 @@ describe("GameScreen: achievements and the dossier (ADR 0119)", () => {
     [
       "en",
       "Dossier",
-      "RankInternXP0 XPTickets solved0Achievements1 of 5 unlocked",
+      "RankInternXP0 XPTickets solved0Achievements1 of 12 unlocked",
       "Not yet",
       "Unlocked",
     ],
     [
       "de",
       "Akte",
-      "RangPraktikantXP0 XPGelöste Tickets0Erfolge1 von 5 freigeschaltet",
+      "RangPraktikantXP0 XPGelöste Tickets0Erfolge1 von 12 freigeschaltet",
       "Noch nicht",
       "Freigeschaltet",
     ],
@@ -1203,9 +1203,10 @@ describe("GameScreen: achievements and the dossier (ADR 0119)", () => {
       const states = within(list)
         .getAllByRole("listitem")
         .map((item) => item.querySelector(".achievement__state")?.textContent);
-      expect(states).toHaveLength(5);
-      expect(states[1]?.startsWith(`${unlocked} `)).toBe(true);
-      expect(states.filter((state) => state === locked)).toHaveLength(4);
+      expect(states).toHaveLength(12);
+      // "Not a pet" is the fourth achievement.
+      expect(states[3]?.startsWith(`${unlocked} `)).toBe(true);
+      expect(states.filter((state) => state === locked)).toHaveLength(11);
     },
   );
 

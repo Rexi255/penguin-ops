@@ -6,6 +6,8 @@ ticket: |
 
   1. how many **lines** the list has,
   2. and who signed up **last**?
+
+  And if you like: who was the very first?
 hints:
   - "Counting lines and showing the end of a file: you know a command for each."
   - "`wc -l` counts the lines of the list, `tail` shows its last lines."
@@ -22,3 +24,5 @@ step-count: |
   Thirteen subscribers. Herbert will be thrilled. Now: who signed up last?
 tip-spelling: |
   The shell is picky about spelling. `ls /srv/company/newsletter` shows the exact names.
+extra_goals:
+  first-reader: Find out who signed up first.

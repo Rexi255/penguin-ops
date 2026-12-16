@@ -24,6 +24,10 @@ goal:
 tips:
   - when: { output_contains: "No such file or directory" }
     say: tip-spelling
+extra_goals:
+  - id: script
+    when: { output_contains: "find /srv/it/tmp -mtime +7 -delete" }
+    xp: 20
 solutions:
   - [ls -a /srv/it/bernd, cd /srv/it/bernd/.scripts]
   - [cd /srv/it/bernd, ls, ls -a, cd .scripts, ls -l]
