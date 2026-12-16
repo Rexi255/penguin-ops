@@ -212,7 +212,7 @@ export function startLevel(setup: LevelSetup, clock: GameClock, checkpoint?: str
  * Then the rules are evaluated against the world, the shell and the output of the input (see
  * `evaluate`), and the game events are returned, after a `hint-requested` event for every game
  * command `hint` that showed its output. Every command that the shell found and ran joins
- * `commandsUsed` (ADR 0119).
+ * `commandsUsed` (ADR 0119), unless it stopped with a game notice.
  */
 export function runInput(session: LevelSession, input: string, options: InputOptions): InputResult {
   const parsed = parse(input);
@@ -221,12 +221,20 @@ export function runInput(session: LevelSession, input: string, options: InputOpt
   }
   const shell = recordHistory(session.shell, input);
   const ran: string[] = [];
+  // A command counts once it ran; one that stopped with a game notice, such as an option the
+  // game does not simulate, did not run as the player meant it and does not count.
   const recording: CommandLookup = (name) => {
     const command = COMMAND_LOOKUP(name);
-    if (command !== undefined) {
-      ran.push(name);
+    if (command === undefined) {
+      return undefined;
     }
-    return command;
+    return (context) => {
+      const result = command(context);
+      if (!("stop" in result)) {
+        ran.push(name);
+      }
+      return result;
+    };
   };
   const result = parsed.ok
     ? runScript({

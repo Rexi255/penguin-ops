@@ -200,6 +200,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A command that stops with a notice of the game, such as `less` with an option the game does
+  not simulate yet, no longer counts as used and unlocks no achievement.
 - After you remove the directory you are standing in, `cd ..` takes you to its parent directory
   as on Linux, and `ls ..` or `cat ../file` work too. Before, the terminal said "No such file or
   directory" and only `cd` or an absolute path helped.

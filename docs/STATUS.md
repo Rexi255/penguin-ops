@@ -4,6 +4,8 @@ _Last updated: 2026-12-16_
 
 ## Recently completed
 
+- A command that stopped with a game notice (an option not simulated, `hint` in a pipe) no longer
+  joins the commands used, so it unlocks no achievement such as "Less is more".
 - M4.7 Handbook: all 17 commands of chapters 0 to 2 have entries; the prototype entries got
   examples with patterns (`cp`, `mv`, `rm`), `ls -la`, an absolute `cd` and the options `cp -v`
   and `rm -v`.
@@ -19,8 +21,6 @@ _Last updated: 2026-12-16_
   (`less`), `backup-log` (`head`, `tail`), `inventory-count` (`wc`), `hidden-files` (`ls -a`),
   the side ticket `whose-folder` (`ls -l`), the review `newsletter-subscribers` and the incident
   `handover` with Herbert's thanks mail; handbook entries for `less`, `head`, `tail` and `wc`.
-- M4.3c and M4.3d: chapter 0 "First day" has all eight tickets; the promotion to trainee follows
-  chapter 2 with Herbert's text, and a new game starts as an intern.
 
 ## In progress
 
@@ -28,7 +28,11 @@ _Last updated: 2026-12-16_
 
 ## Next 3 steps
 
-1. ROADMAP M4.8: the playground world.
+1. ROADMAP M4.8: the playground world. Proposed split: M4.8a the playground's content (its own
+   files on the office world, an intro text) with a loader and a level session without rules,
+   and a mode rule (open from the start in Sandbox mode, after chapter 0 in Story mode); M4.8b
+   its entry in the inbox and a game screen without ticket, XP or save. Open question for the
+   owner: may the playground keep its files between visits (a save field) or start fresh?
 2. ROADMAP M4.D8: the chapter map.
 3. ROADMAP M5.2: the player README.
 
@@ -79,10 +83,9 @@ _Last updated: 2026-12-16_
   `npm run chromium:ci` (ADR 0156); the packaged app is tested only in CI. Playwright's keyboard does
   not reach Electron's `before-input-event`, so the end-to-end tests press F11 with
   `sendInputEvent`.
-- Open findings of the code review of 2026-12-04: `commandsUsed` also counts a command that
-  stopped with a notice (for example `rm -i`), which can unlock achievements; the main process
-  answers `app:close-ready` without checking the sender; a new game is written only at the first
-  autosave or when the window closes.
+- Open findings of the code review of 2026-12-04: the main process answers `app:close-ready`
+  without checking the sender; a new game is written only at the first autosave or when the
+  window closes.
 - Steam release is assumed to be "maybe later" (ADR 0002); confirm with the owner when it
   becomes relevant.
 - The developer bench (ADR 0127) has not run in Electron on Windows yet; `npm run dev:developer`

@@ -381,6 +381,15 @@ describe("runInput: the commands used (ADR 0119)", () => {
     expect(game.session.commandsUsed).toEqual([]);
   });
 
+  test("counts no command that stopped with a game notice, such as an option not simulated", () => {
+    const game = start(CD_GOAL);
+    play(game, "less -N /etc/hostname");
+    play(game, "hint | cat");
+    expect(game.session.commandsUsed).toEqual([]);
+    play(game, "less /etc/hostname");
+    expect(game.session.commandsUsed).toEqual(["less"]);
+  });
+
   test("keeps the same list when an input uses no new command", () => {
     const game = start(CD_GOAL);
     play(game, "ls");
