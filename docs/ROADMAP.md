@@ -352,7 +352,7 @@ mockup with before and after images before it is built.
 - [x] M4.4 Chapter 1 "What others left behind": tickets, review, side tickets, incident.
 - [x] M4.5 Chapter 2 "Tidying up": tickets, review, side tickets, incident "Disk full!".
 - [x] M4.6 Extra goals and achievements for chapters 0–2.
-- [ ] M4.7 Handbook entries for every command of chapters 0–2.
+- [x] M4.7 Handbook entries for every command of chapters 0–2.
 - [ ] M4.8 Playground world (Sandbox mode, and Story mode after chapter 0).
 
 **Done when:** chapters 0–2 (about 25–30 tickets) are playable in both languages in Story and

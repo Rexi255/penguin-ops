@@ -4,6 +4,9 @@ _Last updated: 2026-12-16_
 
 ## Recently completed
 
+- M4.7 Handbook: all 17 commands of chapters 0 to 2 have entries; the prototype entries got
+  examples with patterns (`cp`, `mv`, `rm`), `ls -la`, an absolute `cd` and the options `cp -v`
+  and `rm -v`.
 - M4.6 Achievements and extra goals (ADR 0164, for the owner's review): twelve achievements from
   "First ticket closed" to "Clean desk", and four new extra goals (`hidden-files`,
   `inventory-count`, `quarter-reports`, `newsletter-subscribers`), eight in all.
@@ -16,12 +19,8 @@ _Last updated: 2026-12-16_
   (`less`), `backup-log` (`head`, `tail`), `inventory-count` (`wc`), `hidden-files` (`ls -a`),
   the side ticket `whose-folder` (`ls -l`), the review `newsletter-subscribers` and the incident
   `handover` with Herbert's thanks mail; handbook entries for `less`, `head`, `tail` and `wc`.
-- M4.3c and M4.3d: chapter 0 "First day" has all eight tickets (`what-did-i-do` with `history`
-  and Jana's rules mail, the side ticket `ask-for-help`, Herbert's review `herbert-folder` in
-  `/srv/company`, the incident `lost-checklist` with Kai's thanks mail) and handbook entries for
-  `history`, `help` and `hint`. The promotion to trainee follows chapter 2 with Herbert's text,
-  and a new game starts as an intern. The screenshot scenes of the promotion start from a save
-  before the last ticket of chapter 2.
+- M4.3c and M4.3d: chapter 0 "First day" has all eight tickets; the promotion to trainee follows
+  chapter 2 with Herbert's text, and a new game starts as an intern.
 
 ## In progress
 
@@ -29,9 +28,9 @@ _Last updated: 2026-12-16_
 
 ## Next 3 steps
 
-1. ROADMAP M4.7: handbook entries for every command of chapters 0–2.
-2. ROADMAP M4.8: the playground world.
-3. ROADMAP M4.D8: the chapter map.
+1. ROADMAP M4.8: the playground world.
+2. ROADMAP M4.D8: the chapter map.
+3. ROADMAP M5.2: the player README.
 
 ## Blockers and open questions
 
@@ -70,8 +69,7 @@ _Last updated: 2026-12-16_
   one row (ADR 0119). Confirm the name.
 - The texts of the four prototype levels kept in chapters 1 and 2 (`printer-floor2`,
   `project-folders`, `switch-backup`, `disk-full`), the mail "Office, 2nd floor" and the
-  prototype handbook entries of `pwd`, `ls`, `cd`, `cat`, `mkdir`, `touch`, `cp`, `mv` and `rm`
-  (M4.7 rewrites them) were written as test content without the owner's review.
+  handbook entries of chapters 0 to 2 (M4.7) were written without the owner's review.
 - Linux is verified only by CI; the owner plays on Windows and has no Linux machine, so no
   manual Linux check is planned. CI builds the AppImage but starts the unpacked app, so the
   M5 criterion "the AppImage runs on Linux" needs CI to start the AppImage itself (ROADMAP

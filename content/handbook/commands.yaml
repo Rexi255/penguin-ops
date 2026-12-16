@@ -1,7 +1,7 @@
 # The handbook's commands (ADR 0117): what is the same in every language. Commands, options and
 # examples are literal English; their texts are in en.yaml, de.yaml and further catalogs. The
-# entries follow the order of the curriculum (docs/CURRICULUM.md). Prototype entries for the
-# commands of the five test levels; M4.7 writes the entries of chapters 0-2.
+# entries follow the order of the curriculum (docs/CURRICULUM.md): the commands of chapters 0 to 2
+# (ROADMAP M4.7).
 format: 1
 commands:
   - command: pwd
@@ -13,12 +13,14 @@ commands:
       - ls
       - ls -l ~/tickets
       - ls -a ~
+      - ls -la /srv/it
   - command: cd
     examples:
       - cd welcome
       - cd ..
       - cd
       - cd -
+      - cd /var/log
   - command: history
     options: ["-c"]
     examples:
@@ -64,20 +66,23 @@ commands:
     examples:
       - touch notes.txt
   - command: cp
-    options: ["-r"]
+    options: ["-r", "-v"]
     examples:
       - cp notes.txt backup/
       - cp -r projects backup/
+      - cp report-0[1-3].txt q1/
   - command: mv
     options: ["-v"]
     examples:
       - mv draft.txt final.txt
       - mv notes.txt archive/
+      - mv *.pdf documents/
   - command: rm
-    options: ["-r", "-f"]
+    options: ["-r", "-f", "-v"]
     examples:
       - rm old.txt
       - rm -r old-projects
+      - rm *.log
   - command: rmdir
     options: ["-p", "-v"]
     examples:

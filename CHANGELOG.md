@@ -23,7 +23,9 @@ project uses [Semantic Versioning](https://semver.org/).
 - Chapter 2 "Tidying up" has eight tickets: Jana's day of tidying up, with `rmdir` for empty
   folders, `mv` and `cp` with the patterns `*`, `?` and `[1-3]`, Kai's folder finally renamed,
   Herbert's desktop folder and the full disk. Completing it promotes you to trainee.
-- The handbook explains `history`, `help`, `hint`, `less`, `head`, `tail`, `wc` and `rmdir`.
+- The handbook explains every command of chapters 0 to 2, now also `history`, `help`, `hint`,
+  `less`, `head`, `tail`, `wc` and `rmdir`, and shows patterns such as `*.log` with `cp`, `mv`
+  and `rm`.
 - Twelve achievements to unlock in the Dossier, from "First ticket closed" to "Clean desk", and
   eight extra goals in the tickets of chapters 0 to 2.
 - A new game starts as an intern; the promotion to trainee comes after chapter 2 "Tidying up",

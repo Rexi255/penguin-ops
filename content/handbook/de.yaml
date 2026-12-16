@@ -19,6 +19,7 @@ ls:
     - Listet das Verzeichnis auf, in dem du bist.
     - Listet den Ordner `tickets` in deinem Home-Verzeichnis ausführlich auf.
     - Listet alles in deinem Home-Verzeichnis auf, auch versteckte Dateien.
+    - Listet alles in `/srv/it` ausführlich auf, auch versteckte Dateien.
 cd:
   summary: Wechselt das Verzeichnis, in dem du bist.
   text: |
@@ -30,6 +31,7 @@ cd:
     - Geht eine Ebene nach oben.
     - Bringt dich zurück in dein Home-Verzeichnis.
     - Geht zurück in das Verzeichnis, in dem du vorher warst.
+    - Wechselt mit einem absoluten Pfad nach `/var/log`, egal wo du bist.
 history:
   summary: Listet die Befehle auf, die du eingegeben hast.
   text: |
@@ -129,12 +131,14 @@ cp:
   text: |
     `cp` (copy) kopiert eine Datei unter einem neuen Namen oder in einen Ordner. Das Original bleibt, wo es ist.
 
-    Ist das Ziel ein Ordner, behält die Kopie darin ihren Namen. Eine Datei, die es unter dem Zielnamen schon gibt, wird ohne Nachfrage überschrieben.
+    Ist das Ziel ein Ordner, behält die Kopie darin ihren Namen. Eine Datei, die es unter dem Zielnamen schon gibt, wird ohne Nachfrage überschrieben. Ein Muster wie `*.txt` oder `report-0[1-3].txt` kopiert viele Dateien auf einmal in einen Ordner.
   options:
     "-r": Kopiert einen Ordner mit allem, was darin liegt.
+    "-v": Meldet, was kopiert wurde.
   examples:
     - Kopiert `notes.txt` in den Ordner `backup`.
     - Kopiert den Ordner `projects` mit allem, was darin liegt, nach `backup`.
+    - Kopiert die Berichte von Januar bis März in den Ordner `q1`.
 mv:
   summary: Verschiebt oder benennt Dateien und Verzeichnisse um.
   text: |
@@ -146,18 +150,21 @@ mv:
   examples:
     - Benennt `draft.txt` in `final.txt` um.
     - Verschiebt `notes.txt` in den Ordner `archive`.
+    - Verschiebt jedes PDF in den Ordner `documents`.
 rm:
   summary: Löscht Dateien und Verzeichnisse.
   text: |
     `rm` (remove) löscht Dateien. Einen Papierkorb gibt es nicht: Was `rm` löscht, ist endgültig weg.
 
-    Ohne `-r` lässt `rm` Ordner in Ruhe. Prüfe mit `ls`, was du gleich löschst.
+    Ohne `-r` lässt `rm` Ordner in Ruhe, und für leere ist `rmdir` der sichere Weg. Vor `rm` mit einem Muster wie `*.log` zeigt `ls` mit demselben Muster, was es löschen würde.
   options:
     "-r": Löscht Ordner mit allem, was darin liegt.
     "-f": Fragt nie nach und meldet nichts zu Dateien, die es nicht gibt. Mit Vorsicht benutzen.
+    "-v": Meldet, was gelöscht wurde.
   examples:
     - Löscht die Datei `old.txt`.
     - Löscht den Ordner `old-projects` mit allem, was darin liegt.
+    - Löscht jede Datei in diesem Ordner, deren Name auf `.log` endet.
 rmdir:
   summary: Entfernt leere Verzeichnisse.
   text: |

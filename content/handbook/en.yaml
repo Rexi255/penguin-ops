@@ -19,6 +19,7 @@ ls:
     - Lists the directory you are in.
     - Lists the folder `tickets` in your home directory in detail.
     - Lists everything in your home directory, hidden files included.
+    - Lists everything in `/srv/it` in detail, hidden files included.
 cd:
   summary: Changes the directory you are in.
   text: |
@@ -30,6 +31,7 @@ cd:
     - Goes up one level.
     - Takes you back to your home directory.
     - Goes back to the directory you were in before.
+    - Changes into `/var/log` with an absolute path, from wherever you are.
 history:
   summary: Lists the commands you typed.
   text: |
@@ -129,12 +131,14 @@ cp:
   text: |
     `cp` (copy) copies a file to a new name or into a folder. The original stays where it is.
 
-    If the target is a folder, the copy keeps its name in it. A file that already exists under the target name is overwritten without asking.
+    If the target is a folder, the copy keeps its name in it. A file that already exists under the target name is overwritten without asking. A pattern such as `*.txt` or `report-0[1-3].txt` copies many files into a folder at once.
   options:
     "-r": Copies a folder with everything in it.
+    "-v": Says what it copied.
   examples:
     - Copies `notes.txt` into the folder `backup`.
     - Copies the folder `projects` with everything in it into `backup`.
+    - Copies the reports of January to March into the folder `q1`.
 mv:
   summary: Moves or renames files and directories.
   text: |
@@ -146,18 +150,21 @@ mv:
   examples:
     - Renames `draft.txt` to `final.txt`.
     - Moves `notes.txt` into the folder `archive`.
+    - Moves every PDF into the folder `documents`.
 rm:
   summary: Deletes files and directories.
   text: |
     `rm` (remove) deletes files. There is no recycle bin: what `rm` deletes is gone for good.
 
-    Without `-r`, `rm` leaves folders alone. Check with `ls` what you are about to delete.
+    Without `-r`, `rm` leaves folders alone, and `rmdir` is the safe way for empty ones. Before `rm` with a pattern such as `*.log`, `ls` with the same pattern shows what it would delete.
   options:
     "-r": Deletes folders with everything in them.
     "-f": Never asks, and says nothing about files that do not exist. Use it with care.
+    "-v": Says what it deletes.
   examples:
     - Deletes the file `old.txt`.
     - Deletes the folder `old-projects` with everything in it.
+    - Deletes every file in this folder whose name ends in `.log`.
 rmdir:
   summary: Removes empty directories.
   text: |
