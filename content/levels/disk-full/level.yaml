@@ -1,5 +1,5 @@
-# Test content ported from the prototype's fifth level (ROADMAP M2.6); rewritten as a real
-# ticket in M4.
+# Chapter 2, ticket 8 (incident, ADR 0163): the prototype's fifth level (ROADMAP M2.6); the old
+# logs fill the disk, rm deletes them and the current log stays.
 format: 1
 id: disk-full
 kind: incident

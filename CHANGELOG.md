@@ -20,7 +20,10 @@ project uses [Semantic Versioning](https://semver.org/).
   `tail`, count the inventory with `wc`, find Bernd's hidden folder with `ls -a` and the owner of
   a folder with `ls -l`, count Herbert's newsletter readers and finally put Bernd's hidden
   handover back together. Herbert thanks you by mail.
-- The handbook explains `history`, `help`, `hint`, `less`, `head`, `tail` and `wc`.
+- Chapter 2 "Tidying up" has eight tickets: Jana's day of tidying up, with `rmdir` for empty
+  folders, `mv` and `cp` with the patterns `*`, `?` and `[1-3]`, Kai's folder finally renamed,
+  Herbert's desktop folder and the full disk. Completing it promotes you to trainee.
+- The handbook explains `history`, `help`, `hint`, `less`, `head`, `tail`, `wc` and `rmdir`.
 - A new game starts as an intern; the promotion to trainee comes after chapter 2 "Tidying up",
   with Herbert Zwerg's congratulations.
 - Your workstation is now called `it-pc03`, in the domain `gnomefield.internal`. Your

@@ -1,0 +1,49 @@
+# Chapter 2, ticket 4 (ADR 0163): the scanner's inbox, sorted by type with the glob `*`.
+format: 1
+id: sort-scans
+kind: main
+sender: jana
+teaches: [mv]
+start:
+  files:
+    ~/tickets/: {}
+    ~/scans-inbox/scan-001.pdf: "%PDF-1.7\n"
+    ~/scans-inbox/scan-002.pdf: "%PDF-1.7\n"
+    ~/scans-inbox/scan-003.pdf: "%PDF-1.7\n"
+    ~/scans-inbox/scan-004.pdf: "%PDF-1.7\n"
+    ~/scans-inbox/scan-005.pdf: "%PDF-1.7\n"
+    ~/scans-inbox/scan-006.pdf: "%PDF-1.7\n"
+    ~/scans-inbox/photo-01.jpg: "JFIF\n"
+    ~/scans-inbox/photo-02.jpg: "JFIF\n"
+    ~/scans/documents/: {}
+    ~/scans/photos/: {}
+goal:
+  all:
+    - file_exists: ~/scans/documents/scan-001.pdf
+    - not: { exists: ~/scans-inbox/scan-001.pdf }
+    - file_exists: ~/scans/documents/scan-002.pdf
+    - not: { exists: ~/scans-inbox/scan-002.pdf }
+    - file_exists: ~/scans/documents/scan-003.pdf
+    - not: { exists: ~/scans-inbox/scan-003.pdf }
+    - file_exists: ~/scans/documents/scan-004.pdf
+    - not: { exists: ~/scans-inbox/scan-004.pdf }
+    - file_exists: ~/scans/documents/scan-005.pdf
+    - not: { exists: ~/scans-inbox/scan-005.pdf }
+    - file_exists: ~/scans/documents/scan-006.pdf
+    - not: { exists: ~/scans-inbox/scan-006.pdf }
+    - file_exists: ~/scans/photos/photo-01.jpg
+    - not: { exists: ~/scans-inbox/photo-01.jpg }
+    - file_exists: ~/scans/photos/photo-02.jpg
+    - not: { exists: ~/scans-inbox/photo-02.jpg }
+tips:
+  - when: { file_exists: ~/scans/photos/scan-001.pdf }
+    say: tip-pdf-in-photos
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+solutions:
+  - ["mv ~/scans-inbox/*.pdf ~/scans/documents/", "mv ~/scans-inbox/*.jpg ~/scans/photos/"]
+  - [cd scans-inbox, ls, "mv *.pdf ../scans/documents", "mv *.jpg ../scans/photos", ls]
+  - [
+      "mv ~/scans-inbox/scan-*.pdf ~/scans/documents",
+      "mv ~/scans-inbox/photo-0?.jpg ~/scans/photos",
+    ]

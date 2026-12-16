@@ -1,0 +1,22 @@
+title: Herberts Schreibtisch
+ticket: |
+  Hallo! Jana sagt, mein Desktop-Ordner sei „ein Hilferuf“. Ich finde ihn gemütlich. Aber gut, wo heute alle aufräumen. Alles liegt in `~/desktop`. Könntest du bitte:
+
+  1. darin die Ordner `catalog` und `newsletter` anlegen,
+  2. unseren Katalog `gnome-catalog-2026.pdf` nach `catalog` verschieben,
+  3. seine Kopien löschen, die mit `copy` im Namen,
+  4. und meine beiden Newsletter-Entwürfe nach `newsletter` verschieben?
+hints:
+  - Alles, was du brauchst, ist aus diesem Kapitel. Ein Schritt nach dem anderen; ein Muster erwischt die Kopien und die Entwürfe auf einmal.
+  - "`mkdir` mit zwei Namen legt zwei Ordner an. `rm ~/desktop/gnome-catalog-2026-copy*.pdf` löscht beide Kopien, und `mv ~/desktop/newsletter-draft-*.txt` nennt beide Entwürfe."
+  - "Tippe `mkdir ~/desktop/catalog ~/desktop/newsletter`, `rm ~/desktop/gnome-catalog-2026-copy*.pdf`, `mv ~/desktop/gnome-catalog-2026.pdf ~/desktop/catalog/` und `mv ~/desktop/newsletter-draft-*.txt ~/desktop/newsletter/`."
+explanation:
+  text: |
+    Aufräumen verbindet die Befehle dieses Kapitels: `mkdir` legt Ordner an, `mv` verschiebt und benennt um, `cp` kopiert, `rm` löscht Dateien und `rmdir` leere Ordner. Globs wie `*` und `?` nennen viele Dateien auf einmal. Vor einem `rm` mit Muster zeigt `ls` mit demselben Muster, was es löschen würde.
+  options:
+    - ["ls pattern", "Vor dem Löschen sehen, worauf ein Muster passt."]
+    - ["rm *-copy*.pdf", "Jede Kopie löschen."]
+    - ["mv *.txt folder", "Jede Textdatei verschieben."]
+  example: ls ~/desktop/*copy*
+tip-original-gone: |
+  Der Katalog selbst ist weg, nicht nur seine Kopien. Kein Problem: Herbert hat in jeder Schublade einen gedruckten. Leg mit `touch ~/desktop/catalog/gnome-catalog-2026.pdf` einen leeren Platzhalter an und mach weiter; und nächstes Mal zuerst `ls` mit dem Muster.

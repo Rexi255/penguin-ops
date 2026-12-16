@@ -15,8 +15,8 @@ explanation:
   text: |
     `rm` (remove) löscht Dateien endgültig: Es gibt keinen Papierkorb. Mit `-r` löscht es auch Ordner mit allem darin, also prüfe den Pfad zweimal.
   options:
-    - ["rm -i file", "Fragt vor jeder Datei nach."]
+    - ["rm -v file", "Sagt, was es löscht."]
     - ["rm -r folder", "Löscht einen Ordner mit allem darin."]
-  example: rm -i ~/logs/old/*.log
+  example: rm -v ~/logs/old/*.log
 extra_goals:
   careful: Räume auf, ohne das aktuelle Log anzufassen.

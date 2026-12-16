@@ -15,8 +15,8 @@ explanation:
   text: |
     `rm` (remove) deletes files for good: there is no recycle bin. With `-r` it also deletes folders with everything in them, so check the path twice.
   options:
-    - ["rm -i file", "Ask before deleting each file."]
+    - ["rm -v file", "Say what it deletes."]
     - ["rm -r folder", "Delete a folder with everything in it."]
-  example: rm -i ~/logs/old/*.log
+  example: rm -v ~/logs/old/*.log
 extra_goals:
   careful: Clean up without touching the current log.

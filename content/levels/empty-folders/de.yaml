@@ -1,0 +1,23 @@
+title: Leere Ordner
+ticket: |
+  Guten Morgen! Heute räumen wir auf, endlich. Ich fange dich mit etwas Harmlosem an: `~/projects` ist voller leerer Ordner, die Bernd angelegt und nie benutzt hat.
+
+  Lösche die leeren Ordner `old-website`, `test` und `tmp-bernd`. Nimm `rmdir`: Es entfernt nur **leere** Ordner, also kann nichts verloren gehen, was noch Inhalt hat. Wenn du magst, können auch `archive` und das leere `2018` darin weg.
+hints:
+  - Schau zuerst in `~/projects`. Ein Befehl entfernt leere Ordner, und er nimmt mehrere auf einmal.
+  - "`rmdir` gefolgt von den Ordnern entfernt sie: `rmdir old-website test tmp-bernd` in `~/projects`."
+  - "Tippe `rmdir ~/projects/old-website ~/projects/test ~/projects/tmp-bernd`."
+explanation:
+  text: |
+    `rmdir` (remove directory, Verzeichnis entfernen) entfernt leere Ordner und weigert sich bei Ordnern mit Inhalt („Directory not empty“). Das macht es zum sicheren Werkzeug zum Aufräumen. `rmdir -p a/b` entfernt `b` und dann `a`, solange jeder leer ist.
+  options:
+    - ["rmdir folder", "Einen leeren Ordner entfernen."]
+    - ["rmdir -p a/b", "b entfernen, dann a, wenn sie leer sind."]
+    - ["rmdir -v folder", "Sagen, was es entfernt."]
+  example: rmdir -p ~/projects/archive/2018
+tip-not-empty: |
+  Dieser Ordner ist nicht leer, deshalb lässt `rmdir` ihn in Ruhe. Genau dafür ist es da: Nur die leeren gehen.
+tip-intranet: |
+  In `intranet-2019` lagen Notizen, und `rm` hat keinen Papierkorb. Er ist jetzt weg; das Ticket lässt sich trotzdem lösen. Nächstes Mal zuerst `rmdir`: Es löscht nie Inhalt.
+extra_goals:
+  archive: Entferne `archive` zusammen mit dem leeren `2018` darin.

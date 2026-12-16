@@ -158,3 +158,13 @@ rm:
   examples:
     - Löscht die Datei `old.txt`.
     - Löscht den Ordner `old-projects` mit allem, was darin liegt.
+rmdir:
+  summary: Entfernt leere Verzeichnisse.
+  text: |
+    `rmdir` (remove directory, Verzeichnis entfernen) entfernt Ordner, aber nur leere. Ein Ordner mit Inhalt bleibt, und `rmdir` sagt „Directory not empty“. Das macht es zum sicheren Werkzeug zum Aufräumen: Es kann nie eine Datei löschen.
+  options:
+    "-p": Entfernt auch die Ordner darüber, solange jeder leer ist.
+    "-v": Sagt, was es entfernt.
+  examples:
+    - Entfernt den leeren Ordner `old-website`.
+    - Entfernt `archive/2018` und dann `archive`, wenn beide leer sind.

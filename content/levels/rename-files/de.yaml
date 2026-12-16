@@ -1,0 +1,29 @@
+title: Endlich final
+ticket: |
+  Jana hat meine Ordnernamen in `~/welcome` gesehen. Sie hat nichts gesagt. Sie hat nur geguckt. Also:
+
+  - benenne `onboarding-documents-2026-final-v3` in `onboarding` um,
+  - und lösche das alte `onboarding-documents-2026-final-v2` mit allem darin.
+
+  `mv` benennt auch um: Du „verschiebst“ den Ordner auf seinen neuen Namen. Und `rm -r` löscht einen Ordner mit seinem Inhalt. Vorsicht damit, es gibt keinen Papierkorb.
+hints:
+  - "Umbenennen heißt verschieben auf einen neuen Namen. Einen Ordner mit Inhalt zu löschen braucht eine Option von `rm`."
+  - "`mv onboarding-documents-2026-final-v3 onboarding` in `~/welcome` benennt ihn um. `rm -r` löscht einen Ordner mit allem darin."
+  - "Tippe `cd welcome`, dann `mv onboarding-documents-2026-final-v3 onboarding`, dann `rm -r onboarding-documents-2026-final-v2`."
+explanation:
+  text: |
+    `mv` benennt um, wenn das Ziel ein neuer Name im selben Ordner ist, und verschiebt, wenn das Ziel ein anderer Ordner ist. `rm -r` (rekursiv) löscht einen Ordner mit allem darin; es gibt keinen Papierkorb, also prüf den Namen zweimal und lass **Tab** ihn ergänzen.
+  options:
+    - ["mv old new", "Eine Datei oder einen Ordner umbenennen."]
+    - ["rm -r folder", "Einen Ordner mit Inhalt löschen."]
+    - ["rm -rv folder", "Dasselbe, und sagen, was es löscht."]
+  example: mv ~/welcome/onboarding-documents-2026-final-v3 ~/welcome/onboarding
+readme: |
+  Willkommen in der IT!
+  Die Checkliste für deinen ersten Tag kommt in diesen Ordner.
+  Ich lege sie gleich morgens rein.
+  - Kai
+tip-directory: |
+  `rm` allein löscht Dateien. Ein Ordner mit Inhalt braucht `rm -r`.
+tip-old-version: |
+  Das ist das alte `v2`, das jetzt `onboarding` heißt. Gib ihm mit `mv ~/welcome/onboarding ~/welcome/onboarding-documents-2026-final-v2` seinen Namen zurück und benenne dann `v3` um.

@@ -158,3 +158,13 @@ rm:
   examples:
     - Deletes the file `old.txt`.
     - Deletes the folder `old-projects` with everything in it.
+rmdir:
+  summary: Removes empty directories.
+  text: |
+    `rmdir` (remove directory) removes folders, but only empty ones. A folder with content stays, and `rmdir` says "Directory not empty". That makes it the safe way to tidy up: it can never delete a file.
+  options:
+    "-p": Also removes the folders above, as long as each one is empty.
+    "-v": Says what it removes.
+  examples:
+    - Removes the empty folder `old-website`.
+    - Removes `archive/2018` and then `archive`, if both are empty.

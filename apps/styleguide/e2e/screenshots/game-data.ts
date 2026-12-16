@@ -174,7 +174,12 @@ export function beforePromotionSave(mode: "story" | "sandbox"): StoredFile {
       solvedTicket("printer-floor2"),
       ...LEFT_BEHIND_SOLVED,
       solvedTicket("project-folders", ["readme"]),
+      solvedTicket("empty-folders"),
       solvedTicket("switch-backup"),
+      solvedTicket("sort-scans"),
+      solvedTicket("quarter-reports"),
+      solvedTicket("rename-files"),
+      solvedTicket("herbert-desktop"),
       { level: "disk-full", solved: false, hintsShown: 0, reachedExtraGoals: [] },
     ],
     mails:
@@ -190,7 +195,16 @@ export function beforePromotionSave(mode: "story" | "sandbox"): StoredFile {
             HANDOVER_MAIL,
           ]
         : [],
-    commandsUsed: [...FIRST_DAY_COMMANDS, ...LEFT_BEHIND_COMMANDS, "mkdir", "cp", "mv"],
+    commandsUsed: [
+      ...FIRST_DAY_COMMANDS,
+      ...LEFT_BEHIND_COMMANDS,
+      "mkdir",
+      "touch",
+      "rmdir",
+      "cp",
+      "mv",
+      "rm",
+    ],
     achievements: [
       { id: "first-ticket", unlocked: GAME_START_TIME + 10 * MINUTE },
       { id: "settled-in", unlocked: GAME_START_TIME + 60 * MINUTE },

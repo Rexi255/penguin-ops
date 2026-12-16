@@ -1,0 +1,21 @@
+title: Scans sortieren
+ticket: |
+  Der Scanner kippt alles nach `~/scans-inbox`: Dokumente und Fotos bunt gemischt. Sortiere sie: Die PDFs gehören nach `~/scans/documents`, die JPGs nach `~/scans/photos`.
+
+  Bitte nicht einzeln. `*` steht für beliebig viele beliebige Zeichen, also heißt `*.pdf` jede Datei, die auf `.pdf` endet. Die Shell ersetzt das Muster durch die passenden Namen, bevor der Befehl läuft.
+hints:
+  - Ein `mv` für alle PDFs, eines für alle JPGs. Ein Muster mit `*` nennt sie alle auf einmal.
+  - "`mv ~/scans-inbox/*.pdf ~/scans/documents/` verschiebt jedes PDF."
+  - "Tippe `mv ~/scans-inbox/*.pdf ~/scans/documents/`, dann `mv ~/scans-inbox/*.jpg ~/scans/photos/`."
+explanation:
+  text: |
+    Ein **Glob** ist ein Muster für Dateinamen: `*` passt auf beliebig viele beliebige Zeichen, also passt `*.pdf` auf jeden Namen, der auf `.pdf` endet. Die Shell setzt die passenden Namen ein, bevor der Befehl läuft, also bekommt `mv` einfach eine Liste von Dateien. `ls *.pdf` zeigt, worauf ein Muster passt.
+  options:
+    - ["*.pdf", "Jeder Name, der auf .pdf endet."]
+    - ["scan-*", "Jeder Name, der mit scan- beginnt."]
+    - ["ls *.jpg", "Zeigen, worauf ein Muster passt."]
+  example: ls ~/scans-inbox/*.pdf
+tip-pdf-in-photos: |
+  Ein PDF ist in `~/scans/photos` gelandet. Verschieb es mit `mv` weiter nach `~/scans/documents`.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls ~/scans-inbox` zeigt die Namen, `ls ~/scans-inbox/*.pdf`, worauf ein Muster passt.

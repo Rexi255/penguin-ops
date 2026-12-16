@@ -1,0 +1,45 @@
+# Chapter 2, ticket 7 (review, ADR 0163): Herbert's desktop folder; mkdir, mv, rm and a glob.
+format: 1
+id: herbert-desktop
+kind: review
+sender: herbert
+teaches: [mkdir, mv, rm]
+start:
+  files:
+    ~/tickets/: {}
+    ~/desktop/gnome-catalog-2026.pdf: |
+      %PDF-1.7 Gnomefield catalogue 2026
+    ~/desktop/gnome-catalog-2026-copy.pdf: |
+      %PDF-1.7 Gnomefield catalogue 2026
+    ~/desktop/gnome-catalog-2026-copy-copy.pdf: |
+      %PDF-1.7 Gnomefield catalogue 2026
+    ~/desktop/newsletter-draft-01.txt: |
+      Gnomefield News 2026-02, draft 1
+    ~/desktop/newsletter-draft-02.txt: |
+      Gnomefield News 2026-02, draft 2
+goal:
+  all:
+    - file_exists: ~/desktop/catalog/gnome-catalog-2026.pdf
+    - file_exists: ~/desktop/newsletter/newsletter-draft-01.txt
+    - file_exists: ~/desktop/newsletter/newsletter-draft-02.txt
+    - not: { exists: ~/desktop/gnome-catalog-2026-copy.pdf }
+    - not: { exists: ~/desktop/gnome-catalog-2026-copy-copy.pdf }
+    - not: { exists: ~/desktop/catalog/gnome-catalog-2026-copy.pdf }
+    - not: { exists: ~/desktop/catalog/gnome-catalog-2026-copy-copy.pdf }
+tips:
+  - when:
+      all:
+        - not: { exists: ~/desktop/gnome-catalog-2026.pdf }
+        - not: { exists: ~/desktop/catalog/gnome-catalog-2026.pdf }
+    say: tip-original-gone
+solutions:
+  - - mkdir ~/desktop/catalog ~/desktop/newsletter
+    - rm ~/desktop/gnome-catalog-2026-copy*.pdf
+    - mv ~/desktop/gnome-catalog-2026.pdf ~/desktop/catalog/
+    - mv ~/desktop/newsletter-draft-*.txt ~/desktop/newsletter/
+  - - cd desktop
+    - ls
+    - mkdir catalog newsletter
+    - mv gnome-catalog-2026.pdf catalog
+    - rm gnome-catalog-2026-copy.pdf gnome-catalog-2026-copy-copy.pdf
+    - mv newsletter-draft-0?.txt newsletter

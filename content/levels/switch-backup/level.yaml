@@ -1,5 +1,4 @@
-# Test content ported from the prototype's fourth level (ROADMAP M2.6); rewritten as a real
-# ticket in M4.
+# Chapter 2, ticket 3 (ADR 0163): the prototype's fourth level (ROADMAP M2.6); cp and mv.
 format: 1
 id: switch-backup
 kind: main

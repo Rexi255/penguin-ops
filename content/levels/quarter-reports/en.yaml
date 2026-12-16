@@ -1,0 +1,21 @@
+title: The first quarter
+ticket: |
+  The tax advisor needs the monthly reports of the first quarter: January to March 2025. They are in `~/reports`, twelve of them. Copy the three into `~/outbox/q1`; the originals stay where they are.
+
+  `*` would catch all twelve. Two more patterns help: `?` stands for exactly **one** character, and `[1-3]` for one character **from a set**, here 1, 2 or 3.
+hints:
+  - "The reports are called `report-2025-01.txt` to `report-2025-12.txt`. Which part differs for January to March?"
+  - "`report-2025-0[1-3].txt` matches exactly the three. `ls ~/reports/report-2025-0[1-3].txt` shows it."
+  - "Type `cp ~/reports/report-2025-0[1-3].txt ~/outbox/q1/`."
+explanation:
+  text: |
+    Globs have three parts: `*` matches any number of characters, `?` exactly one, and `[...]` one character from a set. `[123]` and `[1-3]` both mean 1, 2 or 3, and `[!1-3]` any character except those. So `report-2025-0?.txt` would match January to September, and `report-2025-0[1-3].txt` exactly the first quarter.
+  options:
+    - ["file-0?.txt", "One character in place of the ?."]
+    - ["file-0[1-3].txt", "One character from 1 to 3."]
+    - ["file-[!0]*.txt", "Not a 0 at that place."]
+  example: ls ~/reports/report-2025-0[1-3].txt
+tip-too-many: |
+  More than the first quarter landed in `~/outbox/q1`. Remove the extra reports with `rm`, and try `ls` with your pattern first to see what it matches.
+tip-moved: |
+  The January report is gone from `~/reports`: `mv` moved it. Copy it back with `cp ~/outbox/q1/report-2025-01.txt ~/reports/` and use `cp` for the others.

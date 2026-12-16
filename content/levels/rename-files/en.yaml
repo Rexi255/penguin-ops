@@ -1,0 +1,29 @@
+title: Final, finally
+ticket: |
+  Jana saw my folder names in `~/welcome`. She said nothing. She just looked. So:
+
+  - rename `onboarding-documents-2026-final-v3` to `onboarding`,
+  - and delete the old `onboarding-documents-2026-final-v2` with everything in it.
+
+  `mv` also renames: you "move" the folder to its new name. And `rm -r` deletes a folder with its content. Careful with that one, there is no recycle bin.
+hints:
+  - "Renaming is moving to a new name. Deleting a folder with content needs an option of `rm`."
+  - "`mv onboarding-documents-2026-final-v3 onboarding` inside `~/welcome` renames it. `rm -r` deletes a folder with everything in it."
+  - "Type `cd welcome`, then `mv onboarding-documents-2026-final-v3 onboarding`, then `rm -r onboarding-documents-2026-final-v2`."
+explanation:
+  text: |
+    `mv` renames when the target is a new name in the same folder, and moves when the target is another folder. `rm -r` (recursive) deletes a folder with everything inside it; there is no recycle bin, so check the name twice, and let **Tab** complete it.
+  options:
+    - ["mv old new", "Rename a file or folder."]
+    - ["rm -r folder", "Delete a folder with its content."]
+    - ["rm -rv folder", "The same, saying what it deletes."]
+  example: mv ~/welcome/onboarding-documents-2026-final-v3 ~/welcome/onboarding
+readme: |
+  Welcome to IT!
+  The checklist for your first day goes in this folder.
+  I'll put it here first thing in the morning.
+  - Kai
+tip-directory: |
+  `rm` alone deletes files. A folder with content needs `rm -r`.
+tip-old-version: |
+  That is the old `v2`, now called `onboarding`. Give it its name back with `mv ~/welcome/onboarding ~/welcome/onboarding-documents-2026-final-v2`, then rename `v3`.

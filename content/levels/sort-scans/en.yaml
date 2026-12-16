@@ -1,0 +1,21 @@
+title: Sort the scans
+ticket: |
+  The scanner dumps everything into `~/scans-inbox`: documents and photos all mixed up. Sort them: the PDFs belong in `~/scans/documents`, the JPGs in `~/scans/photos`.
+
+  Not one by one, please. `*` stands for any number of any characters, so `*.pdf` means every file that ends in `.pdf`. The shell replaces the pattern with the matching names before the command runs.
+hints:
+  - One `mv` for all PDFs, one for all JPGs. A pattern with `*` names them all at once.
+  - "`mv ~/scans-inbox/*.pdf ~/scans/documents/` moves every PDF."
+  - "Type `mv ~/scans-inbox/*.pdf ~/scans/documents/`, then `mv ~/scans-inbox/*.jpg ~/scans/photos/`."
+explanation:
+  text: |
+    A **glob** is a pattern for file names: `*` matches any number of any characters, so `*.pdf` matches every name that ends in `.pdf`. The shell expands the pattern into the matching names before the command runs, so `mv` simply gets a list of files. `ls *.pdf` shows what a pattern matches.
+  options:
+    - ["*.pdf", "Every name that ends in .pdf."]
+    - ["scan-*", "Every name that starts with scan-."]
+    - ["ls *.jpg", "Show what a pattern matches."]
+  example: ls ~/scans-inbox/*.pdf
+tip-pdf-in-photos: |
+  A PDF landed in `~/scans/photos`. Move it on to `~/scans/documents` with `mv`.
+tip-spelling: |
+  The shell is picky about spelling. `ls ~/scans-inbox` shows the names, `ls ~/scans-inbox/*.pdf` what a pattern matches.

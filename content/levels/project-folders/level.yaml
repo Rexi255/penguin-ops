@@ -1,5 +1,4 @@
-# Test content ported from the prototype's third level (ROADMAP M2.6); rewritten as a real
-# ticket in M4.
+# Chapter 2, ticket 1 (ADR 0163): the prototype's third level (ROADMAP M2.6); mkdir and touch.
 format: 1
 id: project-folders
 kind: main

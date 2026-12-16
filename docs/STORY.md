@@ -48,6 +48,7 @@ checking permissions).
 | Jana's rules of the IT department | Every change gets a ticket; everything goes on record; a backup before deleting, then a second one; labels on everything; the coffee machine is not a server (chapter 0, `what-did-i-do`) |
 | IT share | `/srv/it` on `it-pc03`: Bernd's folder `bernd/` (his notes, the switch configs in `switches/known-good`, his hidden `.scripts/cleanup.sh` that still empties `/srv/it/tmp` every night, his hidden handover), the inventory `inventory.csv` and the scanner's folders `scans/scan-01` to `scan-04` (chapter 1) |
 | Servers named in Bernd's handover | `fileserver01` (all shares, backed up to `nas01` and the unreliable `nas02`), `print01` (every printer; restart it on Mondays), `web01` (the intranet, which still says 2019) |
+| Herbert's desktop folder | `~/desktop`, "a cry for help" (Jana): the catalogue `gnome-catalog-2026.pdf` and its copies, newsletter drafts (chapter 2) |
 | Badge office | Room `0.12` on the ground floor |
 | In-game OS | Debian 13 (ADR 0004) |
 | Calendar | Working idea: chapters as training weeks or months; in-game day shown in the top bar |

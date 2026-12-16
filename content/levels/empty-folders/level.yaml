@@ -1,0 +1,34 @@
+# Chapter 2, ticket 2 (ADR 0163): Jana wants the empty project folders gone; rmdir removes only
+# empty directories, so nothing with content gets lost.
+format: 1
+id: empty-folders
+kind: main
+sender: jana
+teaches: [rmdir]
+start:
+  files:
+    ~/tickets/: {}
+    ~/projects/intranet-2019/notes.txt: |
+      TODO: replace the intranet
+    ~/projects/old-website/: {}
+    ~/projects/test/: {}
+    ~/projects/tmp-bernd/: {}
+    ~/projects/archive/2018/: {}
+goal:
+  all:
+    - not: { exists: ~/projects/old-website }
+    - not: { exists: ~/projects/test }
+    - not: { exists: ~/projects/tmp-bernd }
+tips:
+  - when: { output_contains: "Directory not empty" }
+    say: tip-not-empty
+  - when: { not: { exists: ~/projects/intranet-2019 } }
+    say: tip-intranet
+extra_goals:
+  - id: archive
+    when: { not: { exists: ~/projects/archive } }
+    xp: 20
+solutions:
+  - [rmdir ~/projects/old-website ~/projects/test ~/projects/tmp-bernd]
+  - [cd projects, ls, rmdir old-website test tmp-bernd, rmdir -p archive/2018, ls]
+  - [cd ~/projects, rmdir -v old-website, rmdir -v test, rmdir -v tmp-bernd]

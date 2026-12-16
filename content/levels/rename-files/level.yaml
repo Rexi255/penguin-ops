@@ -1,0 +1,37 @@
+# Chapter 2, ticket 6 (side, ADR 0163): Kai's onboarding folders from chapter 0 get a sensible
+# name; mv renames, rm -r removes the old version.
+format: 1
+id: rename-files
+kind: side
+sender: kai
+teaches: [mv, rm]
+xp: 50
+start:
+  files:
+    ~/tickets/: {}
+    ~/welcome/readme.txt: { text: readme }
+    ~/welcome/onboarding-documents-2026-final-v2/old-version.txt: |
+      do not use, see v3
+    ~/welcome/onboarding-documents-2026-final-v3/it-rules.txt: |
+      1. Never switch off the coffee machine (10.0.4.2).
+goal:
+  all:
+    - file_exists: ~/welcome/onboarding/it-rules.txt
+    - not: { exists: ~/welcome/onboarding-documents-2026-final-v3 }
+    - not: { exists: ~/welcome/onboarding-documents-2026-final-v2 }
+tips:
+  - when: { output_contains: "Is a directory" }
+    say: tip-directory
+  - when: { file_exists: ~/welcome/onboarding/old-version.txt }
+    say: tip-old-version
+solutions:
+  - [
+      cd welcome,
+      mv onboarding-documents-2026-final-v3 onboarding,
+      rm -r onboarding-documents-2026-final-v2,
+    ]
+  - [
+      mv ~/welcome/onboarding-documents-2026-final-v3 ~/welcome/onboarding,
+      rm ~/welcome/onboarding-documents-2026-final-v2/old-version.txt,
+      rmdir ~/welcome/onboarding-documents-2026-final-v2,
+    ]

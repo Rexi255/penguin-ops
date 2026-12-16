@@ -78,3 +78,8 @@ commands:
     examples:
       - rm old.txt
       - rm -r old-projects
+  - command: rmdir
+    options: ["-p", "-v"]
+    examples:
+      - rmdir old-website
+      - rmdir -p archive/2018

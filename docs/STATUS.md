@@ -4,6 +4,10 @@ _Last updated: 2026-12-16_
 
 ## Recently completed
 
+- M4.5 Chapter 2 "Tidying up": eight tickets (ADR 0163, for the owner's review), with the new
+  `empty-folders` (`rmdir`), `sort-scans` (`*`), `quarter-reports` (`?`, `[1-3]`), the side
+  ticket `rename-files` and Herbert's review `herbert-desktop`; a handbook entry for `rmdir`.
+  `disk-full` shows `rm -v` instead of `rm -i`, which the game does not simulate.
 - M4.4 Chapter 1 "What others left behind": nine tickets on reading files (ADR 0162, written
   without a workshop for the owner's review): `badge-office`, `printer-floor2`, `bernds-notes`
   (`less`), `backup-log` (`head`, `tail`), `inventory-count` (`wc`), `hidden-files` (`ls -a`),
@@ -17,8 +21,6 @@ _Last updated: 2026-12-16_
   before the last ticket of chapter 2.
 - A rule on the game commands' texts (ADR 0161): `game_output: help | help-topic | help-unknown |
   hint` checks that the last input showed the text of `help` or `hint`, in every language.
-- Fixed the red CI run: a focus effect of the old ticket's render focused the old terminal right
-  before it was replaced; the pending focus now waits for the opened ticket.
 
 ## In progress
 
@@ -26,9 +28,9 @@ _Last updated: 2026-12-16_
 
 ## Next 3 steps
 
-1. ROADMAP M4.5: chapter 2 "Tidying up".
-2. ROADMAP M4.6: extra goals and achievements for chapters 0–2.
-3. ROADMAP M4.7: handbook entries for every command of chapters 0–2.
+1. ROADMAP M4.6: extra goals and achievements for chapters 0–2.
+2. ROADMAP M4.7: handbook entries for every command of chapters 0–2.
+3. ROADMAP M4.8: the playground world.
 
 ## Blockers and open questions
 
@@ -55,8 +57,8 @@ _Last updated: 2026-12-16_
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
 - The playground (ADR 0017) has no rule in `modeRules` yet; it gets one with its world in M4.8
   (ADR 0121).
-- The ticket plan of chapter 1 (ADR 0162) was written without a workshop and needs the owner's
-  review, like its texts.
+- The ticket plans of chapters 1 and 2 (ADR 0162, ADR 0163) were written without a workshop and
+  need the owner's review, like their texts.
 - The portraits (ADR 0144), the texts of all eight tickets of chapter 0 and their three mails,
   Herbert's promotion text and the provisional sender of `switch-backup` (Jana) need the owner's
   review. The five achievements are provisional test content; M4.6 decides them.
@@ -65,11 +67,10 @@ _Last updated: 2026-12-16_
   has none yet.
 - The owner chose "Personalakte" for the new tab; it is "Akte"/"Dossier" so that four tabs fit in
   one row (ADR 0119). Confirm the name.
-- The texts of the five prototype levels and their two mails (senders "Head of IT" and "Office,
-  2nd floor"), the prototype handbook entries of their nine commands (M4.7 writes the real
-  ones) and the three chapter titles were written as test content without the owner's review (the prototype's source is not in the repository,
-  so levels 2 to 5 follow the titles in `docs/CURRICULUM.md`). The workshop decided the real
-  names (ADR 0131); M4.3c replaces the senders and texts.
+- The texts of the four prototype levels kept in chapters 1 and 2 (`printer-floor2`,
+  `project-folders`, `switch-backup`, `disk-full`), the mail "Office, 2nd floor" and the
+  prototype handbook entries of `pwd`, `ls`, `cd`, `cat`, `mkdir`, `touch`, `cp`, `mv` and `rm`
+  (M4.7 rewrites them) were written as test content without the owner's review.
 - Linux is verified only by CI; the owner plays on Windows and has no Linux machine, so no
   manual Linux check is planned. CI builds the AppImage but starts the unpacked app, so the
   M5 criterion "the AppImage runs on Linux" needs CI to start the AppImage itself (ROADMAP

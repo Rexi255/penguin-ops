@@ -1,0 +1,23 @@
+title: Empty folders
+ticket: |
+  Good morning! Today we tidy up, finally. I'll start you off with something harmless: `~/projects` is full of empty folders that Bernd created and never used.
+
+  Delete the empty folders `old-website`, `test` and `tmp-bernd`. Use `rmdir`: it removes only **empty** folders, so nothing that still has content can get lost. If you like, `archive` and the empty `2018` inside it can go too.
+hints:
+  - Look into `~/projects` first. One command removes empty folders, and it takes several at once.
+  - "`rmdir` followed by the folders removes them: `rmdir old-website test tmp-bernd` inside `~/projects`."
+  - "Type `rmdir ~/projects/old-website ~/projects/test ~/projects/tmp-bernd`."
+explanation:
+  text: |
+    `rmdir` (remove directory) removes empty folders and refuses folders with content ("Directory not empty"), which makes it the safe way to tidy up. `rmdir -p a/b` removes `b` and then `a`, as long as each one is empty.
+  options:
+    - ["rmdir folder", "Remove an empty folder."]
+    - ["rmdir -p a/b", "Remove b, then a, if they are empty."]
+    - ["rmdir -v folder", "Say what it removes."]
+  example: rmdir -p ~/projects/archive/2018
+tip-not-empty: |
+  That folder is not empty, so `rmdir` leaves it alone. That's what it's for: only the empty ones go.
+tip-intranet: |
+  `intranet-2019` had notes in it, and `rm` has no recycle bin. It's gone now; the ticket can still be solved. Next time, `rmdir` first: it never deletes content.
+extra_goals:
+  archive: Remove `archive` together with the empty `2018` inside it.

@@ -96,6 +96,23 @@ Written in M4.4 without a workshop, for the owner's review
 
 Mails: the office's thanks after the printer ticket, Herbert's thanks after the incident.
 
+### Chapter 2 "Tidying up": ticket plan
+
+Written in M4.5 without a workshop, for the owner's review
+([ADR 0163](decisions/0163-the-ticket-plan-of-chapter-2.md)). The third working day, Wednesday;
+completing it promotes the intern to trainee.
+
+| # | Level ID | Kind | Sender | Content |
+|---|---|---|---|---|
+| 1 | `project-folders` | main | (marketing) | `mkdir` and `touch` |
+| 2 | `empty-folders` | main | Jana | `rmdir`, `rmdir -p` |
+| 3 | `switch-backup` | main | Jana | `cp` and `mv` |
+| 4 | `sort-scans` | main | Jana | `mv` with `*` |
+| 5 | `quarter-reports` | main | Jana | `cp` with `?` and `[1-3]` |
+| 6 | `rename-files` | side | Kai | `mv` renames, `rm -r` |
+| 7 | `herbert-desktop` | review | Herbert | `mkdir`, `mv`, `rm` and globs |
+| 8 | `disk-full` | incident | – | `rm` with a glob |
+
 ## Later (ideas, not planned)
 
 Firewall (`ufw`, `nftables`), web server configuration (nginx), Docker basics, disks (`lsblk`,

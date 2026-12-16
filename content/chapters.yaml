@@ -26,5 +26,15 @@ chapters:
         handover,
       ]
   - id: tidying-up
-    levels: [project-folders, switch-backup, disk-full]
+    levels:
+      [
+        project-folders,
+        empty-folders,
+        switch-backup,
+        sort-scans,
+        quarter-reports,
+        rename-files,
+        herbert-desktop,
+        disk-full,
+      ]
     promotion: trainee
