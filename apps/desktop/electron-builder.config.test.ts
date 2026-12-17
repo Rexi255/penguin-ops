@@ -1,12 +1,18 @@
 // Guards the packaging decisions of ADR 0002 and ADR 0034. That the installer and the AppImage
 // really build and start is shown by `npm run package` and `npm run e2e:packaged` (CI, M0.9).
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import config, { FONT_LICENSES_RESOURCE, FONTS_DIRECTORY } from "./electron-builder.config";
+import config, {
+  FONT_LICENSES_RESOURCE,
+  FONTS_DIRECTORY,
+  GENERATED_LICENSES_DIRECTORY,
+  LICENSES_RESOURCE,
+  THIRD_PARTY_NOTICES_FILE,
+} from "./electron-builder.config";
 
 describe("electron-builder configuration", () => {
   it("keeps the app id that identifies existing installations", () => {
@@ -20,9 +26,11 @@ describe("electron-builder configuration", () => {
   });
 
   it("ships the license text of every bundled font as a plain file", () => {
-    expect(config.extraResources).toEqual([
-      { from: FONTS_DIRECTORY, to: FONT_LICENSES_RESOURCE, filter: ["*/ofl.txt"] },
-    ]);
+    expect(config.extraResources).toContainEqual({
+      from: FONTS_DIRECTORY,
+      to: FONT_LICENSES_RESOURCE,
+      filter: ["*/ofl.txt"],
+    });
     const fontsDirectory = join(import.meta.dirname, FONTS_DIRECTORY);
     const fontFolders = readdirSync(fontsDirectory, { withFileTypes: true }).filter((entry) =>
       entry.isDirectory(),
@@ -31,6 +39,25 @@ describe("electron-builder configuration", () => {
     for (const folder of fontFolders) {
       expect(existsSync(join(fontsDirectory, folder.name, "ofl.txt")), folder.name).toBe(true);
     }
+  });
+
+  it("ships the license texts of the bundled npm packages, written right before packaging", () => {
+    expect(config.extraResources).toContainEqual({
+      from: GENERATED_LICENSES_DIRECTORY,
+      to: LICENSES_RESOURCE,
+      filter: [THIRD_PARTY_NOTICES_FILE],
+    });
+    expect(LICENSES_RESOURCE).toBe("licenses");
+    expect(THIRD_PARTY_NOTICES_FILE).toBe("third-party-notices.txt");
+    // The writer runs after the build and before electron-builder, into the folder above.
+    const manifest = JSON.parse(
+      readFileSync(join(import.meta.dirname, "package.json"), "utf8"),
+    ) as {
+      scripts: { package: string };
+    };
+    expect(manifest.scripts.package).toBe(
+      `electron-vite build && node ../../scripts/write-third-party-notices.ts ${GENERATED_LICENSES_DIRECTORY}/${THIRD_PARTY_NOTICES_FILE} && electron-builder --config electron-builder.config.ts`,
+    );
   });
 
   it("uses the exact Electron version installed from the lockfile", () => {

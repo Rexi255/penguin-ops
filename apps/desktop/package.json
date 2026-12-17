@@ -13,7 +13,7 @@
     "dev:developer": "electron-vite dev -- --developer-mode",
     "build": "electron-vite build",
     "e2e": "electron-vite build && playwright test --project built",
-    "package": "electron-vite build && electron-builder --config electron-builder.config.ts",
+    "package": "electron-vite build && node ../../scripts/write-third-party-notices.ts generated/licenses/third-party-notices.txt && electron-builder --config electron-builder.config.ts",
     "e2e:packaged": "playwright test --project packaged"
   },
   "devDependencies": {

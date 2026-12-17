@@ -4,6 +4,13 @@ _Last updated: 2026-12-17_
 
 ## Recently completed
 
+- M5.3 The release pipeline (ADR 0170): a tag `vX.Y.Z` on `main` checks the tag against
+  `apps/desktop/package.json` and `CHANGELOG.md`, builds and tests the installer and the AppImage
+  like CI and creates a draft GitHub Release with both, the notes of the changelog section and
+  the third-party notices; the owner publishes it by hand. Not run yet: the first tag is M5.7.
+- M5.3 The third-party notices (ADR 0169): `npm run package` writes the license texts of the
+  nine bundled npm packages to `resources/licenses/third-party-notices.txt` of the installed app;
+  a test fails when shipped code imports a package outside the list.
 - M5.2 The player README: what v0.1 contains, install and start on Windows and Linux with the
   SmartScreen note and the AppImage's FUSE 2 need, the keys, where the saves are, and three
   English screenshots copied from the approved screenshot tests into `docs/screenshots/`, so that
@@ -18,14 +25,6 @@ _Last updated: 2026-12-17_
   building in elevation, one floor per chapter with lit windows for solved tickets, locked floors
   with a lock, "You are here" on the open ticket's floor; an open floor leads to its next ticket.
   Every package of M4 is built; only the owner's playthrough is left.
-- M4.8b The playground in the game (ADR 0166): a row "Playground" at the end of the inbox, open
-  from the start in Sandbox mode and after chapter 0 in Story mode, opens a fresh visit in place
-  of the ticket: Kai's intro in the Tickets tab, no F1, `hint` says there are none, and nothing
-  of a visit counts or is saved. M4.8 is complete.
-- M4.8a The playground's content and session (ADR 0165): `content/playground.yaml` puts practice
-  files for chapters 0 to 2 into `~/practice/` on `it-pc03`, its title and intro are UI texts,
-  a session without rules starts fresh on every visit, and it opens from the start in Sandbox
-  mode and after the first chapter in Story mode. Not visible in the game until M4.8b.
 
 ## In progress
 
@@ -33,11 +32,11 @@ _Last updated: 2026-12-17_
 
 ## Next 3 steps
 
-1. ROADMAP M5.3: the release pipeline (changes `.github/workflows/`: needs the owner's OK).
-2. ROADMAP M5.6: the owner's full playthrough on Windows in both languages, which also covers
+1. ROADMAP M5.6: the owner's full playthrough on Windows in both languages, which also covers
    M4's done criterion (chapters 0 to 2 played once) and the review of the playground and the
    chapter map.
-3. ROADMAP M5.4: the mutation test run on the engine.
+2. ROADMAP M5.4: the mutation test run on the engine.
+3. ROADMAP M5.5: the `/release` skill (version, changelog section, tag), then M5.7.
 
 ## Blockers and open questions
 
@@ -67,8 +66,11 @@ _Last updated: 2026-12-17_
 - The playground's practice files and intro (ADR 0165) and its place in the inbox (ADR 0166) were
   made without the owner's review. Commands run there count for no achievement; Story mode opens
   it silently after chapter 0.
-- The browser version (ADR 0168) is built and published by hand; CI neither builds nor tests it
-  (ROADMAP ideas).
+- The browser version (ADR 0168) is built and published by hand; CI neither builds nor tests it,
+  and it ships no third-party notices (ROADMAP ideas).
+- The release workflow (ADR 0170) has never run: its first run is the tag of M5.7 (or a test tag
+  such as `v0.1.0-rc.1`). It downloads its own files with `gh run download` while the run is
+  still going, which only a real run can prove.
 - The chapter map (ADR 0167) was built without a mockup review, against the design pass's rule,
   because the owner asked to finish M4 in one go; it needs the owner's look.
 - The ticket plans of chapters 1 and 2 (ADR 0162, ADR 0163) and the achievements (ADR 0164)

@@ -368,7 +368,7 @@ Sandbox mode, and the owner has played them once.
       app, the AppImage and the Linux window; no icns (macOS is not supported, ADR 0002).
 - [ ] M5.1-2 Logo polish: final polish of the logo and, if it changes, of the app icons.
 - [x] M5.2 Player README: install, start, SmartScreen note, screenshots.
-- [ ] M5.3 Release pipeline: git tag → CI builds NSIS installer and AppImage → GitHub Release
+- [x] M5.3 Release pipeline: git tag → CI builds NSIS installer and AppImage → GitHub Release
       with notes from `CHANGELOG.md`; generated dependency license texts included.
 - [ ] M5.4 Mutation test run on the engine; strengthen weak tests.
 - [ ] M5.5 `/release` skill.
@@ -393,6 +393,8 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 - A CI job for the browser version (ADR 0168): `npm run build:web` and a Playwright test that
   starts a game, plays a ticket, reloads and continues; and publishing the artifact on a tag.
+- Third-party notices for the browser version (ADR 0169): its page bundles the same npm packages
+  as the desktop app but ships no license texts yet.
 - A reward moment on the chapter map when a floor unlocks: its lights switching on one after
   another the first time the player opens the map after the chapter opened (ADR 0167).
 - Announce the playground when Story mode opens it after the first chapter, with a toast or a

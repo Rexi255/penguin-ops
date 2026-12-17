@@ -1,0 +1,151 @@
+# Release pipeline (ADR 0170, ROADMAP M5.3): a version tag such as v0.1.0 on main builds the NSIS
+# installer and the AppImage with the same checks as CI, and creates a draft GitHub Release with
+# both files, the third-party notices and the tag's notes from CHANGELOG.md. The owner reads the
+# draft and publishes it by hand. Commands come from the npm scripts in package.json.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+# Read-only by default; only the last job, which runs no npm code, may write the release.
+permissions:
+  contents: read
+
+# A tag is released once; a second push of the same tag waits for the first run instead of racing.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Check the tag, write the notes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.notes.outputs.version }}
+      prerelease: ${{ steps.notes.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The full history of every branch, so the next step can see main.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # Only commits on main are released (ADR 0027): a tag on another commit fails here.
+      - name: Check that the tagged commit is on main
+        env:
+          COMMIT: ${{ github.sha }}
+        run: git merge-base --is-ancestor "$COMMIT" origin/main
+      # Checks the tag against apps/desktop/package.json and takes its section of CHANGELOG.md. The
+      # script needs no dependencies, so no npm ci. The tag comes through the environment, never
+      # directly into the shell command.
+      - name: Check the version and write the release notes
+        id: notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: node scripts/release-notes.ts "$TAG" release-notes.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: release-notes.md
+          if-no-files-found: error
+          retention-days: 7
+
+  linux:
+    name: Linux (all checks, AppImage)
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No npm cache: a release is built from a clean install of the lockfile.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm run check
+      # Ubuntu 24.04 blocks the unprivileged user namespaces that Chromium's sandbox needs; the
+      # app enables the sandbox for every renderer (ADR 0014).
+      - name: Allow the Chromium sandbox
+        run: sudo sysctl --write kernel.apparmor_restrict_unprivileged_userns=0
+      - run: xvfb-run --auto-servernum npm run e2e
+      - run: npm run package
+      - run: xvfb-run --auto-servernum npm run e2e:packaged
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: appimage
+          path: apps/desktop/release/*.AppImage
+          if-no-files-found: error
+          retention-days: 7
+      # The same file is inside the installer and the AppImage (ADR 0169); the release lists it
+      # on its own as well, so the licenses can be read without installing anything.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: third-party-notices
+          path: apps/desktop/generated/licenses/third-party-notices.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    name: Windows (tests, installer)
+    needs: prepare
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm test
+      - run: npm run e2e
+      - run: npm run package
+      - run: npm run e2e:packaged
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-installer
+          path: apps/desktop/release/*.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Create the draft release
+    needs: [prepare, linux, windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # No checkout and no npm: this job only moves the files built above into the release.
+    steps:
+      - name: Download the files of this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: gh run download "$RUN_ID" --dir assets
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+        run: |
+          prerelease_flag=""
+          if [ "$PRERELEASE" = "true" ]; then prerelease_flag="--prerelease"; fi
+          gh release create "$TAG" \
+            --draft \
+            --verify-tag \
+            $prerelease_flag \
+            --title "PenguinOps $VERSION" \
+            --notes-file assets/release-notes/release-notes.md \
+            assets/windows-installer/*.exe \
+            assets/appimage/*.AppImage \
+            assets/third-party-notices/third-party-notices.txt
