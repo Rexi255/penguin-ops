@@ -382,7 +382,7 @@ Sandbox mode, and the owner has played them once.
   - [x] M5.8c An error screen catches a failure of the interface and saves the game (ADR 0173).
   - [x] M5.8d A game notice for brace expansion (`{a,b}`, `{1..5}`) instead of literal braces
         (ADR 0174).
-  - [ ] M5.8e The game screen split into hooks.
+  - [x] M5.8e The game screen split into hooks (ADR 0175).
 
 **Done when:** the installer from the GitHub Release installs and runs on Windows, the
 AppImage runs on Linux, and chapters 0–2 are playable in both languages.

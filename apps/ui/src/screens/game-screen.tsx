@@ -61,46 +61,39 @@
 // The inbox's "Chapter map" button opens the chapter map over the game (M4.D8, ADR 0167), which
 // pauses it like the pause menu. Choosing an open floor shows its chapter in the inbox with the
 // focus on the floor's next ticket; closing the map gives the focus back to the button.
+//
+// Each concern lives in a hook or component of its own in `./game/` (ADR 0175); the game screen
+// keeps the tickets' progress, the open ticket and its terminals, the playground's visits, the
+// tabs and the compact layout, and the markup of the frame.
 
-import type { Content, ExtraGoal, RichTextInline } from "@penguin-ops/content";
+import type { Content, ExtraGoal } from "@penguin-ops/content";
 import { createGameClock } from "@penguin-ops/engine";
 import {
-  type AchievementRecord,
-  addCommandsUsed,
   chapterMap,
   chapterOf,
   chapterProgress,
-  deliverMails,
-  gameStats,
   gameXp,
   type GameEvent,
-  type GameMode,
   inbox,
   isPlaygroundOpen,
   isTicketOpen,
   learnedCommands,
   levelSetup,
-  type MailRecord,
   type MapFloor,
-  markMailRead,
   modeRules,
   newTicketRecord,
-  nextTicket,
   playgroundSetup,
   rankOf,
   resumeTicket,
   type SaveGame,
   startPlayground,
   type TicketRecord,
-  ticketState,
-  unlockAchievements,
   unreadMailCount,
   workdayClock,
 } from "@penguin-ops/gameplay";
 import {
   type ReactNode,
   useCallback,
-  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -110,7 +103,7 @@ import {
 
 import { CareerBar } from "../career/career-bar";
 import { ChapterMap } from "../career/chapter-map";
-import { COMPANION_DURATION_MS, PenguinCompanion } from "../companion/penguin-companion";
+import { PenguinCompanion } from "../companion/penguin-companion";
 import { DeskClock } from "../career/desk-clock";
 import { DossierPanel } from "../career/dossier-panel";
 import { PromotionCard } from "../career/promotion-card";
@@ -118,16 +111,14 @@ import { HandbookPanel } from "../handbook/handbook-panel";
 import { handbookViews } from "../handbook/handbook-texts";
 import { Icon } from "../icons/icon";
 import { MailPanel } from "../mail/mail-panel";
-import { mailKey, mailTexts } from "../mail/mail-texts";
+import { mailKey } from "../mail/mail-texts";
 import { useSounds } from "../sounds/sounds-context";
-import { ticketSound } from "../sounds/ticket-sound";
 import { Terminal } from "../terminal/terminal";
 import { createTerminal, type TerminalState } from "../terminal/terminal-model";
-import { InlineText, Inlines } from "../texts/inline-text";
+import { InlineText } from "../texts/inline-text";
 import { useTexts } from "../texts/texts-context";
-import { paragraphOf } from "../texts/ui-texts";
-import { InboxPanel, PLAYGROUND_CURRENT, titleOf } from "../tickets/inbox-panel";
-import { NextTicket, type NextTicketOffer } from "../tickets/next-ticket";
+import { InboxPanel, PLAYGROUND_CURRENT } from "../tickets/inbox-panel";
+import { NextTicket } from "../tickets/next-ticket";
 import { PlaygroundPanel } from "../tickets/playground-panel";
 import { TicketPanel } from "../tickets/ticket-panel";
 import {
@@ -135,22 +126,30 @@ import {
   HINT_COUNT,
   progressFromRecord,
   showNextHint,
-  stepPosition,
   TICKET_START,
   type TicketProgress,
   ticketRecordOf,
 } from "../tickets/ticket-progress";
-import { type TicketTexts, ticketTexts } from "../tickets/ticket-texts";
-import { type AchievementView, addToasts, removeToast, type Toast, Toasts } from "../toasts/toasts";
+import { ticketTexts } from "../tickets/ticket-texts";
+import { addToasts, removeToast, type Toast, Toasts } from "../toasts/toasts";
 import { useCompactLayout } from "./compact-layout";
+import { GameFooter } from "./game/game-footer";
+import { GuideWords, PlaygroundGuideWords } from "./game/guide-words";
+import { nextTicketOffer } from "./game/next-ticket-offer";
+import { useAchievements } from "./game/use-achievements";
+import { useArrivalToasts } from "./game/use-arrival-toasts";
+import { useCompanion } from "./game/use-companion";
+import { useFocusAfterMenu, useGameMenu } from "./game/use-game-menu";
+import { useGameKeys } from "./game/use-game-keys";
+import { type GameProgress, useGameReport } from "./game/use-game-report";
+import { useMail } from "./game/use-mail";
+import { type FocusTarget, usePendingFocus } from "./game/use-pending-focus";
+import { usePromotion } from "./game/use-promotion";
+import { useTicketSound } from "./game/use-ticket-sound";
 import { PauseMenu } from "./pause-menu";
 import { SidePanel, type SidePanelTab } from "./side-panel";
 
-/** What a save keeps of the game being played; the save slot adds the rest. */
-export type GameProgress = Pick<
-  SaveGame,
-  "gameTime" | "currentTicket" | "tickets" | "mails" | "commandsUsed" | "achievements"
->;
+export type { GameProgress };
 
 export interface GameScreenProps {
   /** The loaded content: the chapters and levels the game offers. */
@@ -176,12 +175,6 @@ export interface GameScreenProps {
    */
   readonly settingsDialog: (onBack: () => void) => ReactNode;
 }
-
-/**
- * What floats over the game: nothing, the pause menu, the settings in its place, the card of a
- * promotion (ADR 0120), or the chapter map (ADR 0167).
- */
-type GameMenu = "none" | "pause" | "settings" | "promotion" | "map";
 
 /** The extra goals of a level without any, one value so that the ticket panel keeps its props. */
 const NO_EXTRA_GOALS: readonly ExtraGoal[] = [];
@@ -245,12 +238,8 @@ export function GameScreen({
   const { chapters } = content;
   const { mode, userName } = save;
   const rules = modeRules(mode);
-  const [menu, setMenu] = useState<GameMenu>("none");
-  // The rank of the promotion whose card is open in Story mode.
-  const [promotedTo, setPromotedTo] = useState<string | undefined>(undefined);
-  // The pause menu's entry with the focus: Settings when the player comes back from them.
-  const [pauseFocus, setPauseFocus] = useState<"continue" | "settings">("continue");
-  const paused = menu !== "none";
+  const menu = useGameMenu();
+  const { paused } = menu;
   // The texts of every ticket in the player's language.
   const tickets = useMemo(
     () =>
@@ -306,40 +295,10 @@ export function GameScreen({
   const visits = useRef(0);
   // The latest terminal of every ticket the player opened, to go on there when they come back.
   const terminals = useRef(new Map<string, TerminalState>());
-  // The latest progress, for reports that do not come with a change of it.
-  const latestProgress = useRef(progress);
-  // The mails delivered to the player, in the order delivered (ADR 0115).
-  const [mails, setMails] = useState<readonly MailRecord[]>(save.mails);
-  const latestMails = useRef(mails);
-  // The mail open in the Mail tab, by `mailKey`, or `undefined` for the list.
-  const [openedMail, setOpenedMail] = useState<string | undefined>(undefined);
-  const mailViews = useMemo(() => mailTexts(content, language), [content, language]);
-  // The toasts of the mails that arrived while the player plays, oldest first (ADR 0116). The
-  // mails of the save arrived before, so they are known and get no toast.
+  // The toasts over the terminal, oldest first (ADR 0116).
   const [toasts, setToasts] = useState<readonly Toast[]>([]);
-  const knownMails = useRef(new Set(save.mails.map((mail) => mailKey(mail.level, mail.mail))));
   const toastArea = useRef<HTMLElement>(null);
   const mailHeading = useRef<HTMLHeadingElement>(null);
-  // The commands the player has run in any ticket, and the achievements unlocked (ADR 0119).
-  const [commandsUsed, setCommandsUsed] = useState<readonly string[]>(save.commandsUsed);
-  const [achievements, setAchievements] = useState<readonly AchievementRecord[]>(save.achievements);
-  const latestCommands = useRef(commandsUsed);
-  const latestAchievements = useRef(achievements);
-  // The achievements of the save were unlocked before, so they are known and get no toast.
-  const knownAchievements = useRef(new Set(save.achievements.map((record) => record.id)));
-  const achievementViews = useMemo(
-    () =>
-      new Map<string, AchievementView>(
-        content.achievements.map((achievement) => [
-          achievement.id,
-          {
-            title: texts.achievementText(achievement.id, "title"),
-            description: texts.achievementText(achievement.id, "description"),
-          },
-        ]),
-      ),
-    [content, texts],
-  );
   const achievementsHeading = useRef<HTMLHeadingElement>(null);
   // The handbook's search and the command whose entry is open (ADR 0117).
   const [handbookQuery, setHandbookQuery] = useState("");
@@ -362,62 +321,16 @@ export function GameScreen({
   const terminalInput = useRef<HTMLTextAreaElement>(null);
   const currentRow = useRef<HTMLButtonElement>(null);
   const ticketsTop = useRef<HTMLDivElement>(null);
-  const menuHint = useRef<HTMLButtonElement>(null);
-  // Where the focus goes after the next render: the terminal of a ticket the player opened, or
-  // the current ticket's row when they went back to the inbox, or the heading of a mail a toast
-  // opened.
-  const pendingFocus = useRef<
-    | "terminal"
-    | "current-row"
-    | "mail"
-    | "handbook-search"
-    | "achievements"
-    | "side-panel"
-    | "level-row"
-    | undefined
-  >(undefined);
-  // The ticket whose inbox row the focus target "level-row" names: a floor's next ticket.
-  const pendingFocusRow = useRef<string | undefined>(undefined);
-  // The terminal whose screen the pending focus waits for (`terminalKey`). Opening a ticket or the
-  // playground replaces the terminal, and React runs the effects of a render that showed the old
-  // one before it renders the new one; the focus must not go to the old terminal, which goes away
-  // right after.
-  const pendingFocusTerminal = useRef<string | undefined>(undefined);
-  // The element that had the focus when the pause menu opened; it gets the focus back.
-  const focusBeforePause = useRef<HTMLElement | null>(null);
-  // Whether the menu that closes leaves the focus to a pending target instead of giving it back.
-  const focusPendingAfterMenu = useRef(false);
 
   const levelId = opened.levelId;
   const ticketProgress = progress.get(levelId) ?? TICKET_START;
   // Each ticket and each visit to the playground has a terminal of its own.
   const terminalKey =
     visit === undefined ? levelId : `${PLAYGROUND_CURRENT}-${String(visit.number)}`;
-
-  // The penguin comes by for a few seconds with every new hint of the open ticket (ADR 0153): a
-  // hint count that grows in the same ticket, not one that differs because another ticket opened.
-  const [companion, setCompanion] = useState<{ readonly number: number } | undefined>(undefined);
-  const lastHints = useRef({ levelId, hintsShown: ticketProgress.hintsShown });
-  useEffect(() => {
-    const last = lastHints.current;
-    lastHints.current = { levelId, hintsShown: ticketProgress.hintsShown };
-    if (last.levelId === levelId && ticketProgress.hintsShown > last.hintsShown) {
-      setCompanion({ number: ticketProgress.hintsShown });
-    } else if (last.levelId !== levelId) {
-      setCompanion(undefined);
-    }
-  }, [levelId, ticketProgress.hintsShown]);
-  useEffect(() => {
-    if (companion === undefined) {
-      return undefined;
-    }
-    const timer = setTimeout(() => {
-      setCompanion(undefined);
-    }, COMPANION_DURATION_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [companion]);
+  // The hooks below with effects run them in this order, which matters (ADR 0175): the ticket's
+  // sound is decided before a new mail or achievement chooses its own, and toasts arrive as
+  // promotion, mail, achievement. Keep a new effect in its place in this order.
+  const companion = useCompanion(levelId, ticketProgress.hintsShown);
   const level = content.levels.get(levelId);
   const stepCount = level?.steps?.length ?? 0;
   const extraGoals = level?.extraGoals ?? NO_EXTRA_GOALS;
@@ -427,8 +340,6 @@ export function GameScreen({
   const playgroundOpen = isPlaygroundOpen(chapters, mode, solved);
   const floors = useMemo(() => chapterMap(chapters, mode, solved), [chapters, mode, solved]);
   const rank = useMemo(() => rankOf(content, solved), [content, solved]);
-  // The rank the player last had, to tell a promotion from a resumed game's rank.
-  const lastRank = useRef(rank);
   const xp = useMemo(
     () =>
       gameXp(
@@ -442,76 +353,144 @@ export function GameScreen({
     [content, progress],
   );
   const playSound = useSounds();
-  // The open ticket's progress as the player last heard it (ADR 0113), and whether its latest
-  // change played a sound.
-  const heard = useRef({ levelId, ticket: ticketProgress, sounded: false });
+  const changeSounded = useTicketSound(levelId, ticketProgress, playSound);
 
-  // A change of the open ticket's progress plays the sound of its biggest moment. Opening a
-  // ticket, resuming a game and starting it again in another language are silent.
-  useEffect(() => {
-    const before = heard.current;
-    const sound =
-      before.levelId === levelId ? ticketSound(before.ticket, ticketProgress) : undefined;
-    heard.current = { levelId, ticket: ticketProgress, sounded: sound !== undefined };
-    if (sound !== undefined) {
-      playSound(sound);
+  // A rank that rises is a promotion (ADR 0120): Story mode shows its card over the game, with
+  // the focus coming back to where it was; Sandbox mode, without story scenes, a toast
+  // (ADR 0121).
+  const showPromotionToast = useCallback((promoted: string) => {
+    setToasts((current) => addToasts(current, [{ kind: "promotion", key: promoted }]));
+  }, []);
+  usePromotion(content.ranks, rank, rules.promotion, menu.showPromotion, showPromotionToast);
+
+  const mail = useMail(content, language, save.mails, rules.mail, progress, gameTime);
+  const achievements = useAchievements(content, texts, save, progress, gameTime);
+  const reportGameTime = useGameReport(
+    content,
+    gameTime,
+    {
+      levelId,
+      progress,
+      mails: mail.mails,
+      commandsUsed: achievements.commandsUsed,
+      achievements: achievements.unlocked,
+    },
+    onProgress,
+  );
+
+  // A mail that arrives while the player plays shows a toast and plays the notification, and an
+  // achievement unlocked then the rising figure, unless the change that brought it already played
+  // the ticket's sound (ADR 0116, ADR 0119). A toast never takes the focus.
+  const mailKeys = useMemo(
+    () => mail.mails.map((record) => mailKey(record.level, record.mail)),
+    [mail.mails],
+  );
+  const showMailToasts = useCallback(
+    (arrived: readonly string[]) => {
+      setToasts((current) =>
+        addToasts(
+          current,
+          arrived.map((key) => ({ kind: "mail", key })),
+        ),
+      );
+      if (!changeSounded()) {
+        playSound("notification");
+      }
+    },
+    [changeSounded, playSound],
+  );
+  useArrivalToasts(
+    mailKeys,
+    save.mails.map((record) => mailKey(record.level, record.mail)),
+    showMailToasts,
+  );
+  const achievementIds = useMemo(
+    () => achievements.unlocked.map((record) => record.id),
+    [achievements.unlocked],
+  );
+  const showAchievementToasts = useCallback(
+    (unlocked: readonly string[]) => {
+      setToasts((current) =>
+        addToasts(
+          current,
+          unlocked.map((key) => ({ kind: "achievement", key })),
+        ),
+      );
+      if (!changeSounded()) {
+        playSound("goal");
+      }
+    },
+    [changeSounded, playSound],
+  );
+  useArrivalToasts(
+    achievementIds,
+    save.achievements.map((record) => record.id),
+    showAchievementToasts,
+  );
+
+  // A window that becomes compact shows the side panel if it has the focus, and the terminal
+  // otherwise, so that the focus is never in the part that is covered.
+  useLayoutEffect(() => {
+    if (compact) {
+      const active = document.activeElement;
+      setPanelOpen(active !== null && sidePanelArea.current?.contains(active) === true);
     }
-  }, [levelId, ticketProgress, playSound]);
+  }, [compact]);
 
-  const openPauseMenu = useCallback(() => {
-    const active = document.activeElement;
-    focusBeforePause.current = active instanceof HTMLElement ? active : null;
-    setPauseFocus("continue");
-    setMenu("pause");
-  }, []);
+  // A ticket or the inbox starts at the top of the panel; the ticket panel's own effects scroll
+  // to a hint or the explanation after this.
+  useLayoutEffect(() => {
+    ticketsTop.current?.scrollIntoView({ block: "start" });
+  }, [ticketsView, terminalKey]);
 
-  // The chapter map pauses the game like the pause menu and gives the focus back when it closes.
-  const openMap = useCallback(() => {
-    const active = document.activeElement;
-    focusBeforePause.current = active instanceof HTMLElement ? active : null;
-    setMenu("map");
-  }, []);
-
-  const closeMap = useCallback(() => {
-    setMenu("none");
-  }, []);
+  /** The element of a focus target, `null` while it is not rendered. */
+  const focusTargetElement = (target: FocusTarget, row: string | undefined): HTMLElement | null => {
+    switch (target) {
+      case "terminal":
+        return terminalInput.current;
+      case "current-row":
+        return currentRow.current;
+      case "mail":
+        return mailHeading.current;
+      case "handbook-search":
+        return handbookSearch.current;
+      case "achievements":
+        return achievementsHeading.current;
+      case "level-row":
+        return (
+          sidePanelArea.current?.querySelector<HTMLElement>(`[data-level="${row ?? ""}"]`) ?? null
+        );
+      case "side-panel":
+        return (
+          sidePanelArea.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ??
+          null
+        );
+    }
+  };
+  const focusAfterRender = usePendingFocus(terminalKey, focusTargetElement);
+  // The keyboard is the main input (PRODUCT.md): when the screen appears, the terminal's input
+  // line has the focus, and whenever a menu closes, the focus goes back to where it was.
+  useFocusAfterMenu(menu, terminalInput);
 
   // An open floor leads to its chapter in the inbox, with the focus on the floor's next ticket.
-  const chooseFloor = useCallback((floor: MapFloor) => {
-    setTab("tickets");
-    setTicketsView("inbox");
-    setPanelOpen(true);
-    pendingFocus.current = "level-row";
-    pendingFocusRow.current = floor.next;
-    focusPendingAfterMenu.current = true;
-    setMenu("none");
-  }, []);
-
-  const closePauseMenu = useCallback(() => {
-    setMenu("none");
-  }, []);
-
-  const openSettings = useCallback(() => {
-    setMenu("settings");
-  }, []);
+  const chooseFloor = useCallback(
+    (floor: MapFloor) => {
+      setTab("tickets");
+      setTicketsView("inbox");
+      setPanelOpen(true);
+      focusAfterRender("level-row", { row: floor.next });
+      menu.closeForPendingFocus();
+    },
+    [focusAfterRender, menu.closeForPendingFocus],
+  );
 
   // The pause menu's Handbook entry returns to the game with the focus in the handbook's search
   // field, where the focus goes back when the menu closes.
   const openHandbookFromMenu = useCallback(() => {
     setTab("handbook");
     setPanelOpen(true);
-    focusBeforePause.current = handbookSearch.current;
-    setMenu("none");
-  }, []);
-
-  const closePromotion = useCallback(() => {
-    setMenu("none");
-  }, []);
-
-  const closeSettings = useCallback(() => {
-    setPauseFocus("settings");
-    setMenu("pause");
-  }, []);
+    menu.closeFocusing(handbookSearch.current);
+  }, [menu.closeFocusing]);
 
   const onGameEvents = useCallback(
     (events: readonly GameEvent[]) => {
@@ -534,146 +513,28 @@ export function GameScreen({
     [levelId],
   );
 
-  /**
-   * The game as a save keeps it, with the open ticket `current`, the progress `tickets` and the
-   * mails `delivered`.
-   */
-  const gameProgress = useCallback(
-    (
-      current: string,
-      tickets: ReadonlyMap<string, TicketProgress>,
-      delivered: readonly MailRecord[],
-    ): GameProgress => ({
-      gameTime: gameTime.current,
-      currentTicket: current,
-      tickets: [...tickets].map(([id, ticket]) => ticketRecordOf(levelOf(content, id), ticket)),
-      mails: delivered,
-      commandsUsed: latestCommands.current,
-      achievements: latestAchievements.current,
-    }),
-    [content],
-  );
-
+  const { addCommands } = achievements;
   const onTerminalChange = useCallback(
     (state: TerminalState) => {
       terminals.current.set(levelId, state);
-      setCommandsUsed((current) => addCommandsUsed(current, state.session.commandsUsed));
+      addCommands(state.session.commandsUsed);
       if (state.time > gameTime.current) {
         gameTime.current = state.time;
-        onProgress(gameProgress(levelId, latestProgress.current, latestMails.current), false);
+        reportGameTime();
       }
     },
-    [levelId, onProgress, gameProgress],
+    [levelId, addCommands, reportGameTime],
   );
 
-  // A rank that rises is a promotion (ADR 0120): Story mode shows its card over the game, with
-  // the focus coming back to where it was; Sandbox mode, without story scenes, a toast
-  // (ADR 0121).
-  useEffect(() => {
-    const before = content.ranks.indexOf(lastRank.current);
-    lastRank.current = rank;
-    if (content.ranks.indexOf(rank) <= before) {
-      return;
-    }
-    switch (rules.promotion) {
-      case "card": {
-        const active = document.activeElement;
-        focusBeforePause.current = active instanceof HTMLElement ? active : null;
-        setPromotedTo(rank);
-        setMenu("promotion");
-        break;
-      }
-      case "toast":
-        setToasts((current) => addToasts(current, [{ kind: "promotion", key: rank }]));
-        break;
-    }
-  }, [rank, rules, content]);
-
-  // A ticket the player opens or solves delivers its mails at the game time (ADR 0115), in a
-  // mode with mail (ADR 0121).
-  useEffect(() => {
-    if (!rules.mail) {
-      return;
-    }
-    const tickets = [...progress].map(([level, ticket]) => ({ level, solved: ticket.solved }));
-    setMails((current) => deliverMails(content.levels, tickets, current, gameTime.current));
-  }, [progress, content, rules]);
-
-  // A change of the progress or of the commands used unlocks the achievements whose condition
-  // the game now meets, at the game time (ADR 0119).
-  useEffect(() => {
-    const tickets = [...progress].map(([level, ticket]) => ({ level, ...ticket }));
-    const stats = gameStats(content, tickets, commandsUsed);
-    setAchievements((current) =>
-      unlockAchievements(content.achievements, stats, current, gameTime.current),
-    );
-  }, [progress, commandsUsed, content]);
-
-  // Every change of the progress, the mails, the commands used, the achievements or the open
-  // ticket is saved at once (ADR 0013), the first one when the game appears, so that a save
-  // fitted to the content is written back.
-  useEffect(() => {
-    latestProgress.current = progress;
-    latestMails.current = mails;
-    latestCommands.current = commandsUsed;
-    latestAchievements.current = achievements;
-    onProgress(gameProgress(levelId, progress, mails), true);
-  }, [progress, mails, commandsUsed, achievements, levelId, onProgress, gameProgress]);
-
-  // A mail that arrives while the player plays shows a toast and plays the notification, unless
-  // the change that delivered it already played the ticket's sound (ADR 0116). The toast never
-  // takes the focus.
-  useEffect(() => {
-    const arrived = mails
-      .map((mail) => mailKey(mail.level, mail.mail))
-      .filter((key) => !knownMails.current.has(key));
-    if (arrived.length === 0) {
-      return;
-    }
-    for (const key of arrived) {
-      knownMails.current.add(key);
-    }
-    setToasts((current) =>
-      addToasts(
-        current,
-        arrived.map((key) => ({ kind: "mail", key })),
-      ),
-    );
-    if (!heard.current.sounded) {
-      playSound("notification");
-    }
-  }, [mails, playSound]);
-
-  // An achievement unlocked while the player plays shows a toast and plays the rising figure,
-  // unless the change that unlocked it already played the ticket's sound (ADR 0119).
-  useEffect(() => {
-    const unlocked = achievements
-      .map((record) => record.id)
-      .filter((id) => !knownAchievements.current.has(id));
-    if (unlocked.length === 0) {
-      return;
-    }
-    for (const id of unlocked) {
-      knownAchievements.current.add(id);
-    }
-    setToasts((current) =>
-      addToasts(
-        current,
-        unlocked.map((key) => ({ kind: "achievement", key })),
-      ),
-    );
-    if (!heard.current.sounded) {
-      playSound("goal");
-    }
-  }, [achievements, playSound]);
-
   // Opening a mail shows it, marks it read and removes its toast.
-  const openMail = useCallback((level: string, mail: string) => {
-    const key = mailKey(level, mail);
-    setOpenedMail(key);
-    setMails((current) => markMailRead(current, level, mail));
-    setToasts((current) => removeToast(current, { kind: "mail", key }));
-  }, []);
+  const { open: openMailRecord } = mail;
+  const openMail = useCallback(
+    (level: string, mailId: string) => {
+      openMailRecord(level, mailId);
+      setToasts((current) => removeToast(current, { kind: "mail", key: mailKey(level, mailId) }));
+    },
+    [openMailRecord],
+  );
 
   // A toast that goes away while it has the focus gives it to the terminal, or to the side panel
   // that the compact layout shows in the terminal's place.
@@ -681,29 +542,28 @@ export function GameScreen({
     (toast: Toast) => {
       const active = document.activeElement;
       if (active !== null && toastArea.current?.contains(active) === true) {
-        pendingFocus.current = terminalShown ? "terminal" : "side-panel";
+        focusAfterRender(terminalShown ? "terminal" : "side-panel");
       }
       setToasts((current) => removeToast(current, toast));
     },
-    [terminalShown],
+    [terminalShown, focusAfterRender],
   );
 
   // A toast of a mail opens it in the Mail tab and gives the mail's heading the focus; a toast of
   // an achievement opens the Dossier tab with the focus on the achievements' heading.
+  const { mails } = mail;
   const openToast = useCallback(
     (toast: Toast) => {
       switch (toast.kind) {
         case "mail": {
-          const record = latestMails.current.find(
-            (mail) => mailKey(mail.level, mail.mail) === toast.key,
-          );
+          const record = mails.find((entry) => mailKey(entry.level, entry.mail) === toast.key);
           if (record === undefined) {
             throw new Error(`The mail "${toast.key}" of the toast was not delivered.`);
           }
           openMail(record.level, record.mail);
           setTab("mail");
           setPanelOpen(true);
-          pendingFocus.current = "mail";
+          focusAfterRender("mail");
           break;
         }
         case "achievement":
@@ -711,16 +571,12 @@ export function GameScreen({
           setToasts((current) => removeToast(current, toast));
           setTab("dossier");
           setPanelOpen(true);
-          pendingFocus.current = "achievements";
+          focusAfterRender("achievements");
           break;
       }
     },
-    [openMail],
+    [mails, openMail, focusAfterRender],
   );
-
-  const showMailList = useCallback(() => {
-    setOpenedMail(undefined);
-  }, []);
 
   // Opening a ticket shows it, goes on in its terminal where the player left it, or resumes it
   // from the save, and gives its terminal the focus. Its terminal goes on at the game time.
@@ -749,10 +605,9 @@ export function GameScreen({
       setTicketsView("ticket");
       // The player plays the ticket in the terminal, which the compact layout shows again.
       setPanelOpen(false);
-      pendingFocus.current = "terminal";
-      pendingFocusTerminal.current = id;
+      focusAfterRender("terminal", { terminal: id });
     },
-    [levelId, visit, opened.terminal, progress, content, resumeTerminal],
+    [levelId, visit, opened.terminal, progress, content, resumeTerminal, focusAfterRender],
   );
 
   // Opening the playground starts a fresh visit at the game time (ADR 0166); the ticket's terminal
@@ -768,14 +623,15 @@ export function GameScreen({
     setVisit({ number: visits.current, terminal: createTerminal(session, clock.now()) });
     setTicketsView("ticket");
     setPanelOpen(false);
-    pendingFocus.current = "terminal";
-    pendingFocusTerminal.current = `${PLAYGROUND_CURRENT}-${String(visits.current)}`;
-  }, [levelId, opened.terminal, content, userName]);
+    focusAfterRender("terminal", {
+      terminal: `${PLAYGROUND_CURRENT}-${String(visits.current)}`,
+    });
+  }, [levelId, opened.terminal, content, userName, focusAfterRender]);
 
   const showInbox = useCallback(() => {
     setTicketsView("inbox");
-    pendingFocus.current = "current-row";
-  }, []);
+    focusAfterRender("current-row");
+  }, [focusAfterRender]);
 
   // The hint appears with the ticket in the tickets panel, so that panel comes to the front and
   // announces it (ADR 0123). The focus stays where it is, unless the compact layout covers the
@@ -793,37 +649,28 @@ export function GameScreen({
     setHintAsker("panel");
     if (!panelShown) {
       setPanelOpen(true);
-      pendingFocus.current = "side-panel";
+      focusAfterRender("side-panel");
     }
-  }, [levelId, visit, panelShown]);
+  }, [levelId, visit, panelShown, focusAfterRender]);
 
   // F2 or its key hint brings the handbook to the front with the focus in its search field.
   const showHandbook = useCallback(() => {
     setTab("handbook");
     setPanelOpen(true);
-    pendingFocus.current = "handbook-search";
-  }, []);
+    focusAfterRender("handbook-search");
+  }, [focusAfterRender]);
 
   // F3 or its key hint switches the compact layout between the terminal and the side panel, and
   // the focus with it (ADR 0124).
   const toggleSidePanel = useCallback(() => {
     if (panelOpen) {
       setPanelOpen(false);
-      pendingFocus.current = "terminal";
+      focusAfterRender("terminal");
     } else {
       setPanelOpen(true);
-      pendingFocus.current = "side-panel";
+      focusAfterRender("side-panel");
     }
-  }, [panelOpen]);
-
-  // A window that becomes compact shows the side panel if it has the focus, and the terminal
-  // otherwise, so that the focus is never in the part that is covered.
-  useLayoutEffect(() => {
-    if (compact) {
-      const active = document.activeElement;
-      setPanelOpen(active !== null && sidePanelArea.current?.contains(active) === true);
-    }
-  }, [compact]);
+  }, [panelOpen, focusAfterRender]);
 
   const searchHandbook = useCallback((query: string) => {
     setHandbookQuery(query);
@@ -834,65 +681,16 @@ export function GameScreen({
     setOpenedEntry(undefined);
   }, []);
 
-  // A ticket or the inbox starts at the top of the panel; the ticket panel's own effects scroll
-  // to a hint or the explanation after this.
-  useLayoutEffect(() => {
-    ticketsTop.current?.scrollIntoView({ block: "start" });
-  }, [ticketsView, terminalKey]);
-
-  // The focus goes to its target after a render that shows it. A render that started before the
-  // change that set the target can commit first, with the target's panel still hidden, or still
-  // covered in the compact layout; the target then waits for the next render instead of being
-  // lost.
-  useEffect(() => {
-    if (
-      pendingFocusTerminal.current !== undefined &&
-      pendingFocusTerminal.current !== terminalKey
-    ) {
-      return;
-    }
-    const element = pendingFocusElement(pendingFocus.current);
-    if (
-      element === undefined ||
-      element?.closest("[hidden], .game-screen__frame > [inert]") !== null
-    ) {
-      return;
-    }
-    pendingFocus.current = undefined;
-    pendingFocusTerminal.current = undefined;
-    element.focus();
-  });
-
-  /** The element that the pending focus target names, `null` while it is not rendered. */
-  function pendingFocusElement(
-    target: typeof pendingFocus.current,
-  ): HTMLElement | null | undefined {
-    switch (target) {
-      case "terminal":
-        return terminalInput.current;
-      case "current-row":
-        return currentRow.current;
-      case "mail":
-        return mailHeading.current;
-      case "handbook-search":
-        return handbookSearch.current;
-      case "achievements":
-        return achievementsHeading.current;
-      case "level-row":
-        return (
-          sidePanelArea.current?.querySelector<HTMLElement>(
-            `[data-level="${pendingFocusRow.current ?? ""}"]`,
-          ) ?? null
-        );
-      case "side-panel":
-        return (
-          sidePanelArea.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ??
-          null
-        );
-      case undefined:
-        return undefined;
-    }
-  }
+  // In the game, Esc opens the pause menu, F1 shows the next hint (ADR 0020), F2 the handbook and,
+  // in the compact layout, F3 the side panel or the terminal (ADR 0124); while a menu is open,
+  // it handles Esc and the game takes no keys.
+  useGameKeys(
+    !paused,
+    menu.openPause,
+    showHint,
+    showHandbook,
+    compact ? toggleSidePanel : undefined,
+  );
 
   const ticket = tickets.get(levelId);
   if (ticket === undefined) {
@@ -914,7 +712,7 @@ export function GameScreen({
           titles={titles}
           current={visit === undefined ? levelId : PLAYGROUND_CURRENT}
           onOpen={openTicket}
-          onOpenMap={openMap}
+          onOpenMap={menu.openMap}
           onOpenPlayground={playgroundOpen ? openPlayground : undefined}
           currentRef={currentRow}
         />
@@ -946,57 +744,6 @@ export function GameScreen({
       )}
     </div>
   );
-
-  // The keyboard is the main input (PRODUCT.md): when the screen appears, the terminal's input
-  // line has the focus, and whenever the pause menu closes, the focus goes back to where it was.
-  // The frame is inert while the menu is open, so this waits until it is not.
-  useEffect(() => {
-    if (paused) {
-      return;
-    }
-    const target = focusBeforePause.current;
-    focusBeforePause.current = null;
-    if (focusPendingAfterMenu.current) {
-      focusPendingAfterMenu.current = false;
-      return;
-    }
-    if (target !== null && target !== document.body && target.isConnected) {
-      target.focus();
-    } else {
-      terminalInput.current?.focus();
-    }
-  }, [paused]);
-
-  // In the game, Esc opens the pause menu, F1 shows the next hint (ADR 0020), F2 the handbook and,
-  // in the compact layout, F3 the side panel or the terminal (ADR 0124); while the menu is open,
-  // it handles Esc and the game takes no keys. A held key acts once.
-  useEffect(() => {
-    if (paused) {
-      return;
-    }
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat) {
-        return;
-      }
-      if (event.key === "Escape") {
-        event.preventDefault();
-        openPauseMenu();
-      } else if (event.key === "F1") {
-        event.preventDefault();
-        showHint();
-      } else if (event.key === "F2") {
-        event.preventDefault();
-        showHandbook();
-      } else if (event.key === "F3" && compact) {
-        event.preventDefault();
-        toggleSidePanel();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [paused, compact, openPauseMenu, showHint, showHandbook, toggleSidePanel]);
 
   return (
     <div className="game-screen">
@@ -1041,12 +788,12 @@ export function GameScreen({
             tickets={ticketsPanel}
             mail={
               <MailPanel
-                mails={mails}
+                mails={mail.mails}
                 delivered={rules.mail}
-                views={mailViews}
-                opened={openedMail}
+                views={mail.views}
+                opened={mail.opened}
                 onOpen={openMail}
-                onBack={showMailList}
+                onBack={mail.showList}
                 headingRef={mailHeading}
               />
             }
@@ -1068,12 +815,12 @@ export function GameScreen({
                 xp={xp}
                 ticketsSolved={solved.size}
                 achievements={content.achievements}
-                unlocked={achievements}
-                views={achievementViews}
+                unlocked={achievements.unlocked}
+                views={achievements.views}
                 headingRef={achievementsHeading}
               />
             }
-            unreadMails={unreadMailCount(mails)}
+            unreadMails={unreadMailCount(mail.mails)}
             selected={tab}
             onSelect={setTab}
           />
@@ -1104,197 +851,49 @@ export function GameScreen({
             />
           )}
         </main>
-        <footer className="game-screen__footer">
-          {/* The playground has no hints, so F1 does nothing there and has no key hint. */}
-          {visit === undefined && (
-            <button type="button" className="key-hint" aria-keyshortcuts="F1" onClick={showHint}>
-              <kbd className="key-hint__key">
-                <InlineText text={texts.rich("keys.f1")} textKey="keys.f1" />
-              </kbd>{" "}
-              <InlineText text={texts.rich("game.hint")} textKey="game.hint" />
-            </button>
-          )}
-          <button type="button" className="key-hint" aria-keyshortcuts="F2" onClick={showHandbook}>
-            <kbd className="key-hint__key">
-              <InlineText text={texts.rich("keys.f2")} textKey="keys.f2" />
-            </kbd>{" "}
-            <InlineText text={texts.rich("game.handbook")} textKey="game.handbook" />
-          </button>
-          {compact && (
-            <button
-              type="button"
-              className="key-hint"
-              aria-keyshortcuts="F3"
-              aria-controls={sidePanelId}
-              aria-expanded={panelOpen}
-              onClick={toggleSidePanel}
-            >
-              <kbd className="key-hint__key">
-                <InlineText text={texts.rich("keys.f3")} textKey="keys.f3" />
-              </kbd>{" "}
-              <InlineText text={texts.rich("game.side-panel")} textKey="game.side-panel" />
-            </button>
-          )}
-          {/* The terminal answers Tab itself, so its hint is no button (ADR 0096). */}
-          <span className="key-hint key-hint--terminal">
-            <kbd className="key-hint__key">
-              <InlineText text={texts.rich("keys.tab")} textKey="keys.tab" />
-            </kbd>{" "}
-            <InlineText text={texts.rich("game.complete")} textKey="game.complete" />
-          </span>
-          <button
-            ref={menuHint}
-            type="button"
-            className="key-hint"
-            aria-keyshortcuts="Escape"
-            onClick={() => {
-              openPauseMenu();
-            }}
-          >
-            <kbd className="key-hint__key">
-              <InlineText text={texts.rich("keys.escape")} textKey="keys.escape" />
-            </kbd>{" "}
-            <InlineText text={texts.rich("game.menu")} textKey="game.menu" />
-          </button>
-          {/* An alert, so that the player hears it at once; it stays until a save works again. */}
-          <p className="save-warning" role="alert">
-            {saveFailed && (
-              <>
-                <Icon name="incident" />
-                <InlineText text={texts.rich("game.not-saved")} textKey="game.not-saved" />
-              </>
-            )}
-          </p>
-        </footer>
+        <GameFooter
+          onHint={visit === undefined ? showHint : undefined}
+          onHandbook={showHandbook}
+          sidePanel={
+            compact ? { id: sidePanelId, open: panelOpen, onToggle: toggleSidePanel } : undefined
+          }
+          onMenu={menu.openPause}
+          saveFailed={saveFailed}
+        />
         {companion !== undefined && (
           <PenguinCompanion key={companion.number} number={companion.number} count={HINT_COUNT} />
         )}
         <Toasts
           ref={toastArea}
           toasts={toasts}
-          mailViews={mailViews}
-          achievementViews={achievementViews}
+          mailViews={mail.views}
+          achievementViews={achievements.views}
           paused={paused}
           onOpen={openToast}
           onDismiss={dismissToast}
         />
       </div>
-      {menu === "pause" && (
+      {menu.kind === "pause" && (
         <PauseMenu
-          onContinue={closePauseMenu}
-          onSettings={openSettings}
+          onContinue={menu.close}
+          onSettings={menu.openSettings}
           onHandbook={openHandbookFromMenu}
           onMainMenu={onMainMenu}
-          focusedEntry={pauseFocus}
+          focusedEntry={menu.pauseFocus}
         />
       )}
-      {menu === "settings" && settingsDialog(closeSettings)}
-      {menu === "map" && (
+      {menu.kind === "settings" && settingsDialog(menu.closeSettings)}
+      {menu.kind === "map" && (
         <ChapterMap
           floors={floors}
           current={chapter.id}
           onChoose={chooseFloor}
-          onClose={closeMap}
+          onClose={menu.close}
         />
       )}
-      {menu === "promotion" && promotedTo !== undefined && (
-        <PromotionCard rank={promotedTo} userName={userName} onContinue={closePromotion} />
+      {menu.kind === "promotion" && menu.promotedTo !== undefined && (
+        <PromotionCard rank={menu.promotedTo} userName={userName} onContinue={menu.close} />
       )}
     </div>
-  );
-}
-
-/**
- * The ticket the game offers after the solved level `levelId` (ADR 0099), with the title of the
- * chapter that solving it opened, or `undefined` when every open ticket is solved.
- */
-function nextTicketOffer(
-  content: Content,
-  mode: GameMode,
-  solved: ReadonlySet<string>,
-  started: ReadonlySet<string>,
-  levelId: string,
-  titles: ReadonlyMap<string, readonly RichTextInline[]>,
-  chapterTitle: (chapterId: string) => readonly RichTextInline[],
-): NextTicketOffer | undefined {
-  const { chapters } = content;
-  const next = nextTicket(chapters, mode, solved, levelId);
-  if (next === undefined) {
-    return undefined;
-  }
-  const solvedBefore = new Set(solved);
-  solvedBefore.delete(levelId);
-  const offer = {
-    ticket: { levelId: next, state: ticketState({ started, solved }, next) },
-    title: titleOf(titles, next),
-  };
-  return isTicketOpen(chapters, mode, solvedBefore, next)
-    ? offer
-    : { ...offer, openedChapter: chapterTitle(chapterOf(chapters, next).id) };
-}
-
-/**
- * The top bar's guide words (DESIGN.md): the chapter's title, the ticket's title and the step the
- * player works on, or that the ticket is solved. The ticket panel announces changes, so these are
- * not live.
- */
-function GuideWords({
-  chapterTitle,
-  ticket,
-  stepCount,
-  progress,
-}: {
-  readonly chapterTitle: readonly RichTextInline[];
-  readonly ticket: TicketTexts;
-  readonly stepCount: number;
-  readonly progress: TicketProgress;
-}) {
-  const texts = useTexts();
-  const position = stepPosition(progress, stepCount);
-  return (
-    <p className="guide-words">
-      <span className="guide-words__chapter">
-        <Inlines inlines={chapterTitle} />
-      </span>
-      <span className="guide-words__ticket">
-        <Inlines inlines={ticket.title} />
-      </span>
-      {position !== undefined && (
-        <span className="guide-words__state">
-          <InlineText
-            text={texts.rich("ticket.step", { current: position.current, count: position.count })}
-            textKey="ticket.step"
-          />
-        </span>
-      )}
-      {progress.solved && (
-        <span className="guide-words__state guide-words__state--solved">
-          <Icon name="solved" />
-          <InlineText text={texts.rich("ticket.solved")} textKey="ticket.solved" />
-        </span>
-      )}
-    </p>
-  );
-}
-
-/**
- * The top bar's guide words during a visit to the playground: the chapter's title, as the working
- * day goes on, and the playground's title in place of a ticket's (ADR 0166).
- */
-function PlaygroundGuideWords({
-  chapterTitle,
-}: {
-  readonly chapterTitle: readonly RichTextInline[];
-}) {
-  const texts = useTexts();
-  return (
-    <p className="guide-words">
-      <span className="guide-words__chapter">
-        <Inlines inlines={chapterTitle} />
-      </span>
-      <span className="guide-words__ticket">
-        <Inlines inlines={paragraphOf(texts.playgroundText("title"), "playground.title")} />
-      </span>
-    </p>
   );
 }

@@ -697,8 +697,12 @@ it, checked with `checkUserName` against the reserved names) and the mode as two
 as cards; each problem code has a catalog text in a live region that describes its field, and Start
 creates the game only without problems (ADR 0093, ADR 0094). `src/screens/game-screen.tsx` is the
 frame of the workplace layout as a CSS grid: top bar, side panel, terminal area and the key-hint
-footer, whose "F1 Hint", "F2 Handbook" and "Esc Menu" hints are buttons and whose "Tab Complete" hint is text,
-because the terminal answers Tab itself. The side panel is `src/screens/side-panel.tsx`: the tabs
+footer (`src/screens/game/game-footer.tsx`), whose "F1 Hint", "F2 Handbook" and "Esc Menu" hints
+are buttons and whose "Tab Complete" hint is text, because the terminal answers Tab itself. Its
+concerns live in hooks of `src/screens/game/` (ADR 0175): the penguin, the ticket's sound, the
+promotion, the mail, the achievements, the report for the autosave, the toasts of new mails and
+achievements, the pending focus, the menus and the keys, called in the order their effects must
+run. The side panel is `src/screens/side-panel.tsx`: the tabs
 Tickets, Mail and Handbook after the WAI-ARIA tabs pattern, each with its panel and the cable colour
 of its kind of work (ADR 0096); its tickets panel shows what the game screen gives it, and the game
 screen keeps the chosen tab, because F1 brings the tickets panel to the front (ADR 0098). The game

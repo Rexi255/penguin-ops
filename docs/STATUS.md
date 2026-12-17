@@ -4,6 +4,10 @@ _Last updated: 2026-12-17_
 
 ## Recently completed
 
+- M5.8e The game screen in hooks (ADR 0175): `game-screen.tsx` shrank from 1,300 to about 900
+  lines; mail, achievements, toasts, promotion, penguin, sounds, autosave report, focus targets,
+  menus and keys are hooks in `apps/ui/src/screens/game/`, called in the order their effects
+  must run. No behaviour changed; every test and screenshot passes unchanged.
 - M5.8d A game notice for brace expansion (ADR 0174, partly superseding ADR 0046): a word that
   bash 5.2 would brace-expand (`{a,b}`, `x{,.bak}`, `{1..5}`) stops the input with a notice that
   says how to go on; braces bash keeps stay text, and assignment values are never expanded.
@@ -18,15 +22,10 @@ _Last updated: 2026-12-17_
   2026-12-17: JavaScript's RegExp needed 44 seconds for `grep -E '([a-z]+ ?)+:'` on a short line
   and froze the game. A Pike VM, or a backtracking matcher for back-references, runs every
   pattern with a step budget; a pattern beyond it stops with a game notice.
-- M5.3 The release pipeline (ADR 0170): a tag `vX.Y.Z` on `main` checks the tag against
-  `apps/desktop/package.json` and `CHANGELOG.md`, builds and tests the installer and the AppImage
-  like CI and creates a draft GitHub Release with both, the notes of the changelog section and
-  the third-party notices; the owner publishes it by hand. Not run yet: the first tag is M5.7.
 
 ## In progress
 
-- M5.8e: the last fix from the code review of 2026-12-17 that the owner asked for, the game
-  screen split into hooks.
+- Nothing.
 
 ## Next 3 steps
 
