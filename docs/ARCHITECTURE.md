@@ -986,9 +986,20 @@ end-to-end tests in `apps/desktop/e2e/` (`*.spec.ts`).
   The styleguide job installs Playwright's Chromium and runs `npm run styleguide:test`, the
   screenshot tests included.
   Dependabot (`.github/dependabot.yml`) proposes grouped weekly updates.
+- Releases (ADR 0170): `.github/workflows/release.yml` runs on a tag `v*` of a commit on `main`.
+  `scripts/release-notes.ts` (rules in `scripts/release-notes/`) checks the tag against the version in
+  `apps/desktop/package.json` and takes the tag's section of `CHANGELOG.md` as the notes; the
+  Linux and Windows jobs repeat CI's checks and build the AppImage and the installer; the last
+  job, the only one with write access, creates a draft GitHub Release with both files and the
+  third-party notices. The owner publishes the draft by hand.
 - Packaging (ADR 0034): `npm run package` builds the app and runs electron-builder for the
   current platform: NSIS installer wizard on Windows, AppImage on Linux, both in
-  `apps/desktop/release/`. Nothing is published by a build.
+  `apps/desktop/release/`. Nothing is published by a build. Between the build and
+  electron-builder, `scripts/write-third-party-notices.ts` (rules in
+  `scripts/third-party-notices/`) writes the license texts of every runtime npm package of the
+  lockfile to `apps/desktop/generated/licenses/third-party-notices.txt`, which the installed app
+  has in `resources/licenses/` (ADR 0169); a test checks that the shipped code imports no other
+  package.
 - App icon (ADR 0040): `apps/desktop/build/icon.ico` for Windows (executable, shortcuts,
   installer), `apps/desktop/build/icons/NxN.png` for the AppImage. On Linux the main window
   also sets the 256 px PNG as its icon; electron-vite copies it into `out/` through an
