@@ -1,9 +1,14 @@
 # Status
 
-_Last updated: 2026-12-16_
+_Last updated: 2026-12-17_
 
 ## Recently completed
 
+- M5.2 The player README: what v0.1 contains, install and start on Windows and Linux with the
+  SmartScreen note and the AppImage's FUSE 2 need, the keys, where the saves are, and three
+  English screenshots copied from the approved screenshot tests into `docs/screenshots/`, so that
+  updating a test image never changes the README unnoticed. Its download links work only after
+  M5.3's first release.
 - The browser version (ADR 0168), asked for by the owner, who cannot run Node.js or an unsigned
   `.exe` on some computers: `npm run build:web` builds the game as a static page on the browser's
   desktop, with saves in a claude.ai artifact's private store or `localStorage`; published as a
@@ -21,8 +26,6 @@ _Last updated: 2026-12-16_
   files for chapters 0 to 2 into `~/practice/` on `it-pc03`, its title and intro are UI texts,
   a session without rules starts fresh on every visit, and it opens from the start in Sandbox
   mode and after the first chapter in Story mode. Not visible in the game until M4.8b.
-- A command that stopped with a game notice (an option not simulated, `hint` in a pipe) no longer
-  joins the commands used, so it unlocks no achievement such as "Less is more".
 
 ## In progress
 
@@ -30,14 +33,16 @@ _Last updated: 2026-12-16_
 
 ## Next 3 steps
 
-1. ROADMAP M5.2: the player README.
-2. ROADMAP M5.3: the release pipeline (changes `.github/workflows/`: needs the owner's OK).
-3. ROADMAP M5.6: the owner's full playthrough on Windows in both languages, which also covers
+1. ROADMAP M5.3: the release pipeline (changes `.github/workflows/`: needs the owner's OK).
+2. ROADMAP M5.6: the owner's full playthrough on Windows in both languages, which also covers
    M4's done criterion (chapters 0 to 2 played once) and the review of the playground and the
    chapter map.
+3. ROADMAP M5.4: the mutation test run on the engine.
 
 ## Blockers and open questions
 
+- The README's screenshots (M5.2) are copies and are not updated with the screenshot tests;
+  renew them by hand when the start screen, the game screen or the chapter map change visibly.
 - The motion of M4.D3 (the stamp landing, XP counting up, a window lighting up, toasts easing in,
   the logo's blink) and the office objects of M4.D4 (key caps, monitor bezel, ticket clipboard,
   dossier folder), the employee badges of M4.D6a, the promotion moment of M4.D6b and the
