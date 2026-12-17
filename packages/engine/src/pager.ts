@@ -6,10 +6,13 @@
 // It follows less's defaults: long lines wrap, lines after the end of the file show a tilde, the
 // short prompt names the file on its first screen, shows `(END)` at the end and `:` otherwise.
 // Searches use extended regular expressions and are case-sensitive; the lines they find are
-// highlighted. Every message of the pager is English, like the real program's.
+// highlighted. Every message of the pager is English, like the real program's. A search too
+// complex for the game's matcher (ADR 0171) shows a game notice on the prompt line instead, which
+// the UI writes in the player's language.
 
 import { displayWidth } from "./display-width";
 import { translatePattern } from "./grep-pattern";
+import { compileRegex, type MatchBudget, matchBudget, type Matcher } from "./regex";
 
 /** A file the pager shows; standard input has no name. */
 export interface PagerFile {
@@ -23,19 +26,27 @@ export interface PagerSize {
   readonly columns: number;
 }
 
-/** A search: its pattern as typed, its compiled expression and its direction. */
+/** A search: its pattern as typed, its compiled pattern and its direction. */
 interface Search {
   readonly pattern: string;
-  readonly expression: RegExp;
+  readonly matcher: Matcher;
   readonly backward: boolean;
 }
+
+/**
+ * A game notice on the prompt line, which the UI writes in the player's language: the search's
+ * pattern is too complex for the game's matcher (ADR 0171).
+ */
+export type PagerNotice = "complex-pattern";
 
 /** What the prompt line is doing: the prompt, typing a search or a colon command, or a message. */
 export type PagerMode =
   | { readonly kind: "prompt" }
   | { readonly kind: "search"; readonly backward: boolean; readonly input: string }
   | { readonly kind: "colon" }
-  | { readonly kind: "message"; readonly text: string };
+  | { readonly kind: "message"; readonly text: string }
+  /** A game notice that, like a message, waits for any key. */
+  | { readonly kind: "notice"; readonly notice: PagerNotice };
 
 export interface PagerState {
   readonly files: readonly PagerFile[];
@@ -67,7 +78,12 @@ export interface PagerView {
   readonly prompt: string;
   /** Whether the prompt line takes typed text (a search), so the UI shows a cursor after it. */
   readonly typing: boolean;
+  /** The game notice the prompt line shows in place of `prompt`, if any. */
+  readonly notice: PagerNotice | undefined;
 }
+
+/** The mode of the notice for a search too complex for the game's matcher. */
+const COMPLEX_PATTERN: PagerMode = { kind: "notice", notice: "complex-pattern" };
 
 /** A tab stop every 8 columns, less's default (`-x8`). */
 const TAB_WIDTH = 8;
@@ -179,6 +195,7 @@ export function pagerKey(state: PagerState, key: string, size: PagerSize): Pager
     case "colon":
       return colonKey(state, key);
     case "message":
+    case "notice":
       // A message waits for any key, which then does nothing else ("press RETURN").
       return { ...state, mode: { kind: "prompt" } };
     case "prompt":
@@ -302,7 +319,11 @@ function runSearch(
     if (!translated.ok) {
       return { ...state, mode: { kind: "message", text: translated.error } };
     }
-    search = { pattern, expression: new RegExp(translated.source, "u"), backward };
+    const matcher = compileRegex(translated.regex, false);
+    if (matcher === "too-complex") {
+      return { ...state, mode: COMPLEX_PATTERN };
+    }
+    search = { pattern, matcher, backward };
   }
   return findMatch({ ...state, search }, size, search.backward, false);
 }
@@ -341,10 +362,13 @@ function findMatch(
     start = repeated ? topLine + 1 : topLine;
   }
   const step = backward ? -1 : 1;
+  const budget = matchBudget();
   for (let line = start; line >= 0 && line < lines.length; line += step) {
-    const text = lines[line] ?? "";
-    search.expression.lastIndex = 0;
-    if (search.expression.test(text)) {
+    const found = search.matcher.search(Array.from(lines[line] ?? ""), 0, budget, true);
+    if (found === "too-complex") {
+      return { ...state, mode: COMPLEX_PATTERN };
+    }
+    if (found !== "none") {
       const top = rows.findIndex((row) => row.line === line);
       return { ...state, top, firstScreen: false, mode: { kind: "prompt" } };
     }
@@ -363,52 +387,74 @@ export function pagerView(state: PagerState, size: PagerSize): PagerView {
   const { rows, page, lastTop } = layout(state, size);
   const top = shownTop(state, size);
   const shown: PagerRow[] = [];
+  const budget = matchBudget();
   for (let index = top; index < top + page; index++) {
     const row = rows[index];
     shown.push(
       row === undefined
         ? { kind: "tilde" }
-        : { kind: "text", segments: highlight(row.text, state.search) },
+        : { kind: "text", segments: highlight(row.text, state.search, budget) },
     );
   }
   return { rows: shown, ...promptLine(state, top >= lastTop) };
 }
 
-/** The matches of `search` in `text` as segments, or the text alone. */
-function highlight(text: string, search: Search | undefined): readonly PagerSegment[] {
+/**
+ * The matches of `search` in `text` as segments, or the text alone. Like a global JavaScript
+ * search, the next match starts where the last one ended, or one character later after an empty
+ * one; empty matches are not highlighted. A search that runs out of `budget` highlights no more.
+ */
+function highlight(
+  text: string,
+  search: Search | undefined,
+  budget: MatchBudget,
+): readonly PagerSegment[] {
   if (search === undefined || text === "") {
     return [{ text, match: false }];
   }
-  const global = new RegExp(search.expression.source, "gu");
+  const characters = Array.from(text);
+  const piece = (from: number, to: number) => characters.slice(from, to).join("");
   const segments: PagerSegment[] = [];
   let end = 0;
-  for (const found of text.matchAll(global)) {
-    if (found[0] === "") {
+  let from = 0;
+  while (from <= characters.length) {
+    const found = search.matcher.search(characters, from, budget);
+    if (found === "none" || found === "too-complex") {
+      break;
+    }
+    from = found.end > found.start ? found.end : found.end + 1;
+    if (found.end === found.start) {
       continue;
     }
-    if (found.index > end) {
-      segments.push({ text: text.slice(end, found.index), match: false });
+    if (found.start > end) {
+      segments.push({ text: piece(end, found.start), match: false });
     }
-    segments.push({ text: found[0], match: true });
-    end = found.index + found[0].length;
+    segments.push({ text: piece(found.start, found.end), match: true });
+    end = found.end;
   }
-  if (end < text.length) {
-    segments.push({ text: text.slice(end), match: false });
+  if (end < characters.length) {
+    segments.push({ text: piece(end, characters.length), match: false });
   }
   return segments;
 }
 
-/** less's short prompt, a search being typed, or a message. */
+/** less's short prompt, a search being typed, a message, or a game notice. */
 function promptLine(state: PagerState, atEnd: boolean): Omit<PagerView, "rows"> {
   switch (state.mode.kind) {
     case "search":
-      return { prompt: `${state.mode.backward ? "?" : "/"}${state.mode.input}`, typing: true };
+      return {
+        prompt: `${state.mode.backward ? "?" : "/"}${state.mode.input}`,
+        typing: true,
+        notice: undefined,
+      };
     case "colon":
-      return { prompt: ":", typing: true };
+      return { prompt: ":", typing: true, notice: undefined };
     case "message":
-      return { prompt: `${state.mode.text}  (press RETURN)`, typing: false };
+      return { prompt: `${state.mode.text}  (press RETURN)`, typing: false, notice: undefined };
+    case "notice":
+      return { prompt: "", typing: false, notice: state.mode.notice };
     case "prompt":
-      return { prompt: shortPrompt(state, atEnd), typing: false };
+      return { prompt: shortPrompt(state, atEnd), typing: false, notice: undefined };
   }
 }
 

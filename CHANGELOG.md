@@ -210,6 +210,9 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `grep` and searches in `less` no longer freeze the game on patterns with nested repetitions
+  such as `([a-z]+ ?)+:`; they answer at once, like the real grep. A pattern far too complex for
+  the game stops with a notice instead.
 - A command that stops with a notice of the game, such as `less` with an option the game does
   not simulate yet, no longer counts as used and unlocks no achievement.
 - After you remove the directory you are standing in, `cd ..` takes you to its parent directory

@@ -185,8 +185,17 @@ export interface CommandNotSimulated {
   readonly key: "command-not-simulated";
 }
 
+/**
+ * A search pattern of `grep` is too complex for the game's matcher: its program would be too
+ * long, or the search would take more steps than the game allows (ADR 0171).
+ */
+export interface ComplexPatternNotSimulated {
+  readonly key: "complex-pattern-not-simulated";
+}
+
 export type CommandNotice =
   | CommandNotSimulated
+  | ComplexPatternNotSimulated
   | OptionNotSimulated
   | VariableNotSimulated
   | InvalidUtf8NotSimulated

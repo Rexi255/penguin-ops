@@ -441,6 +441,24 @@ describe("Terminal: full-screen programs (ADR 0149)", () => {
     await userEvent.keyboard("echo x | less{Enter}");
     expect(screen.getByRole("document", { name: "Pager-Bildschirm" })).toBeDefined();
   });
+
+  test.each([
+    ["en", "Pager screen", "PenguinOps cannot search with a pattern this complex yet."],
+    ["de", "Pager-Bildschirm", "Mit einem so verschachtelten Suchmuster kann PenguinOps"],
+  ] as const)(
+    "shows the game notice for a search too complex for the matcher in %s (ADR 0171)",
+    async (language, name, start) => {
+      renderTerminal(language);
+      await userEvent.keyboard("echo x | less{Enter}");
+      // `{{` types a brace.
+      await userEvent.keyboard("/(x{{1,1000}){{1,1000}{Enter}");
+      const prompt = screen.getByRole("document", { name }).querySelector(".pager__prompt");
+      expect(prompt?.textContent.trim().startsWith(start)).toBe(true);
+      expect(prompt?.querySelector(".pager__message")).not.toBeNull();
+      await userEvent.keyboard("j");
+      expect(prompt?.textContent.trim()).toBe("(END)");
+    },
+  );
 });
 
 describe("the playground's terminal (ADR 0166)", () => {

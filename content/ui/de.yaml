@@ -173,6 +173,7 @@ terminal:
   pager: Pager-Bildschirm
   no-more-hints: Du hast alle drei Hinweise zu diesem Ticket gesehen. Sie bleiben im Tab Tickets.
   no-hints: "Hier gibt es kein Ticket, also auch keine Hinweise. Mit `help` siehst du die Befehle, die du ausprobieren kannst."
+  pager-complex-pattern: Mit einem so verschachtelten Suchmuster kann PenguinOps noch nicht suchen. Drück eine Taste, um weiterzumachen.
 notices:
   command-not-simulated: Den Befehl {command} simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   option-not-simulated: Die Option {option} von {command} simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
@@ -180,6 +181,7 @@ notices:
   invalid-utf8-not-simulated: "{command} würde Bytes schreiben, die kein gültiger UTF-8-Text sind. Dateien und Terminal enthalten in PenguinOps nur Text, darum hat die Eingabe hier angehalten."
   terminal-input-not-simulated: "{command} würde jetzt warten, bis du etwas eintippst. Eingaben in einen laufenden Befehl simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten."
   game-output-not-simulated: "{command} ist ein Spielbefehl: Sein Text erscheint nur im Terminal, nicht in einer Pipe oder Datei, darum hat die Eingabe hier angehalten."
+  complex-pattern-not-simulated: Mit einem so verschachtelten Suchmuster kann PenguinOps in {command} noch nicht suchen, darum hat die Eingabe hier angehalten.
   command-substitution: Befehlssubstitution (`$(…)`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   arithmetic-expansion: Arithmetische Expansion (`$((…))`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   parameter-expansion: Diese Form der Parameterexpansion (`${…}` mit mehr als einem Namen) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.

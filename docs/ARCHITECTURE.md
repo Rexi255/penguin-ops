@@ -277,7 +277,11 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
     commands (also plain `ShellCommand`s such as `echo`) into the interpreter's
     `CommandLookup`.
   - `src/grep-pattern.ts` (ADR 0064): GNU basic and extended regular expressions translated
-    into JavaScript regular expressions, with glibc regcomp's errors and gnulib dfa's warnings.
+    into a tree of `RegexNode`s, with glibc regcomp's errors and gnulib dfa's warnings.
+  - `src/regex.ts` (ADR 0171): the matcher of `grep` and `less`. It compiles a `RegexNode` tree
+    into a program and runs it on a Pike VM, or on a backtracking matcher for back-references,
+    with a step budget per command (`MatchBudget`), so no pattern takes exponential time; a
+    pattern beyond the budget or `MAX_PROGRAM_SIZE` gives a game notice.
   - `src/xstrtol.ts` (ADR 0059): gnulib's `xstrtoumax` and `xnumtoumax` for counts in
     arguments, with multiplier suffixes (`5k`, `2MiB`, `1kB`) and saturation at
     `UINTMAX_MAX`, as bigints.

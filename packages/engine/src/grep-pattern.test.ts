@@ -1,6 +1,20 @@
 import { describe, expect, test } from "vitest";
 
-import { literalSource, type PatternSyntax, translatePattern } from "./grep-pattern";
+import { literalPattern, type PatternSyntax, translatePattern } from "./grep-pattern";
+import { compileRegex, matchBudget, type RegexNode } from "./regex";
+
+/** Whether `tree` matches somewhere in `line`, with case ignored if `flags` hold `i`. */
+function treeMatches(tree: RegexNode, line: string, flags: string): boolean {
+  const matcher = compileRegex(tree, flags.includes("i"));
+  if (matcher === "too-complex") {
+    throw new Error("the pattern is too complex");
+  }
+  const found = matcher.search(Array.from(line), 0, matchBudget());
+  if (found === "too-complex") {
+    throw new Error("the search is too complex");
+  }
+  return found !== "none";
+}
 
 /** Whether `pattern` in `syntax` matches somewhere in `line`. */
 function matches(
@@ -13,7 +27,7 @@ function matches(
   if (!translated.ok) {
     throw new Error(`the pattern ${pattern} failed: ${translated.error}`);
   }
-  return new RegExp(translated.source, flags).test(line);
+  return treeMatches(translated.regex, line, flags);
 }
 
 function warnings(pattern: string, syntax: PatternSyntax = "basic"): readonly string[] {
@@ -225,10 +239,10 @@ describe("errors", () => {
   });
 });
 
-describe("literalSource", () => {
-  test("escapes every special character", () => {
-    const source = literalSource("a.b*c[d](e)|f\\g^h$i{j}+k?l/m-n");
-    expect(new RegExp(source, "u").test("a.b*c[d](e)|f\\g^h$i{j}+k?l/m-n")).toBe(true);
-    expect(new RegExp(source, "u").test("aXb*c[d](e)|f\\g^h$i{j}+k?l/m-n")).toBe(false);
+describe("literalPattern", () => {
+  test("matches every special character as itself", () => {
+    const tree = literalPattern("a.b*c[d](e)|f\\g^h$i{j}+k?l/m-n");
+    expect(treeMatches(tree, "a.b*c[d](e)|f\\g^h$i{j}+k?l/m-n", "u")).toBe(true);
+    expect(treeMatches(tree, "aXb*c[d](e)|f\\g^h$i{j}+k?l/m-n", "u")).toBe(false);
   });
 });

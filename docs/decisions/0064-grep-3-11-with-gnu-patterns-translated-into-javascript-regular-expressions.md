@@ -1,6 +1,8 @@
 # 0064. grep 3.11 with GNU patterns translated into JavaScript regular expressions
 
-- Status: Accepted
+- Status: Accepted; partly superseded by
+  [0171](0171-grep-and-less-search-with-the-games-own-matcher-which-never-backtracks-exponentially.md)
+  (the matching of translated patterns)
 - Date: 2026-11-18
 - Supersedes: –
 

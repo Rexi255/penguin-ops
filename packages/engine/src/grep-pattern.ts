@@ -1,27 +1,27 @@
 // GNU grep's patterns (ADR 0064): basic (BRE, `grep -G`) and extended (ERE, `grep -E`) regular
-// expressions with the GNU extensions, translated into JavaScript regular expressions. grep
-// checks a pattern with glibc's regcomp (whose messages it prints, such as "Unmatched [, [^, [:,
-// [., or [=") and then parses it with gnulib's dfa, which warns about stray backslashes and
-// repetitions at the start (grep 3.8 and later). Whether a line contains a match does not depend
-// on POSIX's leftmost-longest rule, so JavaScript's backtracking finds the same lines.
+// expressions with the GNU extensions, translated into the tree of the game's matcher
+// (`regex.ts`, ADR 0171), whose single characters are JavaScript classes. grep checks a pattern
+// with glibc's regcomp (whose messages it prints, such as "Unmatched [, [^, [:, [., or [=") and
+// then parses it with gnulib's dfa, which warns about stray backslashes and repetitions at the
+// start (grep 3.8 and later). Whether a line contains a match does not depend on POSIX's
+// leftmost-longest rule, so the matcher's leftmost-first rule finds the same lines.
+
+import { type AssertionKind, escapeCharacter, type RegexNode, WORD_CHARACTER } from "./regex";
 
 /** The syntax of a pattern: basic (`-G`, the default) or extended (`-E`). */
 export type PatternSyntax = "basic" | "extended";
 
 /**
- * A translated pattern: the JavaScript source (for the flags `u`, plus `i` for `-i`) and the
- * warnings grep writes for it, or the error after which grep exits with status 2. A `dfa`
- * error comes from gnulib's dfa, which grep reaches only after glibc accepted every pattern.
+ * A translated pattern: its tree for `compileRegex` and the warnings grep writes for it, or the
+ * error after which grep exits with status 2. A `dfa` error comes from gnulib's dfa, which grep
+ * reaches only after glibc accepted every pattern.
  */
 export type PatternTranslation =
-  | { readonly ok: true; readonly source: string; readonly warnings: readonly string[] }
+  | { readonly ok: true; readonly regex: RegexNode; readonly warnings: readonly string[] }
   | { readonly ok: false; readonly stage: "regcomp" | "dfa"; readonly error: string };
 
 /** glibc's `RE_DUP_MAX`, the largest count of an interval. */
 const DUP_MAX = 0x7fff;
-
-/** The characters that make up words for `\w`, `\<`, `\>`, `\b` and `grep -w`. */
-export const WORD_CHARACTER = "[\\p{L}\\p{N}_]";
 
 /** The contents of the character classes in a JavaScript class, as glibc's UTF-8 locales sort them. */
 const CHARACTER_CLASSES: Readonly<Record<string, string>> = {
@@ -118,7 +118,7 @@ class PatternError extends Error {
 export function translatePattern(pattern: string, syntax: PatternSyntax): PatternTranslation {
   const parser = new PatternParser(Array.from(pattern), syntax);
   try {
-    return { ok: true, source: parser.parse(), warnings: parser.warnings };
+    return { ok: true, regex: parser.parse(), warnings: parser.warnings };
   } catch (failure) {
     if (failure instanceof PatternError) {
       return { ok: false, stage: failure.stage, error: failure.message };
@@ -127,16 +127,14 @@ export function translatePattern(pattern: string, syntax: PatternSyntax): Patter
   }
 }
 
-/** Escapes `pattern` as a literal for `grep -F`. */
-export function literalSource(pattern: string): string {
-  return Array.from(pattern, literal).join("");
+/** `pattern` as a literal for `grep -F`: every character matches itself. */
+export function literalPattern(pattern: string): RegexNode {
+  return sequence(Array.from(pattern, (character) => characterNode(literal(character))));
 }
 
-/** One piece of a branch: its JavaScript source and whether a repetition may follow it. */
+/** One piece of a branch: its tree and whether it is an anchor. */
 interface Piece {
-  readonly source: string;
-  /** Whether the piece is one character or class, which a quantifier can follow directly. */
-  readonly simple: boolean;
+  readonly node: RegexNode;
   /** Whether the piece is an anchor or assertion, after which an expression starts again. */
   readonly anchor: boolean;
 }
@@ -155,13 +153,13 @@ class PatternParser {
     private readonly syntax: PatternSyntax,
   ) {}
 
-  parse(): string {
-    const source = this.alternation();
+  parse(): RegexNode {
+    const regex = this.alternation();
     if (this.index < this.characters.length) {
       // Only a closing parenthesis ends an alternation early.
       throw new PatternError("regcomp", MESSAGES.rightParen);
     }
-    return source;
+    return regex;
   }
 
   private get extended(): boolean {
@@ -182,16 +180,17 @@ class PatternParser {
     return this.extended ? this.peek() === ")" : this.peek() === "\\" && this.peek(1) === ")";
   }
 
-  private alternation(): string {
+  private alternation(): RegexNode {
     const branches = [this.branch()];
     while (this.atAlternation()) {
       this.index += this.extended ? 1 : 2;
       branches.push(this.branch());
     }
-    return branches.join("|");
+    const [only] = branches;
+    return branches.length === 1 && only !== undefined ? only : { kind: "alternation", branches };
   }
 
-  private branch(): string {
+  private branch(): RegexNode {
     const pieces: Piece[] = [];
     let start = true;
     while (this.index < this.characters.length && !this.atAlternation()) {
@@ -209,7 +208,7 @@ class PatternParser {
       pieces.push(piece);
       start = piece.anchor;
     }
-    return pieces.map((piece) => piece.source).join("");
+    return sequence(pieces.map((piece) => piece.node));
   }
 
   /**
@@ -231,10 +230,8 @@ class PatternParser {
       this.warnings.push(`${operator.name} at start of expression`);
       return true;
     }
-    const target = last.simple ? last.source : `(?:${last.source})`;
     pieces[pieces.length - 1] = {
-      source: target + operator.quantifier,
-      simple: false,
+      node: { kind: "repeat", body: last.node, ...operator.count },
       anchor: false,
     };
     return true;
@@ -242,12 +239,12 @@ class PatternParser {
 
   /** The repetition operator at the current position, consumed, or undefined. */
   private readRepetition():
-    { readonly quantifier: string; readonly name: string; readonly start: number } | undefined {
+    { readonly count: Count; readonly name: string; readonly start: number } | undefined {
     const start = this.index;
     const first = this.peek();
     if (first === "*") {
       this.index++;
-      return { quantifier: "*", name: "*", start };
+      return { count: { min: 0, max: undefined }, name: "*", start };
     }
     const escaped = first === "\\";
     const operator = escaped ? this.peek(1) : first;
@@ -258,16 +255,16 @@ class PatternParser {
     this.index += escaped ? 2 : 1;
     switch (operator) {
       case "+":
-        return { quantifier: "+", name: "+", start };
+        return { count: { min: 1, max: undefined }, name: "+", start };
       case "?":
-        return { quantifier: "?", name: "?", start };
+        return { count: { min: 0, max: 1 }, name: "?", start };
       case "{": {
         const interval = this.interval();
         if (interval === undefined) {
           this.index = start;
           return undefined;
         }
-        return { quantifier: interval, name: "{...}", start };
+        return { count: interval, name: "{...}", start };
       }
       default:
         this.index = start;
@@ -280,7 +277,7 @@ class PatternParser {
    * `{m,n}` or `{,n}`. In an extended expression an invalid interval makes `{` ordinary
    * (`undefined`); in a basic one it is an error.
    */
-  private interval(): string | undefined {
+  private interval(): Count | undefined {
     const minimum = this.number();
     let maximum: number | undefined = minimum;
     let comma = false;
@@ -310,9 +307,9 @@ class PatternParser {
       throw new PatternError("regcomp", MESSAGES.tooBig);
     }
     if (!comma) {
-      return `{${String(low)}}`;
+      return { min: low, max: low };
     }
-    return maximum === undefined ? `{${String(low)},}` : `{${String(low)},${String(maximum)}}`;
+    return { min: low, max: maximum };
   }
 
   /** Decimal digits at the current position, or undefined if there are none. */
@@ -336,12 +333,12 @@ class PatternParser {
         return simple(this.bracket());
       case "^":
         if (this.extended || first || start) {
-          return assertion("^");
+          return assertion("line-start");
         }
         return simple(literal("^"));
       case "$":
         if (this.extended || this.atEndOfBranch()) {
-          return assertion("$");
+          return assertion("line-end");
         }
         return simple(literal("$"));
       case "\\":
@@ -370,7 +367,7 @@ class PatternParser {
     this.index += this.extended ? 1 : 2;
     this.depth--;
     this.closed.add(number);
-    return { source: `(${inner})`, simple: false, anchor: false };
+    return { node: { kind: "group", number, body: inner }, anchor: false };
   }
 
   private escape(): Piece {
@@ -387,26 +384,21 @@ class PatternParser {
       if (!this.closed.has(number)) {
         throw new PatternError("regcomp", MESSAGES.backReference);
       }
-      // In a group, so that a digit after it is not read as part of the number.
-      return { source: `(?:\\${next})`, simple: true, anchor: false };
+      return { node: { kind: "backreference", number }, anchor: false };
     }
     switch (next) {
       case "<":
-        return assertion(`(?<!${WORD_CHARACTER})(?=${WORD_CHARACTER})`);
+        return assertion("word-start");
       case ">":
-        return assertion(`(?<=${WORD_CHARACTER})(?!${WORD_CHARACTER})`);
+        return assertion("word-end");
       case "b":
-        return assertion(
-          `(?:(?<!${WORD_CHARACTER})(?=${WORD_CHARACTER})|(?<=${WORD_CHARACTER})(?!${WORD_CHARACTER}))`,
-        );
+        return assertion("word-boundary");
       case "B":
-        return assertion(
-          `(?:(?<=${WORD_CHARACTER})(?=${WORD_CHARACTER})|(?<!${WORD_CHARACTER})(?!${WORD_CHARACTER}))`,
-        );
+        return assertion("not-word-boundary");
       case "`":
-        return assertion("^");
+        return assertion("line-start");
       case "'":
-        return assertion("$");
+        return assertion("line-end");
       case "w":
         return simple(WORD_CHARACTER);
       case "W":
@@ -505,12 +497,28 @@ class PatternParser {
   }
 }
 
-function simple(source: string): Piece {
-  return { source, simple: true, anchor: false };
+/** How often a repetition repeats its piece; no `max` means without limit. */
+interface Count {
+  readonly min: number;
+  readonly max: number | undefined;
 }
 
-function assertion(source: string): Piece {
-  return { source, simple: false, anchor: true };
+function characterNode(source: string): RegexNode {
+  return { kind: "character", source };
+}
+
+function sequence(items: readonly RegexNode[]): RegexNode {
+  const [only] = items;
+  return items.length === 1 && only !== undefined ? only : { kind: "sequence", items };
+}
+
+/** A piece of one character that the JavaScript pattern `source` matches. */
+function simple(source: string): Piece {
+  return { node: characterNode(source), anchor: false };
+}
+
+function assertion(kind: AssertionKind): Piece {
+  return { node: { kind: "assertion", assertion: kind }, anchor: true };
 }
 
 function isDigit(character: string | undefined): boolean {
@@ -521,28 +529,9 @@ function codePoint(character: string): number {
   return character.codePointAt(0) ?? 0;
 }
 
-/** The characters that need a backslash in a JavaScript pattern with the `u` flag. */
-const SYNTAX_CHARACTERS = new Set([
-  "^",
-  "$",
-  "\\",
-  ".",
-  "*",
-  "+",
-  "?",
-  "(",
-  ")",
-  "[",
-  "]",
-  "{",
-  "}",
-  "|",
-  "/",
-]);
-
 /** `character` as a literal outside a class. */
 function literal(character: string): string {
-  return SYNTAX_CHARACTERS.has(character) ? `\\${character}` : character;
+  return escapeCharacter(character);
 }
 
 /** `character` as a literal inside a class. */

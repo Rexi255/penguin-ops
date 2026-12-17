@@ -4,6 +4,10 @@ _Last updated: 2026-12-17_
 
 ## Recently completed
 
+- M5.8a `grep` and `less` search with the game's own matcher (ADR 0171), from the code review of
+  2026-12-17: JavaScript's RegExp needed 44 seconds for `grep -E '([a-z]+ ?)+:'` on a short line
+  and froze the game. A Pike VM, or a backtracking matcher for back-references, runs every
+  pattern with a step budget; a pattern beyond it stops with a game notice.
 - M5.3 The release pipeline (ADR 0170): a tag `vX.Y.Z` on `main` checks the tag against
   `apps/desktop/package.json` and `CHANGELOG.md`, builds and tests the installer and the AppImage
   like CI and creates a draft GitHub Release with both, the notes of the changelog section and
@@ -21,14 +25,12 @@ _Last updated: 2026-12-17_
   desktop, with saves in a claude.ai artifact's private store or `localStorage`; published as a
   private artifact of the owner, who played it with a colleague for about an hour without
   finding bugs and deletes the artifact afterwards.
-- M4.D8 The chapter map (ADR 0167): a "Chapter map" button in the inbox opens Gnomefield's
-  building in elevation, one floor per chapter with lit windows for solved tickets, locked floors
-  with a lock, "You are here" on the open ticket's floor; an open floor leads to its next ticket.
-  Every package of M4 is built; only the owner's playthrough is left.
 
 ## In progress
 
-- Nothing.
+- M5.8b–e: the other fixes from the code review of 2026-12-17 that the owner asked for (error
+  handling in the terminal, an error screen, a notice for brace expansion, the game screen in
+  hooks).
 
 ## Next 3 steps
 

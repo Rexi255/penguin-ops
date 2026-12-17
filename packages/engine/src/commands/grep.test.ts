@@ -39,6 +39,7 @@ const world = buildWorld(
           "/home/alice/locked/x.log": "ERROR hidden\n",
           "/home/alice/plain/": {},
           "/home/alice/plain/one.txt": "ERROR one\n",
+          "/home/alice/many-a.txt": `ERROR first\n${"a".repeat(60)}\n`,
         },
       },
     ],
@@ -372,6 +373,37 @@ describe("grep: pattern errors and warnings", () => {
 
   test("-F reads no regular expression, so nothing is invalid", () => {
     expect(run("grep -F '[abc' app.log").session.exitStatus).toBe(1);
+  });
+});
+
+describe("grep: the game's matcher (ADR 0171)", () => {
+  test("a nested repetition that backtracking JavaScript needs minutes for is answered at once", () => {
+    const line = "the printer on floor two is not working again";
+    const result = run(
+      `echo '${line}' | grep -E '([a-z]+ ?)+:'; echo '${line}:' | grep -E '([a-z]+ ?)+:'`,
+    );
+    expect(result.events).toEqual([stdout(`${line}:\n`)]);
+    expect(result.session.exitStatus).toBe(0);
+  });
+
+  test("a pattern too large for the matcher stops the input with a game notice", () => {
+    const result = run("grep -E '(a{1,1000}){1,1000}' app.log; echo after");
+    expect(result.events).toEqual([
+      {
+        kind: "notice",
+        command: "grep",
+        notice: { key: "complex-pattern-not-simulated" },
+      },
+    ]);
+    expect(result.session.exitStatus).toBe(1);
+  });
+
+  test("a search that needs too many steps stops after the lines it printed", () => {
+    const result = run("grep '\\(a*\\)*\\(a*\\)*\\1b\\|ERROR' many-a.txt; echo after");
+    expect(result.events).toEqual([
+      stdout("ERROR first\n"),
+      { kind: "notice", command: "grep", notice: { key: "complex-pattern-not-simulated" } },
+    ]);
   });
 });
 

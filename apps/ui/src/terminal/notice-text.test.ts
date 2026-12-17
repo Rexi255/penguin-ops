@@ -21,6 +21,7 @@ const INPUTS: Readonly<Record<string, string>> = {
   "notices.invalid-utf8-not-simulated": "echo -e '\\xff'",
   "notices.terminal-input-not-simulated": "cat",
   "notices.game-output-not-simulated": "help > out.txt",
+  "notices.complex-pattern-not-simulated": "grep -E '(a{1,1000}){1,1000}' /etc/hostname",
   "notices.command-substitution": "echo $(pwd)",
   "notices.arithmetic-expansion": "echo $((1 + 2))",
   "notices.parameter-expansion": "echo ${HOME:-/}",

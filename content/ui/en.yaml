@@ -173,6 +173,7 @@ terminal:
   pager: Pager screen
   no-more-hints: You have seen all three hints for this ticket. They stay in the Tickets tab.
   no-hints: "There is no ticket here, so there are no hints either. Type `help` to see the commands you can try."
+  pager-complex-pattern: PenguinOps cannot search with a pattern this complex yet. Press a key to go on.
 notices:
   command-not-simulated: PenguinOps does not simulate the command {command} yet, so the input stopped here.
   option-not-simulated: PenguinOps does not simulate the option {option} of {command} yet, so the input stopped here.
@@ -180,6 +181,7 @@ notices:
   invalid-utf8-not-simulated: "{command} would write bytes that are not valid UTF-8 text. Files and the terminal hold only text in PenguinOps, so the input stopped here."
   terminal-input-not-simulated: "{command} would now wait for you to type something. PenguinOps does not simulate typing into a running command yet, so the input stopped here."
   game-output-not-simulated: "{command} is a game command: its text appears only in the terminal, not in a pipe or a file, so the input stopped here."
+  complex-pattern-not-simulated: PenguinOps cannot search with a pattern this complex in {command} yet, so the input stopped here.
   command-substitution: PenguinOps does not simulate command substitution (`$(…)`) yet, so the input stopped here.
   arithmetic-expansion: PenguinOps does not simulate arithmetic expansion (`$((…))`) yet, so the input stopped here.
   parameter-expansion: PenguinOps does not simulate this form of parameter expansion (`${…}` with more than a name) yet, so the input stopped here.

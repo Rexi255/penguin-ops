@@ -5,22 +5,32 @@
 // lines, `-n` numbers the lines, `-c` counts them, `-l` and `-L` list files, `-q` only sets the
 // exit status, `-s` hides messages about files, `-H` and `-h` decide about file names in front
 // of the lines, and `-r` searches directories. The exit status is 0 if a line was selected, 1 if
-// none was, and 2 after an error.
+// none was, and 2 after an error. The game's matcher (`regex.ts`, ADR 0171) never takes
+// exponential time; a pattern too large for it, or a search that needs more steps than its
+// budget, stops the input with a game notice.
 
 import { type CommandInvocation, defineCommand } from "../command-registry";
 import { openDirectory, openForReading } from "../fs-read";
-import {
-  literalSource,
-  type PatternSyntax,
-  translatePattern,
-  WORD_CHARACTER,
-} from "../grep-pattern";
+import { literalPattern, type PatternSyntax, translatePattern } from "../grep-pattern";
 import type { CommandContext, CommandResult } from "../interpreter";
 import { lookup } from "../lookup";
 import type { ParsedOption } from "../options";
+import {
+  compileRegex,
+  type MatchBudget,
+  matchBudget,
+  type Matcher,
+  type RegexNode,
+} from "../regex";
 import { findHost } from "../world";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
 import { fileNameConcat } from "./file-names";
+
+/** The assertions around a pattern for `-x` and `-w`. */
+const LINE_START: RegexNode = { kind: "assertion", assertion: "line-start" };
+const LINE_END: RegexNode = { kind: "assertion", assertion: "line-end" };
+const NO_WORD_BEFORE: RegexNode = { kind: "assertion", assertion: "no-word-before" };
+const NO_WORD_AFTER: RegexNode = { kind: "assertion", assertion: "no-word-after" };
 
 /** grep's exit statuses. */
 const SELECTED = 0;
@@ -206,6 +216,13 @@ class QuietMatch extends Error {
   }
 }
 
+/** A pattern is too large for the game's matcher, or a search ran out of its budget. */
+class PatternTooComplex extends Error {
+  constructor() {
+    super("the pattern is too complex for the game");
+  }
+}
+
 /** grep reached the terminal as standard input, which the game cannot read. */
 class TerminalInput extends Error {
   constructor() {
@@ -275,7 +292,9 @@ function grepSettings(options: readonly ParsedOption<GrepOption>[]): GrepSetting
 /** One run of grep. */
 class Grep {
   private readonly settings: GrepSettings;
-  private matchers: readonly RegExp[] = [];
+  private matchers: readonly Matcher[] = [];
+  /** The steps left for matching, shared by every line grep searches. */
+  private readonly budget: MatchBudget = matchBudget();
   /** Whether an error happened, which makes the exit status 2. */
   private errorSeen = false;
   /** Whether grep has selected a line in any file. */
@@ -302,7 +321,11 @@ class Grep {
       }
       patterns = first.split("\n");
     }
-    if (!this.compile(patterns)) {
+    const compiled = this.compile(patterns);
+    if (compiled === "too-complex") {
+      return { stop: { key: "complex-pattern-not-simulated" } };
+    }
+    if (!compiled) {
       return { exitStatus: TROUBLE };
     }
     const { invert, lines, words, list } = this.settings;
@@ -342,6 +365,9 @@ class Grep {
       if (failure instanceof TerminalInput) {
         return { stop: { key: "terminal-input-not-simulated" } };
       }
+      if (failure instanceof PatternTooComplex) {
+        return { stop: { key: "complex-pattern-not-simulated" } };
+      }
       throw failure;
     }
     if (this.errorSeen) {
@@ -353,23 +379,12 @@ class Grep {
   /**
    * Translates the patterns like GEAcompile: glibc's errors for every pattern first (each on its
    * own line), then dfa's warnings and errors in the order of the patterns. Returns false after
-   * an error.
+   * an error, and `too-complex` if a pattern is too large for the game's matcher.
    */
-  private compile(patterns: readonly string[]): boolean {
-    const { syntax, ignoreCase, words, lines } = this.settings;
-    const flags = ignoreCase ? "iu" : "u";
-    const wrap = (source: string): string => {
-      if (lines) {
-        return `^(?:${source})$`;
-      }
-      if (words) {
-        return `(?<!${WORD_CHARACTER})(?:${source})(?!${WORD_CHARACTER})`;
-      }
-      return source;
-    };
+  private compile(patterns: readonly string[]): boolean | "too-complex" {
+    const { syntax } = this.settings;
     if (syntax === "fixed") {
-      this.matchers = patterns.map((pattern) => new RegExp(wrap(literalSource(pattern)), flags));
-      return true;
+      return this.compileTrees(patterns.map(literalPattern));
     }
     const translations = patterns.map((pattern) => translatePattern(pattern, syntax));
     let regcompFailed = false;
@@ -382,7 +397,7 @@ class Grep {
     if (regcompFailed) {
       return false;
     }
-    const matchers: RegExp[] = [];
+    const trees: RegexNode[] = [];
     for (const translation of translations) {
       if (!translation.ok) {
         this.message(translation.error);
@@ -391,10 +406,45 @@ class Grep {
       for (const warning of translation.warnings) {
         this.message(`warning: ${warning}`);
       }
-      matchers.push(new RegExp(wrap(translation.source), flags));
+      trees.push(translation.regex);
+    }
+    return this.compileTrees(trees);
+  }
+
+  /** Compiles the patterns' trees with `-x` or `-w` around them; `too-complex` if one is. */
+  private compileTrees(trees: readonly RegexNode[]): true | "too-complex" {
+    const { ignoreCase, words, lines } = this.settings;
+    const wrap = (tree: RegexNode): RegexNode => {
+      if (lines) {
+        return { kind: "sequence", items: [LINE_START, tree, LINE_END] };
+      }
+      if (words) {
+        return { kind: "sequence", items: [NO_WORD_BEFORE, tree, NO_WORD_AFTER] };
+      }
+      return tree;
+    };
+    const matchers: Matcher[] = [];
+    for (const tree of trees) {
+      const matcher = compileRegex(wrap(tree), ignoreCase);
+      if (matcher === "too-complex") {
+        return matcher;
+      }
+      matchers.push(matcher);
     }
     this.matchers = matchers;
     return true;
+  }
+
+  /** Whether one of the patterns matches somewhere in `line`. */
+  private matches(line: string): boolean {
+    const characters = Array.from(line);
+    return this.matchers.some((matcher) => {
+      const found = matcher.search(characters, 0, this.budget, true);
+      if (found === "too-complex") {
+        throw new PatternTooComplex();
+      }
+      return found !== "none";
+    });
   }
 
   /** grep_command_line_arg: standard input for `-`, else a file or directory. */
@@ -502,7 +552,7 @@ class Grep {
     const binary = input.text.includes("\0");
     let selected = 0;
     for (const [index, line] of lines.entries()) {
-      const matches = this.matchers.some((matcher) => matcher.test(line));
+      const matches = this.matches(line);
       if (matches === invert) {
         continue;
       }

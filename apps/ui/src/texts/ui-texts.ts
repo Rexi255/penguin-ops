@@ -343,6 +343,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "terminal.no-more-hints": [],
   /** What the game command `hint` shows in the playground, which has no ticket (ADR 0166). */
   "terminal.no-hints": [],
+  /** The pager's game notice for a search too complex for the game's matcher (ADR 0171). */
+  "terminal.pager-complex-pattern": [],
   /*
    * The game notices in the terminal (ADR 0102): the input used something the game does not
    * simulate yet, and the input stopped there. `command` is the command name as the player wrote
@@ -360,6 +362,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "notices.terminal-input-not-simulated": ["command"],
   /** The command notice `game-output-not-simulated` (ADR 0103). */
   "notices.game-output-not-simulated": ["command"],
+  /** The command notice `complex-pattern-not-simulated` (ADR 0171). */
+  "notices.complex-pattern-not-simulated": ["command"],
   /** The shell features the game does not simulate yet, one text each, named by the feature. */
   "notices.command-substitution": [],
   "notices.arithmetic-expansion": [],

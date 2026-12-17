@@ -234,6 +234,44 @@ describe("pagerKey: searching", () => {
     const invalid = press(openPager([TEN]), "/", "(", "Enter");
     expect(pagerView(invalid, SIZE).prompt).toBe("Unmatched ( or \\(  (press RETURN)");
   });
+
+  test("a pattern too complex for the game's matcher shows a game notice until a key", () => {
+    const complex = press(openPager([TEN]), "/", ...Array.from("(e{1,1000}){1,1000}"), "Enter");
+    expect(pagerView(complex, SIZE)).toMatchObject({
+      prompt: "",
+      typing: false,
+      notice: "complex-pattern",
+    });
+    expect(shown(complex)[0]).toBe("line 1");
+    const after = press(complex, "j");
+    expect(pagerView(after, SIZE)).toMatchObject({ prompt: "ten.txt", notice: undefined });
+    expect(shown(after)[0]).toBe("line 1");
+  });
+
+  test("a nested repetition is searched without exponential backtracking", () => {
+    const line = "a".repeat(60);
+    const file: PagerFile = { name: "log", text: `${line}\nend: ok\n` };
+    const found = press(openPager([file]), "/", ...Array.from("(a+)+:|d:"), "Enter");
+    expect(pagerView(found, SIZE).rows[0]).toEqual({
+      kind: "text",
+      segments: [
+        { text: "en", match: false },
+        { text: "d:", match: true },
+        { text: " ok", match: false },
+      ],
+    });
+  });
+
+  test("empty matches are not highlighted, and the next match starts after them", () => {
+    const found = press(openPager([TEN]), "/", ...Array.from("x*1"), "Enter");
+    expect(pagerView(found, SIZE).rows[0]).toEqual({
+      kind: "text",
+      segments: [
+        { text: "line ", match: false },
+        { text: "1", match: true },
+      ],
+    });
+  });
 });
 
 describe("shortPrompt", () => {
