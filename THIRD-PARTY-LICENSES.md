@@ -4,8 +4,9 @@ PenguinOps itself is licensed under the [MIT License](LICENSE). This file lists 
 content that was **added by hand**: fonts, images, sounds, music and copied code. Allowed
 licenses: [ADR 0005](docs/decisions/0005-mit-license-and-dependency-allowlist.md).
 
-- **npm dependencies** are not listed here. Their license texts are generated automatically for
-  every release and shipped with it.
+- **npm dependencies** are not listed here. `npm run package` generates their license texts, and
+  the installed app has them in `resources/licenses/third-party-notices.txt`; every GitHub
+  Release also lists the file on its own (ADR 0169).
 - **Electron** ships Chromium's third-party notices (`LICENSES.chromium.html`) inside the
   installed app. This includes the ffmpeg library under LGPL-2.1+, an approved exception.
 - **Fonts** ship with the app together with their license texts: the installed app has them in

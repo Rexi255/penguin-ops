@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The installed game contains the license texts of the open source packages it is built with,
+  in `resources/licenses/third-party-notices.txt`.
 - A browser version of the game: it runs in any current browser without installing anything,
   with its saves in the browser or, on claude.ai, in your account.
 - The chapter map: the "Chapter map" button in the inbox shows Gnomefield's building, one floor per

@@ -1,9 +1,13 @@
 // Desktop smoke tests: the app starts, shows the start screen with the bundled fonts and keeps
 // the security baseline of ADR 0014. The start screen itself: start-screen.spec.ts.
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { FONT_LICENSES_RESOURCE } from "../electron-builder.config";
+import {
+  FONT_LICENSES_RESOURCE,
+  LICENSES_RESOURCE,
+  THIRD_PARTY_NOTICES_FILE,
+} from "../electron-builder.config";
 import { expect, test } from "./app";
 
 test("opens the window with the start screen", async ({ page }) => {
@@ -51,6 +55,21 @@ test("ships the font licenses next to the packaged app", async ({ electronApp, p
   for (const family of ["inter", "jetbrains-mono", "barlow-condensed"]) {
     const license = join(resources, FONT_LICENSES_RESOURCE, family, "ofl.txt");
     expect(existsSync(license), license).toBe(packaged);
+  }
+});
+
+test("ships the license texts of the bundled npm packages next to the packaged app", async ({
+  electronApp,
+  packaged,
+}) => {
+  const resources = await electronApp.evaluate(() => process.resourcesPath);
+  const notices = join(resources, LICENSES_RESOURCE, THIRD_PARTY_NOTICES_FILE);
+  // The built app runs from the development Electron, whose resources have no notices (ADR 0169).
+  expect(existsSync(notices), notices).toBe(packaged);
+  if (packaged) {
+    const text = readFileSync(notices, "utf8");
+    expect(text).toMatch(/^- react \d+\.\d+\.\d+ \(MIT\)$/m);
+    expect(text).toMatch(/^- zod \d+\.\d+\.\d+ \(MIT\)$/m);
   }
 });
 

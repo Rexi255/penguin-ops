@@ -36,6 +36,18 @@ export const FONTS_DIRECTORY = "../ui/src/fonts";
 /** Where the installed app keeps the font licenses, inside its resources folder. */
 export const FONT_LICENSES_RESOURCE = "licenses/fonts";
 
+/**
+ * Where `scripts/write-third-party-notices.ts` writes the license texts of the bundled npm
+ * packages (ADR 0169); `npm run package` runs it before electron-builder. Not in git.
+ */
+export const GENERATED_LICENSES_DIRECTORY = "generated/licenses";
+
+/** The file of the npm packages' license texts, in both folders above. */
+export const THIRD_PARTY_NOTICES_FILE = "third-party-notices.txt";
+
+/** Where the installed app keeps that file, inside its resources folder. */
+export const LICENSES_RESOURCE = "licenses";
+
 const config: Configuration = {
   // Identifies the installation on Windows (uninstall entry, upgrades). Never change it after a
   // release, or a new version installs next to the old one instead of updating it (ADR 0021).
@@ -47,13 +59,23 @@ const config: Configuration = {
   // Linux. It is only read while packaging and not copied into the app.
   directories: { output: OUTPUT_DIRECTORY, buildResources: BUILD_RESOURCES_DIRECTORY },
   // Only the build output is shipped: no sources, tests or source maps. The app has no runtime
-  // dependencies, because electron-vite bundles everything into out/.
+  // dependencies, because electron-vite bundles everything into out/; their license texts
+  // ship as extraResources below.
   files: ["out/**/*", "!**/*.map"],
   asar: true,
   // The SIL OFL 1.1 asks for its text next to every copy of a font. The fonts themselves are
   // inside app.asar (bundled by Vite); their licenses are copied as plain files into
   // resources/licenses/fonts/<family>/ofl.txt, where players can read them.
-  extraResources: [{ from: FONTS_DIRECTORY, to: FONT_LICENSES_RESOURCE, filter: ["*/ofl.txt"] }],
+  // The license texts of the npm packages bundled into out/ go to resources/licenses/ in the same
+  // way (ADR 0169).
+  extraResources: [
+    { from: FONTS_DIRECTORY, to: FONT_LICENSES_RESOURCE, filter: ["*/ofl.txt"] },
+    {
+      from: GENERATED_LICENSES_DIRECTORY,
+      to: LICENSES_RESOURCE,
+      filter: [THIRD_PARTY_NOTICES_FILE],
+    },
+  ],
   // Releases are published by the release pipeline (ROADMAP M5.3), never by a local build.
   publish: null,
 
