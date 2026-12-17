@@ -57,6 +57,7 @@ const INPUTS: Readonly<Record<string, string>> = {
   "notices.array": "names=(a b)",
   "notices.process-id": "echo $$",
   "notices.shell-options": "echo $-",
+  "notices.brace-expansion": "mkdir {a,b}",
   // 16 characters doubled 17 times: two million.
   "notices.large-text":
     "x=0123456789abcdef; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x",

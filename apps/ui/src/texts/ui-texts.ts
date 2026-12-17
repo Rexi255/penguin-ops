@@ -402,6 +402,7 @@ export const UI_TEXT_PLACEHOLDERS = {
   "notices.process-id": [],
   "notices.shell-options": [],
   "notices.large-text": [],
+  "notices.brace-expansion": [],
   "notices.file-descriptor": [],
   "notices.reversed-redirection": [],
   "notices.command-path": [],

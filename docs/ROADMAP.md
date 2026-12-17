@@ -380,7 +380,8 @@ Sandbox mode, and the owner has played them once.
   - [x] M5.8b The terminal reports an input the engine cannot run, and the shell limits the size
         of expanded words and command output (ADR 0172).
   - [x] M5.8c An error screen catches a failure of the interface and saves the game (ADR 0173).
-  - [ ] M5.8d A game notice for brace expansion (`{a,b}`, `{1..5}`) instead of literal braces.
+  - [x] M5.8d A game notice for brace expansion (`{a,b}`, `{1..5}`) instead of literal braces
+        (ADR 0174).
   - [ ] M5.8e The game screen split into hooks.
 
 **Done when:** the installer from the GitHub Release installs and runs on Windows, the

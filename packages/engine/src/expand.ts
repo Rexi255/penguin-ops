@@ -2,8 +2,11 @@
 // arguments of a command like bash. The steps run in bash's order: tilde expansion and
 // parameter expansion, then field splitting of the unquoted expansion results, then pathname
 // expansion of unquoted pattern characters, and quote removal last. Brace expansion (`{a,b}`)
-// is not simulated; braces stay ordinary characters. Expanded text longer than
-// `MAX_TEXT_LENGTH` stops the input (ADR 0172).
+// is not simulated: a word that bash would brace-expand stops the input (ADR 0174), and braces
+// that bash keeps stay ordinary characters. Expanded text longer than `MAX_TEXT_LENGTH` stops
+// the input (ADR 0172).
+
+import { wouldBraceExpand } from "./braces";
 
 import { expandPathname, type PatternChar } from "./glob";
 import type { WordPart } from "./lexer";
@@ -20,10 +23,10 @@ export type UnsupportedParameter =
   | "shell-options";
 
 /**
- * What stops an expansion: a special parameter the game does not simulate, or `large-text`, a
- * text longer than `MAX_TEXT_LENGTH` (ADR 0172).
+ * What stops an expansion: a special parameter the game does not simulate, `brace-expansion`
+ * (ADR 0174), or `large-text`, a text longer than `MAX_TEXT_LENGTH` (ADR 0172).
  */
-export type ExpansionFeature = UnsupportedParameter | "large-text";
+export type ExpansionFeature = UnsupportedParameter | "brace-expansion" | "large-text";
 
 /** Why a word could not be expanded. `start` is the offset of the word or assignment. */
 export interface ExpansionError {
@@ -89,7 +92,8 @@ interface Context {
  * - Each field with an unquoted `*`, `?` or bracket expression becomes the sorted list of
  *   matching paths, or stays as it is if nothing matches (see `expandPathname`).
  *
- * `$$` and `$-` give an "unsupported" error, and so does `large-text`: fields that together are
+ * `$$` and `$-` give an "unsupported" error, and so does a word that bash would brace-expand
+ * (`brace-expansion`, see `wouldBraceExpand`), and `large-text`: fields that together are
  * longer than `MAX_TEXT_LENGTH`, found before the text is put together. Throws an Error if the
  * session's host is not part of `world`.
  */
@@ -102,6 +106,9 @@ export function expandWords(
   const fields: string[] = [];
   for (const word of words) {
     try {
+      if (wouldBraceExpand(word.parts)) {
+        throw new ExpansionFailure("brace-expansion");
+      }
       fields.push(...expandWord(context, word.parts));
     } catch (failure) {
       if (failure instanceof ExpansionFailure) {

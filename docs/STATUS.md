@@ -4,6 +4,9 @@ _Last updated: 2026-12-17_
 
 ## Recently completed
 
+- M5.8d A game notice for brace expansion (ADR 0174, partly superseding ADR 0046): a word that
+  bash 5.2 would brace-expand (`{a,b}`, `x{,.bak}`, `{1..5}`) stops the input with a notice that
+  says how to go on; braces bash keeps stay text, and assignment values are never expanded.
 - M5.8c The error screen (ADR 0173): an error boundary around the current screen catches a screen
   that fails while it is drawn, the app saves the game being played, and an alert dialog in the
   look of the delete question leads back to the main menu; screenshot scene `error`.
@@ -19,14 +22,11 @@ _Last updated: 2026-12-17_
   `apps/desktop/package.json` and `CHANGELOG.md`, builds and tests the installer and the AppImage
   like CI and creates a draft GitHub Release with both, the notes of the changelog section and
   the third-party notices; the owner publishes it by hand. Not run yet: the first tag is M5.7.
-- M5.3 The third-party notices (ADR 0169): `npm run package` writes the license texts of the
-  nine bundled npm packages to `resources/licenses/third-party-notices.txt` of the installed app;
-  a test fails when shipped code imports a package outside the list.
 
 ## In progress
 
-- M5.8d–e: the other fixes from the code review of 2026-12-17 that the owner asked for (a notice
-  for brace expansion, the game screen in hooks).
+- M5.8e: the last fix from the code review of 2026-12-17 that the owner asked for, the game
+  screen split into hooks.
 
 ## Next 3 steps
 
@@ -115,4 +115,5 @@ _Last updated: 2026-12-17_
   `grep` could not be checked against a real Debian 13 (tests marked `@differential`, ADR 0054
   to ADR 0064); grep 3.11's own source could not be fetched, so grep follows an earlier 3.x
   and its NEWS. Tab completion and history navigation were measured on bash 5.2.21, not on
-  Debian 13's 5.2.37 (ADR 0065, ADR 0066). M6 verifies them.
+  Debian 13's 5.2.37 (ADR 0065, ADR 0066). Which words bash brace-expands follows `braces.c`
+  from memory (ADR 0174, some cases `@differential`). M6 verifies them.

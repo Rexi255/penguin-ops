@@ -1,6 +1,7 @@
 # 0046. Shell word expansion
 
-- Status: Accepted
+- Status: Accepted; partly superseded by
+  [0174](0174-a-game-notice-for-words-that-bash-would-brace-expand.md) (brace expansion)
 - Date: 2026-11-17
 - Supersedes: [0042](0042-path-lookup-and-permission-checks-like-the-linux-kernel.md) (only the
   tilde expansion function)

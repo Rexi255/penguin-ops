@@ -210,6 +210,9 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `mkdir {a,b}`, `cp notes.txt{,.bak}` and other words with brace expansion now stop with a notice
+  that PenguinOps does not simulate it yet, instead of creating a file or folder with braces in its
+  name.
 - If a screen of the game fails, an error screen now says so, saves your game and leads back to
   the main menu, instead of leaving an empty window.
 - An input that the game itself fails to run now says so in the terminal instead of doing

@@ -612,6 +612,23 @@ describe("runScript: unsupported features", () => {
     expect(result.events).toEqual([{ kind: "unsupported", feature: "process-id", start: 0 }]);
   });
 
+  test("a word that bash would brace-expand stops the input (ADR 0174)", () => {
+    const result = run("say a; say {a,b}; say no");
+    expect(result.events).toEqual([
+      stdout("a\n"),
+      { kind: "unsupported", feature: "brace-expansion", start: 11 },
+    ]);
+    expect(result.session.exitStatus).toBe(1);
+    expect(run("say hi > file{1..2}").events).toEqual([
+      { kind: "unsupported", feature: "brace-expansion", start: 9 },
+    ]);
+  });
+
+  test("an assignment's value is never brace-expanded, as in bash", () => {
+    const result = run("X={a,b}; show X");
+    expect(result.events).toEqual([stdout("{a,b}\n")]);
+  });
+
   test("command names with a slash are not simulated yet", () => {
     const result = run("X=1 ./run.sh; say no");
     expect(result.events).toEqual([{ kind: "unsupported", feature: "command-path", start: 4 }]);

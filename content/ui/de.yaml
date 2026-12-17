@@ -217,6 +217,7 @@ notices:
   process-id: Prozess-IDs (`$$`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   shell-options: Die Shell-Optionen (`$-`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   large-text: Wörter und Variablen mit mehr als einer Million Zeichen simuliert PenguinOps nicht, darum hat die Eingabe hier angehalten.
+  brace-expansion: Klammererweiterung (`{a,b}` und `{1..5}`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten. Schreib jedes Wort aus, etwa `mkdir a b`, oder setz die Klammern in Anführungszeichen, etwa `'{a,b}'`, wenn du sie als Text meinst.
   file-descriptor: Andere Dateideskriptoren als 0, 1 und 2 (etwa `3>`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   reversed-redirection: Umleitungen in diese Richtung (etwa `0>` oder `2<`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   command-path: Programme über ihren Pfad starten (etwa `./script.sh` oder `/bin/ls`) kann PenguinOps noch nicht, darum hat die Eingabe hier angehalten. Tippe einen Befehl nur mit seinem Namen, etwa `ls`.

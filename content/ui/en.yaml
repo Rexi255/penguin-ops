@@ -217,6 +217,7 @@ notices:
   process-id: PenguinOps does not simulate process IDs (`$$`) yet, so the input stopped here.
   shell-options: PenguinOps does not simulate the shell options (`$-`) yet, so the input stopped here.
   large-text: PenguinOps does not simulate words and variables of more than a million characters, so the input stopped here.
+  brace-expansion: PenguinOps does not simulate brace expansion (`{a,b}` and `{1..5}`) yet, so the input stopped here. Write each word out, such as `mkdir a b`, or quote the braces, such as `'{a,b}'`, if you mean them as text.
   file-descriptor: PenguinOps does not simulate file descriptors other than 0, 1 and 2 (such as `3>`) yet, so the input stopped here.
   reversed-redirection: PenguinOps does not simulate redirections in this direction (such as `0>` or `2<`) yet, so the input stopped here.
   command-path: PenguinOps does not run programs by their path (such as `./script.sh` or `/bin/ls`) yet, so the input stopped here. Type a command by its name alone, such as `ls`.

@@ -99,8 +99,27 @@ describe("expandWords: quote removal", () => {
     expect(expand(`echo "" ''`)).toEqual(["echo", "", ""]);
   });
 
-  test("keeps braces as ordinary characters", () => {
-    expect(expand("echo {a,b} file{1..3}")).toEqual(["echo", "{a,b}", "file{1..3}"]);
+  test("keeps braces that bash keeps as ordinary characters (ADR 0174)", () => {
+    expect(expand("echo {} {a} x{ } '{a,b}' \\{a,b} {a..} {1..b}")).toEqual([
+      "echo",
+      "{}",
+      "{a}",
+      "x{",
+      "}",
+      "{a,b}",
+      "{a,b}",
+      "{a..}",
+      "{1..b}",
+    ]);
+  });
+
+  test("reports a word that bash would brace-expand as unsupported (ADR 0174)", () => {
+    expect(expansionError("echo ok file{1..3}")).toEqual({
+      kind: "unsupported",
+      feature: "brace-expansion",
+      start: 8,
+    });
+    expect(expansionError("mkdir {a,b}")).toMatchObject({ feature: "brace-expansion" });
   });
 });
 
