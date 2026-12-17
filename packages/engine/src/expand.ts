@@ -2,10 +2,12 @@
 // arguments of a command like bash. The steps run in bash's order: tilde expansion and
 // parameter expansion, then field splitting of the unquoted expansion results, then pathname
 // expansion of unquoted pattern characters, and quote removal last. Brace expansion (`{a,b}`)
-// is not simulated; braces stay ordinary characters.
+// is not simulated; braces stay ordinary characters. Expanded text longer than
+// `MAX_TEXT_LENGTH` stops the input (ADR 0172).
 
 import { expandPathname, type PatternChar } from "./glob";
 import type { WordPart } from "./lexer";
+import { MAX_TEXT_LENGTH } from "./limits";
 import type { Assignment, Word } from "./parser";
 import { DEFAULT_IFS, type Session } from "./session";
 import { findHost, findUser, findUserByUid, type Host, type World } from "./world";
@@ -17,10 +19,16 @@ export type UnsupportedParameter =
   /** `$-`: needs the shell options of `set`. */
   | "shell-options";
 
+/**
+ * What stops an expansion: a special parameter the game does not simulate, or `large-text`, a
+ * text longer than `MAX_TEXT_LENGTH` (ADR 0172).
+ */
+export type ExpansionFeature = UnsupportedParameter | "large-text";
+
 /** Why a word could not be expanded. `start` is the offset of the word or assignment. */
 export interface ExpansionError {
   readonly kind: "unsupported";
-  readonly feature: UnsupportedParameter;
+  readonly feature: ExpansionFeature;
   readonly start: number;
 }
 
@@ -53,7 +61,7 @@ interface Piece {
 
 /** Carries an expansion error from deep inside the expansion to the caller. */
 class ExpansionFailure extends Error {
-  constructor(readonly feature: UnsupportedParameter) {
+  constructor(readonly feature: ExpansionFeature) {
     super(`expansion error: ${feature}`);
   }
 }
@@ -62,6 +70,8 @@ class ExpansionFailure extends Error {
 interface Context {
   readonly host: Host;
   readonly session: Session;
+  /** The characters the words of this expansion may still take (`MAX_TEXT_LENGTH`). */
+  remaining: number;
 }
 
 /**
@@ -79,15 +89,16 @@ interface Context {
  * - Each field with an unquoted `*`, `?` or bracket expression becomes the sorted list of
  *   matching paths, or stays as it is if nothing matches (see `expandPathname`).
  *
- * `$$` and `$-` give an "unsupported" error. Throws an Error if the session's host is not part
- * of `world`.
+ * `$$` and `$-` give an "unsupported" error, and so does `large-text`: fields that together are
+ * longer than `MAX_TEXT_LENGTH`, found before the text is put together. Throws an Error if the
+ * session's host is not part of `world`.
  */
 export function expandWords(
   world: World,
   session: Session,
   words: readonly Word[],
 ): WordsExpansion {
-  const context = { host: hostOf(world, session), session };
+  const context: Context = { host: hostOf(world, session), session, remaining: MAX_TEXT_LENGTH };
   const fields: string[] = [];
   for (const word of words) {
     try {
@@ -115,9 +126,10 @@ export function expandAssignment(
   session: Session,
   assignment: Assignment,
 ): AssignmentExpansion {
-  const context = { host: hostOf(world, session), session };
+  const context: Context = { host: hostOf(world, session), session, remaining: MAX_TEXT_LENGTH };
   try {
     const pieces = assignment.value.flatMap((part) => expandPart(context, part));
+    take(context, textLength(pieces));
     return { ok: true, value: pieces.map((piece) => piece.text).join("") };
   } catch (failure) {
     if (failure instanceof ExpansionFailure) {
@@ -140,12 +152,32 @@ function hostOf(world: World, session: Session): Host {
 
 function expandWord(context: Context, parts: readonly WordPart[]): readonly string[] {
   const pieces = parts.flatMap((part) => expandPart(context, part));
+  // Checked before the pieces are put together, so that no text beyond the limit is built.
+  take(context, textLength(pieces));
   const ifs = context.session.variables.get("IFS") ?? DEFAULT_IFS;
   const { host, session } = context;
-  return splitFields(pieces, ifs).flatMap((field) => {
+  const fields = splitFields(pieces, ifs).flatMap((field) => {
     const matches = expandPathname(field, host.root, session.credentials, session.cwd);
     return matches.length > 0 ? matches : [field.map((char) => char.c).join("")];
   });
+  // A pattern's matches may be longer than the pattern.
+  const matched = fields.reduce((sum, field) => sum + field.length, 0) - textLength(pieces);
+  if (matched > 0) {
+    take(context, matched);
+  }
+  return fields;
+}
+
+function textLength(pieces: readonly Piece[]): number {
+  return pieces.reduce((sum, piece) => sum + piece.text.length, 0);
+}
+
+/** Takes `length` characters from what the expansion may still use, or stops it. */
+function take(context: Context, length: number): void {
+  context.remaining -= length;
+  if (context.remaining < 0) {
+    throw new ExpansionFailure("large-text");
+  }
 }
 
 function expandPart(context: Context, part: WordPart): readonly Piece[] {

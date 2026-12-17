@@ -210,6 +210,9 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- An input that the game itself fails to run now says so in the terminal instead of doing
+  nothing, and stays in the history. Words, variables and the output of a command longer than a
+  million characters stop the input with a notice instead of freezing the game.
 - `grep` and searches in `less` no longer freeze the game on patterns with nested repetitions
   such as `([a-z]+ ?)+:`; they answer at once, like the real grep. A pattern far too complex for
   the game stops with a notice instead.

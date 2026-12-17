@@ -2,7 +2,8 @@
 // own face with an icon, like a game notice, never in the shell's. `help` shows the game's
 // overview with the commands the game simulates, `help NAME` a command's description or that
 // the game does not know it, and `hint` the ticket's next hint with its number, or that every
-// hint is shown, or in the playground that there are none (ADR 0166).
+// hint is shown, or in the playground that there are none (ADR 0166). When the game itself fails
+// while it runs an input, the terminal says so in the same voice (ADR 0172).
 
 import type { RichText } from "@penguin-ops/content";
 import { COMMAND_NAMES } from "@penguin-ops/gameplay";
@@ -45,6 +46,7 @@ const ICONS: Readonly<Record<GameMessage["kind"], IconName>> = {
   hint: "hint",
   "no-more-hints": "hint",
   "no-hints": "hint",
+  "input-failed": "incident",
 };
 
 function GameText({ message, hints, texts }: GameLineProps & { readonly texts: Texts }) {
@@ -87,6 +89,8 @@ function GameText({ message, hints, texts }: GameLineProps & { readonly texts: T
       return <RichTextBlocks text={texts.rich("terminal.no-more-hints")} />;
     case "no-hints":
       return <RichTextBlocks text={texts.rich("terminal.no-hints")} />;
+    case "input-failed":
+      return <RichTextBlocks text={texts.rich("terminal.input-failed")} />;
   }
 }
 

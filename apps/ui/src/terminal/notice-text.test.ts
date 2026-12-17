@@ -21,6 +21,9 @@ const INPUTS: Readonly<Record<string, string>> = {
   "notices.invalid-utf8-not-simulated": "echo -e '\\xff'",
   "notices.terminal-input-not-simulated": "cat",
   "notices.game-output-not-simulated": "help > out.txt",
+  // 16 characters doubled 15 times are half a million; `cat` writes them three times.
+  "notices.large-output-not-simulated":
+    "x=0123456789abcdef; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; echo $x > big.txt; cat big.txt big.txt big.txt",
   "notices.complex-pattern-not-simulated": "grep -E '(a{1,1000}){1,1000}' /etc/hostname",
   "notices.command-substitution": "echo $(pwd)",
   "notices.arithmetic-expansion": "echo $((1 + 2))",
@@ -54,6 +57,9 @@ const INPUTS: Readonly<Record<string, string>> = {
   "notices.array": "names=(a b)",
   "notices.process-id": "echo $$",
   "notices.shell-options": "echo $-",
+  // 16 characters doubled 17 times: two million.
+  "notices.large-text":
+    "x=0123456789abcdef; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x",
   "notices.file-descriptor": "ls 3> out.txt",
   "notices.reversed-redirection": "ls 0> out.txt",
   "notices.command-path": "/bin/ls",

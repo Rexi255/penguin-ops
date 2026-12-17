@@ -174,6 +174,7 @@ terminal:
   no-more-hints: You have seen all three hints for this ticket. They stay in the Tickets tab.
   no-hints: "There is no ticket here, so there are no hints either. Type `help` to see the commands you can try."
   pager-complex-pattern: PenguinOps cannot search with a pattern this complex yet. Press a key to go on.
+  input-failed: Something went wrong inside PenguinOps, so this input did not run. Your game is safe; try the input again or a different one.
 notices:
   command-not-simulated: PenguinOps does not simulate the command {command} yet, so the input stopped here.
   option-not-simulated: PenguinOps does not simulate the option {option} of {command} yet, so the input stopped here.
@@ -182,6 +183,7 @@ notices:
   terminal-input-not-simulated: "{command} would now wait for you to type something. PenguinOps does not simulate typing into a running command yet, so the input stopped here."
   game-output-not-simulated: "{command} is a game command: its text appears only in the terminal, not in a pipe or a file, so the input stopped here."
   complex-pattern-not-simulated: PenguinOps cannot search with a pattern this complex in {command} yet, so the input stopped here.
+  large-output-not-simulated: "{command} would write more than a million characters at once. PenguinOps does not simulate output that large, so the input stopped here."
   command-substitution: PenguinOps does not simulate command substitution (`$(…)`) yet, so the input stopped here.
   arithmetic-expansion: PenguinOps does not simulate arithmetic expansion (`$((…))`) yet, so the input stopped here.
   parameter-expansion: PenguinOps does not simulate this form of parameter expansion (`${…}` with more than a name) yet, so the input stopped here.
@@ -214,6 +216,7 @@ notices:
   array: PenguinOps does not simulate arrays (such as `a=(…)` or `a[1]=…`) yet, so the input stopped here.
   process-id: PenguinOps does not simulate process IDs (`$$`) yet, so the input stopped here.
   shell-options: PenguinOps does not simulate the shell options (`$-`) yet, so the input stopped here.
+  large-text: PenguinOps does not simulate words and variables of more than a million characters, so the input stopped here.
   file-descriptor: PenguinOps does not simulate file descriptors other than 0, 1 and 2 (such as `3>`) yet, so the input stopped here.
   reversed-redirection: PenguinOps does not simulate redirections in this direction (such as `0>` or `2<`) yet, so the input stopped here.
   command-path: PenguinOps does not run programs by their path (such as `./script.sh` or `/bin/ls`) yet, so the input stopped here. Type a command by its name alone, such as `ls`.

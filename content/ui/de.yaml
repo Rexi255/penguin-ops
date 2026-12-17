@@ -174,6 +174,7 @@ terminal:
   no-more-hints: Du hast alle drei Hinweise zu diesem Ticket gesehen. Sie bleiben im Tab Tickets.
   no-hints: "Hier gibt es kein Ticket, also auch keine Hinweise. Mit `help` siehst du die Befehle, die du ausprobieren kannst."
   pager-complex-pattern: Mit einem so verschachtelten Suchmuster kann PenguinOps noch nicht suchen. Drück eine Taste, um weiterzumachen.
+  input-failed: In PenguinOps ist etwas schiefgegangen, darum ist diese Eingabe nicht gelaufen. Dein Spielstand ist sicher; versuch die Eingabe noch einmal oder eine andere.
 notices:
   command-not-simulated: Den Befehl {command} simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   option-not-simulated: Die Option {option} von {command} simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
@@ -182,6 +183,7 @@ notices:
   terminal-input-not-simulated: "{command} würde jetzt warten, bis du etwas eintippst. Eingaben in einen laufenden Befehl simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten."
   game-output-not-simulated: "{command} ist ein Spielbefehl: Sein Text erscheint nur im Terminal, nicht in einer Pipe oder Datei, darum hat die Eingabe hier angehalten."
   complex-pattern-not-simulated: Mit einem so verschachtelten Suchmuster kann PenguinOps in {command} noch nicht suchen, darum hat die Eingabe hier angehalten.
+  large-output-not-simulated: "{command} würde mehr als eine Million Zeichen auf einmal ausgeben. So viel Ausgabe simuliert PenguinOps nicht, darum hat die Eingabe hier angehalten."
   command-substitution: Befehlssubstitution (`$(…)`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   arithmetic-expansion: Arithmetische Expansion (`$((…))`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   parameter-expansion: Diese Form der Parameterexpansion (`${…}` mit mehr als einem Namen) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
@@ -214,6 +216,7 @@ notices:
   array: Arrays (etwa `a=(…)` oder `a[1]=…`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   process-id: Prozess-IDs (`$$`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   shell-options: Die Shell-Optionen (`$-`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
+  large-text: Wörter und Variablen mit mehr als einer Million Zeichen simuliert PenguinOps nicht, darum hat die Eingabe hier angehalten.
   file-descriptor: Andere Dateideskriptoren als 0, 1 und 2 (etwa `3>`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   reversed-redirection: Umleitungen in diese Richtung (etwa `0>` oder `2<`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   command-path: Programme über ihren Pfad starten (etwa `./script.sh` oder `/bin/ls`) kann PenguinOps noch nicht, darum hat die Eingabe hier angehalten. Tippe einen Befehl nur mit seinem Namen, etwa `ls`.

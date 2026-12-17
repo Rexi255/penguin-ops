@@ -4,6 +4,10 @@ _Last updated: 2026-12-17_
 
 ## Recently completed
 
+- M5.8b Limits on the shell's texts and a game line for a failed input (ADR 0172): words,
+  variables and the output of one command beyond 1,048,576 characters stop with a notice, and an
+  error while an input runs shows "Something went wrong inside PenguinOps" instead of a dead
+  Enter key.
 - M5.8a `grep` and `less` search with the game's own matcher (ADR 0171), from the code review of
   2026-12-17: JavaScript's RegExp needed 44 seconds for `grep -E '([a-z]+ ?)+:'` on a short line
   and froze the game. A Pike VM, or a backtracking matcher for back-references, runs every
@@ -20,17 +24,11 @@ _Last updated: 2026-12-17_
   English screenshots copied from the approved screenshot tests into `docs/screenshots/`, so that
   updating a test image never changes the README unnoticed. Its download links work only after
   M5.3's first release.
-- The browser version (ADR 0168), asked for by the owner, who cannot run Node.js or an unsigned
-  `.exe` on some computers: `npm run build:web` builds the game as a static page on the browser's
-  desktop, with saves in a claude.ai artifact's private store or `localStorage`; published as a
-  private artifact of the owner, who played it with a colleague for about an hour without
-  finding bugs and deletes the artifact afterwards.
 
 ## In progress
 
-- M5.8b–e: the other fixes from the code review of 2026-12-17 that the owner asked for (error
-  handling in the terminal, an error screen, a notice for brace expansion, the game screen in
-  hooks).
+- M5.8c–e: the other fixes from the code review of 2026-12-17 that the owner asked for (an error
+  screen, a notice for brace expansion, the game screen in hooks).
 
 ## Next 3 steps
 

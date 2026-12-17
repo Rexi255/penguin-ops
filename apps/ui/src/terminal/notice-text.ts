@@ -51,6 +51,7 @@ function commandNoticeText(
       });
     case "command-not-simulated":
     case "complex-pattern-not-simulated":
+    case "large-output-not-simulated":
     case "invalid-utf8-not-simulated":
     case "terminal-input-not-simulated":
     case "game-output-not-simulated":

@@ -13,6 +13,7 @@ import { expandAssignment, expandWords, type UnsupportedParameter } from "./expa
 import { openForReading, readOpenFile } from "./fs-read";
 import { writeFile, type WriteError, writeToOpenFile } from "./fs-write";
 import { KNOWN_COMMANDS } from "./known-commands";
+import { MAX_TEXT_LENGTH } from "./limits";
 import type { AndOrList, Assignment, Pipeline, Redirection, Script, SimpleCommand } from "./parser";
 import { type Session, setVariable } from "./session";
 import type { World } from "./world";
@@ -186,6 +187,14 @@ export interface CommandNotSimulated {
 }
 
 /**
+ * The command would write more than `MAX_TEXT_LENGTH` characters to standard output and standard
+ * error together (ADR 0172). The output before stays.
+ */
+export interface LargeOutputNotSimulated {
+  readonly key: "large-output-not-simulated";
+}
+
+/**
  * A search pattern of `grep` is too complex for the game's matcher: its program would be too
  * long, or the search would take more steps than the game allows (ADR 0171).
  */
@@ -196,6 +205,7 @@ export interface ComplexPatternNotSimulated {
 export type CommandNotice =
   | CommandNotSimulated
   | ComplexPatternNotSimulated
+  | LargeOutputNotSimulated
   | OptionNotSimulated
   | VariableNotSimulated
   | InvalidUtf8NotSimulated
@@ -252,6 +262,8 @@ export type CommandLookup = (name: string) => ShellCommand | undefined;
 /** Shell features the interpreter does not simulate yet. */
 export type UnsupportedExecution =
   | UnsupportedParameter
+  /** Expanded words or a variable's value longer than `MAX_TEXT_LENGTH` (ADR 0172). */
+  | "large-text"
   /** A redirection of a file descriptor other than 0, 1 and 2, such as `3> file`. */
   | "file-descriptor"
   /** Output redirection of standard input (`0> file`), or input redirection of `1<` or `2<`. */
@@ -336,6 +348,13 @@ const ERROR_MESSAGES: Readonly<Record<WriteError, string>> = {
 
 /** The standard input of a command that reads from the terminal. */
 const TERMINAL: StandardInput = { kind: "terminal" };
+
+/** A command wrote more than `MAX_TEXT_LENGTH` characters; the interpreter stops it. */
+class OutputLimit extends Error {
+  constructor() {
+    super("the command wrote too much output");
+  }
+}
 
 /**
  * Stops the rest of an input after an unsupported feature, as bash does after expansion errors.
@@ -747,22 +766,41 @@ class Runner {
       const world = streams.flush(opened, this.clock);
       return withExitStatus({ world, session: state.session }, COMMAND_NOT_FOUND);
     }
-    const result = implementation({
-      world: opened,
-      session: commandSession,
-      name,
-      args,
-      stdin: streams.stdin(opened),
-      terminal: streams.stdoutIsTerminal() ? this.commandTerminal() : undefined,
-      stdoutFile: streams.stdoutFile(),
-      clock: this.clock,
-      stdout: (text) => {
-        streams.write("stdout", text);
-      },
-      stderr: (text) => {
-        streams.write("stderr", text);
-      },
-    });
+    // What the command may still write (ADR 0172).
+    let remaining = MAX_TEXT_LENGTH;
+    const write = (stream: OutputStream, text: string) => {
+      remaining -= text.length;
+      if (remaining < 0) {
+        throw new OutputLimit();
+      }
+      streams.write(stream, text);
+    };
+    let result: CommandResult;
+    try {
+      result = implementation({
+        world: opened,
+        session: commandSession,
+        name,
+        args,
+        stdin: streams.stdin(opened),
+        terminal: streams.stdoutIsTerminal() ? this.commandTerminal() : undefined,
+        stdoutFile: streams.stdoutFile(),
+        clock: this.clock,
+        stdout: (text) => {
+          write("stdout", text);
+        },
+        stderr: (text) => {
+          write("stderr", text);
+        },
+      });
+    } catch (failure) {
+      if (!(failure instanceof OutputLimit)) {
+        throw failure;
+      }
+      // Like a stop: the output before it stays, also in files, but the command's changes are
+      // lost, because it never returned them.
+      result = { stop: { key: "large-output-not-simulated" } };
+    }
     if ("stop" in result) {
       // Like after an unsupported redirection: the files opened before the stop stay, and so do
       // the changes the command made before it.
@@ -797,6 +835,9 @@ class Runner {
         throw unsupported(expanded.error.feature, expanded.error.start);
       }
       const previous = assignment.append ? (current.variables.get(assignment.name) ?? "") : "";
+      if (previous.length + expanded.value.length > MAX_TEXT_LENGTH) {
+        throw unsupported("large-text", assignment.start);
+      }
       current = setVariable(current, assignment.name, previous + expanded.value);
     }
     return current;

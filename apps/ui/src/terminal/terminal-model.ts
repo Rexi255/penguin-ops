@@ -25,6 +25,7 @@ import {
   type PagerSize,
   type PagerState,
   previousHistory,
+  recordHistory,
   type Session,
 } from "@penguin-ops/engine";
 import {
@@ -72,7 +73,9 @@ export type GameMessage =
   | { readonly kind: "hint"; readonly number: number }
   | { readonly kind: "no-more-hints" }
   /** `hint` in the playground, which has no ticket and so no hints (ADR 0166). */
-  | { readonly kind: "no-hints" };
+  | { readonly kind: "no-hints" }
+  /** The game failed while it ran the input, which therefore did not run (ADR 0172). */
+  | { readonly kind: "input-failed" };
 
 /** The shell a terminal runs: a level being played, or a visit to the playground (ADR 0166). */
 export type TerminalSession = LevelSession | PlaygroundSession;
@@ -448,7 +451,17 @@ export function submit(state: TerminalState, columns: number, hintsShown = 0): T
     acceptHistoryLine(state.session.shell, state.navigation),
   );
   const clock = createGameClock(state.time);
-  const result = runSessionInput(session, input, { clock, terminal: { columns } });
+  let result: SessionInputResult;
+  try {
+    result = runSessionInput(session, input, { clock, terminal: { columns } });
+  } catch (error) {
+    return inputFailed(
+      state,
+      screen,
+      withShell(session, recordHistory(session.shell, input)),
+      error,
+    );
+  }
   const next: TerminalState = {
     ...state,
     line: "",
@@ -476,6 +489,33 @@ export function submit(state: TerminalState, columns: number, hintsShown = 0): T
         gameOutput: result.gameOutput,
       };
   }
+}
+
+/**
+ * The state after the game failed while it ran an input (ADR 0172): the input is in the history,
+ * but nothing of it ran, and the game time stays. The terminal says so in the game's own voice,
+ * and the error goes to the console for a bug report.
+ */
+function inputFailed(
+  state: TerminalState,
+  screen: Screen,
+  session: TerminalSession,
+  error: unknown,
+): TerminalState {
+  console.error("PenguinOps could not run an input:", error);
+  return {
+    ...state,
+    line: "",
+    cursor: 0,
+    navigation: AT_NEW_LINE,
+    tabUnchanged: false,
+    session,
+    screen: addLine(screen, { kind: "game", id: screen.nextId, message: { kind: "input-failed" } }),
+    pending: undefined,
+    gameEvents: [],
+    output: "",
+    gameOutput: [],
+  };
 }
 
 /**

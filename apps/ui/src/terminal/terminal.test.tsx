@@ -22,7 +22,7 @@ import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
 import { Terminal } from "./terminal";
 import { ticketTexts } from "../tickets/ticket-texts";
-import { createTerminal, type TerminalState } from "./terminal-model";
+import { createTerminal, insertText, submit, type TerminalState } from "./terminal-model";
 
 const content = loadTestContent();
 
@@ -459,6 +459,27 @@ describe("Terminal: full-screen programs (ADR 0149)", () => {
       expect(prompt?.textContent.trim()).toBe("(END)");
     },
   );
+});
+
+describe("Terminal: an input the game fails to run (ADR 0172)", () => {
+  test.each([
+    ["en", "Something went wrong inside PenguinOps, so this input did not run."],
+    ["de", "In PenguinOps ist etwas schiefgegangen, darum ist diese Eingabe nicht gelaufen."],
+  ] as const)("says so in the game's voice in %s", (language, start) => {
+    const clock = createGameClock(GAME_START_TIME);
+    const session = startLevel(levelSetup(content, "first-steps", language, "max"), clock);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    // A terminal 0 columns wide makes the engine throw while it runs the input.
+    const failed = submit(insertText(createTerminal(session, clock.now()), "ls", 80), 0);
+    logged.mockRestore();
+    render(
+      <TextsProvider texts={createTexts(content.uiCatalogs, language)}>
+        <Terminal initialState={failed} onGameEvents={vi.fn()} />
+      </TextsProvider>,
+    );
+    const game = document.querySelector(".terminal__game");
+    expect(game?.textContent.startsWith(start)).toBe(true);
+  });
 });
 
 describe("the playground's terminal (ADR 0166)", () => {

@@ -377,8 +377,8 @@ Sandbox mode, and the owner has played them once.
 - M5.8 Fixes from the code review of 2026-12-17, asked for by the owner:
   - [x] M5.8a `grep` and `less` search with the game's own matcher, which never backtracks
         exponentially (ADR 0171).
-  - [ ] M5.8b The terminal reports an input the engine cannot run, and the shell limits the size
-        of expanded words and command output.
+  - [x] M5.8b The terminal reports an input the engine cannot run, and the shell limits the size
+        of expanded words and command output (ADR 0172).
   - [ ] M5.8c An error screen catches a failure of the interface and saves the game.
   - [ ] M5.8d A game notice for brace expansion (`{a,b}`, `{1..5}`) instead of literal braces.
   - [ ] M5.8e The game screen split into hooks.

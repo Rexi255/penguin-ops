@@ -4,7 +4,7 @@
 import { baseWorldSchema, levelSchema, playgroundSchema } from "@penguin-ops/content";
 import { COMPLETION_QUERY_ITEMS, createGameClock, TIME_PER_INPUT } from "@penguin-ops/engine";
 import { startLevel, startPlayground } from "@penguin-ops/gameplay";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import {
   activeLine,
@@ -278,6 +278,51 @@ describe("Enter", () => {
     const state = run(terminal(), "echo -n x; cat");
     expect(screenText(state)).toEqual(["alice@desk:~$ echo -n x; cat", "x", "[notice]"]);
     expect(state.screen.partial).toEqual([]);
+  });
+});
+
+describe("an input the game fails to run (ADR 0172)", () => {
+  /**
+   * Types `text` and presses Enter on a terminal 0 columns wide, which the engine refuses with a
+   * RangeError while it runs the input; the error goes to a silenced console.
+   */
+  function runFailing(state: TerminalState, text: string): TerminalState {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      return submit(insertText(state, text, COLUMNS), 0);
+    } finally {
+      logged.mockRestore();
+    }
+  }
+
+  test("shows the input, a game line in place of its output, and a new prompt", () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const before = run(terminal(), "pwd");
+    const state = submit(insertText(before, "ls", COLUMNS), 0);
+    expect(screenText(state).slice(-2)).toEqual(["alice@desk:~$ ls", "[input-failed]"]);
+    expect(state).toMatchObject({ line: "", cursor: 0, pending: undefined, output: "" });
+    expect(state.time).toBe(before.time);
+    expect(state.gameEvents).toEqual([]);
+    expect(logged).toHaveBeenCalledWith(
+      "PenguinOps could not run an input:",
+      expect.any(RangeError),
+    );
+    logged.mockRestore();
+  });
+
+  test("keeps the input in the history, so the player can fetch it again", () => {
+    const state = historyUp(runFailing(terminal(), "ls -l"));
+    expect(shownLine(state)).toBe("alice@desk:~$ ls -l| ");
+  });
+
+  test("ends an incomplete input that was waiting for its next line", () => {
+    const waiting = runFailing(terminal(), "echo 'a");
+    expect(waiting.pending).toBe("echo 'a");
+    const state = runFailing(waiting, "b'");
+    expect(state.pending).toBeUndefined();
+    expect(screenText(state).at(-1)).toBe("[input-failed]");
+    // Like bash, the history keeps the whole input with its lines.
+    expect(shownLine(historyUp(state))).toBe("alice@desk:~$ echo 'a\nb'| ");
   });
 });
 

@@ -224,7 +224,8 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   - `src/expand.ts`: `expandWords` turns the words of a command into fields in bash's order
     (ADR 0046): tilde and parameter expansion, field splitting with `IFS`, pathname expansion,
     quote removal. `expandAssignment` expands assignment values without splitting and
-    globbing. Brace expansion is not simulated; `$$` and `$-` are returned as unsupported.
+    globbing. Brace expansion is not simulated; `$$` and `$-` are returned as unsupported, and
+    so is `large-text`, expanded text beyond `MAX_TEXT_LENGTH` (`src/limits.ts`, ADR 0172).
   - `src/glob.ts`: `expandPathname` matches `*`, `?` and bracket expressions against the
     directories of the session's host, with bash 5.2's default options and the read and
     search permissions of the session.
@@ -237,7 +238,8 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
     and a changed world or session), a `CommandStop` with a `CommandNotice` (ADR 0052; it may
     keep the world changes made before the stop, ADR 0061) or a
     `CommandDiscard`, which ends the rest of the input like bash's `DISCARD` (only the subshell
-    inside a pipeline, ADR 0057). The
+    inside a pipeline, ADR 0057). A command that writes more than `MAX_TEXT_LENGTH` characters
+    stops with the notice `large-output-not-simulated` (ADR 0172). The
     result has `ShellEvent`s: output, and game notices for unsupported features (`unsupported`)
     and from commands (`notice`), which stop the rest of the input. A real command that the
     game does not simulate (`KNOWN_COMMANDS` in `src/known-commands.ts`) stops the input with
@@ -797,7 +799,8 @@ and partial line, the input line and cursor, an incomplete input, the history na
 Tab state, readline's question and the game events of the last input that ran) and has one pure
 function per key: editing, history, Tab
 with its list and question, Enter (which runs the input with `runInput`, or in the playground with
-`runPlaygroundInput` and no game events, and shows its events),
+`runPlaygroundInput` and no game events, and shows its events, or the game line `input-failed`
+when running it throws, ADR 0172),
 Ctrl+C and Ctrl+L. `src/terminal/terminal-keys.ts` maps key presses to these actions (typed
 characters come from the input field, never from key codes) and counts the columns that fit.
 `src/terminal/terminal.tsx` draws the state as a scrolling log with the page after the last

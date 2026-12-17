@@ -105,6 +105,7 @@ export {
   type CommandStop,
   type CommandTerminal,
   type InvalidUtf8NotSimulated,
+  type LargeOutputNotSimulated,
   type OpenFile,
   type OptionNotSimulated,
   type OutputFile,

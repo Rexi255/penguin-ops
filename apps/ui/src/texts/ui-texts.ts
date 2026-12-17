@@ -345,6 +345,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "terminal.no-hints": [],
   /** The pager's game notice for a search too complex for the game's matcher (ADR 0171). */
   "terminal.pager-complex-pattern": [],
+  /** What the terminal shows when the game failed while it ran an input (ADR 0172). */
+  "terminal.input-failed": [],
   /*
    * The game notices in the terminal (ADR 0102): the input used something the game does not
    * simulate yet, and the input stopped there. `command` is the command name as the player wrote
@@ -364,6 +366,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "notices.game-output-not-simulated": ["command"],
   /** The command notice `complex-pattern-not-simulated` (ADR 0171). */
   "notices.complex-pattern-not-simulated": ["command"],
+  /** The command notice `large-output-not-simulated` (ADR 0172). */
+  "notices.large-output-not-simulated": ["command"],
   /** The shell features the game does not simulate yet, one text each, named by the feature. */
   "notices.command-substitution": [],
   "notices.arithmetic-expansion": [],
@@ -397,6 +401,7 @@ export const UI_TEXT_PLACEHOLDERS = {
   "notices.array": [],
   "notices.process-id": [],
   "notices.shell-options": [],
+  "notices.large-text": [],
   "notices.file-descriptor": [],
   "notices.reversed-redirection": [],
   "notices.command-path": [],

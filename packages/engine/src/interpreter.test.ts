@@ -11,6 +11,7 @@ import {
   type Terminal,
   TIME_PER_INPUT,
 } from "./interpreter";
+import { MAX_TEXT_LENGTH } from "./limits";
 import { lookup as lookupPath } from "./lookup";
 import { parse } from "./parser";
 import { createSession, type Session } from "./session";
@@ -157,6 +158,14 @@ const testCommands: Record<string, ShellCommand> = {
     err("bash: drop: too many arguments\n");
     const [cwd] = args;
     return cwd === undefined ? { discard: true } : { discard: true, session: { ...session, cwd } };
+  },
+  /** Writes `Number(args[0])` pieces of `Number(args[1])` characters `x`, then `done`. */
+  flood: ({ args, stdout }) => {
+    for (let piece = 0; piece < Number(args[0]); piece++) {
+      stdout("x".repeat(Number(args[1])));
+    }
+    stdout("done\n");
+    return { exitStatus: 0 };
   },
   /** Writes its name and arguments, one per line, and sets exit status 0. */
   args: ({ name, args, stdout }) => {
@@ -1087,6 +1096,75 @@ describe("runScript: commands that stop", () => {
   test("a stop at the end of a pipeline shows its output", () => {
     const result = run("say a | halt");
     expect(result.events).toEqual([stdout("partial\n"), stderr("warning\n"), notice]);
+  });
+});
+
+describe("runScript: the limits of texts (ADR 0172)", () => {
+  /** An input that sets `x` to `16 * 2 ** doublings` characters. */
+  function doubled(doublings: number): string {
+    return ["x=0123456789abcdef", ...Array.from({ length: doublings }, () => "x=$x$x")].join("; ");
+  }
+
+  test("a variable can hold MAX_TEXT_LENGTH characters, but not one more", () => {
+    // 16 * 2 ** 16 is the limit.
+    const full = run(doubled(16));
+    expect(full.session.variables.get("x")?.length).toBe(MAX_TEXT_LENGTH);
+    expect(full.events).toEqual([]);
+    const over = run(`${doubled(16)}; x+=y; say after`);
+    const start = doubled(16).length + "; ".length;
+    expect(over.events).toEqual([{ kind: "unsupported", feature: "large-text", start }]);
+    expect(over.session.variables.get("x")?.length).toBe(MAX_TEXT_LENGTH);
+    expect(over.session.exitStatus).toBe(1);
+  });
+
+  test("an expansion beyond the limit stops before the text is built", () => {
+    const result = run(`${doubled(15)}; say ${"$x".repeat(10_000)}; say after`);
+    const start = doubled(15).length + "; say ".length;
+    expect(result.events).toEqual([{ kind: "unsupported", feature: "large-text", start }]);
+  });
+
+  test("the words of one command count together, the command name too", () => {
+    // `x` holds half the limit; `say` and two copies are three characters more than the limit.
+    expect(run(`${doubled(15)}; say $x`).events).toEqual([
+      stdout(`${"0123456789abcdef".repeat(2 ** 15)}\n`),
+    ]);
+    expect(run(`${doubled(15)}; say $x $x`).events.at(-1)).toMatchObject({
+      kind: "unsupported",
+      feature: "large-text",
+    });
+  });
+
+  test("an assignment's value counts on its own", () => {
+    expect(run(`${doubled(15)}; y=$x$x`).session.variables.get("y")?.length).toBe(MAX_TEXT_LENGTH);
+    expect(run(`${doubled(15)}; y=$x$x$x`).events.at(-1)).toMatchObject({
+      kind: "unsupported",
+      feature: "large-text",
+    });
+  });
+
+  test("a command can write MAX_TEXT_LENGTH characters to its streams, but not one more", () => {
+    const half = MAX_TEXT_LENGTH / 2;
+    const full = run(`flood 1 ${String(MAX_TEXT_LENGTH - 5)}`);
+    expect(full.events).toEqual([stdout(`${"x".repeat(MAX_TEXT_LENGTH - 5)}done\n`)]);
+    const over = run(`flood 2 ${String(half - 2)}; say after`);
+    expect(over.events).toEqual([
+      stdout("x".repeat(MAX_TEXT_LENGTH - 4)),
+      { kind: "notice", command: "flood", notice: { key: "large-output-not-simulated" } },
+    ]);
+    expect(over.session.exitStatus).toBe(1);
+  });
+
+  test("output beyond the limit keeps what went to a file before it", () => {
+    const result = runFiles(`flood 3 ${String(MAX_TEXT_LENGTH / 2)} > out.txt; say no`);
+    expect(contentOf(result.world, "/home/alice/out.txt")).toBe("x".repeat(MAX_TEXT_LENGTH));
+    expect(result.events).toEqual([
+      { kind: "notice", command: "flood", notice: { key: "large-output-not-simulated" } },
+    ]);
+  });
+
+  test("each command of a pipeline has a limit of its own", () => {
+    const result = run(`flood 1 ${String(MAX_TEXT_LENGTH - 5)} | upper`);
+    expect(result.events).toEqual([stdout(`${"X".repeat(MAX_TEXT_LENGTH - 5)}DONE\n`)]);
   });
 });
 
