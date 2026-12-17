@@ -210,6 +210,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- If a screen of the game fails, an error screen now says so, saves your game and leads back to
+  the main menu, instead of leaving an empty window.
 - An input that the game itself fails to run now says so in the terminal instead of doing
   nothing, and stays in the history. Words, variables and the output of a command longer than a
   million characters stop the input with a notice instead of freezing the game.

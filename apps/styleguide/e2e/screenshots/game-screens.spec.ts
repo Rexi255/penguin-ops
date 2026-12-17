@@ -42,9 +42,14 @@ interface Scene {
   /** The name of the approved images, followed by the language and the colour scheme. */
   readonly name: string;
   /** What the desktop holds; three empty slots by default. */
-  readonly game?: Pick<GameOptions, "slots" | "effects" | "fontSize">;
+  readonly game?: Pick<GameOptions, "slots" | "effects" | "fontSize" | "brokenVersion">;
   /** The smallest window instead of the window size of a new game window. */
   readonly small?: boolean;
+  /**
+   * The errors the scene causes on purpose; the page must report at least one, and every error
+   * it reports must match. Every other scene reports none.
+   */
+  readonly errors?: RegExp;
   /** Goes from the start screen to the state and checks that it is there. */
   readonly reach: (page: Page) => Promise<void>;
 }
@@ -103,6 +108,16 @@ async function ticketWithSteps(page: Page): Promise<void> {
 }
 
 const SCENES: readonly Scene[] = [
+  {
+    // A screen failed while React drew it (ADR 0173): here the start screen, whose version from
+    // the desktop is no text. React's minified message and the app's own are expected.
+    name: "error",
+    game: { brokenVersion: true },
+    errors: /Minified React error #31|PenguinOps could not draw a screen/,
+    reach: async (page) => {
+      await expect(page.locator(".error-screen .button")).toBeFocused();
+    },
+  },
   {
     name: "start",
     reach: async (page) => {
@@ -472,7 +487,13 @@ for (const scene of SCENES) {
           const errors = await openGame(page, { ...scene.game, language, colorScheme });
           await scene.reach(page);
           await expect(page).toHaveScreenshot(`${scene.name}-${language}-${colorScheme}.png`);
-          expect(errors).toEqual([]);
+          const { errors: expected } = scene;
+          if (expected === undefined) {
+            expect(errors).toEqual([]);
+          } else {
+            expect(errors.length).toBeGreaterThan(0);
+            expect(errors.filter((error) => !expected.test(error))).toEqual([]);
+          }
         });
       }
     }

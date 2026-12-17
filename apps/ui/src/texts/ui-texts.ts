@@ -446,6 +446,12 @@ export const UI_TEXT_PLACEHOLDERS = {
   "pause.handbook": [],
   /** The pause menu entry that leaves the game for the start screen. */
   "pause.main-menu": [],
+  /** The title of the error screen after a screen failed to draw (ADR 0173). */
+  "error.title": [],
+  /** What happened, that the game is saved and where to go on. */
+  "error.text": [],
+  /** The error screen's button that leads to the start screen. */
+  "error.main-menu": [],
   /** The title of the settings, a screen from the main menu and a dialog in the game. */
   "settings.title": [],
   /** The name of the group of the language choice. */

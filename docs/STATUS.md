@@ -4,6 +4,9 @@ _Last updated: 2026-12-17_
 
 ## Recently completed
 
+- M5.8c The error screen (ADR 0173): an error boundary around the current screen catches a screen
+  that fails while it is drawn, the app saves the game being played, and an alert dialog in the
+  look of the delete question leads back to the main menu; screenshot scene `error`.
 - M5.8b Limits on the shell's texts and a game line for a failed input (ADR 0172): words,
   variables and the output of one command beyond 1,048,576 characters stop with a notice, and an
   error while an input runs shows "Something went wrong inside PenguinOps" instead of a dead
@@ -19,16 +22,11 @@ _Last updated: 2026-12-17_
 - M5.3 The third-party notices (ADR 0169): `npm run package` writes the license texts of the
   nine bundled npm packages to `resources/licenses/third-party-notices.txt` of the installed app;
   a test fails when shipped code imports a package outside the list.
-- M5.2 The player README: what v0.1 contains, install and start on Windows and Linux with the
-  SmartScreen note and the AppImage's FUSE 2 need, the keys, where the saves are, and three
-  English screenshots copied from the approved screenshot tests into `docs/screenshots/`, so that
-  updating a test image never changes the README unnoticed. Its download links work only after
-  M5.3's first release.
 
 ## In progress
 
-- M5.8c–e: the other fixes from the code review of 2026-12-17 that the owner asked for (an error
-  screen, a notice for brace expansion, the game screen in hooks).
+- M5.8d–e: the other fixes from the code review of 2026-12-17 that the owner asked for (a notice
+  for brace expansion, the game screen in hooks).
 
 ## Next 3 steps
 
@@ -63,6 +61,8 @@ _Last updated: 2026-12-17_
 - The pager of `less` (ADR 0149) has no screenshot scene yet.
 - At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
+- The error screen (ADR 0173) was made without a mockup review, from the look of the delete
+  question; it needs the owner's look.
 - The playground's practice files and intro (ADR 0165) and its place in the inbox (ADR 0166) were
   made without the owner's review. Commands run there count for no achievement; Story mode opens
   it silently after chapter 0.

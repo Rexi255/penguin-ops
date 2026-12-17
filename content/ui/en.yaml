@@ -260,6 +260,10 @@ pause:
   settings: Settings
   handbook: Handbook
   main-menu: Main menu
+error:
+  title: Something went wrong
+  text: PenguinOps ran into an error it did not expect, so this screen cannot be shown. Your game is saved up to its last change, and you can go on from the main menu.
+  main-menu: Main menu
 settings:
   title: Settings
   language: Language

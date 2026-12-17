@@ -17,10 +17,16 @@ const TOAST_TIME = 10_000;
 export interface GameOptions extends PageSettings {
   /** The save slots; three empty ones by default. */
   readonly slots?: readonly StoredSlot[];
+  /**
+   * Whether the desktop sends a version the start screen cannot draw, so that the game opens on
+   * the error screen instead (ADR 0173).
+   */
+  readonly brokenVersion?: boolean;
 }
 
 /**
- * Opens the game on its start screen with `options`. The page's clock stands still at
+ * Opens the game on its start screen with `options`, or on the error screen with a broken
+ * version. The page's clock stands still at
  * `REAL_TIME`: timers run only when a test runs the clock, so toasts stay until a test lets them
  * go. Every bundled font is loaded before the first screenshot. Returns the errors and warnings
  * that the page reports from then on, which a test expects to stay empty.
@@ -47,9 +53,12 @@ export async function openGame(page: Page, options: GameOptions): Promise<readon
     settings: settingsFile(options),
     slots: options.slots ?? EMPTY_SLOTS,
     importedFile: STORY_SAVE,
+    brokenVersion: options.brokenVersion ?? false,
   });
   await page.goto("/index.html");
-  await expect(page.locator(".start-screen")).toBeVisible();
+  await expect(
+    page.locator(options.brokenVersion === true ? ".error-screen" : ".start-screen"),
+  ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", options.language);
   await expect(page.locator("html")).toHaveAttribute("data-color-scheme", options.colorScheme);
   await page.evaluate(async () => {

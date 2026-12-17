@@ -590,6 +590,10 @@ autosave the game screen asks for, the game when the player leaves it and, throu
 close handler, before the window closes; each save adds the real play time since the game screen
 appeared and the real time as "last played" from the injected clock `now`, and the saves are
 written one after the other. A failed save is logged and shown in the game screen's footer.
+The current screen is drawn inside `ScreenErrorBoundary` (`src/screens/error-screen.tsx`,
+ADR 0173): a screen that throws while it is drawn or in an effect is replaced by the error
+screen, after the app root saved the game being played; its button leads to the start screen and
+starts the boundary again.
 The app root keeps the global settings too (ADR 0109): it takes the game's language from them and
 the system's locale (`gameLanguage`), creates the UI texts of that language and sets the
 document's `lang`; it asks the desktop to set the window's fullscreen whenever the setting

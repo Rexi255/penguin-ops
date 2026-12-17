@@ -260,6 +260,10 @@ pause:
   settings: Einstellungen
   handbook: Handbuch
   main-menu: Hauptmenü
+error:
+  title: Da ist etwas schiefgegangen
+  text: PenguinOps ist auf einen Fehler gestoßen, mit dem es nicht gerechnet hat, darum kann es diesen Bildschirm nicht zeigen. Dein Spielstand ist bis zur letzten Änderung gespeichert, und im Hauptmenü kannst du weiterspielen.
+  main-menu: Zum Hauptmenü
 settings:
   title: Einstellungen
   language: Sprache

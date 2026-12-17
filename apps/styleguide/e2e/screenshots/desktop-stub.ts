@@ -17,6 +17,11 @@ export interface DesktopStubOptions {
   readonly slots: readonly StoredSlot[];
   /** The file that the import dialog "chooses". */
   readonly importedFile: StoredFile;
+  /**
+   * Whether the app facts hold a version that is no text, as only a broken desktop would send:
+   * the start screen then fails while React draws it, and the error screen appears (ADR 0173).
+   */
+  readonly brokenVersion: boolean;
 }
 
 /**
@@ -26,11 +31,13 @@ export interface DesktopStubOptions {
  */
 export function installDesktopStub(options: DesktopStubOptions): void {
   const done = (): Promise<void> => Promise.resolve();
+  // An object breaks the contract on purpose: React cannot draw it as text.
+  const version: unknown = options.brokenVersion ? { broken: true } : options.version;
   const api: DesktopApi = {
     getAppInfo: () =>
       Promise.resolve({
         name: "PenguinOps",
-        version: options.version,
+        version: version as string,
         developerMode: options.developerMode,
       }),
     quit: () => undefined,

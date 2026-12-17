@@ -23,6 +23,10 @@
 //
 // In the hidden developer mode (ADR 0127), which only a build that is not packaged turns on, the
 // main menu opens the developer bench, which plays any level without a save game.
+//
+// A screen that fails while React draws it is caught by an error boundary around the current
+// screen (ADR 0173): the app saves the game being played and shows the error screen, which leads
+// back to the main menu.
 import type { Content } from "@penguin-ops/content";
 import {
   gameLanguage,
@@ -52,6 +56,7 @@ import {
   readImport,
   type SlotState,
 } from "./saves/save-slots";
+import { ErrorScreen, ScreenErrorBoundary } from "./screens/error-screen";
 import { type GameProgress, GameScreen } from "./screens/game-screen";
 import { DeveloperScreen } from "./developer/developer-screen";
 import { NewGameScreen } from "./screens/new-game-screen";
@@ -156,6 +161,8 @@ export function App({
   const [slotMessage, setSlotMessage] = useState<SlotMessage | undefined>(undefined);
   const [saveFailed, setSaveFailed] = useState(false);
   const [pendingImport, setPendingImport] = useState<PendingImport | undefined>(undefined);
+  // How many times a screen failed, so that the error boundary starts again after each.
+  const [failures, setFailures] = useState(0);
   const played = useRef<PlayedGame | undefined>(undefined);
   // How many times a game appeared, so that each gets a game screen of its own.
   const runs = useRef(0);
@@ -326,6 +333,21 @@ export function App({
     },
     [update],
   );
+
+  // A screen failed: the game being played keeps what the player did until then (ADR 0173).
+  const onScreenError = useCallback(() => {
+    const game = played.current;
+    const save = saveGame();
+    if (game !== undefined && save !== undefined) {
+      setSlot(game.slot, { kind: "game", save });
+    }
+  }, [saveGame, setSlot]);
+
+  const leaveErrorScreen = useCallback(() => {
+    played.current = undefined;
+    setFailures((count) => count + 1);
+    setScreen({ name: "start" });
+  }, []);
 
   // Before the window closes, the game being played is saved, and the app waits for every save.
   useEffect(() => {
@@ -547,7 +569,15 @@ export function App({
   }
   return (
     <TextsProvider texts={texts}>
-      <SoundsProvider play={playSound}>{shown}</SoundsProvider>
+      <SoundsProvider play={playSound}>
+        <ScreenErrorBoundary
+          key={failures}
+          onError={onScreenError}
+          fallback={<ErrorScreen onMainMenu={leaveErrorScreen} />}
+        >
+          {shown}
+        </ScreenErrorBoundary>
+      </SoundsProvider>
     </TextsProvider>
   );
 }
