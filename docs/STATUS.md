@@ -60,8 +60,6 @@ _Last updated: 2026-12-17_
 - The pager of `less` (ADR 0149) has no screenshot scene yet.
 - At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
   at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
-- The error screen (ADR 0173) was made without a mockup review, from the look of the delete
-  question; it needs the owner's look.
 - The playground's practice files and intro (ADR 0165) and its place in the inbox (ADR 0166) were
   made without the owner's review. Commands run there count for no achievement; Story mode opens
   it silently after chapter 0.
@@ -97,6 +95,10 @@ _Last updated: 2026-12-17_
 - Open findings of the code review of 2026-12-04: the main process answers `app:close-ready`
   without checking the sender; a new game is written only at the first autosave or when the
   window closes.
+- Open findings of the code review of 2026-12-17 that were not asked for: the browser version
+  saves nothing when its tab closes (`pagehide`); `reportDuplicates` in the save schema is
+  quadratic for a huge imported save; the store's backup copy is not flushed to disk like a save;
+  the browser version's import limit is 1 MiB of bytes, the desktop's a million characters.
 - Steam release is assumed to be "maybe later" (ADR 0002); confirm with the owner when it
   becomes relevant.
 - The developer bench (ADR 0127) has not run in Electron on Windows yet; `npm run dev:developer`
