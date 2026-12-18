@@ -4,6 +4,10 @@ _Last updated: 2026-12-18_
 
 ## Recently completed
 
+- M5.9c The findings of the mutation test run, measured against GNU grep 3.11 and glibc 2.39 in
+  the cloud container: `grep` refuses a class or an equivalence class as a range bound
+  (`[[:alpha:]-z]`, `[[=a=]-z]`) with "Invalid range end"; `ls` and globs sort `ß` and `ẞ` as
+  `ss`, after `ss` and `SS`; every host check of the commands calls `hostOf`.
 - M5.9b The open findings of the code reviews: `app:close-ready` is accepted only from the app's
   own page; the browser version saves when its page is hidden or left and imports what the
   desktop imports (ADR 0179); the backup copy of a save is flushed to disk; the save schema finds
@@ -23,10 +27,6 @@ _Last updated: 2026-12-18_
   score rose from 88.3 % to 90.3 % with about 440 new tests, and the run found a bug: a pattern
   of exactly the matcher's size limit threw an error instead of the game notice. The mutants no
   test can notice (most of them option table entries) are recorded as kinds in ADR 0176.
-- M5.8e The game screen in hooks (ADR 0175): `game-screen.tsx` shrank from 1,300 to about 900
-  lines; mail, achievements, toasts, promotion, penguin, sounds, autosave report, focus targets,
-  menus and keys are hooks in `apps/ui/src/screens/game/`, called in the order their effects
-  must run. No behaviour changed; every test and screenshot passes unchanged.
 
 ## In progress
 
@@ -34,17 +34,15 @@ _Last updated: 2026-12-18_
 
 ## Next 3 steps
 
-1. ROADMAP M5.9c: the findings of the mutation test run.
-2. The owner's decision on the AppImage on a default Ubuntu 24.04 (ADR 0178, below).
+1. The owner's decision on the AppImage on a default Ubuntu 24.04 (ADR 0178, below).
+2. ROADMAP M5.1-2: the logo polish, which needs the owner's eye.
 3. ROADMAP M5.6: the owner's full playthrough on Windows in both languages (when the owner has
    time), then M5.7, the tag `v0.1.0` with `/release`.
 
 ## Blockers and open questions
 
-- The mutation test run (ADR 0176) found three things for later (ROADMAP ideas): `grep` accepts
-  `[[:alpha:]-z]`, which glibc rejects; `ß` sorts after `t` instead of as `ss`; nine commands
-  repeat the host check of `hostOf`. Its policy (no `// Stryker disable` comments, no score that
-  fails the run) was set without the owner's review.
+- The mutation test policy of ADR 0176 (no `// Stryker disable` comments, no score that fails
+  the run) was set without the owner's review.
 
 - The README's screenshots (M5.2) are copies and are not updated with the screenshot tests;
   renew them by hand when the start screen, the game screen or the chapter map change visibly.

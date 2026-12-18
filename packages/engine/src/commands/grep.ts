@@ -22,7 +22,7 @@ import {
   type Matcher,
   type RegexNode,
 } from "../regex";
-import { findHost } from "../world";
+import { hostOf } from "../fs-tree";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
 import { fileNameConcat } from "./file-names";
 
@@ -457,10 +457,7 @@ class Grep {
       return;
     }
     const { world, session } = this.invocation;
-    const host = findHost(world, session.host);
-    if (host === undefined) {
-      throw new Error(`the session's host "${session.host}" is not part of the world`);
-    }
+    const host = hostOf(world, session);
     const found = lookup(host.root, session.credentials, session.cwd, operand);
     if (recursiveDefault) {
       // "Don't output file names if invoked as 'grep -r PATTERN NONDIRECTORY'."

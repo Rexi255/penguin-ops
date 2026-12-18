@@ -159,6 +159,11 @@ describe("bracket expressions", () => {
     ["[[=a=]]", "a", true],
     ["[[.-.]]", "-", true],
     ["[[.a.]-c]", "b", true],
+    ["[a-[.c.]]", "b", true],
+    // A class before a hyphen at the end: the hyphen is a character of the list.
+    ["[[:alpha:]-]", "-", true],
+    ["[[:alpha:]-]", "5", false],
+    ["[[=a=]-]", "-", true],
     ["[^]]", "]", false],
     ["[^]]", "x", true],
     ["[[a]", "[", true],
@@ -252,6 +257,13 @@ describe("errors", () => {
     ["a\\{\\}", "Invalid content of \\{\\}"],
     ["a\\{1\\(a\\)", "Invalid content of \\{\\}"],
     ["[a-[:alpha:]]", "Invalid range end"],
+    // Measured with GNU grep 3.11: neither a class nor an equivalence class bounds a range.
+    ["[[:alpha:]-z]", "Invalid range end"],
+    ["[^[:alpha:]-z]", "Invalid range end"],
+    ["[[:alpha:]-[:digit:]]", "Invalid range end"],
+    ["[[:alpha:]--]", "Invalid range end"],
+    ["[[=a=]-z]", "Invalid range end"],
+    ["[a-[=z=]]", "Invalid range end"],
     ["[[:a]", "Unmatched [, [^, [:, [., or [="],
   ])("basic %j fails with %j", (pattern, error) => {
     expect(translatePattern(pattern, "basic")).toEqual({ ok: false, stage: "regcomp", error });

@@ -5,7 +5,8 @@
 import { defineCommand } from "../command-registry";
 import { tryHelpMessage } from "../options";
 import { localeQuote } from "../quote";
-import { findHost, findUserByUid } from "../world";
+import { hostOf } from "../fs-tree";
+import { findUserByUid } from "../world";
 
 /** The exit status of `whoami` after an error, coreutils' `EXIT_FAILURE`. */
 const FAILURE = 1;
@@ -24,10 +25,7 @@ export const whoami = defineCommand({
       stderr(`${name}: extra operand ${localeQuote(extra)}\n${tryHelpMessage(name)}`);
       return { exitStatus: FAILURE };
     }
-    const host = findHost(world, session.host);
-    if (host === undefined) {
-      throw new Error(`the session's host "${session.host}" is not part of the world`);
-    }
+    const host = hostOf(world, session);
     const uid = session.credentials.uid;
     const user = findUserByUid(host, uid);
     if (user === undefined) {

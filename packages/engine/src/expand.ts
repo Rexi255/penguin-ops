@@ -13,7 +13,8 @@ import type { WordPart } from "./lexer";
 import { MAX_TEXT_LENGTH } from "./limits";
 import type { Assignment, Word } from "./parser";
 import { DEFAULT_IFS, type Session } from "./session";
-import { findHost, findUser, findUserByUid, type Host, type World } from "./world";
+import { hostOf } from "./fs-tree";
+import { findUser, findUserByUid, type Host, type World } from "./world";
 
 /** Special parameters that need parts of bash the game does not simulate yet. */
 export type UnsupportedParameter =
@@ -147,14 +148,6 @@ export function expandAssignment(
     }
     throw failure;
   }
-}
-
-function hostOf(world: World, session: Session): Host {
-  const host = findHost(world, session.host);
-  if (host === undefined) {
-    throw new Error(`the session's host "${session.host}" is not part of the world`);
-  }
-  return host;
 }
 
 function expandWord(context: Context, parts: readonly WordPart[]): readonly string[] {

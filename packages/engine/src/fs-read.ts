@@ -7,6 +7,7 @@ import { lookup, type LookupError, nodeAtCanonicalPath } from "./lookup";
 import { splitPath } from "./path";
 import { hasPermission } from "./permissions";
 import type { Session } from "./session";
+import { hostOf } from "./fs-tree";
 import { findHost, type World } from "./world";
 
 /**
@@ -31,10 +32,7 @@ export type ReadOpenResult =
  * Throws an Error if the session's host is not part of `world`.
  */
 export function openForReading(world: World, session: Session, path: string): ReadOpenResult {
-  const host = findHost(world, session.host);
-  if (host === undefined) {
-    throw new Error(`the session's host "${session.host}" is not part of the world`);
-  }
+  const host = hostOf(world, session);
   const found = lookup(host.root, session.credentials, session.cwd, path);
   if (!found.ok) {
     return found;
@@ -77,10 +75,7 @@ export type DirectoryOpenResult =
  * Throws an Error if the session's host is not part of `world`.
  */
 export function openDirectory(world: World, session: Session, path: string): DirectoryOpenResult {
-  const host = findHost(world, session.host);
-  if (host === undefined) {
-    throw new Error(`the session's host "${session.host}" is not part of the world`);
-  }
+  const host = hostOf(world, session);
   const found = lookup(host.root, session.credentials, session.cwd, path);
   if (!found.ok) {
     return found;

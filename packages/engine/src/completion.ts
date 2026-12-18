@@ -12,7 +12,8 @@ import { expandPathname, type PatternChar } from "./glob";
 import { lookup } from "./lookup";
 import { hasPermission } from "./permissions";
 import type { Session } from "./session";
-import { findHost, findUser, findUserByUid, type Host, type World } from "./world";
+import { hostOf } from "./fs-tree";
+import { findUser, findUserByUid, type Host, type World } from "./world";
 
 /** What a Tab press completes: the input line, the cursor in it and the session it belongs to. */
 export interface CompletionRequest {
@@ -118,10 +119,7 @@ export function complete(request: CompletionRequest): Completion {
   if (!Number.isInteger(cursor) || cursor < 0 || cursor > line.length) {
     throw new RangeError(`the cursor ${String(cursor)} is not inside the line`);
   }
-  const host = findHost(world, session.host);
-  if (host === undefined) {
-    throw new Error(`the session's host "${session.host}" is not part of the world`);
-  }
+  const host = hostOf(world, session);
   const word = findWord(line, cursor);
   const context: Context = {
     world,

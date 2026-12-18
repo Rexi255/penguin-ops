@@ -14,7 +14,8 @@ import { changeMode, makeDirectory, writeFile } from "../fs-write";
 import type { CommandResult } from "../interpreter";
 import { lookup, type LookupError, type LookupResult } from "../lookup";
 import { shellQuoteAlways } from "../quote";
-import { findHost, type World } from "../world";
+import { hostOf } from "../fs-tree";
+import { type World } from "../world";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
 import { fileNameConcat, nameInDirectory } from "./file-names";
 
@@ -543,10 +544,7 @@ class Copier {
   /** stat(2) of `path` as the session's user. */
   private stat(path: string): LookupResult {
     const { session } = this.invocation;
-    const host = findHost(this.world, session.host);
-    if (host === undefined) {
-      throw new Error(`the session's host "${session.host}" is not part of the world`);
-    }
+    const host = hostOf(this.world, session);
     return lookup(host.root, session.credentials, session.cwd, path);
   }
 

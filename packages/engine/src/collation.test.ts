@@ -35,6 +35,43 @@ describe("compareNames", () => {
     ]);
   });
 
+  test("sorts ß and ẞ as ss, after ss and SS, like ls with glibc 2.39", () => {
+    // `ls -1` in en_US.UTF-8 on Ubuntu 24.04 (glibc 2.39), for the same files.
+    const ls = [
+      "s",
+      "sr",
+      "ss",
+      "Ss",
+      "SS",
+      "ß",
+      "ẞ",
+      "ssa",
+      "ßa",
+      "st",
+      "strase",
+      "strasse",
+      "straße",
+      "strassen",
+      "sz",
+      "t",
+    ];
+    expect(sorted([...ls].reverse())).toEqual(ls);
+    expect(sorted(["ßa", "ssa", "straße", "sz", "st"])).toEqual([
+      "ssa",
+      "ßa",
+      "st",
+      "straße",
+      "sz",
+    ]);
+  });
+
+  test("never calls ß equal to ss, nor ẞ to ß", () => {
+    expect(compareNames("ß", "ss")).toBeGreaterThan(0);
+    expect(compareNames("ss", "ß")).toBeLessThan(0);
+    expect(compareNames("ẞ", "ß")).toBeGreaterThan(0);
+    expect(compareNames("ß", "ß")).toBe(0);
+  });
+
   test("ignores case on the first level", () => {
     expect(sorted(["c", "B", "a"])).toEqual(["a", "B", "c"]);
   });

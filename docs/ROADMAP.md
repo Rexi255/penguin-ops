@@ -386,7 +386,7 @@ Sandbox mode, and the owner has played them once.
 - M5.9 The remaining technical work before v0.1, asked for by the owner on 2026-12-18:
   - [x] M5.9a CI starts the packaged AppImage itself, not only the unpacked app (ADR 0178).
   - [x] M5.9b The open findings of the code reviews of 2026-12-04 and 2026-12-17 (ADR 0179).
-  - [ ] M5.9c The findings of the mutation test run of M5.4 (ADR 0176).
+  - [x] M5.9c The findings of the mutation test run of M5.4 (ADR 0176).
 
 **Done when:** the installer from the GitHub Release installs and runs on Windows, the
 AppImage runs on Linux, and chapters 0–2 are playable in both languages.
@@ -404,11 +404,6 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
-- Findings of the mutation test run of M5.4 (ADR 0176): glibc rejects a range that starts or
-  ends at a class, such as `grep '[[:alpha:]-z]'`, with "Invalid range end", which the game
-  accepts (verify in M6); `compareNames` sorts `ß` after `t`, while glibc's en_US.UTF-8 sorts it
-  as `ss`; nine commands repeat the check that the session's host is in the world instead of
-  calling `hostOf` from `fs-tree.ts`.
 - A CI job for the browser version (ADR 0168): `npm run build:web` and a Playwright test that
   starts a game, plays a ticket, reloads and continues; and publishing the artifact on a tag.
 - Third-party notices for the browser version (ADR 0169): its page bundles the same npm packages

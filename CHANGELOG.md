@@ -210,6 +210,10 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `grep` refuses a range that starts or ends at a character class, such as `[[:alpha:]-z]`, with
+  "Invalid range end", as the real grep does; `[[:alpha:]-]` still matches a hyphen.
+- `ls` and patterns such as `*` sort `ß` like `ss`, as Linux does in English, instead of after
+  `t`.
 - The browser version saves your game when you close its tab, switch to another tab or minimise
   the browser, so the play time and the last moments are no longer lost.
 - The browser version imports every save file the desktop app can import; before, a save with

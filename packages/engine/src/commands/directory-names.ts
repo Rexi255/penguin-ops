@@ -11,7 +11,8 @@ import { lookup, type LookupError, nodeAtCanonicalPath } from "../lookup";
 import { joinAbsolute, splitPath } from "../path";
 import { hasPermission } from "../permissions";
 import type { Session } from "../session";
-import { findHost, type World } from "../world";
+import { hostOf } from "../fs-tree";
+import { type World } from "../world";
 
 /** A file system and a user that names of directories are checked against. */
 export interface DirectoryView {
@@ -26,10 +27,7 @@ export interface DirectoryView {
  * is not part of `world`.
  */
 export function directoryView(world: World, session: Session): DirectoryView {
-  const host = findHost(world, session.host);
-  if (host === undefined) {
-    throw new Error(`the session's host "${session.host}" is not part of the world`);
-  }
+  const host = hostOf(world, session);
   return { root: host.root, credentials: session.credentials, cwd: session.cwd };
 }
 

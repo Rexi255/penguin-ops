@@ -17,7 +17,8 @@ import { lookup } from "../lookup";
 import type { ParsedOption } from "../options";
 import { shellQuote, shellQuoteAlways } from "../quote";
 import type { Session } from "../session";
-import { findHost, type Host } from "../world";
+import { hostOf } from "../fs-tree";
+import { type Host } from "../world";
 import { type DirectoryView, directoryView, LOOKUP_ERROR_MESSAGES } from "./directory-names";
 import { formatLongListing, type LongEntry, type LongStyle, totalLine } from "./long-listing";
 
@@ -376,10 +377,7 @@ class Listing {
   /** The host of the session, whose users and groups name the owners of files. */
   private host(): Host {
     const { world, session } = this.invocation;
-    const host = findHost(world, session.host);
-    if (host === undefined) {
-      throw new Error(`the session's host "${session.host}" is not part of the world`);
-    }
+    const host = hostOf(world, session);
     return host;
   }
 

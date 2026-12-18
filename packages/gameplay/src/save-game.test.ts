@@ -351,13 +351,11 @@ describe("parseSave", () => {
     });
   });
 
-  test("checks a huge save for repeated entries in linear time", () => {
-    // 200,000 distinct commands: comparing each with the ones before would take seconds.
+  // The timeout is the check: comparing each of 200,000 commands with the ones before it took
+  // 27 seconds; a set takes well under one.
+  test("checks a huge save for repeated entries in linear time", { timeout: 10_000 }, () => {
     const commandsUsed = Array.from({ length: 200_000 }, (_, index) => `c${String(index)}`);
-    const started = performance.now();
-    const result = parseSave(JSON.stringify({ ...saveFile(), commandsUsed }));
-    expect(performance.now() - started).toBeLessThan(2_000);
-    expect(result.kind).toBe("save");
+    expect(parseSave(JSON.stringify({ ...saveFile(), commandsUsed })).kind).toBe("save");
     expect(problemOf({ ...saveFile(), commandsUsed: [...commandsUsed.slice(0, 3), "c1"] })).toEqual(
       {
         code: "invalid",

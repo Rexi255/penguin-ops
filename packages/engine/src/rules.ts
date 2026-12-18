@@ -9,7 +9,8 @@ import { toGid, toUid } from "./ids";
 import type { GameOutput, ShellEvent } from "./interpreter";
 import { lookup } from "./lookup";
 import type { Session } from "./session";
-import { findHost, findUserByUid, type Host, type World } from "./world";
+import { hostOf } from "./fs-tree";
+import { findUserByUid, type World } from "./world";
 
 /** A check rule. Paths are absolute or start with `~` (the player's home directory). */
 export type Rule =
@@ -216,7 +217,7 @@ function resolvePath(context: RuleContext, path: string): string {
     return path;
   }
   const { session } = context;
-  const user = findUserByUid(hostOf(context), session.credentials.uid);
+  const user = findUserByUid(hostOf(context.world, context.session), session.credentials.uid);
   if (user === undefined) {
     throw new Error(`the session's user ${String(session.credentials.uid)} has no home`);
   }
@@ -225,7 +226,12 @@ function resolvePath(context: RuleContext, path: string): string {
 
 /** The node at a rule path, or `undefined` if there is none. */
 function nodeAt(context: RuleContext, path: string): FsNode | undefined {
-  const found = lookup(hostOf(context).root, ROOT, "/", resolvePath(context, path));
+  const found = lookup(
+    hostOf(context.world, context.session).root,
+    ROOT,
+    "/",
+    resolvePath(context, path),
+  );
   return found.ok ? found.node : undefined;
 }
 
@@ -233,14 +239,6 @@ function nodeAt(context: RuleContext, path: string): FsNode | undefined {
 function contentOf(context: RuleContext, path: string): string | undefined {
   const node = nodeAt(context, path);
   return node?.kind === "file" ? node.content : undefined;
-}
-
-function hostOf(context: RuleContext): Host {
-  const host = findHost(context.world, context.session.host);
-  if (host === undefined) {
-    throw new Error(`the session's host "${context.session.host}" is not part of the world`);
-  }
-  return host;
 }
 
 /** An absolute path without `.`, `..`, repeated slashes and a trailing slash. */

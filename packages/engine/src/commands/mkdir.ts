@@ -11,7 +11,8 @@ import type { CommandResult } from "../interpreter";
 import { lookup } from "../lookup";
 import { localeQuote, shellQuoteAlways } from "../quote";
 import type { Session } from "../session";
-import { findHost, type World } from "../world";
+import { hostOf } from "../fs-tree";
+import { type World } from "../world";
 import { changeDirectory, directoryView, LOOKUP_ERROR_MESSAGES } from "./directory-names";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
@@ -174,10 +175,7 @@ class MakeDirectories {
   /** Whether stat(2) finds a directory at `path`. */
   private isDirectory(path: string): boolean {
     const { session } = this.invocation;
-    const host = findHost(this.world, session.host);
-    if (host === undefined) {
-      throw new Error(`the session's host "${session.host}" is not part of the world`);
-    }
+    const host = hostOf(this.world, session);
     const found = lookup(host.root, session.credentials, session.cwd, path);
     return found.ok && found.node.kind === "directory";
   }

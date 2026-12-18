@@ -15,6 +15,7 @@ import { lookup, type LookupError } from "../lookup";
 import { splitPath } from "../path";
 import { hasPermission } from "../permissions";
 import { shellQuote, shellQuoteAlways } from "../quote";
+import { hostOf } from "../fs-tree";
 import { findHost, type World } from "../world";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
 
@@ -348,10 +349,7 @@ class Removal {
   /** lstat(2) of `path`. */
   private stat(path: string): ReturnType<typeof lookup> {
     const { session } = this.invocation;
-    const host = findHost(this.world, session.host);
-    if (host === undefined) {
-      throw new Error(`the session's host "${session.host}" is not part of the world`);
-    }
+    const host = hostOf(this.world, session);
     return lookup(host.root, session.credentials, session.cwd, path);
   }
 

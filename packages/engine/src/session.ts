@@ -7,6 +7,7 @@ import type { Credentials } from "./credentials";
 import { applyHistorySize, EMPTY_HISTORY, type History } from "./history";
 import { lookup } from "./lookup";
 import { hasPermission } from "./permissions";
+import { hostOf } from "./fs-tree";
 import {
   findGroupByGid,
   findHost,
@@ -166,10 +167,7 @@ const NO_NAME = "I have no name!";
  * host is not part of `world`.
  */
 export function userAtHost(world: World, session: Session): string {
-  const host = findHost(world, session.host);
-  if (host === undefined) {
-    throw new Error(`the session's host "${session.host}" is not part of the world`);
-  }
+  const host = hostOf(world, session);
   const user = findUserByUid(host, session.credentials.uid);
   return `${user?.name ?? NO_NAME}@${host.name}`;
 }

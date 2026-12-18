@@ -18,7 +18,8 @@ import type { CommandResult } from "../interpreter";
 import { lookup } from "../lookup";
 import { shellQuoteAlways } from "../quote";
 import type { Session } from "../session";
-import { findHost, type World } from "../world";
+import { hostOf } from "../fs-tree";
+import { type World } from "../world";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
@@ -207,9 +208,6 @@ function touchStdout(
 }
 
 function hostRoot(world: World, session: Session): DirectoryNode {
-  const host = findHost(world, session.host);
-  if (host === undefined) {
-    throw new Error(`the session's host "${session.host}" is not part of the world`);
-  }
+  const host = hostOf(world, session);
   return host.root;
 }

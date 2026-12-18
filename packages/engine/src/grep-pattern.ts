@@ -437,14 +437,20 @@ class PatternParser {
       }
       firstItem = false;
       const low = this.bracketElement();
-      if (low.kind === "class") {
-        items.push(low.source);
+      const range = this.peek() === "-" && this.peek(1) !== undefined && this.peek(1) !== "]";
+      if (low.kind !== "character") {
+        // glibc's regcomp: a class or an equivalence class cannot start a range, so
+        // `[[:alpha:]-z]` is "Invalid range end", while `[[:alpha:]-]` ends with a hyphen.
+        if (range) {
+          throw new PatternError("regcomp", MESSAGES.range);
+        }
+        items.push(low.kind === "class" ? low.source : classLiteral(low.character));
         continue;
       }
-      if (this.peek() === "-" && this.peek(1) !== undefined && this.peek(1) !== "]") {
+      if (range) {
         this.index++;
         const high = this.bracketElement();
-        if (high.kind === "class" || codePoint(high.character) < codePoint(low.character)) {
+        if (high.kind !== "character" || codePoint(high.character) < codePoint(low.character)) {
           throw new PatternError("regcomp", MESSAGES.range);
         }
         items.push(`${classLiteral(low.character)}-${classLiteral(high.character)}`);
@@ -459,9 +465,13 @@ class PatternParser {
     return `[${negated ? "^" : ""}${items.join("")}]`;
   }
 
-  /** One element of a bracket expression: a character (also `[=c=]`, `[.c.]`) or a class. */
+  /**
+   * One element of a bracket expression: a character (also a collating symbol `[.c.]`), an
+   * equivalence class `[=c=]`, which matches its one character but cannot end a range, or a
+   * class.
+   */
   private bracketElement():
-    | { readonly kind: "character"; readonly character: string }
+    | { readonly kind: "character" | "equivalence"; readonly character: string }
     | { readonly kind: "class"; readonly source: string } {
     const character = this.peek() ?? "";
     const kind = this.peek(1);
@@ -480,7 +490,7 @@ class PatternParser {
       if (elements.length !== 1) {
         throw new PatternError("regcomp", MESSAGES.collation);
       }
-      return { kind: "character", character: elements[0] ?? "" };
+      return { kind: kind === "=" ? "equivalence" : "character", character: elements[0] ?? "" };
     }
     this.index++;
     return { kind: "character", character };
