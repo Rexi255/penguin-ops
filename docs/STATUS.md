@@ -23,6 +23,7 @@ _Last updated: 2026-12-18_
   variables and the output of one command beyond 1,048,576 characters stop with a notice, and an
   error while an input runs shows "Something went wrong inside PenguinOps" instead of a dead
   Enter key.
+
 ## In progress
 
 - Nothing.
