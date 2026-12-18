@@ -171,6 +171,9 @@ Commands are defined only as npm scripts in `package.json`. Existing:
   `playtest-results/` (used by `/playtest`, ADR 0128).
 - `npm run adr:new -- "Title"`: create the next decision record from the template; options
   `--supersedes <number>` and `--partly "<number>:<scope>"` (used by `/adr`).
+- `npm run release:prepare -- <version> [--date YYYY-MM-DD]`: set the version in every
+  `package.json` and in `package-lock.json` and turn the changelog's "Unreleased" section into
+  the release's section; commits and tags nothing (used by `/release`, ADR 0177).
 - `npm run chromium:ci`: install the headless Chromium that Playwright pins, from Chrome for
   Testing, into Playwright's browser folder (Linux x64; for cloud sessions, whose setup script
   runs it, ADR 0156). Afterwards the screenshot tests draw the same pixels as CI.
@@ -227,4 +230,5 @@ Update this section whenever a script is added.
   an update is a deliberate work package.
 - `/playtest`: play levels as a player on the developer bench in both languages and report the
   findings in German (ADR 0128).
-- Planned: `/release` (M5.5).
+- `/release`: release a version: checks, mutation tests, `npm run release:prepare`, release
+  commit, tag, and the release workflow up to its draft (only the user starts it, ADR 0177).

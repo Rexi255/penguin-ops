@@ -1010,7 +1010,9 @@ end-to-end tests in `apps/desktop/e2e/` (`*.spec.ts`).
   `apps/desktop/package.json` and takes the tag's section of `CHANGELOG.md` as the notes; the
   Linux and Windows jobs repeat CI's checks and build the AppImage and the installer; the last
   job, the only one with write access, creates a draft GitHub Release with both files and the
-  third-party notices. The owner publishes the draft by hand.
+  third-party notices. The owner publishes the draft by hand. Before the tag,
+  `npm run release:prepare` (ADR 0177) sets the version in every manifest and the lockfile and
+  writes the release's section of the changelog; the `/release` skill runs it.
 - Packaging (ADR 0034): `npm run package` builds the app and runs electron-builder for the
   current platform: NSIS installer wizard on Windows, AppImage on Linux, both in
   `apps/desktop/release/`. Nothing is published by a build. Between the build and
@@ -1033,12 +1035,14 @@ end-to-end tests in `apps/desktop/e2e/` (`*.spec.ts`).
 - `CLAUDE.md`: rules for every session; imports `docs/STATUS.md`.
 - `.claude/rules/`: path-scoped rules (`engine.md`, `content.md`, `ui.md`) that load only when
   matching files are read.
-- `.claude/skills/`: `/next`, `/wrap-up`, `/adr`, `/new-level`, `/playtest`; `/release` is planned
-  in the roadmap. `/playtest` (ADR 0128) runs `npm run playtest` (`scripts/playtest.ts`, its play
-  file and transcript in `scripts/playtest/`): it builds the renderer, opens it in Playwright's
-  Chromium with a stub of the desktop that turns the developer mode on, plays a JSON play file's
-  actions on the developer bench in each language and writes a screenshot after every action and
-  a transcript per language to `playtest-results/`, which git ignores. `/adr` runs
+- `.claude/skills/`: `/next`, `/wrap-up`, `/adr`, `/new-level`, `/playtest`, `/release`.
+  `/release` (ADR 0177) runs `npm run release:prepare` (`scripts/release-prepare.ts`, rules in
+  `scripts/release-prepare/`) before it commits and tags a release. `/playtest` (ADR 0128)
+  runs `npm run playtest` (`scripts/playtest.ts`, its play file and transcript in
+  `scripts/playtest/`): it builds the renderer, opens it in Playwright's Chromium with a stub of
+  the desktop that turns the developer mode on, plays a JSON play file's actions on the
+  developer bench in each language and writes a screenshot after every action and a transcript
+  per language to `playtest-results/`, which git ignores. `/adr` runs
   `npm run adr:new` (`scripts/new-adr.ts`, logic in `scripts/adr/`), which creates the next
   record from the template and updates the status lines of superseded records (ADR 0038).
 - `.claude/skills/impeccable/`: the third-party design skill impeccable, a byte-for-byte copy

@@ -4,6 +4,11 @@ _Last updated: 2026-12-18_
 
 ## Recently completed
 
+- M5.5 The `/release` skill (ADR 0177): `npm run release:prepare -- <version>` sets the version
+  in all eight manifests and the lockfile (also the workspaces' exact dependencies on each
+  other, which a plain `npm version` would miss) and moves the changelog's "Unreleased" entries
+  into the release's section; the skill checks `main`, runs the mutation tests, commits, tags
+  and follows the release workflow up to the draft.
 - M5.4 Mutation tests of the engine (ADR 0176): `npm run test:mutation` runs Stryker on the
   engine's 15,000 mutants (about an hour on four cores; `--mutate <file>` for one file). The
   score rose from 88.3 % to 90.3 % with about 440 new tests, and the run found a bug: a pattern
@@ -19,10 +24,6 @@ _Last updated: 2026-12-18_
 - M5.8c The error screen (ADR 0173): an error boundary around the current screen catches a screen
   that fails while it is drawn, the app saves the game being played, and an alert dialog in the
   look of the delete question leads back to the main menu; screenshot scene `error`.
-- M5.8b Limits on the shell's texts and a game line for a failed input (ADR 0172): words,
-  variables and the output of one command beyond 1,048,576 characters stop with a notice, and an
-  error while an input runs shows "Something went wrong inside PenguinOps" instead of a dead
-  Enter key.
 
 ## In progress
 
@@ -30,12 +31,10 @@ _Last updated: 2026-12-18_
 
 ## Next 3 steps
 
-1. ROADMAP M5.6: the owner's full playthrough on Windows in both languages, which also covers
-   M4's done criterion (chapters 0 to 2 played once) and the review of the playground and the
-   chapter map.
-2. ROADMAP M5.5: the `/release` skill (version, changelog section, tag), with
-   `npm run test:mutation` among its steps.
-3. ROADMAP M5.7: the tag `v0.1.0`.
+1. ROADMAP M5.9a: CI starts the packaged AppImage itself.
+2. ROADMAP M5.9b and M5.9c: the open findings of the code reviews and of the mutation test run.
+3. ROADMAP M5.6: the owner's full playthrough on Windows in both languages (when the owner has
+   time), then M5.7, the tag `v0.1.0` with `/release`.
 
 ## Blockers and open questions
 

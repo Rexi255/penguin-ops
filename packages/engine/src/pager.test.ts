@@ -255,14 +255,21 @@ describe("pagerKey: searching", () => {
     });
   });
 
-  test("a search that runs out of steps on the way shows the game notice", () => {
-    // The program fits, but each of the 2,000 characters steps through tens of thousands of
-    // threads: more than the budget of one search.
-    const file: PagerFile = { name: "long", text: `${"x".repeat(2_000)}\n` };
-    const pattern = "(x{1,1000}){1,40}y";
-    const complex = press(openPager([file]), "/", ...Array.from(pattern), "Enter");
-    expect(pagerView(complex, SIZE)).toMatchObject({ notice: "complex-pattern" });
-  });
+  // The search spends the whole step budget of the real matcher, which the pager does not let a
+  // caller set: about 1.5 seconds, and about 5 under the coverage run's instrumentation, which is
+  // Vitest's default timeout. The budget itself is tested with small budgets in regex.test.ts.
+  test(
+    "a search that runs out of steps on the way shows the game notice",
+    { timeout: 30_000 },
+    () => {
+      // The program fits, but each of the 2,000 characters steps through tens of thousands of
+      // threads: more than the budget of one search.
+      const file: PagerFile = { name: "long", text: `${"x".repeat(2_000)}\n` };
+      const pattern = "(x{1,1000}){1,40}y";
+      const complex = press(openPager([file]), "/", ...Array.from(pattern), "Enter");
+      expect(pagerView(complex, SIZE)).toMatchObject({ notice: "complex-pattern" });
+    },
+  );
 
   test("Backspace deletes a character and leaves the search on an empty line", () => {
     const typing = press(openPager([TEN]), "/", "a", "b", "Backspace");

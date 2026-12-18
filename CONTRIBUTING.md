@@ -41,6 +41,7 @@ Commands (defined in `package.json`):
 | `npm run screenshots` | Run only the screenshot tests of the game's screens and the styleguide page (Linux only) |
 | `npm run screenshots:update` | Write the screenshots of new tests and of tests whose image changed; show the before/after images before committing them (Linux only) |
 | `npm run check:docs-duty` | Check that your commits update `docs/STATUS.md` if they change code or content; CI runs it too |
+| `npm run release:prepare -- <version>` | Set the version in every `package.json` and `package-lock.json` and turn the changelog's "Unreleased" section into the release's section (the maintainer's `/release` skill runs it) |
 | `npm run adr:new -- "Title"` | Create the next decision record in `docs/decisions/` from the template; `--supersedes <number>` and `--partly "<number>:<scope>"` mark replaced records |
 
 ## Workflow

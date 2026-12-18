@@ -37,6 +37,7 @@
     "check:licenses": "node scripts/check-licenses.ts",
     "check:docs-duty": "node scripts/check-docs-duty.ts",
     "adr:new": "node scripts/new-adr.ts",
+    "release:prepare": "node scripts/release-prepare.ts",
     "brand:rasters": "node scripts/generate-brand-rasters.ts",
     "chromium:ci": "node scripts/install-ci-chromium.ts",
     "playtest": "node scripts/playtest.ts",

@@ -371,7 +371,7 @@ Sandbox mode, and the owner has played them once.
 - [x] M5.3 Release pipeline: git tag → CI builds NSIS installer and AppImage → GitHub Release
       with notes from `CHANGELOG.md`; generated dependency license texts included.
 - [x] M5.4 Mutation test run on the engine; strengthen weak tests (ADR 0176).
-- [ ] M5.5 `/release` skill.
+- [x] M5.5 `/release` skill (ADR 0177).
 - [ ] M5.6 Full playthrough by the owner on Windows in both languages; fix findings.
 - [ ] M5.7 Tag `v0.1.0`.
 - M5.8 Fixes from the code review of 2026-12-17, asked for by the owner:
@@ -383,6 +383,10 @@ Sandbox mode, and the owner has played them once.
   - [x] M5.8d A game notice for brace expansion (`{a,b}`, `{1..5}`) instead of literal braces
         (ADR 0174).
   - [x] M5.8e The game screen split into hooks (ADR 0175).
+- M5.9 The remaining technical work before v0.1, asked for by the owner on 2026-12-18:
+  - [ ] M5.9a CI starts the packaged AppImage itself, not only the unpacked app.
+  - [ ] M5.9b The open findings of the code reviews of 2026-12-04 and 2026-12-17.
+  - [ ] M5.9c The findings of the mutation test run of M5.4 (ADR 0176).
 
 **Done when:** the installer from the GitHub Release installs and runs on Windows, the
 AppImage runs on Linux, and chapters 0–2 are playable in both languages.
