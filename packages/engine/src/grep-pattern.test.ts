@@ -97,6 +97,9 @@ describe("extended regular expressions", () => {
     ["^(cat|dog)$", "cat", true],
     ["a{2}", "aa", true],
     ["a{x", "a{x", true],
+    ["a{1", "a{1", true],
+    ["a{1", "a", false],
+    ["a{}", "a{}", true],
     ["a{,2}b", "b", true],
     ["\\(a\\)", "(a)", true],
     ["a\\+", "a+", true],
@@ -156,6 +159,10 @@ describe("bracket expressions", () => {
     ["[[=a=]]", "a", true],
     ["[[.-.]]", "-", true],
     ["[[.a.]-c]", "b", true],
+    ["[^]]", "]", false],
+    ["[^]]", "x", true],
+    ["[[a]", "[", true],
+    ["[[a]", "b", false],
   ])("%j matches %j: %s", (pattern, line, expected) => {
     expect(matches(pattern, line)).toBe(expected);
   });
@@ -199,6 +206,30 @@ describe("GNU escapes", () => {
     expect(warnings("\\.\\*\\[\\^\\$\\\\")).toEqual([]);
     expect(warnings("\\{\\(\\)\\|\\+\\?", "extended")).toEqual([]);
   });
+
+  test("back-references, anchors, word edges and class escapes give no warning", () => {
+    const nineGroups = "\\(a\\)".repeat(9);
+    expect(warnings(`${nineGroups}\\1\\2\\3\\4\\5\\6\\7\\8\\9`)).toEqual([]);
+    expect(warnings("\\`\\'\\<\\>\\b\\B\\s\\S\\w\\W")).toEqual([]);
+  });
+
+  test.each([" ", "\u1680", "\u2000", "\u2003", "\u2006", "\u2008", "\u200a", "\u205f", "\u3000"])(
+    "a backslash before the white space %j warns about white space",
+    (space) => {
+      expect(warnings(`a\\${space}`)).toEqual(["stray \\ before white space"]);
+    },
+  );
+
+  test.each([
+    ["\u2007", "stray \\ before \u2007"],
+    ["\u200b", "stray \\ before \u200b"],
+    ["\u2028", "stray \\ before unprintable character"],
+    ["\t", "stray \\ before unprintable character"],
+    ["\r", "stray \\ before unprintable character"],
+    ["\u00e9", "stray \\ before \u00e9"],
+  ])("a backslash before %j warns %j", (character, warning) => {
+    expect(warnings(`a\\${character}`)).toEqual([warning]);
+  });
 });
 
 describe("errors", () => {
@@ -218,6 +249,10 @@ describe("errors", () => {
     ["[z-a]", "Invalid range end"],
     ["[[:foo:]]", "Invalid character class name"],
     ["[[.ab.]]", "Invalid collation character"],
+    ["a\\{\\}", "Invalid content of \\{\\}"],
+    ["a\\{1\\(a\\)", "Invalid content of \\{\\}"],
+    ["[a-[:alpha:]]", "Invalid range end"],
+    ["[[:a]", "Unmatched [, [^, [:, [., or [="],
   ])("basic %j fails with %j", (pattern, error) => {
     expect(translatePattern(pattern, "basic")).toEqual({ ok: false, stage: "regcomp", error });
   });

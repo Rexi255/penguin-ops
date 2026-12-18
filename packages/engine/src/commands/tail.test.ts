@@ -272,6 +272,7 @@ describe("tail: obsolete options", () => {
     ["tail +2c short.txt", "ne\ntwo\n"],
     ["tail -1b short.txt", "one\ntwo\n"],
     ["tail -b short.txt", "one\ntwo\n"],
+    ["tail -b numbers.txt", NUMBERS],
     ["tail -3 -- numbers.txt", last(3)],
     ["tail -3 - < numbers.txt", last(3)],
   ])("%s", (input, text) => {
@@ -290,6 +291,9 @@ describe("tail: obsolete options", () => {
 
   test("is not read with two file operands", () => {
     expect(run("tail -3 numbers.txt short.txt").events).toEqual([
+      stderr(`tail: option used in invalid context -- 3\n`),
+    ]);
+    expect(run("tail -3 -- numbers.txt short.txt").events).toEqual([
       stderr(`tail: option used in invalid context -- 3\n`),
     ]);
   });

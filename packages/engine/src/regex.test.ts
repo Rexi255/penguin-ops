@@ -130,6 +130,12 @@ describe("the matcher finds what JavaScript finds", () => {
   test("with anyMatch it returns a match as soon as it finds one", () => {
     const found = compiled(extended("a|b")).search(Array.from("xba"), 0, matchBudget(), true);
     expect(found).toEqual({ start: 1, end: 2 });
+    const longest = compiled(extended("a+"));
+    expect(longest.search(Array.from("xaaa"), 0, matchBudget(), true)).toEqual({
+      start: 1,
+      end: 2,
+    });
+    expect(longest.search(Array.from("xaaa"), 0, matchBudget())).toEqual({ start: 1, end: 4 });
   });
 });
 
@@ -157,6 +163,7 @@ describe("assertions", () => {
     ["word-boundary", "ab", 1, false],
     ["not-word-boundary", "ab", 1, true],
     ["not-word-boundary", " a", 0, true],
+    ["not-word-boundary", "a b", 1, false],
     ["no-word-before", "a b", 2, true],
     ["no-word-before", "ab", 1, false],
     ["no-word-after", "a b", 1, true],
@@ -177,6 +184,51 @@ describe("back-references", () => {
     return compiled(translated.regex, ignoreCase).search(Array.from(line), 0, matchBudget());
   }
 
+  describe("the matcher finds what JavaScript finds", () => {
+    // Extended patterns with back-references that mean the same in JavaScript.
+    const patterns = [
+      "(a)(b)\\2",
+      "(a)(b)\\1",
+      "(ab|cd)\\1",
+      "(a*)\\1b",
+      "([a-c])x\\1",
+      "(.)(.)\\2\\1",
+      "^(a+)\\1$",
+      "\\b(\\w+) \\1\\b",
+      "(a)(x\\1)+",
+      "(a)(b\\1)",
+      "(a)x|a\\1y",
+      "(a)?\\1$",
+      "(a)\\1b",
+    ];
+    const lines = [
+      "",
+      "b",
+      "abb",
+      "aba",
+      "abab",
+      "cdcd",
+      "abcd",
+      "aab",
+      "aaaab",
+      "axa",
+      "bxb",
+      "abba",
+      "xyyx",
+      "aaaa",
+      "aaa",
+      "the the cat",
+      "axaxa",
+      "aba ay",
+      "ay",
+    ];
+    for (const pattern of patterns) {
+      test.each(lines)(`${pattern} in %j`, (line) => {
+        expect(search(pattern, line)).toEqual(javaScriptMatch(pattern, line));
+      });
+    }
+  });
+
   test("a back-reference matches the text of its group", () => {
     expect(basic("\\(ab*\\)x\\1", "abbxabb")).toEqual({ start: 0, end: 7 });
     expect(basic("\\(ab*\\)x\\1", "abxab")).toEqual({ start: 0, end: 5 });
@@ -192,6 +244,7 @@ describe("back-references", () => {
   test("a back-reference ignores case with ignoreCase", () => {
     expect(basic("\\(ab\\)\\1", "abAB", true)).toEqual({ start: 0, end: 4 });
     expect(basic("\\(ab\\)\\1", "abAB")).toBe("none");
+    expect(basic("\\(a\\)\\1", "aB", true)).toBe("none");
   });
 
   test("a loop whose body matches nothing ends", () => {
@@ -227,6 +280,20 @@ describe("time", () => {
     expect(search("(a|a)*c", "a".repeat(200), { steps: 100 })).toBe("too-complex");
   });
 
+  test.each([
+    ["abc", "xxabc"],
+    ["(a|b)*c", "abab"],
+    ["(ab)\\1", "xabab"],
+    ["(a*)*\\1b", "aac"],
+  ])("%s in %j needs all of its steps", (pattern, line) => {
+    const needed = stepsOf(pattern, line);
+    const expected = search(pattern, line);
+    expect(search(pattern, line, { steps: needed })).toEqual(expected);
+    for (let steps = 0; steps < needed; steps++) {
+      expect(search(pattern, line, { steps })).toBe("too-complex");
+    }
+  });
+
   test("a budget is shared by the searches that use it", () => {
     const budget = matchBudget();
     search("abc", "xxabc", budget);
@@ -239,5 +306,24 @@ describe("time", () => {
     expect(compileRegex(extended("(a{1,1000}){1,1000}"), false)).toBe("too-complex");
     expect(compileRegex(extended("a{1,32767}"), false)).not.toBe("too-complex");
     expect(MAX_PROGRAM_SIZE).toBe(100_000);
+  });
+
+  test("a program of exactly the limit's length runs; one more instruction is too complex", () => {
+    // A repetition of n characters compiles to n instructions and the final match, which used to
+    // overflow the limit outside the check (ADR 0176).
+    const repeated = (count: number): RegexNode => ({
+      kind: "repeat",
+      body: { kind: "character", source: "a" },
+      min: count,
+      max: count,
+    });
+    expect(compileRegex(repeated(MAX_PROGRAM_SIZE - 1), false)).not.toBe("too-complex");
+    expect(compileRegex(repeated(MAX_PROGRAM_SIZE), false)).toBe("too-complex");
+  });
+});
+
+describe("errors", () => {
+  test("a character class JavaScript rejects is an error, not a pattern that is too complex", () => {
+    expect(() => compileRegex({ kind: "character", source: "[" }, false)).toThrow(SyntaxError);
   });
 });

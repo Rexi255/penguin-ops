@@ -1,9 +1,14 @@
 # Status
 
-_Last updated: 2026-12-17_
+_Last updated: 2026-12-18_
 
 ## Recently completed
 
+- M5.4 Mutation tests of the engine (ADR 0176): `npm run test:mutation` runs Stryker on the
+  engine's 15,000 mutants (about an hour on four cores; `--mutate <file>` for one file). The
+  score rose from 88.3 % to 90.3 % with about 440 new tests, and the run found a bug: a pattern
+  of exactly the matcher's size limit threw an error instead of the game notice. The mutants no
+  test can notice (most of them option table entries) are recorded as kinds in ADR 0176.
 - M5.8e The game screen in hooks (ADR 0175): `game-screen.tsx` shrank from 1,300 to about 900
   lines; mail, achievements, toasts, promotion, penguin, sounds, autosave report, focus targets,
   menus and keys are hooks in `apps/ui/src/screens/game/`, called in the order their effects
@@ -18,11 +23,6 @@ _Last updated: 2026-12-17_
   variables and the output of one command beyond 1,048,576 characters stop with a notice, and an
   error while an input runs shows "Something went wrong inside PenguinOps" instead of a dead
   Enter key.
-- M5.8a `grep` and `less` search with the game's own matcher (ADR 0171), from the code review of
-  2026-12-17: JavaScript's RegExp needed 44 seconds for `grep -E '([a-z]+ ?)+:'` on a short line
-  and froze the game. A Pike VM, or a backtracking matcher for back-references, runs every
-  pattern with a step budget; a pattern beyond it stops with a game notice.
-
 ## In progress
 
 - Nothing.
@@ -32,10 +32,16 @@ _Last updated: 2026-12-17_
 1. ROADMAP M5.6: the owner's full playthrough on Windows in both languages, which also covers
    M4's done criterion (chapters 0 to 2 played once) and the review of the playground and the
    chapter map.
-2. ROADMAP M5.4: the mutation test run on the engine.
-3. ROADMAP M5.5: the `/release` skill (version, changelog section, tag), then M5.7.
+2. ROADMAP M5.5: the `/release` skill (version, changelog section, tag), with
+   `npm run test:mutation` among its steps.
+3. ROADMAP M5.7: the tag `v0.1.0`.
 
 ## Blockers and open questions
+
+- The mutation test run (ADR 0176) found three things for later (ROADMAP ideas): `grep` accepts
+  `[[:alpha:]-z]`, which glibc rejects; `ß` sorts after `t` instead of as `ss`; nine commands
+  repeat the host check of `hostOf`. Its policy (no `// Stryker disable` comments, no score that
+  fails the run) was set without the owner's review.
 
 - The README's screenshots (M5.2) are copies and are not updated with the screenshot tests;
   renew them by hand when the start screen, the game screen or the chapter map change visibly.

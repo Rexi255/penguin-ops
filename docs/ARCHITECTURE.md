@@ -70,8 +70,10 @@ penguin-ops/
   package.json         npm workspaces, root scripts, pinned Node.js version (engines)
   tsconfig.base.json   shared strict compiler options
   tsconfig.json        solution file: references all workspaces, the content tests and the tooling for `tsc --build`
-  tsconfig.tooling.json  TypeScript project for `eslint.config.js`, `vitest.config.ts` and `scripts/`
+  tsconfig.tooling.json  TypeScript project for `eslint.config.js`, the Vitest configurations and `scripts/`
   vitest.config.ts     test projects and coverage thresholds
+  vitest.mutation.config.ts  the engine's tests as Stryker runs them for the mutation tests (ADR 0176)
+  stryker.config.json  the mutation tests of the engine: `npm run test:mutation` (ADR 0176)
   eslint.config.js     lint rules, including the package boundaries
   .prettierrc.json     formatting (Markdown is excluded, see .prettierignore)
 ```

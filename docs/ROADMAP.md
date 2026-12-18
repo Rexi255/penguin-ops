@@ -370,7 +370,7 @@ Sandbox mode, and the owner has played them once.
 - [x] M5.2 Player README: install, start, SmartScreen note, screenshots.
 - [x] M5.3 Release pipeline: git tag → CI builds NSIS installer and AppImage → GitHub Release
       with notes from `CHANGELOG.md`; generated dependency license texts included.
-- [ ] M5.4 Mutation test run on the engine; strengthen weak tests.
+- [x] M5.4 Mutation test run on the engine; strengthen weak tests (ADR 0176).
 - [ ] M5.5 `/release` skill.
 - [ ] M5.6 Full playthrough by the owner on Windows in both languages; fix findings.
 - [ ] M5.7 Tag `v0.1.0`.
@@ -400,6 +400,11 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
+- Findings of the mutation test run of M5.4 (ADR 0176): glibc rejects a range that starts or
+  ends at a class, such as `grep '[[:alpha:]-z]'`, with "Invalid range end", which the game
+  accepts (verify in M6); `compareNames` sorts `ß` after `t`, while glibc's en_US.UTF-8 sorts it
+  as `ss`; nine commands repeat the check that the session's host is in the world instead of
+  calling `hostOf` from `fs-tree.ts`.
 - A CI job for the browser version (ADR 0168): `npm run build:web` and a Playwright test that
   starts a game, plays a ticket, reloads and continues; and publishing the artifact on a tag.
 - Third-party notices for the browser version (ADR 0169): its page bundles the same npm packages

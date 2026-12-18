@@ -544,7 +544,9 @@ function strayWarning(character: string): string {
   if (/^[\p{Cc}\p{Cn}\p{Cs}\p{Zl}\p{Zp}]$/u.test(character)) {
     return "stray \\ before unprintable character";
   }
-  if (/^[\t\n\v\f\r \u1680\u2000-\u2006\u2008-\u200a\u205f\u3000]$/u.test(character)) {
+  // The control characters among the white space (tab, line break, vertical tab, form feed,
+  // carriage return) are unprintable first.
+  if (/^[ \u1680\u2000-\u2006\u2008-\u200a\u205f\u3000]$/u.test(character)) {
     return "stray \\ before white space";
   }
   return `stray \\ before ${character}`;

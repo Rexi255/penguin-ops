@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { createGameClock } from "./clock";
 import { type ExpansionError, expandAssignment, expandWords } from "./expand";
 import { toUid } from "./ids";
+import { MAX_TEXT_LENGTH } from "./limits";
 import { parse, type SimpleCommand } from "./parser";
 import { createSession, type Session } from "./session";
 import { buildWorld } from "./world-builder";
@@ -217,6 +218,11 @@ describe("expandWords: field splitting", () => {
     expect(expand("echo $x", session)).toEqual(["echo", "a b"]);
   });
 
+  test("@differential treats tabs and line breaks in IFS as IFS whitespace", () => {
+    const session = withVariables(alice, { IFS: ":\t\n", x: "a\t:\tb\n:\nc" });
+    expect(expand("echo $x", session)).toEqual(["echo", "a", "b", "c"]);
+  });
+
   test("uses bash's default IFS when IFS is unset", () => {
     const session = withVariables(withoutVariables(alice, "IFS"), { x: "a\tb" });
     expect(expand("echo $x", session)).toEqual(["echo", "a", "b"]);
@@ -394,6 +400,45 @@ describe("expandWords: errors", () => {
     expect(() => expandWords(world, lost, command("echo").words)).toThrow(
       `the session's host "gone" is not part of the world`,
     );
+  });
+
+  test("stops with large-text when the words of a command exceed the limit", () => {
+    // All words count, the command name too: "echo" and twice the value make the limit.
+    const half = "x".repeat((MAX_TEXT_LENGTH - "echo".length) / 2);
+    const session = withVariables(alice, { x: half });
+    expect(expandWords(world, session, command("echo $x$x").words).ok).toBe(true);
+    const result = expandWords(world, session, command("echo $x$x.").words);
+    expect(result).toEqual({
+      ok: false,
+      error: { kind: "unsupported", feature: "large-text", start: 5 },
+    });
+  });
+
+  test("stops with large-text when the matches of a pattern exceed the limit", () => {
+    // 4,200 names of 250 characters: more than MAX_TEXT_LENGTH characters in all.
+    const files: Record<string, string> = {};
+    for (let index = 0; index < 4_200; index++) {
+      files[`/many/${String(index).padStart(250, "n")}`] = "";
+    }
+    const many = buildWorld(
+      {
+        hosts: [
+          {
+            name: "ws01",
+            groups: [{ name: "root", gid: 0 }],
+            users: [{ name: "root", uid: 0 }],
+            files,
+          },
+        ],
+      },
+      createGameClock(0),
+    );
+    const root = { ...createSession(many, "ws01", "root"), cwd: "/many" };
+    expect(expandWords(many, root, command("echo 1*").words).ok).toBe(true);
+    expect(expandWords(many, root, command("echo *").words)).toEqual({
+      ok: false,
+      error: { kind: "unsupported", feature: "large-text", start: 5 },
+    });
   });
 });
 

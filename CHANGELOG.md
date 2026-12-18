@@ -210,6 +210,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- A `grep` or `less` search with a pattern of exactly the size the game allows now stops with the
+  notice that the pattern is too complex, instead of an error of the game.
 - `mkdir {a,b}`, `cp notes.txt{,.bak}` and other words with brace expansion now stop with a notice
   that PenguinOps does not simulate it yet, instead of creating a file or folder with braces in its
   name.

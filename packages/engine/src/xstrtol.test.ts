@@ -126,6 +126,51 @@ describe("xstrtoumax: suffixes", () => {
       digitsOverflow: false,
     });
   });
+
+  test.each([
+    ["1TB", 1000n ** 4n],
+    ["1PB", 1000n ** 5n],
+    ["1EB", 1000n ** 6n],
+    ["1EiB", 1024n ** 6n],
+    ["1KiB", 1024n],
+  ])("%j is %s with a second suffix", (text, value) => {
+    expect(xstrtoumax(text, COUNT)).toEqual({ status: "ok", value, digitsOverflow: false });
+  });
+
+  test.each(["1ZB", "1YB", "1RB", "1QB", "1ZiB"])(
+    "%j reads its second suffix and saturates",
+    (text) => {
+      expect(xstrtoumax(text, COUNT)).toEqual({
+        status: "overflow",
+        value: UINTMAX_MAX,
+        digitsOverflow: false,
+      });
+    },
+  );
+
+  test.each([
+    ["1gB", 1000n ** 3n],
+    ["1mB", 1000n ** 2n],
+    ["1tB", 1000n ** 4n],
+  ])("the lower-case %j takes a second suffix when the caller allows it", (text, value) => {
+    expect(xstrtoumax(text, "gmt0")).toEqual({ status: "ok", value, digitsOverflow: false });
+  });
+
+  test("only iB, B and D are second suffixes", () => {
+    expect(xstrtoumax("5KxB", COUNT)).toEqual({
+      status: "invalid-suffix",
+      value: 5120n,
+      digitsOverflow: false,
+    });
+  });
+
+  test("a scale that reaches UINTMAX_MAX exactly does not overflow", () => {
+    expect(xstrtoumax("18446744073709551615c", "c")).toEqual({
+      status: "ok",
+      value: UINTMAX_MAX,
+      digitsOverflow: false,
+    });
+  });
 });
 
 describe("xnumtoumax", () => {

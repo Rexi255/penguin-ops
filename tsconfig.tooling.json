@@ -21,6 +21,7 @@
   "include": [
     "${configDir}/eslint.config.js",
     "${configDir}/vitest.config.ts",
+    "${configDir}/vitest.mutation.config.ts",
     "${configDir}/scripts"
   ]
 }

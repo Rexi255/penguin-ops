@@ -414,6 +414,9 @@ describe("rm: protected operands", () => {
     expect(run("rm -rd --preserve-root=all unsearchable").events).toEqual([
       stderr("rm: failed to stat 'unsearchable/..': skipping 'unsearchable'\n"),
     ]);
+    expect(run("rm -rd --preserve-root=all unsearchable/").events).toEqual([
+      stderr("rm: failed to stat 'unsearchable/..': skipping 'unsearchable/'\n"),
+    ]);
   });
 
   test("--preserve-root with another argument is an error", () => {
@@ -434,6 +437,7 @@ describe("rm: options", () => {
 
   test("the hint is left out when no such file exists", () => {
     expect(run("rm -q").events).toEqual([stderr(`rm: invalid option -- 'q'\n${TRY_HELP}`)]);
+    expect(run("rm -q a.txt").events).toEqual([stderr(`rm: invalid option -- 'q'\n${TRY_HELP}`)]);
   });
 
   test("-- ends the options, so a name with - can be removed", () => {

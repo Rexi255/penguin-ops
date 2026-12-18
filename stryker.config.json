@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "_comment": "Mutation tests of the engine, run with `npm run test:mutation` before every release and on demand (ADR 0015, ADR 0176). Pass `--mutate <file>` to test a single file. A mutant can turn a loop into one that fills memory without end; the small heap of each test runner ends it before it uses up the machine's memory.",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vitest.mutation.config.ts"
+  },
+  "mutate": ["packages/engine/src/**/*.ts", "!packages/engine/src/**/*.test.ts"],
+  "reporters": ["clear-text", "progress", "html", "json"],
+  "htmlReporter": {
+    "fileName": "reports/mutation/mutation.html"
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/mutation.json"
+  },
+  "tempDirName": ".stryker-tmp",
+  "cleanTempDir": "always",
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": null
+  },
+  "testRunnerNodeArgs": ["--max-old-space-size=1536"]
+}

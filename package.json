@@ -40,7 +40,8 @@
     "brand:rasters": "node scripts/generate-brand-rasters.ts",
     "chromium:ci": "node scripts/install-ci-chromium.ts",
     "playtest": "node scripts/playtest.ts",
-    "check": "npm run format:check && npm run typecheck && npm run lint && npm run test:coverage && npm run check:licenses"
+    "check": "npm run format:check && npm run typecheck && npm run lint && npm run test:coverage && npm run check:licenses",
+    "test:mutation": "stryker run"
   },
   "engines": {
     "node": ">=26.0.0 <27.0.0",
@@ -49,6 +50,8 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/eslint-plugin": "^1.6.28",

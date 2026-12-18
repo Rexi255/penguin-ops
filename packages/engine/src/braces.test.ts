@@ -37,6 +37,7 @@ describe("wouldBraceExpand (ADR 0174)", () => {
     "{$HOME,x}",
     "{a,b}{1..2}",
     "~/{a,b}",
+    "{a{}b,c}",
   ])("bash expands %s", (word) => {
     expect(expands(word)).toBe(true);
   });
@@ -61,6 +62,8 @@ describe("wouldBraceExpand (ADR 0174)", () => {
     "{1..b}",
     "{a..9}",
     "{aa..c}",
+    "{a..bc}",
+    "{a..1b}",
     "{1...3}",
     "{1..3..}",
     "{1..3..x}",

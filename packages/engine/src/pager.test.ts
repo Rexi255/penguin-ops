@@ -47,6 +47,8 @@ describe("fileLines", () => {
     ["12345678\tx", ["12345678        x"]],
     ["bell\u0007", ["bell^G"]],
     ["del\u007f", ["del^?"]],
+    ["a\tb\tc", ["a       b       c"]],
+    ["\u0007\tx", ["^G      x"]],
   ])("%j has the lines %j", (text, lines) => {
     expect(fileLines(text)).toEqual(lines);
   });
@@ -69,6 +71,8 @@ describe("pagerView", () => {
   test("wraps long lines at the screen's width, wide characters as two cells", () => {
     const state = openPager([{ name: "wide", text: "abcdefgh\n日本語の\n" }]);
     expect(shown(state, { rows: 6, columns: 3 })).toEqual(["abc", "def", "gh", "日", "本"]);
+    const narrow = openPager([{ name: "wide", text: "日本\n" }]);
+    expect(shown(narrow, { rows: 3, columns: 1 })).toEqual(["日", "本"]);
   });
 
   test("shows standard input without a name", () => {
@@ -110,6 +114,7 @@ describe("pagerKey: moving", () => {
     [["j", "ArrowUp"], "line 1"],
     [["d"], "line 3"],
     [["d", "u"], "line 1"],
+    [["d", "d", "u"], "line 3"],
     [["G"], "line 7"],
     [[">"], "line 7"],
     [["End"], "line 7"],
@@ -137,6 +142,7 @@ describe("pagerKey: moving", () => {
     expect(pagerKey(openPager([TEN]), "q", SIZE)).toBe("quit");
     expect(pagerKey(openPager([TEN]), "Q", SIZE)).toBe("quit");
     expect(pagerKey(press(openPager([TEN]), ":"), "q", SIZE)).toBe("quit");
+    expect(pagerKey(press(openPager([TEN]), ":"), "Q", SIZE)).toBe("quit");
   });
 });
 
@@ -221,6 +227,41 @@ describe("pagerKey: searching", () => {
     expect(pagerView(press(openPager([TEN]), "n"), SIZE).prompt).toBe(
       "No previous regular expression  (press RETURN)",
     );
+  });
+
+  test("an empty pattern runs the last search again, also in the other direction", () => {
+    const first = press(openPager([TEN]), "/", ...Array.from("line [2-6]"), "Enter", "j");
+    expect(shown(first)[0]).toBe("line 3");
+    const backward = press(first, "?", "Enter");
+    expect(shown(backward)[0]).toBe("line 6");
+    expect(pagerView(backward, SIZE).prompt).toBe(":");
+  });
+
+  test("a pattern that matches the empty string highlights only its non-empty matches", () => {
+    const file: PagerFile = { name: "gaps", text: "line 1\n\nline 3\n" };
+    const empty = press(openPager([file]), "/", "x", "*", "Enter");
+    expect(pagerView(empty, SIZE).rows.slice(0, 2)).toEqual([
+      { kind: "text", segments: [{ text: "line 1", match: false }] },
+      { kind: "text", segments: [{ text: "", match: false }] },
+    ]);
+    const some = press(openPager([file]), "/", "i", "*", "Enter");
+    expect(pagerView(some, SIZE).rows[0]).toEqual({
+      kind: "text",
+      segments: [
+        { text: "l", match: false },
+        { text: "i", match: true },
+        { text: "ne 1", match: false },
+      ],
+    });
+  });
+
+  test("a search that runs out of steps on the way shows the game notice", () => {
+    // The program fits, but each of the 2,000 characters steps through tens of thousands of
+    // threads: more than the budget of one search.
+    const file: PagerFile = { name: "long", text: `${"x".repeat(2_000)}\n` };
+    const pattern = "(x{1,1000}){1,40}y";
+    const complex = press(openPager([file]), "/", ...Array.from(pattern), "Enter");
+    expect(pagerView(complex, SIZE)).toMatchObject({ notice: "complex-pattern" });
   });
 
   test("Backspace deletes a character and leaves the search on an empty line", () => {

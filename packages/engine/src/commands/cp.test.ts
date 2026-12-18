@@ -233,6 +233,38 @@ describe("cp -f", () => {
 });
 
 describe("cp -r", () => {
+  test("@differential will not copy a directory over the copy an earlier operand made", () => {
+    const result = run("cp -r tree tree/. dir");
+    expect(result.events).toEqual([
+      stderr("cp: will not create hard link 'dir/.' to directory 'dir/tree'\n"),
+    ]);
+    expect(result.session.exitStatus).toBe(1);
+    expect(nodeAt(result.world, "/home/alice/dir/tree/sub/deep.txt")).toMatchObject({
+      content: "deep\n",
+    });
+  });
+
+  test("stops after copying a directory into itself, past errors of its entries", () => {
+    const result = run("cp -r tree x/.. dir");
+    expect(result.events).toEqual([
+      stderr(
+        "cp: cannot open 'x/../secret.txt' for reading: Permission denied\n" +
+          "cp: cannot copy a directory, 'x/..', into itself, 'dir/.'\n",
+      ),
+    ]);
+    expect(result.session.exitStatus).toBe(1);
+  });
+
+  test("-v names only the files when the directories exist already", () => {
+    expect(run("cp -rv tree dir; cp -rv tree dir").events).toEqual([
+      stdout(
+        "'tree' -> 'dir/tree'\n'tree/top.txt' -> 'dir/tree/top.txt'\n" +
+          "'tree/sub' -> 'dir/tree/sub'\n'tree/sub/deep.txt' -> 'dir/tree/sub/deep.txt'\n" +
+          "'tree/top.txt' -> 'dir/tree/top.txt'\n'tree/sub/deep.txt' -> 'dir/tree/sub/deep.txt'\n",
+      ),
+    ]);
+  });
+
   test("copies a directory with everything in it", () => {
     const result = run("cp -r tree new");
     expect(result.events).toEqual([]);

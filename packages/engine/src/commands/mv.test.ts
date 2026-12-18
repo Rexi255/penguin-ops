@@ -102,6 +102,14 @@ describe("mv: rename", () => {
     expect(contentOf(result.world, "/home/alice/c.txt")).toBe("alpha\n");
   });
 
+  test("renames a directory", () => {
+    const result = run("mv tree n");
+    expect(result.events).toEqual([]);
+    expect(result.session.exitStatus).toBe(0);
+    expect(nodeAt(result.world, "/home/alice/tree")).toBeUndefined();
+    expect(contentOf(result.world, "/home/alice/n/top.txt")).toBe("top\n");
+  });
+
   test("replaces an existing file", () => {
     const result = run("mv a.txt b.txt");
     expect(result.events).toEqual([]);
@@ -170,12 +178,19 @@ describe("mv: into a directory", () => {
 });
 
 describe("mv: errors", () => {
+  test("@differential a file named as a directory target cannot be read", () => {
+    const result = run("mv a.txt b.txt/");
+    expect(result.events).toEqual([stderr("mv: cannot stat 'b.txt/': Not a directory\n")]);
+    expect(result.session.exitStatus).toBe(1);
+  });
+
   test.each([
     ["mv missing.txt c.txt", "cannot stat 'missing.txt': No such file or directory"],
     ["mv a.txt a.txt", "'a.txt' and 'a.txt' are the same file"],
     ["mv a.txt ./a.txt", "'a.txt' and './a.txt' are the same file"],
     ["mv a.txt nodir/c.txt", "cannot move 'a.txt' to 'nodir/c.txt': No such file or directory"],
     ["mv a.txt c.txt/", "cannot move 'a.txt' to 'c.txt/': Not a directory"],
+    ["mv tree dir/x/y", "cannot move 'tree' to 'dir/x/y': No such file or directory"],
     ["mv ro/in.txt c.txt", "cannot move 'ro/in.txt' to 'c.txt': Permission denied"],
     ["mv a.txt ro", "cannot move 'a.txt' to 'ro/a.txt': Permission denied"],
     ["mv tree tree", "cannot move 'tree' to a subdirectory of itself, 'tree/tree'"],

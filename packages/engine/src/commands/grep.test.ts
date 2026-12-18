@@ -116,6 +116,30 @@ describe("grep: lines", () => {
 });
 
 describe("grep: options", () => {
+  test("-v with only empty patterns reads nothing, but other patterns are searched", () => {
+    expect(run("grep -v '' nosuch").events).toEqual([]);
+    const other = run("grep -v -e '' -e x nosuch");
+    expect(other.events).toEqual([stderr("grep: nosuch: No such file or directory\n")]);
+    expect(other.session.exitStatus).toBe(2);
+  });
+
+  test("@differential -vL with an empty pattern still reads the file and lists it", () => {
+    const result = run("grep -vL '' notes.txt");
+    expect(result.events).toEqual([stdout("notes.txt\n")]);
+    expect(result.session.exitStatus).toBe(1);
+  });
+
+  test("-rl . names the files with ./ in front", () => {
+    const result = run("grep -rl ERROR .");
+    expect(result.events).toEqual([
+      stdout("./app.log\n./data.bin\n"),
+      stderr("grep: ./secret.txt: Permission denied\n"),
+      stdout("./logs/a.log\n./logs/sub/b.log\n"),
+      stderr("grep: ./locked: Permission denied\n"),
+      stdout("./plain/one.txt\n./many-a.txt\n"),
+    ]);
+  });
+
   test.each(["-i", "-y", "--ignore-case"])("%s ignores case", (option) => {
     expect(run(`grep ${option} error app.log`).events).toEqual([
       stdout("ERROR disk full\nerror: again\n"),

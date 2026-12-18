@@ -144,7 +144,9 @@ describe("previousHistory and nextHistory", () => {
       const navigation: HistoryNavigation = { index, savedLine: "" };
       expect(() => previousHistory(withTwo, navigation, "")).toThrow(RangeError);
       expect(() => nextHistory(withTwo, navigation, "")).toThrow(RangeError);
-      expect(() => acceptHistoryLine(withTwo, navigation)).toThrow(RangeError);
+      expect(() => acceptHistoryLine(withTwo, navigation)).toThrow(
+        new RangeError(`the history has no entry ${String(index)}`),
+      );
     }
   });
 });

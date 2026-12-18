@@ -28,6 +28,12 @@ const world = buildWorld(
           "/files/ab": "",
           "/files/abc": "",
           "/files/aXbXc": "",
+          "/classes/x ": "",
+          "/classes/x\t": "",
+          "/classes/x\u0001": "",
+          "/classes/x\u007f": "",
+          "/classes/x\u0080": "",
+          "/classes/xa": "",
         },
       },
     ],
@@ -111,6 +117,21 @@ describe("expandPathname", () => {
     expect(glob("x[[:xdigit:]]")).toEqual(["x1", "xA"]);
     expect(glob("x[[:graph:]]")).toEqual(glob("x[[:print:]]"));
     expect(glob("x[[:graph:]]")).toEqual(["x_", "x1", "xA"]);
+  });
+
+  test("matches blanks, white space, control characters and ASCII by their classes", () => {
+    const inClasses = (pattern: string): readonly string[] => {
+      if (root === undefined) {
+        throw new Error("no host ws01");
+      }
+      return expandPathname(chars(`/classes/${pattern}`), root, session.credentials, "/").map(
+        (path) => path.slice("/classes/".length),
+      );
+    };
+    expect(inClasses("x[[:blank:]]")).toEqual(["x\t", "x "]);
+    expect(inClasses("x[[:space:]]")).toEqual(["x\t", "x "]);
+    expect(inClasses("x[[:cntrl:]]")).toEqual(["x\u0001", "x\t", "x\u007f", "x\u0080"]);
+    expect(inClasses("x[[:ascii:]]")).toEqual(["x\u0001", "x\t", "x ", "x\u007f", "xa"]);
   });
 
   test("matches nothing with an unknown character class", () => {

@@ -356,6 +356,7 @@ describe("head: obsolete options", () => {
     ["head -1m numbers.txt", NUMBERS],
     ["head -5cl numbers.txt", first(5)],
     ["head -2 -n 1 numbers.txt", first(1)],
+    ["head -99999999999999999999 numbers.txt", NUMBERS],
   ])("%s", (input, text) => {
     expect(run(input).events).toEqual([stdout(text)]);
   });

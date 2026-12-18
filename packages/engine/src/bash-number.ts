@@ -2,6 +2,8 @@
 // builtins such as `history` use for their numeric arguments and which reads the value of
 // `HISTSIZE`.
 
+import { isCSpace } from "./c-space";
+
 /** The range of C's `intmax_t` on Linux: a signed 64-bit integer. */
 const INTMAX_MIN = -(2n ** 63n);
 const INTMAX_MAX = 2n ** 63n - 1n;
@@ -14,7 +16,11 @@ const INTMAX_MAX = 2n ** 63n - 1n;
  * number (`strtoimax` reports `ERANGE`).
  */
 export function legalNumber(text: string): bigint | undefined {
-  const match = /^[ \t\n\v\f\r]*([+-]?)(\d+)[ \t]*$/u.exec(text);
+  let start = 0;
+  while (isCSpace(text.charAt(start))) {
+    start += 1;
+  }
+  const match = /^([+-]?)(\d+)[ \t]*$/u.exec(text.slice(start));
   if (match === null) {
     return undefined;
   }

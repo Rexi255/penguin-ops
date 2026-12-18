@@ -208,6 +208,36 @@ describe("complete: file names", () => {
     expect(tab("echo hi>>rep")).toBe(`echo hi>>report.txt ${CURSOR}`);
     expect(tab("ls;cat rep")).toBe(`ls;cat report.txt ${CURSOR}`);
   });
+
+  test("a word starting with . or .. matches . and .. too", () => {
+    expect(press("cat .").matches).toEqual(["./", "../", ".bashrc", ".hidden/"]);
+    expect(tab("cat ..")).toBe(`cat ../${CURSOR}`);
+  });
+
+  test("a tilde prefix in the directory part is expanded", () => {
+    expect(press("cat ~/no")).toEqual({
+      line: `cat ~/notes.${CURSOR}`,
+      bell: true,
+      matches: ["notes.md", "notes.txt"],
+    });
+    expect(tab("cat ~alice/no")).toBe(`cat ~alice/notes.${CURSOR}`);
+    expect(press("cat ~nosuch/x").matches).toEqual([]);
+    expect(press("cat ~root/").matches).toEqual([]);
+  });
+
+  test("~ is HOME, or the user's home if HOME is unset", () => {
+    const withHome = (home: string | undefined): Session => {
+      const variables = new Map(alice.variables);
+      if (home === undefined) {
+        variables.delete("HOME");
+      } else {
+        variables.set("HOME", home);
+      }
+      return { ...alice, variables };
+    };
+    expect(press("cat ~/it", "/", withHome("/home/alice/odd")).line).toBe(`cat ~/it\\'s ${CURSOR}`);
+    expect(press("cat ~/rep", "/", withHome(undefined)).line).toBe(`cat ~/report.txt ${CURSOR}`);
+  });
 });
 
 describe("complete: the cursor inside the line", () => {
@@ -227,6 +257,10 @@ describe("complete: the cursor inside the line", () => {
 
   test("an opened quote is not closed", () => {
     expect(tab(`cat "rep${CURSOR}Z`)).toBe(`cat "report.txt${CURSOR}Z`);
+  });
+
+  test("a quote after the cursor does not count", () => {
+    expect(tab(`cat rep${CURSOR}'x`)).toBe(`cat report.txt${CURSOR}'x`);
   });
 
   test("a cursor before the word completes the empty word", () => {
@@ -262,6 +296,51 @@ describe("complete: quoting", () => {
       bell: true,
       matches: press("cat ").matches,
     });
+  });
+
+  test("the word starts after the last quote that is still open", () => {
+    expect(press("cat 'odd/it'\\''s").matches).toEqual(["scripts/", "secret/"]);
+    expect(tab('echo "a b" "my d')).toBe(`echo "a b" "my dir"/${CURSOR}`);
+    expect(tab('cat "a\\"b" rep')).toBe(`cat "a\\"b" report.txt ${CURSOR}`);
+  });
+
+  test("quotes and escaped word breaks inside a word do not start a new word", () => {
+    for (const line of ["cat a\\'rep", 'cat "x"rep', 'cat a"b"rep', "cat x'\\'rep"]) {
+      expect(press(line)).toEqual({ line: `${line}${CURSOR}`, bell: true, matches: [] });
+    }
+  });
+
+  test("a name with a space is completed with a backslash or in the opened quote", () => {
+    expect(tab("cat my\\ d")).toBe(`cat my\\ dir/${CURSOR}`);
+    expect(tab("cat 'my d")).toBe(`cat 'my dir'/${CURSOR}`);
+    expect(tab('cat "Docu')).toBe(`cat "Documents/${CURSOR}`);
+  });
+
+  test("a word with closed quotes is quoted anew with backslashes", () => {
+    expect(press("cat 'my dir'/")).toEqual({
+      line: `cat my\\ dir/f${CURSOR}`,
+      bell: true,
+      matches: ["f1", "f2"],
+    });
+    expect(tab('cat "my d')).toBe(`cat "my dir"/${CURSOR}`);
+  });
+
+  test("a quote at the start of the line opens the word", () => {
+    expect(tab("'my d")).toBe(`'my dir'/${CURSOR}`);
+    expect(press("'my dir'/")).toEqual({ line: `'my dir'/${CURSOR}`, bell: true, matches: [] });
+  });
+
+  test("an escaped character before a word break does not quote the break", () => {
+    expect(tab("cat \\x;Docu")).toBe(`cat \\x;Documents/${CURSOR}`);
+    expect(tab('A=1\t"a\\"b" rep')).toBe(`A=1\t"a\\"b" report.txt ${CURSOR}`);
+  });
+
+  test("an @ starts a word of its own and stays in it", () => {
+    expect(press("cat x@rep")).toEqual({ line: `cat x@rep${CURSOR}`, bell: true, matches: [] });
+  });
+
+  test("@differential a tilde prefix inside double quotes is expanded for the matches", () => {
+    expect(tab('cat "~/no')).toBe(`cat "~/notes.${CURSOR}`);
   });
 
   test("quoted word breaks before the word do not end it", () => {
@@ -300,6 +379,11 @@ describe("complete: quoting", () => {
 
   test("a name with a newline goes into single quotes", () => {
     expect(tab("cat n", "/home/alice/odd")).toBe(`cat 'n\nl' ${CURSOR}`);
+  });
+
+  test("a name with a newline stays in the single quotes the player opened", () => {
+    expect(tab("cat 'odd/n")).toBe(`cat 'odd/n\nl' ${CURSOR}`);
+    expect(tab("cat 'odd/x")).toBe(`cat 'odd/x$y' ${CURSOR}`);
   });
 
   test("special characters in quotes are quoted the way of that quote", () => {
@@ -373,6 +457,15 @@ describe("complete: patterns", () => {
     expect(press('cat "no*').matches).toEqual([]);
     expect(press("cat ~/no*").matches).toEqual([]);
   });
+
+  test("a quoted or escaped * completes as a literal file name", () => {
+    expect(press('cat "glob/a*')).toEqual({
+      line: `cat "glob/a*b" ${CURSOR}`,
+      bell: false,
+      matches: ["a*b"],
+    });
+    expect(tab("cat glob/a\\*")).toBe(`cat glob/a\\*b ${CURSOR}`);
+  });
 });
 
 describe("complete: variables", () => {
@@ -395,6 +488,15 @@ describe("complete: variables", () => {
     expect(press("echo $").matches).toEqual([...alice.variables.keys()].sort().map((n) => `$${n}`));
   });
 
+  test("${ completes variable names in braces, also inside double quotes", () => {
+    expect(press("echo ${HO")).toEqual({
+      line: `echo \${HO${CURSOR}`,
+      bell: true,
+      matches: ["${HOME}", "${HOSTNAME}"],
+    });
+    expect(press('echo "$HO').matches).toEqual(["$HOME", "$HOSTNAME"]);
+  });
+
   test("after $( comes a command name", () => {
     expect(tab("echo $(whoam")).toBe(`echo $(whoami ${CURSOR}`);
   });
@@ -413,6 +515,11 @@ describe("complete: user names", () => {
       bell: true,
       matches: ["~alice/", "~bob", "~root/"],
     });
+  });
+
+  test("a complete user name gets its slash or space", () => {
+    expect(tab("cat ~alice")).toBe(`cat ~alice/${CURSOR}`);
+    expect(tab("cd ~bo")).toBe(`cd ~bob ${CURSOR}`);
   });
 
   test("an unknown user has no matches", () => {
@@ -436,6 +543,12 @@ describe("complete: command names", () => {
     }
   });
 
+  test("@differential blanks, tabs and quoted separators inside assignments before a command", () => {
+    for (const before of ["A=1  ", "A=1\t", "ls\t;", "ls &", "A+=1 ", 'x="a;b" ', "ls|  "]) {
+      expect(tab(`${before}whoam`)).toBe(`${before}whoami ${CURSOR}`);
+    }
+  });
+
   test("other words are not command names", () => {
     for (const before of [
       "! ",
@@ -451,10 +564,22 @@ describe("complete: command names", () => {
     }
   });
 
+  test("@differential words that only look like assignments or separators are not command names", () => {
+    for (const before of ["ls <&", "a\\=1 ", "1A=1 ", "A=1 B ", "ls 'a;' ", "ls ';'", 'ls ";"']) {
+      expect(press(`${before}whoam`).line).toBe(`${before}whoam${CURSOR}`);
+    }
+  });
+
   test("a command word completes directories, not files", () => {
     expect(tab("Docu")).toBe(`Documents/${CURSOR}`);
     expect(press("rep")).toEqual({ line: `rep${CURSOR}`, bell: true, matches: [] });
     expect(tab("Docu*")).toBe(`Documents/${CURSOR}`);
+  });
+
+  test("after a separator or a leading tab, files are not command names either", () => {
+    for (const line of ["ls;rep", "\trep", "glob/a*"]) {
+      expect(press(line)).toEqual({ line: `${line}${CURSOR}`, bell: true, matches: [] });
+    }
   });
 
   test("a command word with a slash completes directories and executable files", () => {
@@ -474,6 +599,9 @@ describe("complete: errors", () => {
     expect(() => complete({ ...request, cursor: -1 })).toThrow(RangeError);
     expect(() => complete({ ...request, cursor: 3 })).toThrow(RangeError);
     expect(() => complete({ ...request, cursor: 0.5 })).toThrow(RangeError);
+    expect(() => complete({ ...request, cursor: 3 })).toThrow(
+      "the cursor 3 is not inside the line",
+    );
   });
 
   test("a session on a host outside the world is an Error", () => {
@@ -529,7 +657,10 @@ describe("formatCompletionList", () => {
   test("no matches give the empty text; an invalid width is a RangeError", () => {
     expect(formatCompletionList([], 80)).toBe("");
     expect(() => formatCompletionList([match("a")], 0)).toThrow(RangeError);
-    expect(() => formatCompletionList([match("a")], 1.5)).toThrow(RangeError);
+    expect(() => formatCompletionList([match("a")], 1.5)).toThrow(
+      new RangeError("the terminal width 1.5 is not a whole number from 1 on"),
+    );
+    expect(formatCompletionList([match("a"), match("b")], 1)).toBe("a\nb\n");
   });
 });
 

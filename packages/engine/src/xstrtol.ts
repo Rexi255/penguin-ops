@@ -4,6 +4,8 @@
 // and `KiB` are 1024, `kB` is 1000, and so on up to `Q`); a value too large for `uintmax_t`
 // saturates at its maximum. Values are bigints, because the maximum is 2^64 - 1.
 
+import { isCSpace } from "./c-space";
+
 /** The largest value of `uintmax_t` on Debian 13 (64 bits). */
 export const UINTMAX_MAX = 2n ** 64n - 1n;
 
@@ -30,9 +32,6 @@ export interface XstrtolResult {
    */
   readonly digitsOverflow: boolean;
 }
-
-/** The characters that C's `isspace` accepts in the C and UTF-8 locales. */
-const C_SPACE = new Set([" ", "\t", "\n", "\v", "\f", "\r"]);
 
 /** Suffixes that may take a second suffix (`iB` or `B`/`D`) when `0` is among the valid ones. */
 const POWER_SUFFIXES = new Set([
@@ -86,7 +85,7 @@ const SUFFIX_FACTORS: Readonly<Record<string, bigint>> = { b: 512n, B: 1024n, c:
 export function xstrtoumax(text: string, validSuffixes: string): XstrtolResult {
   const characters = Array.from(text);
   let index = 0;
-  while (C_SPACE.has(characters[index] ?? "")) {
+  while (isCSpace(characters[index] ?? "")) {
     index++;
   }
   if (characters[index] === "-") {

@@ -3,6 +3,7 @@
 // (no `dotglob`, `nullglob`, `failglob`, `extglob` or `nocaseglob`; `globskipdots` and
 // `globasciiranges` on). Quoted characters always match themselves.
 
+import { isCSpace } from "./c-space";
 import { compareNames } from "./collation";
 import type { Credentials } from "./credentials";
 import type { DirectoryNode } from "./fs-node";
@@ -46,7 +47,7 @@ const CHARACTER_CLASSES: ReadonlyMap<string, (c: string) => boolean> = new Map([
   ["lower", (c) => /^\p{Ll}$/u.test(c)],
   ["print", (c) => /^[^\p{Zl}\p{Zp}\p{C}]$/u.test(c)],
   ["punct", (c) => /^[^\p{Z}\p{C}\p{L}\p{Nd}]$/u.test(c)],
-  ["space", (c) => /^[ \t\n\v\f\r]$/u.test(c)],
+  ["space", isCSpace],
   ["upper", (c) => /^\p{Lu}$/u.test(c)],
   ["word", (c) => /^[\p{L}\p{Nd}_]$/u.test(c)],
   ["xdigit", (c) => /^[0-9A-Fa-f]$/u.test(c)],

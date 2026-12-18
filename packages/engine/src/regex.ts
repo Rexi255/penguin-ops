@@ -116,13 +116,13 @@ export function compileRegex(node: RegexNode, ignoreCase: boolean): Matcher | "t
   const compiler = new Compiler(ignoreCase, backtracking);
   try {
     compiler.node(node);
+    compiler.emit({ op: "match" });
   } catch (failure) {
     if (failure instanceof ProgramTooLarge) {
       return "too-complex";
     }
     throw failure;
   }
-  compiler.emit({ op: "match" });
   const program = compiler.instructions;
   if (!backtracking) {
     return pikeMatcher(program);
@@ -423,11 +423,11 @@ function pikeMatcher(program: readonly Instruction[]): Matcher {
             stack.push(top + 1);
           }
           break;
+        // Captures, loop registers and back-references are only compiled for the backtracking
+        // matcher.
         case "save":
         case "mark":
         case "progress":
-          stack.push(top + 1);
-          break;
         case "backreference":
         case undefined:
           throw new Error(`the Pike VM cannot run the instruction at ${String(top)}`);
