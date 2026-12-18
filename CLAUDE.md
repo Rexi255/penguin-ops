@@ -179,10 +179,9 @@ Commands are defined only as npm scripts in `package.json`. Existing:
 - `npm run schemas:update`: regenerate `content/schemas/level.schema.json`,
   `content/schemas/world.schema.json` and `content/schemas/playground.schema.json` from the zod
   schemas after a schema change (a test fails while one is stale).
-
-Planned:
-
-- `npm run test:mutation`: mutation tests of the engine (before releases).
+- `npm run test:mutation`: run Stryker's mutation tests on the engine before releases and on
+  demand (about an hour on four cores; `-- --mutate <file>` for one file, `-- --ignoreStatic`
+  for a quicker run); reports in `reports/mutation/` (ADR 0176).
 
 Update this section whenever a script is added.
 
