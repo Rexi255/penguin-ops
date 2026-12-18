@@ -385,7 +385,7 @@ Sandbox mode, and the owner has played them once.
   - [x] M5.8e The game screen split into hooks (ADR 0175).
 - M5.9 The remaining technical work before v0.1, asked for by the owner on 2026-12-18:
   - [x] M5.9a CI starts the packaged AppImage itself, not only the unpacked app (ADR 0178).
-  - [ ] M5.9b The open findings of the code reviews of 2026-12-04 and 2026-12-17.
+  - [x] M5.9b The open findings of the code reviews of 2026-12-04 and 2026-12-17 (ADR 0179).
   - [ ] M5.9c The findings of the mutation test run of M5.4 (ADR 0176).
 
 **Done when:** the installer from the GitHub Release installs and runs on Windows, the

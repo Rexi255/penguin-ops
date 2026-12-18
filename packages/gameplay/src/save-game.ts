@@ -421,14 +421,17 @@ function reportDuplicates(
   context: z.RefinementCtx,
   path: (index: number) => PropertyKey[],
 ): void {
+  // A set instead of `indexOf`, which would make a huge imported save take quadratic time.
+  const seen = new Set<string>();
   values.forEach((value, index) => {
-    if (values.indexOf(value) !== index) {
+    if (seen.has(value)) {
       context.addIssue({
         code: "custom",
         path: path(index),
         message: `${what} "${value}" is listed twice`,
       });
     }
+    seen.add(value);
   });
 }
 

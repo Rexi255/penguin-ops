@@ -1,6 +1,8 @@
 # 0168. A browser version on the browser's desktop, published as a claude.ai artifact
 
-- Status: Accepted
+- Status: Accepted; partly superseded by
+  [0179](0179-the-browser-version-saves-when-its-page-is-hidden-and-imports-what-the-desktop-imports.md)
+  (the import limit)
 - Date: 2026-12-16
 - Supersedes: –
 

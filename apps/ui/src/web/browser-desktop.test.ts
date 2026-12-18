@@ -10,7 +10,7 @@ import {
   createBrowserDesktop,
   inputPickFile,
   linkSaveFile,
-  MAX_IMPORT_BYTES,
+  MAX_IMPORT_LENGTH,
   readImportedFile,
   saveKey,
   SETTINGS_KEY,
@@ -143,6 +143,63 @@ describe("createBrowserDesktop", () => {
   });
 });
 
+describe("saving when the page is hidden", () => {
+  function setVisibility(state: DocumentVisibilityState) {
+    Object.defineProperty(document, "visibilityState", { value: state, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }
+
+  afterEach(() => {
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+  });
+
+  test("saves once when the page is hidden, and again after it was shown", () => {
+    const { api } = desktop();
+    const save = vi.fn(() => Promise.resolve());
+    api.setCloseHandler(save);
+    setVisibility("hidden");
+    expect(save).toHaveBeenCalledOnce();
+    // Leaving the page after it was hidden saves nothing more.
+    window.dispatchEvent(new Event("pagehide"));
+    expect(save).toHaveBeenCalledOnce();
+    setVisibility("visible");
+    setVisibility("hidden");
+    expect(save).toHaveBeenCalledTimes(2);
+  });
+
+  test("saves when the page is left without being hidden first", () => {
+    const { api } = desktop();
+    const save = vi.fn(() => Promise.resolve());
+    api.setCloseHandler(save);
+    window.dispatchEvent(new Event("pagehide"));
+    expect(save).toHaveBeenCalledOnce();
+    // A page the browser shows again from its cache saves again when it is left again.
+    window.dispatchEvent(new Event("pageshow"));
+    window.dispatchEvent(new Event("pagehide"));
+    expect(save).toHaveBeenCalledTimes(2);
+  });
+
+  test("does nothing before the game sets a close handler", () => {
+    desktop();
+    expect(() => {
+      setVisibility("hidden");
+    }).not.toThrow();
+  });
+
+  test("logs a save that fails", async () => {
+    const { api } = desktop();
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    api.setCloseHandler(() => Promise.reject(new Error("quota exceeded")));
+    setVisibility("hidden");
+    await vi.waitFor(() => {
+      expect(error).toHaveBeenCalledWith(
+        "PenguinOps could not save when the page was hidden:",
+        new Error("quota exceeded"),
+      );
+    });
+  });
+});
+
 describe("the browser desktop's fullscreen", () => {
   /** A document whose fullscreen the test controls. */
   function fullscreenDocument(grant: boolean) {
@@ -217,11 +274,35 @@ describe("readImportedFile", () => {
     });
   });
 
+  test("reads a text of the desktop's longest save, also when its bytes are more", async () => {
+    const longest = "x".repeat(MAX_IMPORT_LENGTH);
+    expect(await readImportedFile(new Blob([longest]))).toEqual({
+      kind: "file",
+      file: { kind: "text", text: longest },
+    });
+    // "ä" is two bytes in UTF-8: the file is 1.5 MiB, its text as long as the desktop allows.
+    const umlauts = "ä".repeat(MAX_IMPORT_LENGTH);
+    expect(await readImportedFile(new Blob([umlauts]))).toEqual({
+      kind: "file",
+      file: { kind: "text", text: umlauts },
+    });
+  });
+
   test("calls a file too large or that cannot be read unreadable", async () => {
-    expect(await readImportedFile(new Blob(["x".repeat(MAX_IMPORT_BYTES + 1)]))).toEqual({
+    expect(await readImportedFile(new Blob(["x".repeat(MAX_IMPORT_LENGTH + 1)]))).toEqual({
       kind: "file",
       file: { kind: "unreadable" },
     });
+    expect(await readImportedFile(new Blob(["ä".repeat(MAX_IMPORT_LENGTH + 1)]))).toEqual({
+      kind: "file",
+      file: { kind: "unreadable" },
+    });
+    const huge = new Blob(["x"]);
+    Object.defineProperty(huge, "size", { value: MAX_IMPORT_LENGTH * 3 + 1 });
+    const read = vi.fn(() => Promise.resolve("x"));
+    huge.text = read;
+    expect(await readImportedFile(huge)).toEqual({ kind: "file", file: { kind: "unreadable" } });
+    expect(read).not.toHaveBeenCalled();
     const broken = new Blob(["{}"]);
     broken.text = () => Promise.reject(new Error("gone"));
     expect(await readImportedFile(broken)).toEqual({

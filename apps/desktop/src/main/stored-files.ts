@@ -18,10 +18,25 @@ export interface StoreFileSystem {
 }
 
 /** Writes a file and flushes it to the disk before it is closed. */
-async function writeFileDurably(path: string, text: string): Promise<void> {
+export async function writeFileDurably(path: string, text: string): Promise<void> {
   const handle = await nodeFs.open(path, "w");
   try {
     await handle.writeFile(text, "utf8");
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+}
+
+/**
+ * Copies a file and flushes the copy to the disk, like a written file: the backup of a save is
+ * renamed into place after this, and must not be empty after a power cut. The copy is opened for
+ * writing, because Windows flushes only a file opened that way.
+ */
+export async function copyFileDurably(from: string, to: string): Promise<void> {
+  await nodeFs.copyFile(from, to);
+  const handle = await nodeFs.open(to, "r+");
+  try {
     await handle.sync();
   } finally {
     await handle.close();
@@ -34,7 +49,7 @@ export const NODE_FILE_SYSTEM: StoreFileSystem = {
   readFile: (path, encoding) => nodeFs.readFile(path, encoding),
   stat: (path) => nodeFs.stat(path),
   writeFile: writeFileDurably,
-  copyFile: (from, to) => nodeFs.copyFile(from, to),
+  copyFile: copyFileDurably,
   rename: (from, to) => nodeFs.rename(from, to),
   rm: (path, options) => nodeFs.rm(path, options),
 };

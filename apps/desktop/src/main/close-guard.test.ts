@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 
-import { CLOSE_TIMEOUT, guardClose, type GuardedWindow } from "./close-guard";
+import { CLOSE_TIMEOUT, guardClose, type GuardedWindow, onceFromTrusted } from "./close-guard";
 import type { Timers } from "./timers";
 
 /** A window whose events the test fires, and timers the test runs by hand. */
@@ -104,5 +104,78 @@ describe("guardClose", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("onceFromTrusted", () => {
+  /** A channel the test sends messages on; `messages` are the senders' names. */
+  function channel() {
+    const handlers = new Set<(sender: string) => void>();
+    const subscribe = (handler: (sender: string) => void) => {
+      handlers.add(handler);
+      return () => {
+        handlers.delete(handler);
+      };
+    };
+    const send = (sender: string) => {
+      for (const handler of [...handlers]) {
+        handler(sender);
+      }
+    };
+    return { handlers, subscribe, send };
+  }
+
+  test("ignores untrusted senders and answers the first trusted one, once", () => {
+    const { handlers, subscribe, send } = channel();
+    const listener = vi.fn();
+    onceFromTrusted(subscribe, (sender) => sender === "app", listener);
+    send("other frame");
+    expect(listener).not.toHaveBeenCalled();
+    expect(handlers.size).toBe(1);
+    send("app");
+    expect(listener).toHaveBeenCalledOnce();
+    expect(handlers.size).toBe(0);
+    send("app");
+    expect(listener).toHaveBeenCalledOnce();
+  });
+
+  test("stops listening when the channel answers while subscribing", () => {
+    const unsubscribe = vi.fn();
+    const listener = vi.fn();
+    onceFromTrusted(
+      (handler: (sender: string) => void) => {
+        handler("app");
+        handler("app");
+        return unsubscribe;
+      },
+      () => true,
+      listener,
+    );
+    expect(listener).toHaveBeenCalledOnce();
+    expect(unsubscribe).toHaveBeenCalledOnce();
+  });
+
+  test("an untrusted sender cannot close a guarded window before the game is saved", () => {
+    const { subscribe, send } = channel();
+    let closeListener: ((prevent: () => void) => void) | undefined;
+    const close = vi.fn();
+    guardClose(
+      {
+        onClose: (listener) => {
+          closeListener = listener;
+        },
+        requestClose: () => undefined,
+        onceReady: (listener) => {
+          onceFromTrusted(subscribe, (sender) => sender === "app", listener);
+        },
+        close,
+      },
+      { setTimeout: () => 0, clearTimeout: () => undefined },
+    );
+    closeListener?.(() => undefined);
+    send("other frame");
+    expect(close).not.toHaveBeenCalled();
+    send("app");
+    expect(close).toHaveBeenCalledOnce();
   });
 });

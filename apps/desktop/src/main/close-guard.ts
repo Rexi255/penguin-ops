@@ -45,3 +45,29 @@ export function guardClose(window: GuardedWindow, timers: Timers = REAL_TIMERS):
     window.requestClose();
   });
 }
+
+/**
+ * Calls `listener` once, for the first message on a channel whose sender `isTrusted` accepts,
+ * and ignores messages from any other sender (ADR 0014). `subscribe` starts listening and
+ * returns how to stop. Used for the renderer's answer that it is ready to close: a frame that is
+ * not the app's own page must not close the window before the game is saved.
+ */
+export function onceFromTrusted<Event>(
+  subscribe: (handler: (event: Event) => void) => () => void,
+  isTrusted: (event: Event) => boolean,
+  listener: () => void,
+): void {
+  const state: { done: boolean; stop?: () => void } = { done: false };
+  state.stop = subscribe((event) => {
+    if (state.done || !isTrusted(event)) {
+      return;
+    }
+    state.done = true;
+    state.stop?.();
+    listener();
+  });
+  // A channel that answered while subscribing could not stop itself yet.
+  if (state.done) {
+    state.stop();
+  }
+}

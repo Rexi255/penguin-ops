@@ -4,7 +4,7 @@
 // rules: a save replaces the slot's save and keeps the one before as its backup (ADR 0105). An
 // export offers the save as a file to download, an import reads a file the player chooses, the
 // display uses the browser's fullscreen, and quitting goes back to the start screen, because a
-// page cannot close its tab.
+// page cannot close its tab. The game is saved whenever the page is hidden or left.
 
 import type {
   AppInfo,
@@ -17,8 +17,11 @@ import type {
 import { SAVE_SLOT_COUNT } from "../saves/save-slots";
 import type { TextStore } from "./text-store";
 
-/** The largest file an import reads, as on the desktop (`MAX_SAVE_TEXT_LENGTH`). */
-export const MAX_IMPORT_BYTES = 1024 * 1024;
+/**
+ * The longest text an import reads, in UTF-16 code units, as on the desktop
+ * (`MAX_SAVE_TEXT_LENGTH`): the same save file can be imported in both.
+ */
+export const MAX_IMPORT_LENGTH = 1024 * 1024;
 
 /** What the browser desktop is built on. */
 export interface BrowserDesktopOptions {
@@ -66,6 +69,33 @@ export function createBrowserDesktop(options: BrowserDesktopOptions): DesktopApi
   let fullscreenListener: ((on: boolean) => void) | undefined;
   // The fullscreen the page asked for, so that only other changes reach the listener.
   let requested: boolean | undefined;
+
+  // A page cannot hold its tab open to save, as the desktop holds its window (ADR 0106), so the
+  // game is saved when the page is hidden: the tab goes to the background, the browser is closed
+  // or minimised, or the page is left. That is the last moment a page can rely on; "pagehide" is
+  // for browsers that skip "visibilitychange" when a page is left. One save per hiding: the second
+  // event would only make the backup a copy of the save.
+  let savedSinceHidden = false;
+  const saveOnLeave = () => {
+    if (savedSinceHidden || closeHandler === undefined) {
+      return;
+    }
+    savedSinceHidden = true;
+    closeHandler().catch((error: unknown) => {
+      console.error("PenguinOps could not save when the page was hidden:", error);
+    });
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      saveOnLeave();
+    } else {
+      savedSinceHidden = false;
+    }
+  });
+  document.defaultView?.addEventListener("pagehide", saveOnLeave);
+  document.defaultView?.addEventListener("pageshow", () => {
+    savedSinceHidden = false;
+  });
 
   document.addEventListener("fullscreenchange", () => {
     const on = document.fullscreenElement !== null;
@@ -192,11 +222,16 @@ export function inputPickFile(document: Document) {
 
 /** Reads a chosen file like the desktop does: too large or unreadable is `unreadable`. */
 export async function readImportedFile(file: Blob): Promise<ImportedFile> {
-  if (file.size > MAX_IMPORT_BYTES) {
+  // UTF-8 needs at most three bytes for a UTF-16 code unit, so a larger file is too long anyway,
+  // and a file is only read if its text can fit (as `readStoredFile` on the desktop).
+  if (file.size > MAX_IMPORT_LENGTH * 3) {
     return { kind: "file", file: { kind: "unreadable" } };
   }
   try {
-    return { kind: "file", file: { kind: "text", text: await file.text() } };
+    const text = await file.text();
+    return text.length > MAX_IMPORT_LENGTH
+      ? { kind: "file", file: { kind: "unreadable" } }
+      : { kind: "file", file: { kind: "text", text } };
   } catch {
     return { kind: "file", file: { kind: "unreadable" } };
   }

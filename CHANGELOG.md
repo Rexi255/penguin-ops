@@ -210,6 +210,12 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The browser version saves your game when you close its tab, switch to another tab or minimise
+  the browser, so the play time and the last moments are no longer lost.
+- The browser version imports every save file the desktop app can import; before, a save with
+  many umlauts could be refused as too large.
+- The backup copy of a save is written to the disk at once, like the save itself, so a power
+  cut right after saving cannot leave an empty backup.
 - A `grep` or `less` search with a pattern of exactly the size the game allows now stops with the
   notice that the pattern is too complex, instead of an error of the game.
 - `mkdir {a,b}`, `cp notes.txt{,.bak}` and other words with brace expansion now stop with a notice

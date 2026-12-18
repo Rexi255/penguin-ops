@@ -2,13 +2,13 @@
 // mode of the fullscreen setting once the renderer has read it (ADR 0109).
 import { join } from "node:path";
 
-import { BrowserWindow } from "electron";
+import { BrowserWindow, type IpcMainEvent } from "electron";
 
 // electron-vite copies the file into the build output and returns its path at run time.
 import windowIcon from "../../build/icons/256x256.png?asset";
 
 import { IPC_CHANNELS } from "../shared/ipc-channels";
-import { guardClose } from "./close-guard";
+import { guardClose, onceFromTrusted } from "./close-guard";
 import { checkFullscreen, controlDisplay, fullscreenKeyAction } from "./fullscreen";
 import { type AppLocation, isTrustedSender } from "./security";
 import { secureWebPreferences } from "./web-preferences";
@@ -75,8 +75,8 @@ export async function createMainWindow(location: AppLocation): Promise<BrowserWi
     checkFullscreen(on);
     display.setFullscreen(on);
   });
-  // The game is saved before the window closes (ADR 0106). The answer comes only from this
-  // window's own page.
+  // The game is saved before the window closes (ADR 0106). Only an answer from this window's own
+  // page counts; any other frame is ignored (ADR 0014).
   guardClose({
     onClose: (listener) => {
       window.on("close", (event) => {
@@ -89,9 +89,19 @@ export async function createMainWindow(location: AppLocation): Promise<BrowserWi
       window.webContents.send(IPC_CHANNELS.closeRequested);
     },
     onceReady: (listener) => {
-      window.webContents.ipc.once(IPC_CHANNELS.closeReady, () => {
-        listener();
-      });
+      onceFromTrusted(
+        (handler: (event: IpcMainEvent) => void) => {
+          window.webContents.ipc.on(IPC_CHANNELS.closeReady, handler);
+          return () => {
+            window.webContents.ipc.removeListener(IPC_CHANNELS.closeReady, handler);
+          };
+        },
+        (event) => {
+          const frameUrl = event.senderFrame?.url;
+          return frameUrl !== undefined && isTrustedSender(frameUrl, location);
+        },
+        listener,
+      );
     },
     close: () => {
       window.close();

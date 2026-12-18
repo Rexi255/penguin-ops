@@ -82,7 +82,9 @@ The browser version (ADR 0168): `apps/ui/src/start-app.tsx` starts the game on a
 the desktop app's `main.tsx` gives it the preload's, `src/web/main.tsx` the browser's
 (`src/web/browser-desktop.ts`), whose save slots and settings live in a `TextStore`
 (`src/web/text-store.ts`): a claude.ai artifact's private documents (`src/web/claude-host.ts`,
-chosen in `src/web/web-host.ts`), else `localStorage`, else memory. `apps/web` builds the page.
+chosen in `src/web/web-host.ts`), else `localStorage`, else memory. A page cannot hold its tab
+open to save, so the browser desktop saves the game whenever the page is hidden or left
+(ADR 0179). `apps/web` builds the page.
 
 Allowed dependencies: `engine` ← `content` ← `gameplay` ← `ui` ← `desktop`. The engine
 depends on nothing project-internal (ADR 0006). `apps/styleguide` imports only types of the preload

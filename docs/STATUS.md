@@ -4,6 +4,12 @@ _Last updated: 2026-12-18_
 
 ## Recently completed
 
+- M5.9b The open findings of the code reviews: `app:close-ready` is accepted only from the app's
+  own page; the browser version saves when its page is hidden or left and imports what the
+  desktop imports (ADR 0179); the backup copy of a save is flushed to disk; the save schema finds
+  repeated entries in linear time (a 200,000-entry save: 0.3 s instead of 27 s). The finding "a
+  new game is written only at the first autosave" no longer held: the game screen autosaves as
+  soon as it appears.
 - M5.9a CI starts the AppImage itself (ADR 0178): on Linux the packaged end-to-end tests start
   `PenguinOps-<version>.AppImage` through FUSE, as players do, instead of the unpacked app. It
   found an open question: on a default Ubuntu 24.04 Electron AppImages stop at start (below).
@@ -21,9 +27,6 @@ _Last updated: 2026-12-18_
   lines; mail, achievements, toasts, promotion, penguin, sounds, autosave report, focus targets,
   menus and keys are hooks in `apps/ui/src/screens/game/`, called in the order their effects
   must run. No behaviour changed; every test and screenshot passes unchanged.
-- M5.8d A game notice for brace expansion (ADR 0174, partly superseding ADR 0046): a word that
-  bash 5.2 would brace-expand (`{a,b}`, `x{,.bak}`, `{1..5}`) stops the input with a notice that
-  says how to go on; braces bash keeps stay text, and assignment values are never expanded.
 
 ## In progress
 
@@ -31,8 +34,8 @@ _Last updated: 2026-12-18_
 
 ## Next 3 steps
 
-1. ROADMAP M5.9b: the open findings of the code reviews.
-2. ROADMAP M5.9c: the findings of the mutation test run.
+1. ROADMAP M5.9c: the findings of the mutation test run.
+2. The owner's decision on the AppImage on a default Ubuntu 24.04 (ADR 0178, below).
 3. ROADMAP M5.6: the owner's full playthrough on Windows in both languages (when the owner has
    time), then M5.7, the tag `v0.1.0` with `/release`.
 
@@ -100,13 +103,6 @@ _Last updated: 2026-12-18_
   `npm run chromium:ci` (ADR 0156); the packaged app is tested only in CI. Playwright's keyboard does
   not reach Electron's `before-input-event`, so the end-to-end tests press F11 with
   `sendInputEvent`.
-- Open findings of the code review of 2026-12-04: the main process answers `app:close-ready`
-  without checking the sender; a new game is written only at the first autosave or when the
-  window closes.
-- Open findings of the code review of 2026-12-17 that were not asked for: the browser version
-  saves nothing when its tab closes (`pagehide`); `reportDuplicates` in the save schema is
-  quadratic for a huge imported save; the store's backup copy is not flushed to disk like a save;
-  the browser version's import limit is 1 MiB of bytes, the desktop's a million characters.
 - Steam release is assumed to be "maybe later" (ADR 0002); confirm with the owner when it
   becomes relevant.
 - The developer bench (ADR 0127) has not run in Electron on Windows yet; `npm run dev:developer`
