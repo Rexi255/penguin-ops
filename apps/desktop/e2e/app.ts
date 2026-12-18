@@ -1,6 +1,6 @@
 // Starts the desktop app for a test and closes it afterwards: either the built app (`out/`, run
 // by the development Electron) or the packaged app from `npm run package` (ADR 0034).
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -12,12 +12,13 @@ import {
   type Page,
 } from "@playwright/test";
 
-import { LINUX_EXECUTABLE_NAME, OUTPUT_DIRECTORY } from "../electron-builder.config";
+import { appImageFileName, OUTPUT_DIRECTORY } from "../electron-builder.config";
 
 export interface AppOptions {
   /**
    * `false`: the built app in `out/`, started with the Electron of the development dependencies.
-   * `true`: the unpacked app that `npm run package` writes next to the installer.
+   * `true`: the packaged app from `npm run package`: the unpacked app on Windows, the AppImage on
+   *   Linux.
    */
   readonly packaged: boolean;
 }
@@ -46,16 +47,37 @@ interface AppFixtures {
 
 const appFolder = join(import.meta.dirname, "..");
 
-/** The executable inside the unpacked app that electron-builder writes to release/. */
+/**
+ * The packaged app that `npm run package` writes to release/: on Windows the executable of the
+ * unpacked app, which the installer installs; on Linux the AppImage itself, which players
+ * download and start (ADR 0178). Without FUSE, as in a container, set APPIMAGE_EXTRACT_AND_RUN=1:
+ * the AppImage then unpacks itself into a temporary folder on every start.
+ */
 function packagedExecutable(): string {
   const release = join(appFolder, OUTPUT_DIRECTORY);
   if (process.platform === "win32") {
     return join(release, "win-unpacked", "PenguinOps.exe");
   }
   if (process.platform === "linux") {
-    return join(release, "linux-unpacked", LINUX_EXECUTABLE_NAME);
+    return join(release, appImageFileName(desktopManifest()));
   }
   throw new Error(`The packaged app is not built for ${process.platform} (ADR 0002).`);
+}
+
+/** The product name and the version of apps/desktop/package.json, which name the AppImage. */
+function desktopManifest(): { readonly productName: string; readonly version: string } {
+  const manifest: unknown = JSON.parse(readFileSync(join(appFolder, "package.json"), "utf8"));
+  if (
+    typeof manifest !== "object" ||
+    manifest === null ||
+    !("productName" in manifest) ||
+    typeof manifest.productName !== "string" ||
+    !("version" in manifest) ||
+    typeof manifest.version !== "string"
+  ) {
+    throw new Error("apps/desktop/package.json has no product name or version.");
+  }
+  return { productName: manifest.productName, version: manifest.version };
 }
 
 // `page` replaces Playwright's browser page with the app window, so no browser is started.

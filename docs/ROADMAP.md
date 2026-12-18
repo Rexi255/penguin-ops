@@ -384,7 +384,7 @@ Sandbox mode, and the owner has played them once.
         (ADR 0174).
   - [x] M5.8e The game screen split into hooks (ADR 0175).
 - M5.9 The remaining technical work before v0.1, asked for by the owner on 2026-12-18:
-  - [ ] M5.9a CI starts the packaged AppImage itself, not only the unpacked app.
+  - [x] M5.9a CI starts the packaged AppImage itself, not only the unpacked app (ADR 0178).
   - [ ] M5.9b The open findings of the code reviews of 2026-12-04 and 2026-12-17.
   - [ ] M5.9c The findings of the mutation test run of M5.4 (ADR 0176).
 
@@ -489,8 +489,6 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 - Code spans in the side panel break after a hyphen (`switch-` / `floor2.conf`), which reads
   like a hyphenated word; break opportunities only at spaces and slashes would keep paths
   readable without overflowing the panel (ADR 0097).
-- CI starts the packaged AppImage itself (not only the unpacked app), so that the M5 criterion
-  "the AppImage runs on Linux" is verified without a Linux machine of the owner.
 - `vim` side chapter; Rocky Linux side chapter ("the new customer runs Rocky Linux").
 - Shell features that are not simulated yet (ADR 0044, ADR 0045, ADR 0046): history expansion
   (`!!`, `!$`), command substitution, brace expansion, here-documents, file descriptor

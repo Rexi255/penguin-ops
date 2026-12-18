@@ -1,5 +1,6 @@
 // Guards the packaging decisions of ADR 0002 and ADR 0034. That the installer and the AppImage
-// really build and start is shown by `npm run package` and `npm run e2e:packaged` (CI, M0.9).
+// really build and start is shown by `npm run package` and `npm run e2e:packaged` (CI, M0.9),
+// which starts the AppImage itself on Linux (ADR 0178).
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -7,6 +8,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import config, {
+  appImageFileName,
   FONT_LICENSES_RESOURCE,
   FONTS_DIRECTORY,
   GENERATED_LICENSES_DIRECTORY,
@@ -104,5 +106,14 @@ describe("electron-builder configuration", () => {
   it("names the files as the README tells players to download them", () => {
     expect(config.nsis?.artifactName).toBe("${productName}-Setup-${version}.${ext}");
     expect(config.appImage?.artifactName).toBe("${productName}-${version}.${ext}");
+  });
+
+  it("knows the AppImage's file name, which the end-to-end tests start on Linux (ADR 0178)", () => {
+    expect(appImageFileName({ productName: "PenguinOps", version: "0.1.0" })).toBe(
+      "PenguinOps-0.1.0.AppImage",
+    );
+    expect(appImageFileName({ productName: "PenguinOps", version: "0.2.0-rc.1" })).toBe(
+      "PenguinOps-0.2.0-rc.1.AppImage",
+    );
   });
 });

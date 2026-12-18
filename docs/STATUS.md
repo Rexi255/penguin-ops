@@ -4,6 +4,9 @@ _Last updated: 2026-12-18_
 
 ## Recently completed
 
+- M5.9a CI starts the AppImage itself (ADR 0178): on Linux the packaged end-to-end tests start
+  `PenguinOps-<version>.AppImage` through FUSE, as players do, instead of the unpacked app. It
+  found an open question: on a default Ubuntu 24.04 Electron AppImages stop at start (below).
 - M5.5 The `/release` skill (ADR 0177): `npm run release:prepare -- <version>` sets the version
   in all eight manifests and the lockfile (also the workspaces' exact dependencies on each
   other, which a plain `npm version` would miss) and moves the changelog's "Unreleased" entries
@@ -21,9 +24,6 @@ _Last updated: 2026-12-18_
 - M5.8d A game notice for brace expansion (ADR 0174, partly superseding ADR 0046): a word that
   bash 5.2 would brace-expand (`{a,b}`, `x{,.bak}`, `{1..5}`) stops the input with a notice that
   says how to go on; braces bash keeps stay text, and assignment values are never expanded.
-- M5.8c The error screen (ADR 0173): an error boundary around the current screen catches a screen
-  that fails while it is drawn, the app saves the game being played, and an alert dialog in the
-  look of the delete question leads back to the main menu; screenshot scene `error`.
 
 ## In progress
 
@@ -31,8 +31,8 @@ _Last updated: 2026-12-18_
 
 ## Next 3 steps
 
-1. ROADMAP M5.9a: CI starts the packaged AppImage itself.
-2. ROADMAP M5.9b and M5.9c: the open findings of the code reviews and of the mutation test run.
+1. ROADMAP M5.9b: the open findings of the code reviews.
+2. ROADMAP M5.9c: the findings of the mutation test run.
 3. ROADMAP M5.6: the owner's full playthrough on Windows in both languages (when the owner has
    time), then M5.7, the tag `v0.1.0` with `/release`.
 
@@ -90,9 +90,11 @@ _Last updated: 2026-12-18_
   `project-folders`, `switch-backup`, `disk-full`), the mail "Office, 2nd floor" and the
   handbook entries of chapters 0 to 2 (M4.7) were written without the owner's review.
 - Linux is verified only by CI; the owner plays on Windows and has no Linux machine, so no
-  manual Linux check is planned. CI builds the AppImage but starts the unpacked app, so the
-  M5 criterion "the AppImage runs on Linux" needs CI to start the AppImage itself (ROADMAP
-  ideas) before v0.1.
+  manual Linux check is planned. CI starts the AppImage itself (ADR 0178).
+- Open decision for the owner (ADR 0178): on a default Ubuntu 24.04 or later, Electron
+  AppImages with the Chromium sandbox stop at start, because AppArmor blocks the user
+  namespaces the sandbox needs (CI allows them). Options: a README note with the workaround, an
+  AppArmor profile, starting without the sandbox only there, or a `.deb` package.
 - Cloud sessions run the end-to-end tests with `npm run e2e:cloud` (as the user `e2e` under
   `xvfb-run`, ADR 0160) and the styleguide and screenshot tests with CI's Chromium from
   `npm run chromium:ci` (ADR 0156); the packaged app is tested only in CI. Playwright's keyboard does

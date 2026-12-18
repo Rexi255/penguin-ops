@@ -1,6 +1,8 @@
 # 0034. Packaging with electron-builder
 
-- Status: Accepted
+- Status: Accepted; partly superseded by
+  [0178](0178-end-to-end-tests-of-the-appimage-itself-on-linux.md) (the app that the packaged tests
+  start on Linux)
 - Date: 2026-11-17
 - Supersedes: –
 

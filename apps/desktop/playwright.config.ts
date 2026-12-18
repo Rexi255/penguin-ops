@@ -2,8 +2,9 @@
 // browser download is needed, because Playwright drives Electron's own Chromium. Two projects run
 // the same tests:
 // - "built": the built app in out/ with the development Electron (`npm run e2e` builds it first);
-// - "packaged": the unpacked app that `npm run package` leaves in release/ (`npm run e2e:packaged`),
-//   without the test of the developer bench, which a packaged app does not have (ADR 0127).
+// - "packaged": the app from `npm run package` in release/ (`npm run e2e:packaged`): the unpacked
+//   app on Windows, the AppImage itself on Linux (ADR 0178); without the test of the developer
+//   bench, which a packaged app does not have (ADR 0127).
 import { defineConfig } from "@playwright/test";
 
 import type { AppOptions } from "./e2e/app";

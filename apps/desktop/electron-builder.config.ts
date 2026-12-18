@@ -28,6 +28,19 @@ export const LINUX_EXECUTABLE_NAME = "penguin-ops";
 
 export const OUTPUT_DIRECTORY = "release";
 
+/** electron-builder's file name pattern of the AppImage, such as `PenguinOps-0.1.0.AppImage`. */
+export const APPIMAGE_ARTIFACT_NAME = "${productName}-${version}.${ext}";
+
+/** The file name that `APPIMAGE_ARTIFACT_NAME` gives the AppImage of a product and version. */
+export function appImageFileName(app: {
+  readonly productName: string;
+  readonly version: string;
+}): string {
+  return APPIMAGE_ARTIFACT_NAME.replace("${productName}", app.productName)
+    .replace("${version}", app.version)
+    .replace("${ext}", "AppImage");
+}
+
 export const BUILD_RESOURCES_DIRECTORY = "build";
 
 /** The bundled fonts of the UI, each in a folder of its own with its license text (ADR 0085). */
@@ -115,7 +128,7 @@ const config: Configuration = {
     description: "A relaxed learning game for Linux commands.",
   },
   appImage: {
-    artifactName: "${productName}-${version}.${ext}",
+    artifactName: APPIMAGE_ARTIFACT_NAME,
   },
 };
 

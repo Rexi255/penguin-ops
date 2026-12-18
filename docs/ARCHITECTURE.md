@@ -992,8 +992,9 @@ end-to-end tests in `apps/desktop/e2e/` (`*.spec.ts`).
 - Playwright (ADR 0033, ADR 0034): `npm run e2e` builds the app and starts it through Electron
   for each test (project `built`); no browser download is needed. In cloud containers, which run as root, `npm run e2e:cloud` runs the same tests
   as the ordinary user `e2e` under `xvfb-run` (`scripts/e2e-cloud.ts`, ADR 0160). `npm run e2e:packaged` runs
-  the same tests against the unpacked app from the last `npm run package` (project
-  `packaged`). Neither is part of `npm run check`. `npm run styleguide:test` runs the
+  the same tests against the app from the last `npm run package` (project `packaged`): the
+  unpacked app on Windows, the AppImage itself on Linux (ADR 0178), which needs FUSE 2 or
+  `APPIMAGE_EXTRACT_AND_RUN=1`. Neither is part of `npm run check`. `npm run styleguide:test` runs the
   styleguide's browser tests and, on Linux, the screenshot tests in Playwright's own Chromium
   (ADR 0083, ADR 0125); it is not part of `npm run check` either. The screenshot tests compare
   every pixel with the approved images (`npm run screenshots`, `npm run screenshots:update`).
