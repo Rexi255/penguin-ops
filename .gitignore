@@ -1,10 +1,12 @@
 # Dependencies
 node_modules/
 
-# Build output (electron-builder writes installers to release/)
+# Build output (electron-builder writes installers to release/; the /release skill's folder is
+# not build output)
 dist/
 out/
 release/
+!.claude/skills/release/
 # License texts of the bundled npm packages, written by `npm run package` (ADR 0169)
 apps/desktop/generated/
 *.tsbuildinfo
