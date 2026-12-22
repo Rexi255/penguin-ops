@@ -31,3 +31,5 @@ mails:
       It prints again! Thank you so much.
 
       We put a sticky note with the IP address on the printer, so the next person doesn't have to search. It says `10.20.2.50`. We hope that's right.
+tip-spelling: |
+  That file is not here. The handover and the printer's data are in `~/tickets`: use the whole path, or change there first with `cd ~/tickets`.

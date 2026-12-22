@@ -18,6 +18,6 @@ explanation:
 tip-too-many: |
   In `~/outbox/q1` ist mehr als das erste Quartal gelandet. Entferne die zusätzlichen Berichte mit `rm`, und probier dein Muster zuerst mit `ls` aus, um zu sehen, worauf es passt.
 tip-moved: |
-  Der Januarbericht ist aus `~/reports` verschwunden: `mv` hat ihn verschoben. Kopiere ihn mit `cp ~/outbox/q1/report-2025-01.txt ~/reports/` zurück und nimm für die anderen `cp`.
+  Aus `~/reports` ist ein Bericht verschwunden: `mv` verschiebt, statt zu kopieren. Kopiere mit `cp ~/outbox/q1/*.txt ~/reports/` zurück, was in `q1` liegt, und nimm für den Rest `cp`.
 extra_goals:
   second-quarter: Kopiere April bis Juni in einen neuen Ordner `~/outbox/q2`.

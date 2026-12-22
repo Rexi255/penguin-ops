@@ -27,11 +27,28 @@ goal:
     - not: { exists: ~/desktop/catalog/gnome-catalog-2026-copy.pdf }
     - not: { exists: ~/desktop/catalog/gnome-catalog-2026-copy-copy.pdf }
 tips:
+  - when: { file_exists: ~/desktop/catalog }
+    say: tip-catalog-renamed
+  - when: { file_exists: ~/desktop/newsletter }
+    say: tip-newsletter-renamed
   - when:
       all:
         - not: { exists: ~/desktop/gnome-catalog-2026.pdf }
         - not: { exists: ~/desktop/catalog/gnome-catalog-2026.pdf }
+        - not: { exists: ~/desktop/newsletter/gnome-catalog-2026.pdf }
+        - not: { file_exists: ~/desktop/catalog }
     say: tip-original-gone
+  - when:
+      any:
+        - all:
+            - not: { exists: ~/desktop/newsletter-draft-01.txt }
+            - not: { exists: ~/desktop/newsletter/newsletter-draft-01.txt }
+            - not: { file_exists: ~/desktop/newsletter }
+        - all:
+            - not: { exists: ~/desktop/newsletter-draft-02.txt }
+            - not: { exists: ~/desktop/newsletter/newsletter-draft-02.txt }
+            - not: { file_exists: ~/desktop/newsletter }
+    say: tip-draft-gone
 solutions:
   - - mkdir ~/desktop/catalog ~/desktop/newsletter
     - rm ~/desktop/gnome-catalog-2026-copy*.pdf

@@ -13,7 +13,7 @@ explanation:
   options:
     - ["Tab", "Befehl, Datei- oder Ordnernamen ergänzen."]
     - ["Tab Tab", "Alle passenden Namen auflisten."]
-  example: cd ~/welcome/onb
+  example: cd ~/welcome/onboarding-documents-2026-final-v2
 readme: |
   Willkommen in der IT!
   Die Checkliste für deinen ersten Tag kommt in diesen Ordner.

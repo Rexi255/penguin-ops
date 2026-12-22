@@ -26,3 +26,5 @@ step-topic: |
   Kurz und knapp. Jetzt das Letzte: `hint`.
 tip-unknown: |
   Diesen Befehl kennt das Spiel (noch) nicht. Tippe `help` allein, um die Befehle zu sehen, die es kennt.
+tip-hint-first: |
+  `hint` funktioniert, ist hier aber als Letztes dran. Zuerst `help`, dann `help ls`, dann noch einmal `hint`.

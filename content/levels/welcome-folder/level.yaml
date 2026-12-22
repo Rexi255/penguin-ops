@@ -27,7 +27,14 @@ steps:
   - id: home
     goal: { cwd_is: "~" }
 tips:
-  - when: { output_contains: "No such file or directory" }
+  - when: { output_matches: "(cd: |access ')(\\./)?forms/?'?: No such file or directory" }
+    say: tip-forms-place
+  - when: { cwd_is: /home }
+    say: tip-home
+  - when:
+      all:
+        - output_contains: "No such file or directory"
+        - not: { output_matches: "(cd: |access ')(\\./)?forms/?'?: No such file or directory" }
     say: tip-spelling
   - when: { output_matches: "cd\\.\\.: command not found" }
     say: tip-space

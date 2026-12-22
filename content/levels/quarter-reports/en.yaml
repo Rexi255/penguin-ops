@@ -18,6 +18,6 @@ explanation:
 tip-too-many: |
   More than the first quarter landed in `~/outbox/q1`. Remove the extra reports with `rm`, and try `ls` with your pattern first to see what it matches.
 tip-moved: |
-  The January report is gone from `~/reports`: `mv` moved it. Copy it back with `cp ~/outbox/q1/report-2025-01.txt ~/reports/` and use `cp` for the others.
+  A report is gone from `~/reports`: `mv` moves instead of copying. Copy back what is in `q1` with `cp ~/outbox/q1/*.txt ~/reports/`, and use `cp` for the rest.
 extra_goals:
   second-quarter: Copy April to June into a new folder `~/outbox/q2`.

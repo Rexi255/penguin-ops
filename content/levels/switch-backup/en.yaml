@@ -6,7 +6,7 @@ ticket: |
 
   `cp` copies, `mv` moves.
 step-backup: |
-  The backup is safe. Now the firmware still has to move to `~/network/firmware`.
+  The backup is safe. The firmware belongs in `~/network/firmware`.
 tip-moved-config: |
   The configuration is now only in `~/backup`: `mv` moved it instead of copying it. Move it back with `mv ~/backup/switch-floor2.conf ~/network/` and use `cp` for the backup.
 tip-copied-firmware: |
@@ -24,3 +24,5 @@ explanation:
   example: cp ~/network/switch-floor1.conf ~/backup/
 extra_goals:
   floor1: The switch on the first floor is next. Back up its configuration too.
+tip-firmware-first: |
+  The firmware is in place, but the backup is still missing: copy `~/network/switch-floor2.conf` to `~/backup` with `cp`. With Jana, always the backup first.

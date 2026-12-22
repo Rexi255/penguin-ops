@@ -18,3 +18,5 @@ step-start: |
   The log was opened on the first of January. Now its end: what happened last night?
 tip-spelling: |
   The shell is picky about spelling. `ls /var/log` shows the exact name of the log.
+tip-end-first: |
+  That is the end of the log. Show me the start with `head` first, and then the end with `tail` once more.

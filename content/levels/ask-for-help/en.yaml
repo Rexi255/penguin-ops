@@ -26,3 +26,5 @@ step-topic: |
   Short and to the point. Now the last one: `hint`.
 tip-unknown: |
   The game doesn't know that command (yet). Type `help` on its own to see the commands it knows.
+tip-hint-first: |
+  `hint` works, but it comes last here. First `help`, then `help ls`, then `hint` once more.

@@ -4,7 +4,7 @@ ticket: |
 
   Then go back up one level with `cd ..` and finally home with `cd` alone.
 step-forms: |
-  There are your forms. Now one level up with `cd ..`.
+  There are your forms. Now one level up: `cd ..` takes you there.
 step-up: |
   You are back in `welcome`. And now home with `cd` alone.
 hints:
@@ -27,4 +27,8 @@ readme: |
 tip-spelling: |
   The shell is picky about spelling. Use `ls` to see the exact names of the folders.
 tip-space: |
-  Almost! `cd` and `..` need a space between them: `cd ..`.
+  Almost! `cd ..` needs a space between `cd` and the two dots.
+tip-forms-place: |
+  The name is right, but `forms` is not here, it is in `welcome`. Use the path: `cd ~/welcome/forms`.
+tip-home: |
+  You are in `/home`, one level above your home directory. `cd` alone takes you back home.

@@ -14,8 +14,12 @@ explanation:
     - ["*.pdf", "Every name that ends in .pdf."]
     - ["scan-*", "Every name that starts with scan-."]
     - ["ls *.jpg", "Show what a pattern matches."]
-  example: ls ~/scans-inbox/*.pdf
+  example: ls ~/scans/documents/*.pdf
 tip-pdf-in-photos: |
   A PDF landed in `~/scans/photos`. Move it on to `~/scans/documents` with `mv`.
 tip-spelling: |
   The shell is picky about spelling. `ls ~/scans-inbox` shows the names, `ls ~/scans-inbox/*.pdf` what a pattern matches.
+tip-jpg-in-documents: |
+  A photo landed in `~/scans/documents`. Move it on to `~/scans/photos` with `mv`.
+tip-target: |
+  The target folder does not exist there. The PDFs belong in `~/scans/documents`, the JPGs in `~/scans/photos`; with `~/` at the start the path is right from anywhere.

@@ -17,6 +17,12 @@ explanation:
     - ["ls pattern", "Vor dem Löschen sehen, worauf ein Muster passt."]
     - ["rm *-copy*.pdf", "Jede Kopie löschen."]
     - ["mv *.txt folder", "Jede Textdatei verschieben."]
-  example: ls ~/desktop/*copy*
+  example: ls ~/desktop/*/*.txt
 tip-original-gone: |
   Der Katalog selbst ist weg, nicht nur seine Kopien. Kein Problem: Herbert hat in jeder Schublade einen gedruckten. Leg mit `touch ~/desktop/catalog/gnome-catalog-2026.pdf` einen leeren Platzhalter an und mach weiter; und nächstes Mal zuerst `ls` mit dem Muster.
+tip-catalog-renamed: |
+  Den Ordner `catalog` gab es noch nicht, also hat `mv` die Datei in `catalog` umbenannt. Gib ihr mit `mv ~/desktop/catalog ~/desktop/gnome-catalog-2026.pdf` ihren Namen zurück und leg zuerst den Ordner an.
+tip-newsletter-renamed: |
+  Den Ordner `newsletter` gab es noch nicht, also hat `mv` den Entwurf in `newsletter` umbenannt. `ls ~/desktop` zeigt, welcher Entwurf fehlt: Gib ihm mit `mv` seinen Namen zurück und leg zuerst den Ordner an.
+tip-draft-gone: |
+  Ein Entwurf liegt weder auf dem Desktop noch in `newsletter`. Liegt er in einem anderen Ordner, verschieb ihn mit `mv`. Ist er gelöscht, leg mit `touch` in `~/desktop/newsletter` eine leere Datei mit seinem Namen an, etwa `newsletter-draft-02.txt`. Herbert schreibt ohnehin alles neu.

@@ -17,6 +17,6 @@ explanation:
   options:
     - ["rm -v file", "Say what it deletes."]
     - ["rm -r folder", "Delete a folder with everything in it."]
-  example: rm -v ~/logs/old/*.log
+  example: ls ~/logs
 extra_goals:
   careful: Clean up without touching the current log.

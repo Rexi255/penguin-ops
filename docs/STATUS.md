@@ -1,9 +1,16 @@
 # Status
 
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-22_
 
 ## Recently completed
 
+- M5.6a Claude's playthrough on the owner's Windows machine: all 25 tickets on the developer bench
+  and all of Story mode in Electron, both in English and German. Fixed: seven "Try it" examples
+  that failed in the solved ticket, a wrong tip in `herbert-desktop`, tips that pointed the wrong
+  way or were missing (steps done too early, right name in the wrong place, renamed or deleted
+  files), and `less`, which swallowed the key after a message such as "Pattern not found". The
+  content tests now run every example and 31 typical mistakes (`tests/content/tips.test.ts`),
+  and an end-to-end test no longer races the fullscreen start on a fast computer.
 - M5.9c The findings of the mutation test run, measured against GNU grep 3.11 and glibc 2.39 in
   the cloud container: `grep` refuses a class or an equivalence class as a range bound
   (`[[:alpha:]-z]`, `[[=a=]-z]`) with "Invalid range end"; `ls` and globs sort `ß` and `ẞ` as
@@ -22,11 +29,6 @@ _Last updated: 2026-12-18_
   other, which a plain `npm version` would miss) and moves the changelog's "Unreleased" entries
   into the release's section; the skill checks `main`, runs the mutation tests, commits, tags
   and follows the release workflow up to the draft.
-- M5.4 Mutation tests of the engine (ADR 0176): `npm run test:mutation` runs Stryker on the
-  engine's 15,000 mutants (about an hour on four cores; `--mutate <file>` for one file). The
-  score rose from 88.3 % to 90.3 % with about 440 new tests, and the run found a bug: a pattern
-  of exactly the matcher's size limit threw an error instead of the game notice. The mutants no
-  test can notice (most of them option table entries) are recorded as kinds in ADR 0176.
 
 ## In progress
 
@@ -36,10 +38,16 @@ _Last updated: 2026-12-18_
 
 1. The owner's decision on the AppImage on a default Ubuntu 24.04 (ADR 0178, below).
 2. ROADMAP M5.1-2: the logo polish, which needs the owner's eye.
-3. ROADMAP M5.6: the owner's full playthrough on Windows in both languages (when the owner has
-   time), then M5.7, the tag `v0.1.0` with `/release`.
+3. ROADMAP M5.6b: the owner's own playthrough on Windows (sounds, motion, humour, difficulty),
+   then M5.7, the tag `v0.1.0` with `/release`.
 
 ## Blockers and open questions
+
+- Two questions from M5.6a: mails and achievements all show "Mon 8:00 AM", because the game clock
+  moves one second per input (ADR 0104), while the clock in the top bar runs through the working
+  day (ADR 0150); and a ticket cannot be started again, so a deleted file is gone until the game
+  is loaded again (tips now name a way out where that blocks a ticket). Both need a decision.
+- The new tips and examples of M5.6a were written without the owner's review.
 
 - The mutation test policy of ADR 0176 (no `// Stryker disable` comments, no score that fails
   the run) was set without the owner's review.

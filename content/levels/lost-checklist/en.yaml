@@ -45,3 +45,5 @@ mails:
       Good first day. Go home, it's half past five.
 
       Kai
+tip-leading-slash: |
+  Without the `/` at the start, the shell looks for the folder inside the one you are in. The absolute path is `/tmp/kai`.

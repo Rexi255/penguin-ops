@@ -20,6 +20,8 @@ steps:
 tips:
   - when: { output_matches: "(etc|var/log)'?: No such file or directory" }
     say: tip-leading-slash
+  - when: { cwd_is: /var/log }
+    say: tip-logs-first
 solutions:
   - [ls /etc, cd /var/log]
   - [cd /etc, ls, cd /var/log, ls]

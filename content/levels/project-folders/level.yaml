@@ -21,6 +21,10 @@ steps:
 tips:
   - when: { any: [dir_exists: ~/relaunch, dir_exists: ~/docs, dir_exists: ~/drafts] }
     say: tip-wrong-place
+  - when: { output_matches: "mkdir: cannot create directory .*No such file or directory" }
+    say: tip-parent-missing
+  - when: { file_exists: ~/projects/relaunch/docs/notes.txt }
+    say: tip-drafts-missing
 extra_goals:
   - id: readme
     when: { file_exists: ~/projects/relaunch/README.txt }

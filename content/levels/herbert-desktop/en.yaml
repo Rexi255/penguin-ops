@@ -17,6 +17,12 @@ explanation:
     - ["ls pattern", "See what a pattern matches before deleting."]
     - ["rm *-copy*.pdf", "Delete every copy."]
     - ["mv *.txt folder", "Move every text file."]
-  example: ls ~/desktop/*copy*
+  example: ls ~/desktop/*/*.txt
 tip-original-gone: |
   The catalogue itself is gone, not only its copies. No problem: Herbert has a printed one in every drawer. Create an empty placeholder with `touch ~/desktop/catalog/gnome-catalog-2026.pdf` and carry on; and next time, `ls` with the pattern first.
+tip-catalog-renamed: |
+  The folder `catalog` did not exist yet, so `mv` renamed the file to `catalog`. Give it its name back with `mv ~/desktop/catalog ~/desktop/gnome-catalog-2026.pdf`, and create the folder first.
+tip-newsletter-renamed: |
+  The folder `newsletter` did not exist yet, so `mv` renamed the draft to `newsletter`. `ls ~/desktop` shows which draft is missing: give it its name back with `mv`, and create the folder first.
+tip-draft-gone: |
+  A draft is neither on the desktop nor in `newsletter`. If it is in another folder, move it with `mv`. If it is deleted, create an empty file with its name in `~/desktop/newsletter` with `touch`, for example `newsletter-draft-02.txt`. Herbert rewrites everything anyway.

@@ -198,6 +198,18 @@ describe("pagerKey: searching", () => {
     expect(pagerView(none, SIZE).prompt).toBe("Pattern not found  (press RETURN)");
   });
 
+  test("Enter and Space only close a message, any other key also does its work", () => {
+    const none = press(openPager([TEN]), "/", ...Array.from("LINE"), "Enter");
+    for (const key of ["Enter", " "]) {
+      const closed = press(none, key);
+      expect(pagerView(closed, SIZE).prompt).not.toContain("press RETURN");
+      expect(shown(closed)[0]).toBe("line 1");
+    }
+    expect(shown(press(none, "j"))[0]).toBe("line 2");
+    expect(pagerView(press(none, "/"), SIZE)).toMatchObject({ prompt: "/", typing: true });
+    expect(pagerKey(none, "q", SIZE)).toBe("quit");
+  });
+
   test("@differential puts a match near the end at the top, with tildes after the end", () => {
     const found = press(openPager([TEN]), "/", ...Array.from("line 8"), "Enter");
     expect(shown(found)).toEqual(["line 8", "line 9", "line 10", "~"]);

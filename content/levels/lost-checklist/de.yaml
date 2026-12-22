@@ -45,3 +45,5 @@ mails:
       Guter erster Tag. Geh nach Hause, es ist halb sechs.
 
       Kai
+tip-leading-slash: |
+  Ohne `/` am Anfang sucht die Shell den Ordner in dem, in dem du gerade bist. Der absolute Pfad ist `/tmp/kai`.

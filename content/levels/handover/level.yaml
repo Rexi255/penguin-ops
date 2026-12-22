@@ -55,6 +55,8 @@ tips:
     say: tip-spelling
   - when: { output_contains: "Is a directory" }
     say: tip-directory
+  - when: { output_contains: "Part 3: web01" }
+    say: tip-part3-first
 mails:
   - id: handover-thanks
     on: solved

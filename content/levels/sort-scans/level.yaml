@@ -38,7 +38,14 @@ goal:
 tips:
   - when: { file_exists: ~/scans/photos/scan-001.pdf }
     say: tip-pdf-in-photos
-  - when: { output_contains: "No such file or directory" }
+  - when: { file_exists: ~/scans/documents/photo-01.jpg }
+    say: tip-jpg-in-documents
+  - when: { output_contains: "mv: target '" }
+    say: tip-target
+  - when:
+      all:
+        - output_contains: "No such file or directory"
+        - not: { output_contains: "mv: target '" }
     say: tip-spelling
 solutions:
   - ["mv ~/scans-inbox/*.pdf ~/scans/documents/", "mv ~/scans-inbox/*.jpg ~/scans/photos/"]

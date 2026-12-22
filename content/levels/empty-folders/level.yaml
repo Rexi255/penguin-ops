@@ -24,6 +24,8 @@ tips:
     say: tip-not-empty
   - when: { not: { exists: ~/projects/intranet-2019 } }
     say: tip-intranet
+  - when: { output_matches: "failed to remove .*No such file or directory" }
+    say: tip-spelling
 extra_goals:
   - id: archive
     when: { not: { exists: ~/projects/archive } }

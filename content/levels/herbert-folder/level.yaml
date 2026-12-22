@@ -30,8 +30,23 @@ steps:
 tips:
   - when: { cwd_is: /srv }
     say: tip-srv
-  - when: { output_contains: "No such file or directory" }
+  - when: { output_matches: "(cd: |access ')srv(/.*)?'?: No such file or directory" }
+    say: tip-leading-slash
+  - when:
+      {
+        output_matches: "(cd: |access ')(\\./)?(company|newsletter|photos|summer-party-2025)(/.*)?'?: No such file or directory",
+      }
+    say: tip-wrong-place
+  - when:
+      all:
+        - output_contains: "No such file or directory"
+        - not:
+            {
+              output_matches: "(cd: |access ')(srv|(\\./)?(company|newsletter|photos|summer-party-2025))(/.*)?'?: No such file or directory",
+            }
     say: tip-spelling
+  - when: { cwd_is: /srv/company/photos/summer-party-2025 }
+    say: tip-photos-first
 solutions:
   - [cd /srv/company, cd newsletter, cd ../photos/summer-party-2025]
   - [cd /srv/company, ls, cd ./newsletter, ls, cd .., cd photos, ls, cd summer-party-2025, pwd]

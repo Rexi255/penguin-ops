@@ -21,7 +21,7 @@ explanation:
     - ["cd newsletter", "Relativ: ein Ordner dort, wo du bist."]
     - ["cd ../photos", "Eine Ebene hoch, dann in `photos`."]
     - ["ls .", "Den Ordner auflisten, in dem du bist."]
-  example: cd ../photos
+  example: cd ../christmas-party-2025
 readme: |
   Willkommen in der IT!
   Die Checkliste für deinen ersten Tag kommt in diesen Ordner.
@@ -35,3 +35,9 @@ tip-srv: |
   Du bist in `/srv`. `ls` zeigt den Ordner `company`; wechsle hinein.
 tip-spelling: |
   Die Shell nimmt es mit der Schreibweise genau. Mit `ls` siehst du die genauen Namen der Ordner.
+tip-leading-slash: |
+  Ohne `/` am Anfang sucht die Shell den Ordner in dem, in dem du gerade bist. Der absolute Pfad ist `/srv/company`.
+tip-wrong-place: |
+  Diesen Ordner gibt es, aber nicht hier. `pwd` zeigt, wo du bist, und `cd ..` geht eine Ebene nach oben.
+tip-photos-first: |
+  Die Fotos hast du gefunden, sie kommen aber zum Schluss. Herbert möchte es der Reihe nach: erst `/srv/company`, dann `newsletter`, dann die Fotos.

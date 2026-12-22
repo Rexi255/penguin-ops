@@ -4,7 +4,7 @@ ticket: |
 
   Geh dann mit `cd ..` eine Ebene zurück nach oben und zum Schluss mit `cd` allein nach Hause.
 step-forms: |
-  Da sind deine Formulare. Jetzt mit `cd ..` eine Ebene nach oben.
+  Da sind deine Formulare. Jetzt eine Ebene nach oben: `cd ..` bringt dich dorthin.
 step-up: |
   Du bist wieder in `welcome`. Und jetzt mit `cd` allein nach Hause.
 hints:
@@ -27,4 +27,8 @@ readme: |
 tip-spelling: |
   Die Shell nimmt es mit der Schreibweise genau. Mit `ls` siehst du die genauen Namen der Ordner.
 tip-space: |
-  Fast! Zwischen `cd` und `..` gehört ein Leerzeichen: `cd ..`.
+  Fast! `cd ..` braucht ein Leerzeichen zwischen `cd` und den zwei Punkten.
+tip-forms-place: |
+  Der Name stimmt, aber `forms` liegt nicht hier, sondern in `welcome`. Nimm den Pfad: `cd ~/welcome/forms`.
+tip-home: |
+  Du bist in `/home`, eine Ebene über deinem Home-Verzeichnis. `cd` allein bringt dich zurück nach Hause.

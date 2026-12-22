@@ -50,7 +50,11 @@ goal:
 tips:
   - when: { any: [exists: ~/outbox/q1/report-2025-04.txt, exists: ~/outbox/q1/report-2025-10.txt] }
     say: tip-too-many
-  - when: { not: { exists: ~/reports/report-2025-01.txt } }
+  - when:
+      any:
+        - not: { exists: ~/reports/report-2025-01.txt }
+        - not: { exists: ~/reports/report-2025-02.txt }
+        - not: { exists: ~/reports/report-2025-03.txt }
     say: tip-moved
 extra_goals:
   - id: second-quarter

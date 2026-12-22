@@ -13,7 +13,7 @@ explanation:
   options:
     - ["Tab", "Complete the command, file or folder name."]
     - ["Tab Tab", "List every name that fits."]
-  example: cd ~/welcome/onb
+  example: cd ~/welcome/onboarding-documents-2026-final-v2
 readme: |
   Welcome to IT!
   The checklist for your first day goes in this folder.

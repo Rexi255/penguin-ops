@@ -45,7 +45,7 @@ export type PagerMode =
   | { readonly kind: "search"; readonly backward: boolean; readonly input: string }
   | { readonly kind: "colon" }
   | { readonly kind: "message"; readonly text: string }
-  /** A game notice that, like a message, waits for any key. */
+  /** A game notice, which waits for any key. */
   | { readonly kind: "notice"; readonly notice: PagerNotice };
 
 export interface PagerState {
@@ -194,9 +194,14 @@ export function pagerKey(state: PagerState, key: string, size: PagerSize): Pager
       return searchKey(state, state.mode, key, size);
     case "colon":
       return colonKey(state, key);
-    case "message":
+    case "message": {
+      // "(press RETURN)": like less's get_return(), Enter and Space only close the message; any
+      // other key closes it and then does what it does at the prompt, so `q` quits.
+      const closed: PagerState = { ...state, mode: { kind: "prompt" } };
+      return key === "Enter" || key === " " ? closed : promptKey(closed, key, size);
+    }
     case "notice":
-      // A message waits for any key, which then does nothing else ("press RETURN").
+      // A game notice waits for any key, which then does nothing else.
       return { ...state, mode: { kind: "prompt" } };
     case "prompt":
       return promptKey(state, key, size);

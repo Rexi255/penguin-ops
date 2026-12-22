@@ -45,6 +45,8 @@ steps:
 tips:
   - when: { output_contains: "No such file or directory" }
     say: tip-spelling
+  - when: { output_contains: "nas02 unreachable" }
+    say: tip-end-first
 solutions:
   - [head -n 1 /var/log/backup.log, tail -n 1 /var/log/backup.log]
   - [cd /var/log, head backup.log, tail backup.log]

@@ -4,7 +4,7 @@ ticket: |
 
   Schau mit `ls /etc` in `/etc`, ohne deinen Ordner zu verlassen. Wechsle dann nach `/var/log`, dort suchen wir bald nach Fehlern.
 step-etc: |
-  Das ist die Konfiguration dieses Rechners: `hostname` enthält seinen Namen, `hosts` seine Adressen. Jetzt zu den Logs in `/var/log`.
+  Das ist die Konfiguration dieses Rechners: `hostname` enthält seinen Namen, `hosts` seine Adressen. Die Logs liegen in `/var/log`.
 hints:
   - "`ls` nimmt auch einen Pfad: Dann zeigt es diesen Ordner statt des aktuellen."
   - "Absolute Pfade beginnen mit `/`: `ls /etc` und `cd /var/log` funktionieren aus jedem Ordner."
@@ -23,3 +23,5 @@ readme: |
   - Kai
 tip-leading-slash: |
   Ohne `/` am Anfang sucht die Shell den Ordner in dem, in dem du gerade bist. Schreib den absoluten Pfad: `/etc` oder `/var/log`.
+tip-logs-first: |
+  Du bist schon bei den Logs. Eins fehlt noch: Schau mit `ls /etc` in die Einstellungen, das geht auch von hier.

@@ -22,3 +22,7 @@ explanation:
   example: mkdir -p ~/projects/relaunch/images
 extra_goals:
   readme: Das Marketing liebt READMEs. Lege eine leere `README.txt` im Projektordner an.
+tip-parent-missing: |
+  Der Ordner darüber fehlt noch. Leg zuerst `relaunch` an und dann die Ordner darin, oder lass `mkdir -p` beides auf einmal machen.
+tip-drafts-missing: |
+  Die Datei liegt richtig, aber ein Ordner fehlt noch: `drafts`, neben `docs` in `relaunch`.

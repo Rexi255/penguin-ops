@@ -21,6 +21,8 @@ steps:
 tips:
   - when: { game_output: help-unknown }
     say: tip-unknown
+  - when: { game_output: hint }
+    say: tip-hint-first
 solutions:
   - [help, help ls, hint]
   - [help, help pwd cd, pwd, hint]

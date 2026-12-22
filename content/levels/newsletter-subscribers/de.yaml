@@ -26,3 +26,5 @@ tip-spelling: |
   Die Shell nimmt es mit der Schreibweise genau. `ls /srv/company/newsletter` zeigt die genauen Namen.
 extra_goals:
   first-reader: Finde heraus, wer sich als Erstes angemeldet hat.
+tip-last-first: |
+  Die Neueste steht ganz unten, richtig. Zähle aber zuerst die Zeilen mit `wc -l` und zeig danach noch einmal das Ende der Liste.

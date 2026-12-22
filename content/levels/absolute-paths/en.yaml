@@ -4,7 +4,7 @@ ticket: |
 
   Look into `/etc` with `ls /etc` without leaving your folder. Then change to `/var/log`, where we'll go looking for errors soon.
 step-etc: |
-  That's the configuration of this computer: `hostname` holds its name, `hosts` its addresses. Now to the logs in `/var/log`.
+  That's the configuration of this computer: `hostname` holds its name, `hosts` its addresses. The logs are in `/var/log`.
 hints:
   - "`ls` also takes a path: it then lists that folder instead of the current one."
   - "Absolute paths start with `/`: `ls /etc` and `cd /var/log` work from any folder."
@@ -23,3 +23,5 @@ readme: |
   - Kai
 tip-leading-slash: |
   Without the `/` at the start, the shell looks for the folder inside the one you are in. Write the absolute path: `/etc` or `/var/log`.
+tip-logs-first: |
+  You are already at the logs. One thing is missing: look at the settings with `ls /etc`, which works from here too.

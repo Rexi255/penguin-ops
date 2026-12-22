@@ -17,6 +17,6 @@ explanation:
   options:
     - ["rm -v file", "Sagt, was es löscht."]
     - ["rm -r folder", "Löscht einen Ordner mit allem darin."]
-  example: rm -v ~/logs/old/*.log
+  example: ls ~/logs
 extra_goals:
   careful: Räume auf, ohne das aktuelle Log anzufassen.

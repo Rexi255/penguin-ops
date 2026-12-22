@@ -46,3 +46,5 @@ mails:
 
       Jana Petersen
       IT-Abteilung
+tip-history-first: |
+  Das ist die Liste, aber der Rundgang fehlt noch. Geh erst nach `/var/log`, dann mit `cd` nach Hause, und zeig mir danach `history`.

@@ -24,6 +24,14 @@ tips:
     say: tip-directory
   - when: { file_exists: ~/welcome/onboarding/old-version.txt }
     say: tip-old-version
+  - when: { dir_exists: ~/welcome/onboarding/onboarding-documents-2026-final-v3 }
+    say: tip-nested
+  - when:
+      all:
+        - not: { exists: ~/welcome/onboarding-documents-2026-final-v3/it-rules.txt }
+        - not: { exists: ~/welcome/onboarding/it-rules.txt }
+        - not: { exists: ~/welcome/onboarding/onboarding-documents-2026-final-v3 }
+    say: tip-rules-gone
 solutions:
   - [
       cd welcome,

@@ -210,6 +210,12 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- The "Try it" commands of seven tickets failed once the ticket was solved; now every one works.
+- Tips in 17 tickets are better: they say so when you do a step too early, when a folder's name is
+  right but its place is not, and how to go on when a file was renamed or deleted by mistake. In
+  "Herbert's desktop" the game no longer says that the catalogue is gone when `mv` renamed it.
+- After a message in `less` such as "Pattern not found", a key such as `q` works at once, as in the
+  real `less`, instead of only closing the message.
 - `grep` refuses a range that starts or ends at a character class, such as `[[:alpha:]-z]`, with
   "Invalid range end", as the real grep does; `[[:alpha:]-]` still matches a hyphen.
 - `ls` and patterns such as `*` sort `ß` like `ss`, as Linux does in English, instead of after

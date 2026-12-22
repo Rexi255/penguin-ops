@@ -373,6 +373,9 @@ Sandbox mode, and the owner has played them once.
 - [x] M5.4 Mutation test run on the engine; strengthen weak tests (ADR 0176).
 - [x] M5.5 `/release` skill (ADR 0177).
 - [ ] M5.6 Full playthrough by the owner on Windows in both languages; fix findings.
+  - [x] M5.6a Claude's playthrough of all 25 tickets and of Story mode in Electron, asked for by
+        the owner, with its findings fixed.
+  - [ ] M5.6b The owner's own playthrough: sounds, motion, humour and difficulty.
 - [ ] M5.7 Tag `v0.1.0`.
 - M5.8 Fixes from the code review of 2026-12-17, asked for by the owner:
   - [x] M5.8a `grep` and `less` search with the game's own matcher, which never backtracks
@@ -404,6 +407,12 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
+- "Start this ticket again" in the ticket panel: a deleted file is gone until the game is loaded
+  again (found in M5.6a).
+- Mails and achievements stamped with the time of the working day in the top bar (ADR 0150)
+  instead of the game clock, which stays at Monday 08:00 (found in M5.6a).
+- `npm run playtest` with several play files at once: one build and two pages at a time played
+  a whole chapter in under a minute (found in M5.6a).
 - A CI job for the browser version (ADR 0168): `npm run build:web` and a Playwright test that
   starts a game, plays a ticket, reloads and continues; and publishing the artifact on a tag.
 - Third-party notices for the browser version (ADR 0169): its page bundles the same npm packages

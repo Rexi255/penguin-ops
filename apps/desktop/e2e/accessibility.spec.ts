@@ -46,6 +46,13 @@ async function typeInputs(page: Page, inputs: readonly string[]): Promise<void> 
 
 /** Makes the window the smallest the game supports, out of fullscreen. */
 async function useSmallestWindow(electronApp: ElectronApplication): Promise<void> {
+  // The app shows its window only after it has applied the fullscreen setting; on a fast computer
+  // the test gets here earlier, and the late fullscreen would undo the size (ADR 0109).
+  await expect
+    .poll(() =>
+      electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.isVisible()),
+    )
+    .toBe(true);
   await electronApp.evaluate(({ BrowserWindow }) => {
     const window = BrowserWindow.getAllWindows()[0];
     window?.setFullScreen(false);

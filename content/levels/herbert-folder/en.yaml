@@ -21,7 +21,7 @@ explanation:
     - ["cd newsletter", "Relative: a folder where you are."]
     - ["cd ../photos", "Up one level, then into `photos`."]
     - ["ls .", "List the folder you are in."]
-  example: cd ../photos
+  example: cd ../christmas-party-2025
 readme: |
   Welcome to IT!
   The checklist for your first day goes in this folder.
@@ -35,3 +35,9 @@ tip-srv: |
   You are in `/srv`. `ls` shows the folder `company`; change into it.
 tip-spelling: |
   The shell is picky about spelling. Use `ls` to see the exact names of the folders.
+tip-leading-slash: |
+  Without the `/` at the start, the shell looks for the folder inside the one you are in. The absolute path is `/srv/company`.
+tip-wrong-place: |
+  That folder exists, but not here. `pwd` shows where you are, and `cd ..` goes one level up.
+tip-photos-first: |
+  You found the photos, but they come last. Herbert would like it in order: first `/srv/company`, then `newsletter`, then the photos.

@@ -17,7 +17,7 @@ explanation:
     - ["mv old new", "Rename a file or folder."]
     - ["rm -r folder", "Delete a folder with its content."]
     - ["rm -rv folder", "The same, saying what it deletes."]
-  example: mv ~/welcome/onboarding-documents-2026-final-v3 ~/welcome/onboarding
+  example: mv ~/welcome/onboarding/it-rules.txt ~/welcome/
 readme: |
   Welcome to IT!
   The checklist for your first day goes in this folder.
@@ -27,3 +27,7 @@ tip-directory: |
   `rm` alone deletes files. A folder with content needs `rm -r`.
 tip-old-version: |
   That is the old `v2`, now called `onboarding`. Give it its name back with `mv ~/welcome/onboarding ~/welcome/onboarding-documents-2026-final-v2`, then rename `v3`.
+tip-nested: |
+  The folder `onboarding` already existed, so `mv` moved the `v3` folder into it. Take it back out with `mv ~/welcome/onboarding/onboarding-documents-2026-final-v3 ~/welcome/`, remove the empty `onboarding` with `rmdir ~/welcome/onboarding`, and then rename.
+tip-rules-gone: |
+  `it-rules.txt` is neither in `v3` nor in `onboarding`. Look with `ls ~/welcome`: a second `mv` fixes a typo in the new name. If the folder is deleted, create an empty placeholder with `mkdir ~/welcome/onboarding` and `touch ~/welcome/onboarding/it-rules.txt`.

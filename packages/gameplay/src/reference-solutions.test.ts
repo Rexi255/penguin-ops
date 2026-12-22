@@ -224,6 +224,35 @@ describe("checkReferenceSolutions: problems", () => {
     );
   });
 
+  test("an example that fails after a solution, is incomplete or is not simulated", () => {
+    const example = (line: string): string[] => {
+      const text = yaml(
+        "title: T",
+        "ticket: T",
+        "hints: [a, b, c]",
+        `explanation: { text: E, example: "${line}" }`,
+      );
+      return problems({
+        level: ["goal: { cwd_is: /var/log }", "solutions: [[cd /var/log], [cd /var, cd log]]"],
+        en: text,
+        de: text,
+      });
+    };
+    expect(example("cat syslog")).toEqual([]);
+    for (const line of ["cd log", "echo 'a", "echo $$"]) {
+      expect(example(line)).toEqual(
+        ["en", "de"].flatMap((language) =>
+          REFERENCE_PLAYERS.flatMap((player) =>
+            [1, 2].map(
+              (solution) =>
+                `level "x" (${language}, player "${player}"), solution ${String(solution)}: the example \`${line}\` of the explanation fails after the solution`,
+            ),
+          ),
+        ),
+      );
+    }
+  });
+
   test("command lines that are incomplete or use what the game does not simulate", () => {
     const found = problems({
       level: [

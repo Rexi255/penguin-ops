@@ -46,3 +46,5 @@ mails:
 
       Jana Petersen
       IT department
+tip-history-first: |
+  That is the list, but the tour is not finished. Go to `/var/log` first, then home with `cd`, and show me `history` after that.

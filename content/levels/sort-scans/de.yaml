@@ -14,8 +14,12 @@ explanation:
     - ["*.pdf", "Jeder Name, der auf .pdf endet."]
     - ["scan-*", "Jeder Name, der mit scan- beginnt."]
     - ["ls *.jpg", "Zeigen, worauf ein Muster passt."]
-  example: ls ~/scans-inbox/*.pdf
+  example: ls ~/scans/documents/*.pdf
 tip-pdf-in-photos: |
   Ein PDF ist in `~/scans/photos` gelandet. Verschieb es mit `mv` weiter nach `~/scans/documents`.
 tip-spelling: |
   Die Shell nimmt es mit der Schreibweise genau. `ls ~/scans-inbox` zeigt die Namen, `ls ~/scans-inbox/*.pdf`, worauf ein Muster passt.
+tip-jpg-in-documents: |
+  Ein Foto ist in `~/scans/documents` gelandet. Verschieb es mit `mv` weiter nach `~/scans/photos`.
+tip-target: |
+  Den Zielordner gibt es dort nicht. Die PDFs gehören nach `~/scans/documents`, die JPGs nach `~/scans/photos`; mit `~/` am Anfang stimmt der Pfad von überall.

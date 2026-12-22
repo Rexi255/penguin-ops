@@ -17,7 +17,7 @@ explanation:
     - ["mv old new", "Eine Datei oder einen Ordner umbenennen."]
     - ["rm -r folder", "Einen Ordner mit Inhalt löschen."]
     - ["rm -rv folder", "Dasselbe, und sagen, was es löscht."]
-  example: mv ~/welcome/onboarding-documents-2026-final-v3 ~/welcome/onboarding
+  example: mv ~/welcome/onboarding/it-rules.txt ~/welcome/
 readme: |
   Willkommen in der IT!
   Die Checkliste für deinen ersten Tag kommt in diesen Ordner.
@@ -27,3 +27,7 @@ tip-directory: |
   `rm` allein löscht Dateien. Ein Ordner mit Inhalt braucht `rm -r`.
 tip-old-version: |
   Das ist das alte `v2`, das jetzt `onboarding` heißt. Gib ihm mit `mv ~/welcome/onboarding ~/welcome/onboarding-documents-2026-final-v2` seinen Namen zurück und benenne dann `v3` um.
+tip-nested: |
+  Den Ordner `onboarding` gab es schon, also hat `mv` den Ordner `v3` dort hineingeschoben. Hol ihn mit `mv ~/welcome/onboarding/onboarding-documents-2026-final-v3 ~/welcome/` zurück, entferne das leere `onboarding` mit `rmdir ~/welcome/onboarding` und benenne dann um.
+tip-rules-gone: |
+  `it-rules.txt` liegt weder in `v3` noch in `onboarding`. Schau mit `ls ~/welcome` nach: Einen Tippfehler im neuen Namen behebt ein zweites `mv`. Ist der Ordner gelöscht, leg mit `mkdir ~/welcome/onboarding` und `touch ~/welcome/onboarding/it-rules.txt` einen leeren Platzhalter an.

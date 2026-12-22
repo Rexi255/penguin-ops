@@ -31,3 +31,5 @@ mails:
       Er druckt wieder! Vielen, vielen Dank.
 
       Wir haben einen Zettel mit der IP-Adresse auf den Drucker geklebt, damit der Nächste nicht suchen muss. Da steht `10.20.2.50`. Hoffentlich stimmt das.
+tip-spelling: |
+  Hier gibt es diese Datei nicht. Die Übergabe und die Druckerdaten liegen in `~/tickets`: Nimm den ganzen Pfad oder wechsle zuerst mit `cd ~/tickets` dorthin.

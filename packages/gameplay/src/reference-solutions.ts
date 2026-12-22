@@ -2,9 +2,10 @@
 // level has a catalog for and with two different player names, as the content tests and the
 // developer mode need it. A level must start, give no game event before the first input, be
 // solved by each of its reference solutions without a tip, without an incomplete command line
-// and without anything the game does not simulate, and resume at each of its checkpoints.
+// and without anything the game does not simulate, and resume at each of its checkpoints. The
+// example command of its explanation must work after each of the solutions.
 
-import type { Content } from "@penguin-ops/content";
+import { type Content, levelTexts } from "@penguin-ops/content";
 import { createGameClock, type GameClock } from "@penguin-ops/engine";
 
 import { levelSetup } from "./developer-mode";
@@ -46,6 +47,7 @@ export interface SolutionProblem {
  * - a game event before the first input: the goal or a step holds, a tip or an extra goal fires;
  * - a reference solution with a command line that is incomplete, uses unsupported syntax or a
  *   feature the game does not simulate, shows a tip, or does not solve the ticket;
+ * - an example command of the explanation ("Try it") that fails after a reference solution;
  * - a checkpoint (each step but the last) at which the level cannot resume.
  */
 export function checkReferenceSolutions(content: Content): SolutionProblem[] {
@@ -63,7 +65,7 @@ export function checkReferenceSolutions(content: Content): SolutionProblem[] {
             message,
           });
         };
-        checkLevel(setup, report);
+        checkLevel(setup, levelTexts(catalogs, language).explanation.example, report);
       }
     }
   }
@@ -78,7 +80,7 @@ export function formatSolutionProblem(problem: SolutionProblem): string {
 
 type Report = (message: string, solution?: number) => void;
 
-function checkLevel(setup: LevelSetup, report: Report): void {
+function checkLevel(setup: LevelSetup, example: string | undefined, report: Report): void {
   const start = tryStart(setup, newClock(), undefined, report);
   if (start === undefined) {
     return;
@@ -87,7 +89,7 @@ function checkLevel(setup: LevelSetup, report: Report): void {
     report(`${describeEvent(event)} before the first input`);
   }
   setup.level.solutions.forEach((solution, index) => {
-    playSolution(setup, solution, (message) => {
+    playSolution(setup, solution, example, (message) => {
       report(message, index + 1);
     });
   });
@@ -96,8 +98,13 @@ function checkLevel(setup: LevelSetup, report: Report): void {
   }
 }
 
-/** Plays one reference solution from the start and reports its problems. */
-function playSolution(setup: LevelSetup, solution: readonly string[], report: Report): void {
+/** Plays one reference solution and then the example from the start and reports its problems. */
+function playSolution(
+  setup: LevelSetup,
+  solution: readonly string[],
+  example: string | undefined,
+  report: Report,
+): void {
   const clock = newClock();
   let session: LevelSession | undefined = tryStart(setup, clock, undefined, report);
   if (session === undefined) {
@@ -124,6 +131,25 @@ function playSolution(setup: LevelSetup, solution: readonly string[], report: Re
   }
   if (!session.solved) {
     report("the ticket is not solved after the solution");
+  } else if (example !== undefined) {
+    checkExample(session, example, clock, report);
+  }
+}
+
+/** Runs the example of the explanation as a player would who solved the ticket just now. */
+function checkExample(
+  session: LevelSession,
+  example: string,
+  clock: GameClock,
+  report: Report,
+): void {
+  const result = runInput(session, example, { clock, terminal: { columns: REFERENCE_COLUMNS } });
+  if (
+    result.kind === "incomplete" ||
+    result.session.shell.exitStatus !== 0 ||
+    result.terminal.some((event) => unsimulatedFeature(event) !== undefined)
+  ) {
+    report(`the example \`${example}\` of the explanation fails after the solution`);
   }
 }
 

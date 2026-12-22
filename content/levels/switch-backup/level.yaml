@@ -40,6 +40,11 @@ tips:
         - file_exists: ~/network/firmware/firmware-3.0.bin
         - exists: ~/downloads/firmware-3.0.bin
     say: tip-copied-firmware
+  - when:
+      all:
+        - file_exists: ~/network/firmware/firmware-3.0.bin
+        - not: { exists: ~/downloads/firmware-3.0.bin }
+    say: tip-firmware-first
 extra_goals:
   - id: floor1
     when: { same_content: [~/network/switch-floor1.conf, ~/backup/switch-floor1.conf] }

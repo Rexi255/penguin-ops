@@ -14,10 +14,12 @@ explanation:
     - ["rmdir folder", "Remove an empty folder."]
     - ["rmdir -p a/b", "Remove b, then a, if they are empty."]
     - ["rmdir -v folder", "Say what it removes."]
-  example: rmdir -p ~/projects/archive/2018
+  example: ls -l ~/projects
 tip-not-empty: |
   That folder is not empty, so `rmdir` leaves it alone. That's what it's for: only the empty ones go.
 tip-intranet: |
   `intranet-2019` had notes in it, and `rm` has no recycle bin. It's gone now; the ticket can still be solved. Next time, `rmdir` first: it never deletes content.
 extra_goals:
   archive: Remove `archive` together with the empty `2018` inside it.
+tip-spelling: |
+  That folder is not here. The empty folders are in `~/projects`: change there with `cd ~/projects`, and `ls` shows the exact names.

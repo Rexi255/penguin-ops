@@ -14,10 +14,12 @@ explanation:
     - ["rmdir folder", "Einen leeren Ordner entfernen."]
     - ["rmdir -p a/b", "b entfernen, dann a, wenn sie leer sind."]
     - ["rmdir -v folder", "Sagen, was es entfernt."]
-  example: rmdir -p ~/projects/archive/2018
+  example: ls -l ~/projects
 tip-not-empty: |
   Dieser Ordner ist nicht leer, deshalb lässt `rmdir` ihn in Ruhe. Genau dafür ist es da: Nur die leeren gehen.
 tip-intranet: |
   In `intranet-2019` lagen Notizen, und `rm` hat keinen Papierkorb. Er ist jetzt weg; das Ticket lässt sich trotzdem lösen. Nächstes Mal zuerst `rmdir`: Es löscht nie Inhalt.
 extra_goals:
   archive: Entferne `archive` zusammen mit dem leeren `2018` darin.
+tip-spelling: |
+  Hier gibt es diesen Ordner nicht. Die leeren Ordner liegen in `~/projects`: Wechsle mit `cd ~/projects` dorthin, und `ls` zeigt die genauen Namen.

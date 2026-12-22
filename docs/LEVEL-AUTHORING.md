@@ -429,7 +429,10 @@ The level session (ADR 0077) starts the level and evaluates its rules after ever
   tips. A solved ticket stays solved.
 - **Extra goals** are reached once each, also after the ticket is solved.
 - **Tips** are shown once each, in the order of `tips`, only while the ticket is not solved;
-  the input that solves the ticket shows none.
+  the input that solves the ticket shows none. An input shows every tip whose rule holds, so a
+  general tip (`No such file or directory`) excludes the cases of a more specific one with `not`.
+  Steps complete in order: a tip on the goal of the last step tells a player who did it too early
+  what is still missing.
 
 ## Texts: `de.yaml` and `en.yaml`
 
@@ -443,7 +446,7 @@ Every level has an English (`en.yaml`) and a German (`de.yaml`) catalog next to 
 | `hints` | yes | Exactly three hints: tip, concrete tip, solution. |
 | `explanation.text` | yes | Explanation shown after solving. |
 | `explanation.options` | no | List of `[option, description]` pairs. |
-| `explanation.example` | no | A command to try. |
+| `explanation.example` | no | A command to try. It runs in the solved ticket, so it must work after every reference solution. |
 | `extra_goals.<id>` | no | Description of each extra goal, by its ID. |
 | `mails.<id>.from` | no* | The sender of each mail, one paragraph: a name, perhaps with a role. |
 | `mails.<id>.subject` | no* | The subject of each mail, one paragraph. |
@@ -742,8 +745,8 @@ explanation:
   solution in English, German and every further language, with the player names `alice` and
   `max-2`. It fails if a level cannot start, if the goal, a step, a tip or an extra goal fires
   before the first input, if a command line is incomplete or uses something the game does not
-  simulate, if a tip fires during a solution, if a solution does not solve the ticket, or if a
-  checkpoint cannot resume. Any other file in `content/` fails it too. Run it alone with
+  simulate, if a tip fires during a solution, if a solution does not solve the ticket, if
+  `explanation.example` fails after a solution, or if a checkpoint cannot resume. Any other file in `content/` fails it too. Run it alone with
   `npx vitest run --project content-tests`.
 - The content test also checks the handbook against the engine (see "The handbook").
 - The texts that further languages lack are printed by the content test; they are not errors.

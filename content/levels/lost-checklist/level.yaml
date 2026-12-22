@@ -25,7 +25,12 @@ goal:
 tips:
   - when: { cwd_is: /tmp/kai/misc/coffee }
     say: tip-coffee
-  - when: { output_contains: "No such file or directory" }
+  - when: { output_matches: "(cd: |access ')tmp(/.*)?'?: No such file or directory" }
+    say: tip-leading-slash
+  - when:
+      all:
+        - output_contains: "No such file or directory"
+        - not: { output_matches: "(cd: |access ')tmp(/.*)?'?: No such file or directory" }
     say: tip-spelling
 mails:
   - id: thanks
