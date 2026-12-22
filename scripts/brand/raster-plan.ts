@@ -42,9 +42,21 @@ export type RasterFile =
 
 const SIGNET = "svg/logo-signet.svg";
 
+/** The simplified drawing for small icons: a larger eye and beak, no cursor (ADR 0181). */
+const SMALL_SIGNET = "svg/logo-signet-small.svg";
+
+/** The largest icon size, in pixels, that uses the simplified drawing. */
+export const SMALL_SIGNET_MAX_SIZE = 24;
+
 /** The signet over the whole square image, with a transparent background. */
 function signet(size: number): RasterImage {
-  return { source: SIGNET, width: size, height: size, background: null, layout: { kind: "fill" } };
+  return {
+    source: size <= SMALL_SIGNET_MAX_SIZE ? SMALL_SIGNET : SIGNET,
+    width: size,
+    height: size,
+    background: null,
+    layout: { kind: "fill" },
+  };
 }
 
 /** Linux icon sizes in electron-builder's `icons/NxN.png` scheme. */

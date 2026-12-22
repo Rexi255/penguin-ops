@@ -38,6 +38,7 @@ is listed in [THIRD-PARTY-LICENSES.md](../../THIRD-PARTY-LICENSES.md).
 | File | Purpose |
 |---|---|
 | `svg/logo-signet.svg` | The penguin alone, square; works on light and dark backgrounds |
+| `svg/logo-signet-small.svg` | The simplified signet for icons up to 24 px: larger eye and beak, no cursor ([ADR 0181](../../docs/decisions/0181-logo-polish-and-a-simplified-signet-for-small-icons.md)) |
 | `svg/logo-signet-mono-dark.svg`, `svg/logo-signet-mono-light.svg` | Signet in white or black only |
 | `svg/logo-wordmark-dark.svg`, `svg/logo-wordmark-light.svg` | Wordmark for dark or light backgrounds |
 | `svg/logo-wordmark-mono-dark.svg`, `svg/logo-wordmark-mono-light.svg` | Wordmark in one colour |
@@ -52,7 +53,7 @@ The app icons live where electron-builder reads them while packaging
 
 | File | Purpose |
 |---|---|
-| `apps/desktop/build/icon.ico` | Windows app, shortcut and installer icon (16–256 px, each size rasterised separately, stored as PNG) |
+| `apps/desktop/build/icon.ico` | Windows app, shortcut and installer icon (16–256 px, each size rasterised separately, up to 24 px from the simplified signet, stored as PNG) |
 | `apps/desktop/build/icon.png` | 1024 px base icon |
 | `apps/desktop/build/icons/NxN.png` | Linux icons from 16 to 1024 px (electron-builder naming scheme); the 256 px file is also the window icon on Linux |
 
@@ -79,7 +80,7 @@ that test and this table.
 
 ## Rules
 
-- Minimum size of the signet: 16 px. Wordmark not smaller than 12 px cap height.
+- Minimum size of the signet: 16 px. Up to 24 px use `logo-signet-small.svg`. Wordmark not smaller than 12 px cap height.
 - Clear space around the logo: at least the width of the `>`.
 - Do not distort or recolour (except with the mono variants); no shadows or gradients.
 - The word "Linux" is not part of the logo.

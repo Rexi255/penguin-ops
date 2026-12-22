@@ -4,6 +4,8 @@ _Last updated: 2026-12-22_
 
 ## Recently completed
 
+- M5.1-2 Logo polish (ADR 0181), chosen by the owner from three variants: a smooth back and foot in
+  every logo file, and a simplified signet with a larger eye and beak for icons up to 24 px.
 - M5.9d A README note for the AppImage on Ubuntu 24.04 and later (ADR 0180): an AppArmor profile
   for PenguinOps alone, with the commands to create, load and remove it.
 - M5.6a Claude's playthrough on the owner's Windows machine: all 25 tickets on the developer bench
@@ -24,9 +26,6 @@ _Last updated: 2026-12-22_
   repeated entries in linear time (a 200,000-entry save: 0.3 s instead of 27 s). The finding "a
   new game is written only at the first autosave" no longer held: the game screen autosaves as
   soon as it appears.
-- M5.9a CI starts the AppImage itself (ADR 0178): on Linux the packaged end-to-end tests start
-  `PenguinOps-<version>.AppImage` through FUSE, as players do, instead of the unpacked app. It
-  found that Electron AppImages stop at start on a default Ubuntu 24.04 (ADR 0180).
 
 ## In progress
 
@@ -34,9 +33,9 @@ _Last updated: 2026-12-22_
 
 ## Next 3 steps
 
-1. ROADMAP M5.1-2: the logo polish, which needs the owner's eye.
-2. ROADMAP M5.6b: the owner's own playthrough on Windows (sounds, motion, humour, difficulty).
-3. ROADMAP M5.7: the tag `v0.1.0` with `/release`.
+1. ROADMAP M5.6b: the owner's own playthrough on Windows (sounds, motion, humour, difficulty).
+2. ROADMAP M5.7: the tag `v0.1.0` with `/release`.
+3. After v0.1: the first package of the next milestone in the ROADMAP.
 
 ## Blockers and open questions
 

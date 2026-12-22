@@ -10,6 +10,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import logoHorizontalDark from "../../../../assets/brand/svg/logo-horizontal-dark.svg?no-inline";
 import logoHorizontalLight from "../../../../assets/brand/svg/logo-horizontal-light.svg?no-inline";
 import logoSignet from "../../../../assets/brand/svg/logo-signet.svg?no-inline";
+import logoSignetSmall from "../../../../assets/brand/svg/logo-signet-small.svg?no-inline";
 import { Icon, ICON_NAMES, type IconName } from "../icons/icon";
 import {
   checkContrast,
@@ -490,8 +491,17 @@ const LOGO_SURFACES: readonly { readonly token: string; readonly logo: string }[
   { token: "--color-tape-secondary", logo: logoHorizontalLight },
 ];
 
-/** Signet sizes in pixels: the small app icon sizes and the size of a large side panel icon. */
-const SIGNET_SIZES = [16, 24, 32, 48, 64] as const;
+/**
+ * Signet sizes in pixels: the small app icon sizes and the size of a large side panel icon. Icons
+ * up to 24 px use the simplified drawing (ADR 0181).
+ */
+const SIGNETS: readonly { readonly size: number; readonly logo: string }[] = [
+  { size: 16, logo: logoSignetSmall },
+  { size: 24, logo: logoSignetSmall },
+  { size: 32, logo: logoSignet },
+  { size: 48, logo: logoSignet },
+  { size: 64, logo: logoSignet },
+];
 
 function LogoSection() {
   return (
@@ -517,9 +527,9 @@ function LogoSection() {
         ))}
       </ul>
       <ul className="sg-signets" aria-label="Signet sizes">
-        {SIGNET_SIZES.map((size) => (
+        {SIGNETS.map(({ size, logo }) => (
           <li key={size} className="sg-signet" data-size={size}>
-            <img src={logoSignet} alt="PenguinOps" width={size} height={size} />
+            <img src={logo} alt="PenguinOps" width={size} height={size} />
             <code className="sg-signet__size">{`${String(size)} px`}</code>
           </li>
         ))}

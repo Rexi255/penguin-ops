@@ -29,6 +29,7 @@ const MONO_BLACK = "#000000";
 /** Colours each SVG may use. Mono variants use exactly one colour. */
 const SVG_COLOURS: Readonly<Record<string, readonly string[]>> = {
   "svg/logo-signet.svg": [BRAND_BLACK, BRAND_WHITE, BRAND_ORANGE],
+  "svg/logo-signet-small.svg": [BRAND_BLACK, BRAND_WHITE, BRAND_ORANGE],
   "svg/logo-signet-mono-dark.svg": [MONO_WHITE],
   "svg/logo-signet-mono-light.svg": [MONO_BLACK],
   "svg/logo-wordmark-dark.svg": [BRAND_WHITE, BRAND_ORANGE],

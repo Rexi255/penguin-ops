@@ -432,6 +432,11 @@ test("shows the logo files on the surfaces and the signet at its small sizes", a
   for (const size of [16, 24, 32, 48, 64]) {
     const signet = section.locator(`[data-size="${String(size)}"] img`);
     expect(await signet.boundingBox()).toMatchObject({ width: size, height: size });
+    // Icons up to 24 px use the simplified drawing (ADR 0181).
+    await expect(signet).toHaveAttribute(
+      "src",
+      size <= 24 ? /logo-signet-small\.svg(?:\?|$)/ : /logo-signet\.svg(?:\?|$)/,
+    );
   }
 });
 

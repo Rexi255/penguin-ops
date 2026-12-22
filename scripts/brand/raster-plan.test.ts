@@ -101,6 +101,19 @@ describe("RASTER_FILES", () => {
     expect(new Set(paths).size).toBe(paths.length);
   });
 
+  it("draws icons up to 24 px from the simplified signet and larger ones from the full one", () => {
+    const images = RASTER_FILES.flatMap((file) =>
+      file.kind === "ico" ? file.images : [file.image],
+    ).filter((image) => image.source.startsWith("svg/logo-signet"));
+    const sizesOf = (source: string) =>
+      [
+        ...new Set(images.filter((image) => image.source === source).map((image) => image.width)),
+      ].sort((a, b) => a - b);
+
+    expect(sizesOf("svg/logo-signet-small.svg")).toEqual([16, 20, 24]);
+    expect(sizesOf("svg/logo-signet.svg")).toEqual([32, 40, 48, 64, 128, 180, 256, 512, 1024]);
+  });
+
   it("puts the Windows and favicon sizes into the ICO files", () => {
     const sizes = (path: string) => {
       const file = RASTER_FILES.find((candidate) => candidate.path === path);

@@ -206,7 +206,8 @@ project uses [Semantic Versioning](https://semver.org/).
   that keeps save games) and a Linux AppImage. No release has been published yet.
 - PenguinOps logo and app icon: the installer, the app, its shortcuts and the AppImage show
   the penguin with the shell prompt instead of the default Electron icon. Its black and white
-  match the game's terminal background and text colour.
+  match the game's terminal background and text colour. At 16 to 24 px the
+  icon is a simpler drawing with a larger eye and beak, so it stays readable in the title bar.
 
 ### Fixed
 

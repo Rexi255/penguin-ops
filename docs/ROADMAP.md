@@ -366,7 +366,8 @@ Sandbox mode, and the owner has played them once.
 
 - [x] M5.1-1 App icon (done early, ADR 0040): ico and png in all sizes for the installer, the
       app, the AppImage and the Linux window; no icns (macOS is not supported, ADR 0002).
-- [ ] M5.1-2 Logo polish: final polish of the logo and, if it changes, of the app icons.
+- [x] M5.1-2 Logo polish: final polish of the logo and of the app icons, with a simplified
+      signet for icons up to 24 px (ADR 0181).
 - [x] M5.2 Player README: install, start, SmartScreen note, screenshots.
 - [x] M5.3 Release pipeline: git tag → CI builds NSIS installer and AppImage → GitHub Release
       with notes from `CHANGELOG.md`; generated dependency license texts included.
