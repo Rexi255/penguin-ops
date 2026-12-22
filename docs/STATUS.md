@@ -4,6 +4,8 @@ _Last updated: 2026-12-22_
 
 ## Recently completed
 
+- M5.9d A README note for the AppImage on Ubuntu 24.04 and later (ADR 0180): an AppArmor profile
+  for PenguinOps alone, with the commands to create, load and remove it.
 - M5.6a Claude's playthrough on the owner's Windows machine: all 25 tickets on the developer bench
   and all of Story mode in Electron, both in English and German. Fixed: seven "Try it" examples
   that failed in the solved ticket, a wrong tip in `herbert-desktop`, tips that pointed the wrong
@@ -24,12 +26,7 @@ _Last updated: 2026-12-22_
   soon as it appears.
 - M5.9a CI starts the AppImage itself (ADR 0178): on Linux the packaged end-to-end tests start
   `PenguinOps-<version>.AppImage` through FUSE, as players do, instead of the unpacked app. It
-  found an open question: on a default Ubuntu 24.04 Electron AppImages stop at start (below).
-- M5.5 The `/release` skill (ADR 0177): `npm run release:prepare -- <version>` sets the version
-  in all eight manifests and the lockfile (also the workspaces' exact dependencies on each
-  other, which a plain `npm version` would miss) and moves the changelog's "Unreleased" entries
-  into the release's section; the skill checks `main`, runs the mutation tests, commits, tags
-  and follows the release workflow up to the draft.
+  found that Electron AppImages stop at start on a default Ubuntu 24.04 (ADR 0180).
 
 ## In progress
 
@@ -37,10 +34,9 @@ _Last updated: 2026-12-22_
 
 ## Next 3 steps
 
-1. The owner's decision on the AppImage on a default Ubuntu 24.04 (ADR 0178, below).
-2. ROADMAP M5.1-2: the logo polish, which needs the owner's eye.
-3. ROADMAP M5.6b: the owner's own playthrough on Windows (sounds, motion, humour, difficulty),
-   then M5.7, the tag `v0.1.0` with `/release`.
+1. ROADMAP M5.1-2: the logo polish, which needs the owner's eye.
+2. ROADMAP M5.6b: the owner's own playthrough on Windows (sounds, motion, humour, difficulty).
+3. ROADMAP M5.7: the tag `v0.1.0` with `/release`.
 
 ## Blockers and open questions
 
@@ -101,10 +97,9 @@ _Last updated: 2026-12-22_
   handbook entries of chapters 0 to 2 (M4.7) were written without the owner's review.
 - Linux is verified only by CI; the owner plays on Windows and has no Linux machine, so no
   manual Linux check is planned. CI starts the AppImage itself (ADR 0178).
-- Open decision for the owner (ADR 0178): on a default Ubuntu 24.04 or later, Electron
-  AppImages with the Chromium sandbox stop at start, because AppArmor blocks the user
-  namespaces the sandbox needs (CI allows them). Options: a README note with the workaround, an
-  AppArmor profile, starting without the sandbox only there, or a `.deb` package.
+- The README's AppArmor profile for Ubuntu 24.04 and later (ADR 0180) has not been run on a real
+  Ubuntu. CI could prove it by loading the profile instead of switching the restriction off
+  before the packaged tests; this changes `.github/workflows/`, so it needs the owner's OK.
 - Cloud sessions run the end-to-end tests with `npm run e2e:cloud` (as the user `e2e` under
   `xvfb-run`, ADR 0160) and the styleguide and screenshot tests with CI's Chromium from
   `npm run chromium:ci` (ADR 0156); the packaged app is tested only in CI. Playwright's keyboard does

@@ -67,6 +67,41 @@ To uninstall, use "Apps" in the Windows settings. Your saves stay on the compute
 If it does not start, your system may lack FUSE 2, which AppImages need; on Debian and Ubuntu
 install the package `libfuse2` (on Ubuntu 24.04 and later `libfuse2t64`).
 
+**Ubuntu 24.04 and later:** Ubuntu blocks a kernel feature (unprivileged user namespaces) that
+the game's sandbox needs, so the game stops at start with a message about the sandbox. Allow
+the feature for PenguinOps alone with an AppArmor profile. You need administrator rights, and
+only once:
+
+1. Keep the AppImage somewhere in your home folder and do not rename it.
+2. Create the profile:
+
+   ```bash
+   sudo tee /etc/apparmor.d/penguin-ops > /dev/null <<'EOF'
+   abi <abi/4.0>,
+   include <tunables/global>
+
+   profile penguin-ops @{HOME}/{,**/}PenguinOps-*.AppImage flags=(unconfined) {
+     userns,
+   }
+   EOF
+   ```
+
+3. Load it, then start the game as above:
+
+   ```bash
+   sudo apparmor_parser -r /etc/apparmor.d/penguin-ops
+   ```
+
+The profile also covers later versions. To remove it:
+
+```bash
+sudo apparmor_parser -R /etc/apparmor.d/penguin-ops
+sudo rm /etc/apparmor.d/penguin-ops
+```
+
+Please do not start the game with `--no-sandbox` and do not switch Ubuntu's restriction off for
+the whole system: both remove more protection than the game needs.
+
 ## Playing
 
 Start a new game in a free slot, choose your name, your Linux user name and a game mode. The

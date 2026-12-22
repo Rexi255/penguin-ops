@@ -390,6 +390,7 @@ Sandbox mode, and the owner has played them once.
   - [x] M5.9a CI starts the packaged AppImage itself, not only the unpacked app (ADR 0178).
   - [x] M5.9b The open findings of the code reviews of 2026-12-04 and 2026-12-17 (ADR 0179).
   - [x] M5.9c The findings of the mutation test run of M5.4 (ADR 0176).
+  - [x] M5.9d A README note for the AppImage on Ubuntu 24.04 and later (ADR 0180).
 
 **Done when:** the installer from the GitHub Release installs and runs on Windows, the
 AppImage runs on Linux, and chapters 0–2 are playable in both languages.
@@ -470,7 +471,8 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 - Auto-updater (needs network access, ADR 0014).
 - Code signing via SignPath Foundation.
 - Key remapping.
-- `.deb` package.
+- `.deb` package, which could also install the AppArmor profile that Ubuntu 24.04 and later need
+  (ADR 0180).
 - Decide whether the game keeps Electron's default application menu, whose shortcuts (Ctrl+R
   reloads the page, Ctrl+Shift+I opens the developer tools, Ctrl+Plus and Ctrl+Minus zoom) work
   in the game while the menu bar is hidden (ADR 0109).
