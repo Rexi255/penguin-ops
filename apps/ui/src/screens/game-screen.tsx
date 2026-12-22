@@ -94,6 +94,7 @@ import {
   type TicketRecord,
   unreadMailCount,
   workdayClock,
+  workdayTime,
 } from "@penguin-ops/gameplay";
 import {
   type ReactNode,
@@ -378,8 +379,10 @@ export function GameScreen({
   }, []);
   usePromotion(content.ranks, rank, rules.promotion, menu.showPromotion, showPromotionToast);
 
-  const mail = useMail(content, language, save.mails, rules.mail, progress, gameTime);
-  const achievements = useAchievements(content, texts, save, progress, gameTime);
+  // Mails and achievements are stamped with the time that the clock in the top bar shows.
+  const stampTime = workdayTime(chapters, levelId, solved);
+  const mail = useMail(content, language, save.mails, rules.mail, progress, stampTime);
+  const achievements = useAchievements(content, texts, save, progress, stampTime);
   const reportGameTime = useGameReport(
     content,
     gameTime,

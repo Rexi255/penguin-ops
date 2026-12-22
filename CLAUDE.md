@@ -87,8 +87,8 @@ For every work package, without being asked, in the same commit:
 - `docs/STORY.md`: update when characters, places, running gags or glossary terms are added.
 - `THIRD-PARTY-LICENSES.md`: add every hand-added third-party font, image, sound or copied code.
 
-From ROADMAP M0.9 on, CI fails on pushes that change code or content without changing
-`docs/STATUS.md`.
+CI fails on code or content changes without a change of `docs/STATUS.md`; while CI is paused
+(ADR 0183), `npm run check:docs-duty` checks it locally.
 
 ## License rule
 
@@ -109,10 +109,8 @@ Reasons: [ADR 0027](docs/decisions/0027-work-directly-on-main.md).
   `refactor: …`, `chore: …`).
 - Run `npm run check` before every commit (for commits that change only Markdown, see Working
   rules, ADR 0158). Never commit a red state.
-- You may commit, push to `main` and fix CI failures without asking. Do not wait for CI after a
-  push: start the next work package at once, and check the latest run on `main` before the next
-  push and at the start of a session. A red CI run on `main` is fixed before anything new is
-  pushed (ADR 0155).
+- You may commit and push to `main` without asking. CI is paused (ADR 0183): the workflow is
+  disabled on GitHub, and tests run only locally. Do not wait for or check CI runs.
 - Ask the user before pushing a commit that changes `CLAUDE.md`, anything in `.claude/`,
   `.github/workflows/`, `license-policy.json` or an accepted decision record, or that deletes
   levels or story content, unless the user asked for exactly that change.
@@ -165,7 +163,7 @@ Commands are defined only as npm scripts in `package.json`. Existing:
 - `npm run screenshots:update`: write the images of new screenshot tests and of tests whose image
   changed; show the user before/after images before committing them (Linux only, ADR 0125).
 - `npm run check:docs-duty`: check that the unpushed commits update `docs/STATUS.md` if they
-  change code or content (CI runs it for every push and pull request).
+  change code or content (CI is paused, ADR 0183).
 - `npm run playtest -- <play-file.json> [--out <folder>]`: play a level's actions on the developer
   bench in Playwright's Chromium in both languages and write screenshots and transcripts to
   `playtest-results/` (used by `/playtest`, ADR 0128).

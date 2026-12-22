@@ -184,7 +184,7 @@ describe("fitSaveToContent: achievements (ADR 0119)", () => {
   const content = { ...CONTENT, achievements: ACHIEVEMENTS };
   const LATER = GAME_START_TIME + 60_000;
 
-  test("unlocks at the save's game time what the tickets and commands have earned", () => {
+  test("unlocks at the time of the working day what the tickets and commands have earned", () => {
     const fitted = fitSaveToContent(
       content,
       save({
@@ -194,8 +194,9 @@ describe("fitSaveToContent: achievements (ADR 0119)", () => {
       }),
     );
     expect(fitted.achievements).toEqual([
-      { id: "first", unlocked: LATER },
-      { id: "lister", unlocked: LATER },
+      // One of the two tickets of the first chapter is solved.
+      { id: "first", unlocked: Date.UTC(2026, 0, 5, 13, 0) },
+      { id: "lister", unlocked: Date.UTC(2026, 0, 5, 13, 0) },
     ]);
   });
 
@@ -263,11 +264,10 @@ describe("fitSaveToContent", () => {
   });
 
   test("delivers the mails of opened and solved tickets that the save lacks, unread", () => {
-    const time = GAME_START_TIME + 60_000;
+    const time = Date.UTC(2026, 0, 5, 13, 0);
     const fitted = fitSaveToContent(
       CONTENT,
       save({
-        gameTime: time,
         currentTicket: "single",
         tickets: [record("single"), record("multi", { solved: true, checkpoint: "c" })],
       }),

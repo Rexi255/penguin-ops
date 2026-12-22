@@ -18,6 +18,7 @@ import {
   newTicketRecord,
   type SaveGame,
   type TicketRecord,
+  workdayTime,
 } from "@penguin-ops/gameplay";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -1031,7 +1032,8 @@ function renderPrinterFirst(save: SaveGame = newGame("printer-floor2")) {
 const WELCOME: MailRecord = {
   level: "first-steps",
   mail: "welcome",
-  received: GAME_START_TIME,
+  // 08:30, when the first working day starts (ADR 0184).
+  received: workdayTime(content.chapters, "first-steps", new Set()),
   read: false,
 };
 
@@ -1143,10 +1145,11 @@ describe("GameScreen: achievements and the dossier (ADR 0119)", () => {
       "New mail Head of IT Welcome to the team!",
     ]);
     expect(play.mock.calls).toEqual([["solved"]]);
-    const { achievements, gameTime } = lastAutosave(onProgress);
+    const { achievements } = lastAutosave(onProgress);
+    const solvedAt = workdayTime(content.chapters, "first-steps", new Set(["first-steps"]));
     expect(achievements).toEqual([
-      { id: "first-ticket", unlocked: gameTime },
-      { id: "settled-in", unlocked: gameTime },
+      { id: "first-ticket", unlocked: solvedAt },
+      { id: "settled-in", unlocked: solvedAt },
     ]);
   });
 
@@ -1571,7 +1574,7 @@ describe("GameScreen: mail (ADR 0115)", () => {
     expect(row.textContent).not.toContain("Unread");
   });
 
-  test("delivers the mail of a solved ticket at the game time", async () => {
+  test("delivers the mail of a solved ticket at the time of the working day", async () => {
     const { onProgress } = renderPrinterFirst();
     expect(lastAutosave(onProgress).mails).toEqual([]);
     await userEvent.keyboard("cat ~/tickets/printer-floor2.txt{Enter}");
@@ -1580,11 +1583,11 @@ describe("GameScreen: mail (ADR 0115)", () => {
       {
         level: "printer-floor2",
         mail: "printer-thanks",
-        received: mails[0]?.received,
+        // One of the chapter's two tickets is solved, so it is 13:00 (ADR 0184).
+        received: Date.UTC(2026, 0, 5, 13, 0),
         read: false,
       },
     ]);
-    expect(mails[0]?.received).toBeGreaterThan(GAME_START_TIME);
     expect(screen.getByRole("tab", { name: "Mail 1 unread mail" })).toBeDefined();
   });
 

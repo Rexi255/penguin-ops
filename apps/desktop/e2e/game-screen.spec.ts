@@ -66,7 +66,7 @@ const LANGUAGES = [
     startedState: "Begonnen",
     solved: "Gelöst",
     mail: "Mails 1 ungelesene Mail",
-    welcomeMail: "Herbert Zwerg Mo., 08:00 Willkommen bei Gnomefield! Ungelesen",
+    welcomeMail: "Herbert Zwerg Mo., 08:30 Willkommen bei Gnomefield! Ungelesen",
     pause: "Pause",
     continue: "Weiterspielen",
     mainMenu: "Hauptmenü",

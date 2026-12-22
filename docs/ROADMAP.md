@@ -394,8 +394,8 @@ Sandbox mode, and the owner has played them once.
   - [x] M5.9c The findings of the mutation test run of M5.4 (ADR 0176).
   - [x] M5.9d A README note for the AppImage on Ubuntu 24.04 and later (ADR 0180).
   - [x] M5.9e "Start again": a ticket starts again from its last completed step (ADR 0182).
-  - [ ] M5.9f Mails and achievements stamped with the time of the working day in the top bar
-        (ADR 0150) instead of the game clock, which stays at Monday 08:00.
+  - [x] M5.9f Mails and achievements stamped with the time of the working day in the top bar
+        (ADR 0150) instead of the game clock, which stays at Monday 08:00 (ADR 0184).
 
 **Done when:** the installer from the GitHub Release installs and runs on Windows, the
 AppImage runs on Linux, and chapters 0–2 are playable in both languages.

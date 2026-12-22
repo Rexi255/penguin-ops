@@ -179,5 +179,6 @@ export {
   WORKDAY_START,
   type WorkdayClock,
   workdayClock,
+  workdayTime,
   WORKDAYS,
 } from "./workday";

@@ -13,6 +13,7 @@ import {
   groupIdsOf,
   type Host,
   InvalidWorldError,
+  replaceHost,
   replaceHostRoot,
   type User,
 } from "./world";
@@ -347,5 +348,20 @@ describe("groupIdsOf", () => {
     });
     const alice = findUser(listed, "alice");
     expect(alice && groupIdsOf(listed, alice)).toEqual([1000]);
+  });
+});
+
+describe("replaceHost", () => {
+  test("puts the host in the place of the one with its name", () => {
+    const before = createWorld({
+      hosts: [workstation({ name: "ws01" }), workstation({ name: "ws02" })],
+    });
+    const changed = workstation({ name: "ws02", groups: [] });
+    expect(replaceHost(before, changed).hosts).toEqual([before.hosts[0], changed]);
+  });
+
+  test("rejects a host the world does not have", () => {
+    const before = createWorld({ hosts: [workstation({ name: "ws01" })] });
+    expect(() => replaceHost(before, workstation({ name: "ws09" }))).toThrow('no host "ws09"');
   });
 });

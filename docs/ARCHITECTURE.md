@@ -1001,7 +1001,7 @@ end-to-end tests in `apps/desktop/e2e/` (`*.spec.ts`).
   (ADR 0083, ADR 0125); it is not part of `npm run check` either. The screenshot tests compare
   every pixel with the approved images (`npm run screenshots`, `npm run screenshots:update`).
 - CI (ADR 0036): `.github/workflows/ci.yml` runs on every push to `main` and every pull
-  request. The Linux job runs `npm run check`, the end-to-end tests (under `xvfb-run`), builds
+  request, but is disabled on GitHub for now (ADR 0183). The Linux job runs `npm run check`, the end-to-end tests (under `xvfb-run`), builds
   the AppImage and tests the packaged app. The Windows job runs `npm test`, the end-to-end
   tests, builds the installer and tests the packaged app. The documentation duty job runs
   `npm run check:docs-duty` (`scripts/check-docs-duty.ts`, rule in `scripts/docs-duty/`).

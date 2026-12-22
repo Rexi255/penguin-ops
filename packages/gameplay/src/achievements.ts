@@ -1,7 +1,7 @@
 // Achievements (ROADMAP M3.12b, ADR 0018, ADR 0119): what a game has reached, measured by the
 // numbers of its tickets and the commands the player has run, and the achievements whose
-// conditions those meet. An achievement is unlocked once, at the game time when its condition
-// first holds, and stays unlocked: a save keeps it with that time. Every function is pure.
+// conditions those meet. An achievement is unlocked once, at the time of the working day
+// (ADR 0184) when its condition first holds, and stays unlocked: a save keeps it with that time. Every function is pure.
 
 import type { Achievement, AchievementCondition, Chapter, Level } from "@penguin-ops/content";
 
@@ -68,7 +68,7 @@ export function conditionHolds(condition: AchievementCondition, stats: GameStats
 }
 
 /**
- * The unlocked achievements after the game reached `stats` at the game time `time`: the
+ * The unlocked achievements after the game reached `stats` at the time `time`: the
  * achievements of `unlocked` stay as they are, and every one of `achievements` whose condition
  * holds and that is not unlocked yet joins them at `time`, in the order of `achievements`. When
  * none is new, the result is `unlocked` itself.

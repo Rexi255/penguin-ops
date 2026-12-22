@@ -190,6 +190,14 @@ export function replaceHostRoot(world: World, hostName: string, root: DirectoryN
   };
 }
 
+/** Returns a new world in which `host` takes the place of the host with its name. */
+export function replaceHost(world: World, host: Host): World {
+  if (findHost(world, host.name) === undefined) {
+    throw new Error(`no host "${host.name}" in the world`);
+  }
+  return { hosts: world.hosts.map((other) => (other.name === host.name ? host : other)) };
+}
+
 /** Returns the user called `name`, or undefined. */
 export function findUser(host: Host, name: string): User | undefined {
   return host.users.find((user) => user.name === name);

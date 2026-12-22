@@ -1233,3 +1233,76 @@ describe("runScript: commands that discard the input", () => {
     expect(result.session.exitStatus).toBe(0);
   });
 });
+
+describe("runScript: commands that run other commands (ADR 0185)", () => {
+  /** Runs its arguments as a command and writes how that ended. */
+  const child: ShellCommand = (context) => {
+    const [name = "", ...args] = context.args;
+    const { world: current, session, stdin, runCommand, stdout } = context;
+    const result = runCommand({ name, args, world: current, session, stdin });
+    switch (result.kind) {
+      case "exit":
+        stdout(`exit ${String(result.exitStatus)}\n`);
+        return { exitStatus: result.exitStatus, world: result.world };
+      case "not-found":
+        stdout("not found\n");
+        return { exitStatus: 127 };
+      case "stop":
+        return result.stop;
+    }
+  };
+
+  function runChild(input: string): ScriptResult {
+    const commands: Readonly<Record<string, ShellCommand>> = {
+      ...testCommands,
+      child,
+      cd: () => ({ exitStatus: 0 }),
+      setter: testCommands["set"] ?? (() => ({ exitStatus: 1 })),
+      stopper: () => ({ stop: { key: "option-not-simulated", option: "-z" } }),
+      discarder: () => ({ discard: true }),
+    };
+    const parsed = parse(input);
+    if (!parsed.ok) {
+      throw new Error(`test input does not parse: ${input}`);
+    }
+    return runScript({
+      world,
+      session: alice,
+      script: parsed.script,
+      commands: (name) => (Object.hasOwn(commands, name) ? commands[name] : undefined),
+      clock: createGameClock(START),
+      terminal: { columns: 80 },
+    });
+  }
+
+  const output = (text: string): ShellEvent => ({ kind: "output", stream: "stdout", text });
+
+  test("a child writes to the output of its parent and gives its exit status", () => {
+    expect(runChild("child say hi").events).toEqual([output("hi\nexit 0\n")]);
+    expect(runChild("child child false").events).toEqual([output("exit 1\nexit 1\n")]);
+    expect(runChild("child say hi | upper").events).toEqual([output("HI\nEXIT 0\n")]);
+  });
+
+  test("a child reads the input it is given and may change the world but not the session", () => {
+    expect(runChild("say hi | child upper").events).toEqual([output("HI\nexit 0\n")]);
+    expect(rootMtime(runChild("child stamp").world)).toBe(START + TIME_PER_INPUT);
+    expect(runChild("child setter x 1; show x").events).toEqual([output("exit 0\n<unset>\n")]);
+  });
+
+  test.each(["child nonsense", "child cd /"])("%s finds no program", (input) => {
+    expect(runChild(input).events).toEqual([output("not found\n")]);
+  });
+
+  test.each([
+    ["child stopper", "stopper", { key: "option-not-simulated", option: "-z" }],
+    ["child child stopper", "stopper", { key: "option-not-simulated", option: "-z" }],
+    ["child chroot /", "chroot", { key: "command-not-simulated" }],
+    ["child /bin/ls", "/bin/ls", { key: "command-not-simulated" }],
+  ])("%s stops the input with a notice that names the child", (input, command, notice) => {
+    expect(runChild(input).events).toEqual([{ kind: "notice", command, notice }]);
+  });
+
+  test("a child that discards its input exits with status 1", () => {
+    expect(runChild("child discarder").events).toEqual([output("exit 1\n")]);
+  });
+});

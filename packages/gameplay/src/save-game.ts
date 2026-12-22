@@ -53,7 +53,7 @@ export interface MailRecord {
   readonly level: string;
   /** The mail's ID in its level. */
   readonly mail: string;
-  /** The game time when the mail arrived, in milliseconds since 1970 (UTC). */
+  /** The time of the working day (`workdayTime`) when the mail arrived, in milliseconds. */
   readonly received: number;
   /** Whether the player has opened the mail. */
   readonly read: boolean;
@@ -63,7 +63,7 @@ export interface MailRecord {
 export interface AchievementRecord {
   /** The achievement's ID in `content/progression.yaml`. */
   readonly id: string;
-  /** The game time when it was unlocked, in milliseconds since 1970 (UTC). */
+  /** The time of the working day (`workdayTime`) when it was unlocked, in milliseconds. */
   readonly unlocked: number;
 }
 
@@ -390,22 +390,6 @@ const saveFileSchema = z
           code: "custom",
           path: ["mails", index, "level"],
           message: `the mail "${mail.mail}" comes from the ticket "${mail.level}", which is not among the opened tickets`,
-        });
-      }
-      if (mail.received > save.gameTime) {
-        context.addIssue({
-          code: "custom",
-          path: ["mails", index, "received"],
-          message: "a mail cannot arrive after the game time",
-        });
-      }
-    });
-    save.achievements.forEach((achievement, index) => {
-      if (achievement.unlocked > save.gameTime) {
-        context.addIssue({
-          code: "custom",
-          path: ["achievements", index, "unlocked"],
-          message: "an achievement cannot be unlocked after the game time",
         });
       }
     });

@@ -128,7 +128,32 @@ export interface CommandContext {
   readonly stdout: (text: string) => void;
   /** Writes `text` to the command's standard error. */
   readonly stderr: (text: string) => void;
+  /**
+   * Runs another command like execvp(3) in a child process, for commands such as `xargs`,
+   * `find -exec` and `env` (ADR 0185). Its output goes where this command's output goes.
+   */
+  readonly runCommand: (child: ChildCommand) => ChildResult;
 }
+
+/** The command that `CommandContext.runCommand` runs, with the state it starts in. */
+export interface ChildCommand {
+  readonly name: string;
+  readonly args: readonly string[];
+  readonly world: World;
+  /** The session the child sees; its changes to it are lost, like in any child process. */
+  readonly session: Session;
+  readonly stdin: StandardInput;
+}
+
+/**
+ * How a child command ended: it ran, or no program has its name (the caller writes its own
+ * message, such as `env: ‘foo’: No such file or directory`), or it met something the game does
+ * not simulate. The caller must return the `stop` of the last case as its own result.
+ */
+export type ChildResult =
+  | { readonly kind: "exit"; readonly exitStatus: number; readonly world: World }
+  | { readonly kind: "not-found" }
+  | { readonly kind: "stop"; readonly stop: CommandStop };
 
 /**
  * The player used an option of the real command that the game does not simulate yet. `option`
@@ -232,6 +257,8 @@ export interface CommandExit {
  */
 export interface CommandStop {
   readonly stop: CommandNotice;
+  /** The command the notice names, when it is a child of the command that ran (`runCommand`). */
+  readonly command?: string;
   readonly world?: World;
 }
 
@@ -377,6 +404,33 @@ class Discard extends Error {
     super("discarded");
   }
 }
+
+/** What a command and its children share: everything but their own arguments and state. */
+type SharedContext = Omit<CommandContext, keyof ChildCommand>;
+
+/**
+ * Builtins that exist only inside bash, so execvp(3) finds no program with their name. The
+ * others, such as `echo`, `pwd` and `test`, are programs of coreutils too.
+ */
+const SHELL_ONLY_BUILTINS: ReadonlySet<string> = new Set([
+  ":",
+  "alias",
+  "cd",
+  "command",
+  "declare",
+  "exit",
+  "export",
+  "help",
+  "hint",
+  "history",
+  "local",
+  "read",
+  "set",
+  "source",
+  "type",
+  "unalias",
+  "unset",
+]);
 
 /** The exit status of a subshell whose builtin discarded the input (`subshell_exit`). */
 const DISCARD_STATUS = 1;
@@ -777,23 +831,27 @@ class Runner {
       }
       streams.write(stream, text);
     };
+    const shared = {
+      terminal: streams.stdoutIsTerminal() ? this.commandTerminal() : undefined,
+      stdoutFile: streams.stdoutFile(),
+      clock: this.clock,
+      stdout: (text: string) => {
+        write("stdout", text);
+      },
+      stderr: (text: string) => {
+        write("stderr", text);
+      },
+      runCommand: (child: ChildCommand): ChildResult => this.runChild(shared, child),
+    };
     let result: CommandResult;
     try {
       result = implementation({
+        ...shared,
         world: opened,
         session: commandSession,
         name,
         args,
         stdin: streams.stdin(opened),
-        terminal: streams.stdoutIsTerminal() ? this.commandTerminal() : undefined,
-        stdoutFile: streams.stdoutFile(),
-        clock: this.clock,
-        stdout: (text) => {
-          write("stdout", text);
-        },
-        stderr: (text) => {
-          write("stderr", text);
-        },
       });
     } catch (failure) {
       if (!(failure instanceof OutputLimit)) {
@@ -808,7 +866,7 @@ class Runner {
       // the changes the command made before it.
       const world = streams.flush(result.world ?? opened, this.clock);
       this.lastState = { world, session: state.session };
-      throw new Abort({ kind: "notice", command: name, notice: result.stop });
+      throw new Abort({ kind: "notice", command: result.command ?? name, notice: result.stop });
     }
     if ("discard" in result) {
       const changed = result.session ?? commandSession;
@@ -826,6 +884,33 @@ class Runner {
       world: streams.flush(result.world ?? opened, this.clock),
       session: { ...session, exitStatus: result.exitStatus },
     };
+  }
+
+  /** Runs a child of the command with the streams `shared` (`CommandContext.runCommand`). */
+  private runChild(shared: SharedContext, child: ChildCommand): ChildResult {
+    const { name } = child;
+    if (SHELL_ONLY_BUILTINS.has(name)) {
+      return { kind: "not-found" };
+    }
+    const implementation = this.commands(name);
+    // A path such as `/bin/ls` needs executable files, which the game does not have.
+    if (implementation === undefined && (KNOWN_COMMANDS.has(name) || name.includes("/"))) {
+      const stop: CommandStop = { stop: { key: "command-not-simulated" }, command: name };
+      return { kind: "stop", stop: { ...stop, world: child.world } };
+    }
+    if (implementation === undefined) {
+      return { kind: "not-found" };
+    }
+    const result = implementation({ ...shared, ...child });
+    if ("stop" in result) {
+      const command = result.command ?? name;
+      return { kind: "stop", stop: { ...result, command, world: result.world ?? child.world } };
+    }
+    if ("discard" in result) {
+      return { kind: "exit", exitStatus: DISCARD_STATUS, world: child.world };
+    }
+    checkExitStatus(name, result.exitStatus);
+    return { kind: "exit", exitStatus: result.exitStatus, world: result.world ?? child.world };
   }
 
   /** Applies `assignments` from left to right; each one sees the variables set before it. */

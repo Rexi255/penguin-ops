@@ -1,6 +1,7 @@
 # 0119. Achievements in content/progression.yaml, unlocked and kept in save format 3, with toasts and a Dossier tab
 
-- Status: Accepted
+- Status: Accepted; partly superseded by
+  [0184](0184-mails-and-achievements-carry-the-time-of-the-working-day.md) (the time stamps)
 - Date: 2026-12-03
 - Supersedes: –
 

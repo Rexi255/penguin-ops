@@ -4,6 +4,8 @@ _Last updated: 2026-12-22_
 
 ## Recently completed
 
+- M5.9f Mails and achievements carry the time of the working day that the top bar shows (ADR 0184).
+- CI is paused at the owner's wish (ADR 0183): the workflow is disabled, tests run locally.
 - M5.9e "Start again" in the Tickets tab (ADR 0182): after a question, the open ticket's files and
   terminal go back to its last completed step; everything the player reached stays.
 - M5.1-2 Logo polish (ADR 0181), chosen by the owner from three variants: a smooth back and foot in
@@ -18,24 +20,22 @@ _Last updated: 2026-12-22_
   content tests now run every example and 31 typical mistakes (`tests/content/tips.test.ts`),
   an end-to-end test no longer races the fullscreen start on a fast computer, and the slowest
   `grep` test has enough time on a laptop.
-- M5.9c The findings of the mutation test run, measured against GNU grep 3.11 and glibc 2.39 in
-  the cloud container: `grep` refuses a class or an equivalence class as a range bound
-  (`[[:alpha:]-z]`, `[[=a=]-z]`) with "Invalid range end"; `ls` and globs sort `ß` and `ẞ` as
-  `ss`, after `ss` and `SS`; every host check of the commands calls `hostOf`.
 
 ## In progress
 
-- Nothing.
+- As many Linux commands as possible, moved up by the owner before v0.1.
 
 ## Next 3 steps
 
-1. ROADMAP M5.9f: the time of the working day on mails and achievements.
+1. More Linux commands (see In progress).
 2. ROADMAP M5.7: the tag `v0.1.0` with `/release`, perhaps after a test tag `v0.1.0-rc.1`.
 3. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
    feel like it.
 
 ## Blockers and open questions
 
+- While CI is paused, nothing tests Linux, the installers or the approved screenshots. Enable it
+  with `gh workflow enable ci.yml` before M5.7.
 - The new tips and examples of M5.6a were written without the owner's review.
 - The layout at 200 % font size and a test of the AppArmor profile on a real Ubuntu are not worth
   more work (the owner, 2026-12-22).

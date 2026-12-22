@@ -1,6 +1,7 @@
 # 0115. Mail as level data with a trigger, delivered by the game and kept with its read state in save format 2
 
-- Status: Accepted
+- Status: Accepted; partly superseded by
+  [0184](0184-mails-and-achievements-carry-the-time-of-the-working-day.md) (the time stamps)
 - Date: 2026-12-01
 - Supersedes: –
 

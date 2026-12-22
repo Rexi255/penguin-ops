@@ -2,7 +2,7 @@
 
 import type { Content } from "@penguin-ops/content";
 import { deliverMails, type MailRecord, markMailRead } from "@penguin-ops/gameplay";
-import { type RefObject, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { mailKey, mailTexts, type MailView } from "../../mail/mail-texts";
 import type { TicketProgress } from "../../tickets/ticket-progress";
@@ -24,7 +24,7 @@ export interface GameMail {
 /**
  * The mail of a game that starts with the mails `saved`: when `delivers` (a mode with mail,
  * ADR 0121), every ticket the player opens or solves in `progress` delivers its mails at the
- * game time `gameTime`.
+ * time `time` of the working day (ADR 0184).
  */
 export function useMail(
   content: Content,
@@ -32,7 +32,7 @@ export function useMail(
   saved: readonly MailRecord[],
   delivers: boolean,
   progress: ReadonlyMap<string, TicketProgress>,
-  gameTime: RefObject<number>,
+  time: number,
 ): GameMail {
   const [mails, setMails] = useState<readonly MailRecord[]>(saved);
   const [opened, setOpened] = useState<string | undefined>(undefined);
@@ -43,8 +43,8 @@ export function useMail(
       return;
     }
     const tickets = [...progress].map(([level, ticket]) => ({ level, solved: ticket.solved }));
-    setMails((current) => deliverMails(content.levels, tickets, current, gameTime.current));
-  }, [progress, content, delivers, gameTime]);
+    setMails((current) => deliverMails(content.levels, tickets, current, time));
+  }, [progress, content, delivers, time]);
 
   const open = useCallback((level: string, mail: string) => {
     setOpened(mailKey(level, mail));

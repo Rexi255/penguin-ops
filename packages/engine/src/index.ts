@@ -94,6 +94,8 @@ export {
 } from "./history-navigation";
 export { type Gid, MAX_ID, toGid, toUid, type Uid } from "./ids";
 export {
+  type ChildCommand,
+  type ChildResult,
   type CommandContext,
   type CommandDiscard,
   type CommandExit,

@@ -1,6 +1,6 @@
 # 0036. Continuous integration with GitHub Actions
 
-- Status: Accepted
+- Status: Accepted; partly superseded by [0183](0183-ci-is-paused-for-now.md) (the triggers)
 - Date: 2026-11-17
 - Supersedes: [0015](0015-quality-gate-and-testing.md) (only the split of the CI jobs)
 

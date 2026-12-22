@@ -13,6 +13,7 @@ import { type LevelSession, type LevelSetup, startLevel } from "./level-session"
 import { deliverMails, mailsInContent } from "./mail";
 import { modeRules } from "./mode-rules";
 import type { SaveGame, TicketRecord } from "./save-game";
+import { workdayTime } from "./workday";
 
 /** What a save keeps of a ticket the player opens now for the first time. */
 export function newTicketRecord(level: string): TicketRecord {
@@ -33,11 +34,11 @@ export function newTicketRecord(level: string): TicketRecord {
  *   open chapters in game order, or the first open ticket when every one is solved; it is
  *   added to the tickets if the player never opened it;
  * - a mail whose level or ticket is dropped, or that its level no longer has, is dropped, and a
- *   mail that the content now sends for an opened or solved ticket is delivered at the save's
- *   game time (ADR 0115), so a save of format version 1 gets the mails of its tickets; a save
+ *   mail that the content now sends for an opened or solved ticket is delivered at the
+ *   time of the current ticket's working day (ADR 0115, ADR 0184), so a save of format version 1 gets the mails of its tickets; a save
  *   of a mode without mail (Sandbox mode, ADR 0121) keeps no mail and gets none;
  * - an unlocked achievement that the content no longer has is dropped, and an achievement whose
- *   condition the save meets is unlocked at the save's game time (ADR 0119), so a save of format
+ *   condition the save meets is unlocked at that time too (ADR 0119), so a save of format
  *   version 2 gets the achievements its tickets have earned.
  *
  * A save that fits already comes back equal, with the same tickets in the same order.
@@ -81,12 +82,13 @@ export function fitSaveToContent(
   const fittedTickets = opened.has(currentTicket)
     ? tickets
     : [...tickets, newTicketRecord(currentTicket)];
+  const time = workdayTime(content.chapters, currentTicket, solved);
   const mails = modeRules(save.mode).mail
     ? deliverMails(
         content.levels,
         fittedTickets,
         mailsInContent(content.levels, opened, save.mails),
-        save.gameTime,
+        time,
       )
     : [];
   const stats = gameStats(content, fittedTickets, save.commandsUsed);
@@ -99,7 +101,7 @@ export function fitSaveToContent(
       content.achievements,
       stats,
       achievementsInContent(content.achievements, save.achievements),
-      save.gameTime,
+      time,
     ),
   };
 }

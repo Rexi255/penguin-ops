@@ -313,12 +313,13 @@ describe("parseSave", () => {
     });
   });
 
-  test("reports a mail that arrived after the game time", () => {
-    expect(problemOf(withFirstMail({ received: SAVE.gameTime + 1 }))).toEqual({
-      code: "invalid",
-      path: "mails.0.received",
-      message: "a mail cannot arrive after the game time",
-    });
+  test("reads mails and achievements of a working day later than the game time (ADR 0184)", () => {
+    const late = SAVE.gameTime + 1;
+    const file = {
+      ...withFirstMail({ received: late }),
+      achievements: [{ id: "first", unlocked: late }],
+    };
+    expect(parseSave(JSON.stringify(file)).kind).toBe("save");
   });
 
   test("reports an achievement unlocked twice at its second entry", () => {
@@ -328,16 +329,6 @@ describe("parseSave", () => {
       code: "invalid",
       path: "achievements.2.id",
       message: 'the achievement "first-ticket" is listed twice',
-    });
-  });
-
-  test("reports an achievement unlocked after the game time", () => {
-    expect(
-      problemOf({ ...saveFile(), achievements: [{ id: "first", unlocked: SAVE.gameTime + 1 }] }),
-    ).toEqual({
-      code: "invalid",
-      path: "achievements.0.unlocked",
-      message: "an achievement cannot be unlocked after the game time",
     });
   });
 

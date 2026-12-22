@@ -8,6 +8,7 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Mails and achievements carry the time of your working day, the same as the clock in the top bar.
 - "Start again" next to "Back to the inbox" starts the open ticket again when a file is gone: the
   files and the terminal go back to your last completed step, and everything you reached stays.
 - The installed game contains the license texts of the open source packages it is built with,

@@ -8,7 +8,7 @@ import {
   gameStats,
   unlockAchievements,
 } from "@penguin-ops/gameplay";
-import { type RefObject, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { Texts } from "../../texts/ui-texts";
 import type { TicketProgress } from "../../tickets/ticket-progress";
@@ -29,7 +29,7 @@ export interface GameAchievements {
 /**
  * The achievements of a game that starts with the commands and achievements of its save: every
  * change of `progress` or of the commands used unlocks the achievements whose condition the game
- * now meets, at the game time `gameTime`.
+ * now meets, at the time `time` of the working day (ADR 0184).
  */
 export function useAchievements(
   content: Content,
@@ -39,7 +39,7 @@ export function useAchievements(
     readonly achievements: readonly AchievementRecord[];
   },
   progress: ReadonlyMap<string, TicketProgress>,
-  gameTime: RefObject<number>,
+  time: number,
 ): GameAchievements {
   const [commandsUsed, setCommandsUsed] = useState<readonly string[]>(saved.commandsUsed);
   const [unlocked, setUnlocked] = useState<readonly AchievementRecord[]>(saved.achievements);
@@ -60,10 +60,8 @@ export function useAchievements(
   useEffect(() => {
     const tickets = [...progress].map(([level, ticket]) => ({ level, ...ticket }));
     const stats = gameStats(content, tickets, commandsUsed);
-    setUnlocked((current) =>
-      unlockAchievements(content.achievements, stats, current, gameTime.current),
-    );
-  }, [progress, commandsUsed, content, gameTime]);
+    setUnlocked((current) => unlockAchievements(content.achievements, stats, current, time));
+  }, [progress, commandsUsed, content, time]);
 
   const addCommands = useCallback((commands: readonly string[]) => {
     setCommandsUsed((current) => addCommandsUsed(current, commands));
