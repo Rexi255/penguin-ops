@@ -399,12 +399,12 @@ Sandbox mode, and the owner has played them once.
 - M5.10 As many Linux commands as possible, moved up by the owner on 2026-12-22 (ADR 0185):
   - [x] M5.10a Text, files, permissions, shell, users, processes, services, logs, network, `sed`,
         `awk` and `diff`.
-  - [ ] M5.10b Links and devices: `ln`, `ln -s`, links in `ls`, `find`, `stat`, `cp` and `rm`, and
+  - [x] M5.10b Links and devices: `ln`, `ln -s`, links in `ls`, `find`, `stat`, `cp` and `rm`, and
         `/dev/null`.
   - [ ] M5.10c `sudo`, `su`, `useradd`, `usermod`, `passwd` and their like, after the owner decided
         who may use `sudo`.
   - [ ] M5.10d Shell: aliases, `read`, `$(...)`, `2>&1`, and control structures with scripts.
-  - [ ] M5.10e The options of `ls` that people use every day: `-d`, `-h`, `-R`, `-t`, `-S`, `-r`.
+  - [x] M5.10e The options of `ls` that people use every day: `-d`, `-h`, `-R`, `-t`, `-S`, `-r`.
 
 **Done when:** the installer from the GitHub Release installs and runs on Windows, the
 AppImage runs on Linux, and chapters 0–2 are playable in both languages.

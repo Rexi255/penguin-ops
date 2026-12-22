@@ -5,10 +5,11 @@
 import type { RegisteredCommand } from "../command-registry";
 import { compareNames } from "../collation";
 import { type FileStatus, fileStatus, modeString } from "../file-status";
+import type { SymlinkNode } from "../fs-node";
 import { openDirectory } from "../fs-read";
 import { hostOf } from "../fs-tree";
 import type { CommandContext, CommandResult } from "../interpreter";
-import { childPath, groupName, listingTime, ownerName, statPath } from "./file-details";
+import { childPath, groupName, listingTime, lstatPath, ownerName, statPath } from "./file-details";
 import { compileFnmatch, type NameMatcher } from "./find-fnmatch";
 
 /** The exit status after an error in the options. */
@@ -73,6 +74,12 @@ interface TreeSettings {
   readonly exclude: readonly NameMatcher[];
 }
 
+/** Where a symbolic link leads: its text, and the status of the target unless it is broken. */
+interface TreeLink {
+  readonly target: string;
+  readonly status: FileStatus | undefined;
+}
+
 /** An entry of the tree with everything below it that is shown. */
 interface TreeNode {
   readonly name: string;
@@ -81,6 +88,13 @@ interface TreeNode {
   readonly children: readonly TreeNode[];
   /** Whether the directory could not be opened. */
   readonly failed: boolean;
+  /** Set for a symbolic link. */
+  readonly link?: TreeLink;
+}
+
+/** Whether tree counts `node` as a directory: also a symbolic link to one. */
+function isDirectory({ status, link }: TreeNode): boolean {
+  return (link === undefined ? status : link.status)?.kind === "directory";
 }
 
 export const tree: RegisteredCommand = { name: "tree", run: runTree };
@@ -179,7 +193,7 @@ class TreeListing {
       const root = this.read(operand, operand, fileStatus(found.node), 1);
       this.writeLine("", root);
       this.writeChildren(root, "");
-      if (root.status.kind === "file") {
+      if (root.status.kind !== "directory") {
         this.files++;
       } else if (root.children.length > 0) {
         // tree counts the directory itself unless it is empty.
@@ -212,28 +226,44 @@ class TreeListing {
     }
     const children: TreeNode[] = [];
     for (const entry of opened.entries) {
-      if (entry.name === "." || entry.name === ".." || !this.isShown(entry.name, entry.kind)) {
+      if (
+        entry.name === "." ||
+        entry.name === ".." ||
+        !this.isShown(entry.name, childPath(path, entry.name), entry.kind)
+      ) {
         continue;
       }
       const childName = childPath(path, entry.name);
-      const found = statPath(world, session, childName);
+      const found = lstatPath(world, session, childName);
       if (!found.ok) {
         continue;
       }
-      const child = this.read(entry.name, childName, fileStatus(found.node), depth + 1);
-      if (!this.has("prune") || child.status.kind === "file" || child.children.length > 0) {
+      const { node } = found;
+      const entryNode = this.read(entry.name, childName, fileStatus(node), depth + 1);
+      const child =
+        node.kind === "symlink" ? { ...entryNode, link: this.link(childName, node) } : entryNode;
+      if (!this.has("prune") || !isDirectory(child) || child.children.length > 0) {
         children.push(child);
       }
     }
     return { ...leaf, children: this.sort(children) };
   }
 
-  private isShown(name: string, kind: FileStatus["kind"]): boolean {
+  /** What tree says about the symbolic link `node` at `path`; it does not go into directories. */
+  private link(path: string, node: SymlinkNode): TreeLink {
+    const { world, session } = this.context;
+    const target = statPath(world, session, path);
+    return { target: node.target, status: target.ok ? fileStatus(target.node) : undefined };
+  }
+
+  private isShown(name: string, path: string, kind: FileStatus["kind"]): boolean {
     const { include, exclude } = this.settings;
     if (name.startsWith(".") && !this.has("a")) {
       return false;
     }
-    if (kind === "file") {
+    const { world, session } = this.context;
+    const target = kind === "symlink" ? statPath(world, session, path) : undefined;
+    if (kind !== "directory" && !(target?.ok === true && target.node.kind === "directory")) {
       const included = include.length === 0 || include.some((matches) => matches(name));
       if (this.has("d") || !included) {
         return false;
@@ -249,8 +279,8 @@ class TreeListing {
     const direction = this.has("r") ? -1 : 1;
     const kindOrder = this.has("dirsfirst") ? -1 : this.has("filesfirst") ? 1 : 0;
     return [...children].sort((a, b) => {
-      if (kindOrder !== 0 && a.status.kind !== b.status.kind) {
-        return a.status.kind === "directory" ? kindOrder : -kindOrder;
+      if (kindOrder !== 0 && isDirectory(a) !== isDirectory(b)) {
+        return isDirectory(a) ? kindOrder : -kindOrder;
       }
       const byTime = this.has("t") ? a.status.mtime - b.status.mtime : 0;
       return direction * (byTime || compareNames(a.name, b.name));
@@ -262,7 +292,7 @@ class TreeListing {
       const last = index === node.children.length - 1;
       const plain = this.has("i");
       this.writeLine(plain ? "" : indent + (last ? LAST_BRANCH : BRANCH), child);
-      if (child.status.kind === "directory") {
+      if (isDirectory(child)) {
         this.directories++;
       } else {
         this.files++;
@@ -274,10 +304,15 @@ class TreeListing {
   private writeLine(prefix: string, node: TreeNode): void {
     const { status } = node;
     let line = prefix + this.details(status) + (this.has("f") ? node.path : node.name);
-    if (this.has("F") && !line.endsWith("/")) {
-      if (status.kind === "directory") {
+    const { link } = node;
+    if (link !== undefined) {
+      line += ` -> ${link.target}`;
+    }
+    const shown = link === undefined ? status : link.status;
+    if (this.has("F") && shown !== undefined && !line.endsWith("/")) {
+      if (shown.kind === "directory") {
         line += "/";
-      } else if ((status.mode & 0o111) !== 0) {
+      } else if (shown.kind === "file" && (shown.mode & 0o111) !== 0) {
         line += "*";
       }
     }

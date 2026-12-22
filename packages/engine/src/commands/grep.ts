@@ -24,6 +24,7 @@ import {
 } from "../regex";
 import { hostOf } from "../fs-tree";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
+import { statPath } from "./file-details";
 import { fileNameConcat } from "./file-names";
 
 /** The assertions around a pattern for `-x` and `-w`. */
@@ -93,6 +94,9 @@ type GrepOption =
   | "context-digit";
 
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
+/** The options that go into directories; the last one says whether grep follows symbolic links. */
+const RECURSION: ReadonlySet<GrepOption> = new Set(["recursive", "dereference-recursive"]);
 
 /** The options that choose how patterns are read. */
 const MATCHERS: ReadonlySet<GrepOption> = new Set([
@@ -244,6 +248,8 @@ interface GrepSettings {
   readonly quiet: boolean;
   readonly suppressErrors: boolean;
   readonly recursive: boolean;
+  /** `-R`: also follow the symbolic links below the operands. */
+  readonly followsLinks: boolean;
   readonly filenames: "always" | "never" | "default";
 }
 
@@ -285,6 +291,7 @@ function grepSettings(options: readonly ParsedOption<GrepOption>[]): GrepSetting
     quiet,
     suppressErrors: has("no-messages"),
     recursive: has("recursive") || has("dereference-recursive"),
+    followsLinks: options.findLast(({ id }) => RECURSION.has(id))?.id === "dereference-recursive",
     filenames,
   };
 }
@@ -503,7 +510,17 @@ class Grep {
   }
 
   /** fts' walk of a directory for `-r`, in the order of its entries. */
-  private searchDirectory(path: string): void {
+  private searchDirectory(path: string, above: readonly string[] = []): void {
+    const { world, session } = this.invocation;
+    const found = statPath(world, session, path);
+    if (found.ok && above.includes(found.path)) {
+      // `-R` followed a symbolic link to a directory that it is already in.
+      this.invocation.stderr(
+        `${this.invocation.name}: ${path}: warning: recursive directory loop\n`,
+      );
+      return;
+    }
+    const inside = found.ok ? [...above, found.path] : above;
     const listed = openDirectory(this.invocation.world, this.invocation.session, path);
     if (!listed.ok) {
       this.fileError(this.displayName(path), LOOKUP_ERROR_MESSAGES[listed.error]);
@@ -514,9 +531,15 @@ class Grep {
         continue;
       }
       const child = fileNameConcat(path, entry.name);
-      if (entry.kind === "directory") {
-        this.searchDirectory(child);
-      } else {
+      let { kind } = entry;
+      if (kind === "symlink" && this.settings.followsLinks) {
+        const target = statPath(world, session, child);
+        kind = target.ok ? target.node.kind : "file";
+      }
+      // `-r` passes over symbolic links below its operands, and both options over devices.
+      if (kind === "directory") {
+        this.searchDirectory(child, inside);
+      } else if (kind === "file") {
         this.searchFile(child, this.displayName(child));
       }
     }

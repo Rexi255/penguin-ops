@@ -194,7 +194,12 @@ describe("writeFile writes to an existing file", () => {
 
   test("@differential changes nothing when it appends the empty text", () => {
     const result = write("alice", "/home/alice/notes.txt", "", "append");
-    expect(result).toEqual({ ok: true, world, path: "/home/alice/notes.txt" });
+    expect(result).toEqual({
+      ok: true,
+      world,
+      path: "/home/alice/notes.txt",
+      isDevice: false,
+    });
     expect(changed(result)).toBe(world);
   });
 

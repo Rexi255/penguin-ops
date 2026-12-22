@@ -5,18 +5,26 @@
 // writable for their owner while cp fills them) and copied entry by entry. New files get the
 // source's permission bits minus the umask, existing files keep theirs. `-f` removes a
 // destination that cannot be opened, `-v` names every copy.
+//
+// Without `-r`, cp copies what a symbolic link points to; with it, the link itself (`-P`, `-L` and
+// `-H` choose). `-p` keeps the mode, the owner and the time, `-a` everything, also the hard links
+// between the copied files. `-l` and `-s` create links instead of copies (ADR 0186).
 
 import { type CommandInvocation, defineCommand } from "../command-registry";
-import type { FsNode } from "../fs-node";
+import { fileStatus } from "../file-status";
+import { createHardLink, createSymlink } from "../fs-link";
+import type { DirectoryNode, FsNode } from "../fs-node";
 import { openDirectory, openForReading } from "../fs-read";
 import { removeEntry } from "../fs-remove";
-import { changeMode, makeDirectory, writeFile } from "../fs-write";
+import { changeMode, changeOwner, makeDirectory, setTimes, writeFile } from "../fs-write";
 import type { CommandResult } from "../interpreter";
-import { lookup, type LookupError, type LookupResult } from "../lookup";
+import { type LookupError, type LookupResult } from "../lookup";
 import { shellQuoteAlways } from "../quote";
-import { hostOf } from "../fs-tree";
+import { hostOf, isSameInode, resolveParent } from "../fs-tree";
+import { inodeNumber } from "../inode";
 import { type World } from "../world";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
+import { lstatPath, quotef, statPath } from "./file-details";
 import { fileNameConcat, nameInDirectory } from "./file-names";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
@@ -106,7 +114,21 @@ export const cp = defineCommand<CpOption>({
     { id: "recursive", short: "r", argument: "none" },
     { id: "update", short: "u", argument: "none" },
   ],
-  simulated: ["force", "no-target-directory", "recursive", "target-directory", "verbose"],
+  simulated: [
+    "archive",
+    "dereference",
+    "dereference-command-line",
+    "force",
+    "link",
+    "no-dereference",
+    "no-dereference-preserve-links",
+    "no-target-directory",
+    "preserve-defaults",
+    "recursive",
+    "symbolic-link",
+    "target-directory",
+    "verbose",
+  ],
   usageErrorStatus: FAILURE,
   checkOption: (option, before) =>
     option.id === "target-directory" && before.some((earlier) => earlier.id === option.id)
@@ -141,6 +163,11 @@ function runCp(invocation: CommandInvocation<CpOption>): CommandResult {
         ? "missing file operand"
         : `missing destination file operand after ${shellQuoteAlways(first)}`;
     invocation.stderr(`${name}: ${message}\n${tryHelp}`);
+    return { exitStatus: FAILURE };
+  }
+  const has = (id: CpOption) => options.some((option) => option.id === id);
+  if (has("link") && has("symbolic-link")) {
+    invocation.stderr(`${name}: cannot make both hard and symbolic links\n${tryHelp}`);
     return { exitStatus: FAILURE };
   }
   const copier = new Copier(invocation);
@@ -201,12 +228,60 @@ interface Outcome {
 const SUCCESS: Outcome = { ok: true, intoSelf: false };
 const FAILED: Outcome = { ok: false, intoSelf: false };
 
+/** The symbolic links that cp follows (`enum Dereference_symlink`). */
+type Follows = "always" | "command-line" | "never";
+
+/** cp.c's `x.dereference`: the last option counts; without one, `-r` copies links as links. */
+function followsOf(options: readonly { readonly id: CpOption }[]): Follows {
+  const last = options.findLast(({ id }) => FOLLOWS[id] !== undefined)?.id;
+  const chosen = last === undefined ? undefined : FOLLOWS[last];
+  if (chosen !== undefined) {
+    return chosen;
+  }
+  const has = (id: CpOption) => options.some((option) => option.id === id);
+  return has("recursive") && !has("link") ? "never" : "always";
+}
+
+const FOLLOWS: Readonly<Partial<Record<CpOption, Follows>>> = {
+  archive: "never",
+  "no-dereference": "never",
+  "no-dereference-preserve-links": "never",
+  "dereference-command-line": "command-line",
+  dereference: "always",
+};
+
+/** The sources and destinations of one copy as `copy_internal` found them. */
+interface SamePair {
+  readonly source: string;
+  readonly sourceFound: Found;
+  readonly destination: string;
+  readonly destinationFound: Found;
+}
+
+type Found = Extract<LookupResult, { ok: true }>;
+
+/** Whether cp may copy a file onto another (`same_file_ok`), or has nothing left to do. */
+type SameFile = "ok" | "same" | "done";
+
+function isSameFile(first: Found, second: Found): boolean {
+  return first.path === second.path || isSameInode(first.node, second.node);
+}
+
 /** One run of `cp`. */
 class Copier {
   private world: World;
   private readonly recursive: boolean;
   private readonly force: boolean;
   private readonly verbose: boolean;
+  private readonly follows: Follows;
+  /** `-l` and `-s`: links instead of copies. */
+  private readonly links: "hard" | "symbolic" | undefined;
+  /** `-p` and `-a`: keep the mode, the owner and the time. */
+  private readonly preserves: boolean;
+  /** `-a` and `-d`: files that are hard links of each other stay so. */
+  private readonly preservesLinks: boolean;
+  /** The first copy of each source with several names, by its inode number. */
+  private readonly linkedCopies = new Map<number, string>();
   private failed = false;
   /**
    * `remember_copied`: the copies of command-line directories by the canonical path of their
@@ -223,7 +298,11 @@ class Copier {
   constructor(private readonly invocation: CommandInvocation<CpOption>) {
     const has = (id: CpOption): boolean => invocation.options.some((option) => option.id === id);
     this.world = invocation.world;
-    this.recursive = has("recursive");
+    this.recursive = has("recursive") || has("archive");
+    this.follows = followsOf(invocation.options);
+    this.links = has("link") ? "hard" : has("symbolic-link") ? "symbolic" : undefined;
+    this.preserves = has("archive") || has("preserve-defaults");
+    this.preservesLinks = has("archive") || has("no-dereference-preserve-links");
     this.force = has("force");
     this.verbose = has("verbose");
   }
@@ -283,7 +362,9 @@ class Copier {
     hint: DestinationHint,
     firstDirectory: { created: boolean },
   ): Outcome {
-    const sourceFound = this.stat(source);
+    const followsSource =
+      this.follows === "always" || (this.follows === "command-line" && commandLine);
+    const sourceFound = followsSource ? this.stat(source) : this.lstat(source);
     if (!sourceFound.ok) {
       return this.fail(`cannot stat ${q(source)}`, sourceFound.error);
     }
@@ -301,11 +382,19 @@ class Copier {
     }
     let destinationNode: FsNode | undefined;
     if (hint === "unknown") {
-      const found = this.stat(destination);
+      const isCopied = sourceNode.kind === "file" || (!this.recursive && !this.isLink(sourceNode));
+      const found =
+        isCopied && this.links === undefined ? this.stat(destination) : this.lstat(destination);
       if (found.ok) {
         destinationNode = found.node;
-        if (found.path === sourceFound.path) {
-          return this.fail(`${q(source)} and ${q(destination)} are the same file`);
+        const pair = { source, sourceFound, destination, destinationFound: found };
+        switch (this.sameFile(pair)) {
+          case "same":
+            return this.fail(`${q(source)} and ${q(destination)} are the same file`);
+          case "done":
+            return SUCCESS;
+          case "ok":
+            break;
         }
       } else if (found.error !== "ENOENT") {
         return this.fail(`cannot stat ${q(destination)}`, found.error);
@@ -321,13 +410,19 @@ class Copier {
       }
       const entry = this.entryPath(destination);
       if (
-        destinationNode.kind === "file" &&
+        destinationNode.kind !== "directory" &&
         commandLine &&
         entry !== undefined &&
         this.destinationsSeen?.has(entry) === true
       ) {
         return this.fail(`will not overwrite just-created ${q(destination)} with ${q(source)}`);
       }
+    }
+    if (destinationNode !== undefined && this.replacesFirst(sourceNode, destinationNode)) {
+      if (!this.remove(destination)) {
+        return FAILED;
+      }
+      destinationNode = undefined;
     }
     if (this.verbose && !sourceIsDirectory) {
       this.invocation.stdout(`${q(source)} -> ${q(destination)}\n`);
@@ -346,7 +441,10 @@ class Copier {
         firstDirectory,
       );
     } else {
-      outcome = this.copyFile(source, destination, sourceNode, destinationNode !== undefined);
+      outcome = this.copyNode(source, destination, sourceFound, destinationNode !== undefined);
+    }
+    if (outcome.ok && this.preserves && this.links === undefined) {
+      outcome = this.preserve(destination, sourceNode);
     }
     // Only files that cp wrote can be overwritten "just-created" later.
     if (commandLine && this.destinationsSeen !== undefined && !sourceIsDirectory && outcome.ok) {
@@ -356,6 +454,201 @@ class Copier {
       }
     }
     return outcome;
+  }
+
+  private isLink(node: FsNode): boolean {
+    return node.kind === "symlink";
+  }
+
+  /** copy.c's `same_file_ok`, without its cases for `mv`, backups and `--remove-destination`. */
+  private sameFile(pair: SamePair): SameFile {
+    const { source, sourceFound, destination, destinationFound } = pair;
+    const same = isSameFile(sourceFound, destinationFound);
+    if (same && this.links === "hard") {
+      return "done";
+    }
+    let sourceItself = sourceFound;
+    let destinationItself = destinationFound;
+    if (this.follows === "never") {
+      if (this.isLink(sourceFound.node) && this.isLink(destinationFound.node)) {
+        if (sourceFound.path === destinationFound.path) {
+          return "same";
+        }
+        return same ? "done" : "ok";
+      }
+    } else {
+      if (!same) {
+        return "ok";
+      }
+      const sourceLink = this.lstat(source);
+      const destinationLink = this.lstat(destination);
+      if (!sourceLink.ok || !destinationLink.ok) {
+        return "ok";
+      }
+      sourceItself = sourceLink;
+      destinationItself = destinationLink;
+    }
+    if (!this.isLink(sourceItself.node) && !this.isLink(destinationItself.node)) {
+      return isSameFile(sourceItself, destinationItself) ? "same" : "ok";
+    }
+    if (this.links === "symbolic" && this.isLink(destinationItself.node)) {
+      return "ok";
+    }
+    if (this.follows !== "never") {
+      return "same";
+    }
+    const sourceTarget = this.stat(source);
+    const destinationTarget = this.stat(destination);
+    if (
+      !sourceTarget.ok ||
+      !destinationTarget.ok ||
+      !isSameFile(sourceTarget, destinationTarget) ||
+      this.links === "hard"
+    ) {
+      return "ok";
+    }
+    return "same";
+  }
+
+  /**
+   * Whether cp removes an existing destination before it copies: when it copies something else than
+   * a regular file with `-P` or `-a`, or when it keeps hard links and the destination has several.
+   */
+  private replacesFirst(source: FsNode, destination: FsNode): boolean {
+    if (destination.kind === "directory" || this.links !== undefined) {
+      return false;
+    }
+    return (
+      (this.preservesLinks && fileStatus(destination).links > 1) ||
+      (this.follows === "never" && source.kind !== "file")
+    );
+  }
+
+  /** unlink(2) of a destination that is in the way; writes the message of `-v` or of the error. */
+  private remove(destination: string): boolean {
+    const { session, clock } = this.invocation;
+    const removed = removeEntry(this.world, session, destination, "file", clock);
+    if (removed.ok) {
+      this.world = removed.world;
+      if (this.verbose) {
+        this.invocation.stdout(`removed ${q(destination)}\n`);
+      }
+    } else if (removed.error !== "ENOENT") {
+      this.fail(`cannot remove ${q(destination)}`, removed.error);
+      return false;
+    }
+    return true;
+  }
+
+  /** Copies anything but a directory: the content of a file, a symbolic link, or as `-l` or `-s`. */
+  private copyNode(
+    source: string,
+    destination: string,
+    sourceFound: Found,
+    exists: boolean,
+  ): Outcome {
+    const { session, clock } = this.invocation;
+    const { node, path } = sourceFound;
+    if (this.preservesLinks && this.links === undefined && fileStatus(node).links > 1) {
+      const inode = inodeNumber(node, path);
+      const earlier = this.linkedCopies.get(inode);
+      if (earlier !== undefined) {
+        return this.link("hard", earlier, destination, exists);
+      }
+      this.linkedCopies.set(inode, destination);
+    }
+    if (this.links === "symbolic") {
+      if (!source.startsWith("/") && !this.isInWorkingDirectory(destination)) {
+        return this.fail(
+          `${quotef(destination)}: can make relative symbolic links only in current directory`,
+        );
+      }
+      return this.link("symbolic", source, destination, exists && this.force);
+    }
+    if (this.links === "hard") {
+      return this.link("hard", source, destination, exists && this.force);
+    }
+    if (node.kind === "symlink") {
+      const linked = createSymlink(this.world, session, node.target, destination, clock);
+      if (!linked.ok) {
+        return this.fail(`cannot create symbolic link ${q(destination)}`, linked.error);
+      }
+      this.world = linked.world;
+      return SUCCESS;
+    }
+    if (node.kind === "character-device" && this.recursive) {
+      // mknod(2), which only root may call; the game has no other devices to create.
+      return this.fail(`cannot create special file ${q(destination)}`, "EPERM");
+    }
+    return this.copyFile(source, destination, node, exists);
+  }
+
+  /** Whether `path` names an entry of the working directory. */
+  private isInWorkingDirectory(path: string): boolean {
+    const here = this.stat(".");
+    const parent = resolveParent(this.root(), this.invocation.session, path);
+    return here.ok && parent.kind === "entry" && parent.directoryPath === here.path;
+  }
+
+  /** Creates `destination` as a link to `source`, with `replace` instead of what is there. */
+  private link(
+    kind: "hard" | "symbolic",
+    source: string,
+    destination: string,
+    replace: boolean,
+  ): Outcome {
+    const { session, clock } = this.invocation;
+    if (replace && !this.remove(destination)) {
+      return FAILED;
+    }
+    const linked =
+      kind === "symbolic"
+        ? createSymlink(this.world, session, source, destination, clock)
+        : createHardLink(
+            this.world,
+            session,
+            source,
+            destination,
+            this.links === "hard" && this.follows === "always",
+            clock,
+          );
+    if (!linked.ok) {
+      const names = `${q(destination)} to ${q(source)}`;
+      return this.fail(`cannot create ${kind} link ${names}`, linked.error);
+    }
+    this.world = linked.world;
+    return SUCCESS;
+  }
+
+  /**
+   * Gives the copy the time, the owner and the mode of its source (`-p`). An ordinary user cannot
+   * give files away: cp then keeps the group if it can and drops the special bits, silently.
+   */
+  private preserve(destination: string, source: FsNode): Outcome {
+    const { session, clock } = this.invocation;
+    const isLink = this.isLink(source);
+    const update = { kind: "explicit", mtime: source.mtime } as const;
+    const timed = setTimes(this.world, session, destination, update, clock, isLink);
+    if (!timed.ok) {
+      return this.fail(`preserving times for ${q(destination)}`, timed.error);
+    }
+    this.world = timed.world;
+    const { owner, group } = source;
+    const both = changeOwner(this.world, session, destination, { owner, group }, isLink);
+    const owned = both.ok
+      ? both
+      : changeOwner(this.world, session, destination, { owner: undefined, group }, isLink);
+    this.world = owned.ok ? owned.world : this.world;
+    if (isLink) {
+      return SUCCESS;
+    }
+    const mode = both.ok ? source.mode : source.mode & 0o777;
+    const changed = changeMode(this.world, session, destination, mode);
+    if (!changed.ok) {
+      return this.fail(`preserving permissions for ${q(destination)}`, changed.error);
+    }
+    this.world = changed.world;
+    return SUCCESS;
   }
 
   /**
@@ -512,18 +805,16 @@ class Copier {
       if (!this.force || opened.error === "ENOENT") {
         return this.fail(`cannot create regular file ${q(destination)}`, opened.error);
       }
-      const removed = removeEntry(this.world, session, destination, "file", clock);
-      if (removed.ok) {
-        this.world = removed.world;
-        if (this.verbose) {
-          this.invocation.stdout(`removed ${q(destination)}\n`);
-        }
-      } else if (removed.error !== "ENOENT") {
-        return this.fail(`cannot remove ${q(destination)}`, removed.error);
+      if (!this.remove(destination)) {
+        return FAILED;
       }
       isNew = true;
     }
     if (isNew) {
+      const entry = this.lstat(destination);
+      if (entry.ok && this.isLink(entry.node)) {
+        return this.fail(`not writing through dangling symlink ${q(destination)}`);
+      }
       const created = writeFile(
         this.world,
         session,
@@ -543,9 +834,16 @@ class Copier {
 
   /** stat(2) of `path` as the session's user. */
   private stat(path: string): LookupResult {
-    const { session } = this.invocation;
-    const host = hostOf(this.world, session);
-    return lookup(host.root, session.credentials, session.cwd, path);
+    return statPath(this.world, this.invocation.session, path);
+  }
+
+  /** lstat(2) of `path` as the session's user. */
+  private lstat(path: string): LookupResult {
+    return lstatPath(this.world, this.invocation.session, path);
+  }
+
+  private root(): DirectoryNode {
+    return hostOf(this.world, this.invocation.session).root;
   }
 
   /** The mode of the node at `path`, which exists. */

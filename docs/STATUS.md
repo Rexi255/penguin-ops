@@ -4,6 +4,8 @@ _Last updated: 2026-12-22_
 
 ## Recently completed
 
+- M5.10b and M5.10e Links and `/dev/null` (ADR 0186): `ln`, symbolic and hard links in every command
+  that meets them, and the everyday options of `ls` (`-d -h -R -t -S -r`).
 - M5.10a More than 100 new commands (ADR 0185), among them `find`, `sort`, `sed`, `awk`, `chmod`,
   `ps`, `systemctl`, `journalctl`, `ip` and `ping`, with a default system of processes, services,
   journal and network behind them. `help NAME` explains each one.
@@ -13,8 +15,6 @@ _Last updated: 2026-12-22_
   terminal go back to its last completed step; everything the player reached stays.
 - M5.1-2 Logo polish (ADR 0181), chosen by the owner from three variants: a smooth back and foot in
   every logo file, and a simplified signet with a larger eye and beak for icons up to 24 px.
-- M5.9d A README note for the AppImage on Ubuntu 24.04 and later (ADR 0180): an AppArmor profile
-  for PenguinOps alone, with the commands to create, load and remove it.
 
 ## In progress
 
@@ -22,7 +22,7 @@ _Last updated: 2026-12-22_
 
 ## Next 3 steps
 
-1. ROADMAP M5.10b (links and `/dev/null`), then M5.10e (options of `ls`) and M5.10d (shell).
+1. ROADMAP M5.10d (aliases, `read`, `$(...)`, `2>&1`, scripts), then M5.10c (`sudo` and users).
 2. ROADMAP M5.7: the tag `v0.1.0` with `/release`, perhaps after a test tag `v0.1.0-rc.1`.
 3. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
    feel like it.

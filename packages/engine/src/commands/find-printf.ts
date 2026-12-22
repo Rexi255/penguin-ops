@@ -4,11 +4,11 @@
 
 import { utcCalendarTime } from "../calendar";
 import { modeString } from "../file-status";
+import { inodeNumber } from "../inode";
 import type { Host } from "../world";
 import {
   clockTime,
   groupName,
-  inodeNumber,
   isoDate,
   MONTHS,
   nanoseconds,
@@ -18,7 +18,7 @@ import {
   WEEKDAYS,
   zeroPad,
 } from "./file-details";
-import type { FindFile } from "./find-file";
+import { type FindFile, TYPE_LETTERS } from "./find-file";
 
 /** Writes one part of a format for a file. */
 type Part = (file: FindFile, host: Host) => string;
@@ -59,11 +59,11 @@ const DIRECTIVES: Readonly<Record<string, (file: FindFile, host: Host) => string
   g: ({ status }, host) => groupName(host, status) ?? String(status.group),
   U: ({ status }) => status.owner,
   G: ({ status }) => status.group,
-  y: ({ status }) => (status.kind === "directory" ? "d" : "f"),
-  Y: ({ status }) => (status.kind === "directory" ? "d" : "f"),
+  y: ({ status }) => TYPE_LETTERS[status.kind],
+  Y: ({ otherType }) => otherType(),
   n: ({ status }) => status.links,
-  i: ({ canonicalPath }) => inodeNumber(canonicalPath),
-  l: () => "",
+  i: ({ canonicalPath, node }) => inodeNumber(node, canonicalPath),
+  l: ({ node }) => (node.kind === "symlink" ? node.target : ""),
   F: () => "ext4",
   D: () => DEVICE,
   t: ({ status }) => longTime(status.mtime),

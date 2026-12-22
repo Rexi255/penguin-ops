@@ -11,6 +11,7 @@ import type { CommandContext, CommandResult, CommandStop } from "../interpreter"
 import { openForReading } from "../fs-read";
 import type { PagerFile } from "../pager";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
+import { statPath } from "./file-details";
 import { STDIN_OPERAND, TERMINAL_INPUT } from "./head-tail";
 
 /** less's exit status after an error (`QUIT_ERROR`). */
@@ -123,6 +124,12 @@ function openInput(context: CommandContext, operand: string): OpenedInput {
     case "directory":
       return { kind: "failed", message: `${operand} is a directory` };
     case "file":
-      return { kind: "file", file: { name: operand, text: opened.opened.content } };
+      break;
   }
+  const found = statPath(context.world, context.session, operand);
+  if (found.ok && found.node.kind === "character-device") {
+    const message = `${operand} is not a regular file (use -f to see it)`;
+    return { kind: "failed", message };
+  }
+  return { kind: "file", file: { name: operand, text: opened.opened.content } };
 }

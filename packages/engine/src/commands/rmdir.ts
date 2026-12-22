@@ -4,14 +4,14 @@
 // fails. `--ignore-fail-on-non-empty` stays silent when a directory could not be removed only
 // because it is not empty. `-v` writes a line before every removal it tries.
 //
-// The game's file systems have no symbolic links, so rmdir.c's special message for a trailing
-// slash after a symbolic link ("Symbolic link not followed") never applies.
+// A trailing slash after a symbolic link to a directory has a message of its own ("Symbolic link not
+// followed").
 
 import { type CommandInvocation, defineCommand } from "../command-registry";
 import { removeEntry, type RemoveError } from "../fs-remove";
 import { hostOf } from "../fs-tree";
 import type { CommandResult } from "../interpreter";
-import { lookup } from "../lookup";
+import { lookup, lookupLink } from "../lookup";
 import { hasPermission } from "../permissions";
 import { shellQuoteAlways } from "../quote";
 import type { World } from "../world";
@@ -109,10 +109,27 @@ class RemoveDirectories {
           this.removeParents(operand);
         }
       } else if (!this.ignorable(error, operand)) {
-        this.fail(`failed to remove ${shellQuoteAlways(operand)}`, error);
+        if (error === "ENOTDIR" && this.isLinkWithSlash(operand)) {
+          const { name, stderr } = this.invocation;
+          const quoted = shellQuoteAlways(operand);
+          stderr(`${name}: failed to remove ${quoted}: Symbolic link not followed\n`);
+          this.failed = true;
+        } else {
+          this.fail(`failed to remove ${shellQuoteAlways(operand)}`, error);
+        }
       }
     }
     return { exitStatus: this.failed ? FAILURE : 0, world: this.world };
+  }
+
+  /** Whether `path` is a symbolic link to a directory with a slash after it. */
+  private isLinkWithSlash(path: string): boolean {
+    const { session } = this.invocation;
+    const { root } = hostOf(this.world, session);
+    const { credentials, cwd } = session;
+    const target = lookup(root, credentials, cwd, path);
+    const link = lookupLink(root, credentials, cwd, path.replace(/\/+$/u, ""));
+    return path.endsWith("/") && link.ok && link.node.kind === "symlink" && target.ok;
   }
 
   /** `-p`: the directories on the way, until the first that cannot be removed. */
@@ -162,6 +179,7 @@ class RemoveDirectories {
       case "ENOTDIR":
       case "EISDIR":
       case "EINVAL":
+      case "ELOOP":
         return false;
     }
   }

@@ -369,14 +369,10 @@ describe("cp -r", () => {
 
 describe("cp: options that give a notice", () => {
   test.each([
-    ["cp -p a.txt n", "-p"],
-    ["cp -a tree n", "-a"],
     ["cp -i a.txt b.txt", "-i"],
     ["cp -n a.txt b.txt", "-n"],
     ["cp -u a.txt b.txt", "-u"],
     ["cp --parents a.txt dir", "--parents"],
-    ["cp -l a.txt n", "-l"],
-    ["cp -s a.txt n", "-s"],
     ["cp --backup a.txt b.txt", "--backup"],
     ["cp --preserve=mode a.txt n", "--preserve"],
     ["cp --help", "--help"],

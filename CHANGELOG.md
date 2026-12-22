@@ -8,6 +8,9 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Links: `ln` and `ln -s` create them, and `ls`, `cp`, `rm`, `find`, `stat` and the other commands
+  treat them like a real Linux. `/dev/null` swallows what you do not want to see.
+- `ls` knows `-d`, `-h`, `-R`, `-t`, `-S`, `-r`, `-A` and `-i`, and `cp` knows `-a` and `-p`.
 - More than 100 new commands in the terminal, for example `find`, `sort`, `sed`, `awk`, `chmod`,
   `ps`, `kill`, `df`, `systemctl`, `journalctl`, `ip` and `ping`. `help` lists them all, and
   `help NAME` explains each one.

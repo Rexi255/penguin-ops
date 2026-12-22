@@ -59,8 +59,6 @@ const COREUTILS = [
   "dd",
   "dircolors",
   "hostid",
-  "link",
-  "ln",
   "mkfifo",
   "mknod",
   "nice",

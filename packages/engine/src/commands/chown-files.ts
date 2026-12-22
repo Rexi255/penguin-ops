@@ -13,7 +13,7 @@ import { localeQuote, shellQuoteAlways } from "../quote";
 import type { World } from "../world";
 import type { OwnerSpec } from "./chown-spec";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
-import { childPath, groupName, ownerName, statPath } from "./file-details";
+import { childPath, groupName, lstatPath, ownerName, statPath } from "./file-details";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
 export const FAILURE = 1;
@@ -52,7 +52,7 @@ export const CHOWN_OPTIONS: readonly OptionSpec<ChownOption>[] = [
   { id: "walk-links", short: "P", argument: "none" },
 ];
 
-/** Every option but `--from`; those about symbolic links change nothing in the game. */
+/** Every option but `--from` and those that let `-R` follow symbolic links. */
 export const CHOWN_SIMULATED: readonly ChownOption[] = [
   "recursive",
   "changes",
@@ -63,7 +63,6 @@ export const CHOWN_SIMULATED: readonly ChownOption[] = [
   "quiet",
   "reference",
   "verbose",
-  "walk-links",
 ];
 
 /**
@@ -83,6 +82,11 @@ export function runChown(
     const last = operands.at(-1);
     const after = last === undefined ? "" : ` after ${localeQuote(last)}`;
     stderr(`${name}: missing operand${after}\n${tryHelpMessage(name)}`);
+    return { exitStatus: FAILURE };
+  }
+  const lastLinkOption = options.findLast(({ id }) => id.endsWith("dereference"))?.id;
+  if (options.some(({ id }) => id === "recursive") && lastLinkOption === "dereference") {
+    stderr(`${name}: -R --dereference requires either -H or -L\n`);
     return { exitStatus: FAILURE };
   }
   let spec: OwnerSpec;
@@ -113,6 +117,8 @@ class ChangeOwners {
   private readonly quiet: boolean;
   private readonly report: "all" | "changes" | "nothing";
   private readonly preserveRoot: boolean;
+  /** Whether a symbolic link changes itself: with `-h`, and with `-R`, which follows none. */
+  private readonly noDereference: boolean;
 
   constructor(
     private readonly invocation: CommandInvocation<ChownOption>,
@@ -126,6 +132,8 @@ class ChangeOwners {
     const report = last("verbose", "changes");
     this.report = report === undefined ? "nothing" : report === "verbose" ? "all" : "changes";
     this.preserveRoot = last("preserve-root", "no-preserve-root") === "preserve-root";
+    this.noDereference =
+      this.recursive || last("dereference", "no-dereference") === "no-dereference";
   }
 
   run(files: readonly string[]): CommandResult {
@@ -150,9 +158,12 @@ class ChangeOwners {
     const { session, stdout } = this.invocation;
     const { owner, group } = this.spec;
     const quoted = shellQuoteAlways(path);
-    const found = statPath(this.world, session, path);
+    const find = this.noDereference ? lstatPath : statPath;
+    const found = find(this.world, session, path);
     if (!found.ok) {
-      this.fail(`cannot access ${quoted}: ${LOOKUP_ERROR_MESSAGES[found.error]}`);
+      const isDangling = found.error === "ENOENT" && lstatPath(this.world, session, path).ok;
+      const problem = isDangling ? "dereference" : "access";
+      this.fail(`cannot ${problem} ${quoted}: ${LOOKUP_ERROR_MESSAGES[found.error]}`);
       this.describeFailure(quoted, undefined);
       return;
     }
@@ -165,7 +176,7 @@ class ChangeOwners {
       }
     }
     const status = fileStatus(found.node);
-    const changed = changeOwner(this.world, session, path, { owner, group });
+    const changed = changeOwner(this.world, session, path, { owner, group }, this.noDereference);
     if (!changed.ok) {
       const what = owner === undefined ? "group" : "ownership";
       this.fail(`changing ${what} of ${quoted}: ${errorMessage(changed.error)}`);

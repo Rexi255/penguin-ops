@@ -9,6 +9,7 @@ import { displayWidth } from "../display-width";
 import { type FileStatus, fileTypeLetter, modeString, STAT_BLOCK_SIZE } from "../file-status";
 import type { FsNode } from "../fs-node";
 import { findGroupByGid, findUserByUid, type Host } from "../world";
+import { humanSize } from "./file-details";
 
 /** Which columns the long format shows (`-g`, `-o`, `-G`) and how (`-n`). */
 export interface LongStyle {
@@ -16,11 +17,15 @@ export interface LongStyle {
   readonly group: boolean;
   /** Whether owners and groups are shown as IDs instead of names (`-n`). */
   readonly numericIds: boolean;
+  /** Whether sizes are shown like `4.0K` (`-h`). */
+  readonly humanSizes?: boolean;
 }
 
 /** A file of a long listing. */
 export interface LongEntry {
-  /** The name as `ls` writes it, already quoted. */
+  /** What comes before the mode: the inode number of `-i`, or nothing. */
+  readonly prefix?: string;
+  /** The name as `ls` writes it, already quoted, with the target of a symbolic link. */
   readonly text: string;
   /** The kind of node, which `ls` knows from readdir(3) even if stat(2) fails. */
   readonly kind: FsNode["kind"];
@@ -67,6 +72,9 @@ interface ColumnWidths {
   readonly owner: number;
   readonly group: number;
   readonly size: number;
+  /** The widths of the numbers of devices, or 0 without devices. */
+  readonly major: number;
+  readonly minor: number;
 }
 
 /**
@@ -85,14 +93,19 @@ export function formatLongListing(
 
 /**
  * The `total` line of a directory listing: the blocks of all listed files that `ls` could
- * stat(2), in KiB, rounded up.
+ * stat(2), in KiB, rounded up, or like the sizes of `-h`.
  */
-export function totalLine(statuses: readonly (FileStatus | undefined)[]): string {
+export function totalLine(
+  statuses: readonly (FileStatus | undefined)[],
+  humanSizes = false,
+): string {
   let blocks = 0;
   for (const status of statuses) {
     blocks += status?.blocks ?? 0;
   }
-  return `total ${String(Math.ceil((blocks * STAT_BLOCK_SIZE) / OUTPUT_BLOCK_SIZE))}\n`;
+  const bytes = blocks * STAT_BLOCK_SIZE;
+  const total = humanSizes ? humanSize(bytes, 1024) : String(Math.ceil(bytes / OUTPUT_BLOCK_SIZE));
+  return `total ${total}\n`;
 }
 
 function measureColumns(
@@ -103,6 +116,8 @@ function measureColumns(
   let owner = 0;
   let group = 0;
   let size = 0;
+  let major = 0;
+  let minor = 0;
   for (const status of measured) {
     if (status === undefined) {
       continue;
@@ -110,9 +125,38 @@ function measureColumns(
     links = Math.max(links, String(status.links).length);
     owner = Math.max(owner, displayWidth(ownerLabel(status, context).text));
     group = Math.max(group, displayWidth(groupLabel(status, context).text));
-    size = Math.max(size, String(status.size).length);
+    if (status.device === undefined) {
+      size = Math.max(size, sizeText(status, context).length);
+    } else {
+      major = Math.max(major, String(status.device.major).length);
+      minor = Math.max(minor, String(status.device.minor).length);
+      size = Math.max(size, major + DEVICE_SEPARATOR.length + minor);
+    }
   }
-  return { links, owner, group, size };
+  return { links, owner, group, size, major, minor };
+}
+
+/** What stands between the major and the minor number of a device. */
+const DEVICE_SEPARATOR = ", ";
+
+function sizeText(status: FileStatus, context: LongContext): string {
+  return context.style.humanSizes === true ? humanSize(status.size, 1024) : String(status.size);
+}
+
+/** The size column: the size, or for a device its two numbers. */
+function sizeColumn(
+  status: FileStatus | undefined,
+  widths: ColumnWidths,
+  context: LongContext,
+): string {
+  if (status?.device === undefined) {
+    return padStart(status === undefined ? "?" : sizeText(status, context), widths.size);
+  }
+  const minor = padStart(String(status.device.minor), widths.minor);
+  return padStart(
+    padStart(String(status.device.major), widths.major) + DEVICE_SEPARATOR + minor,
+    widths.size,
+  );
 }
 
 /** One line of the long format, like `print_long_format`. */
@@ -122,14 +166,14 @@ function longLine(entry: LongEntry, widths: ColumnWidths, context: LongContext):
     status === undefined
       ? fileTypeLetter(entry.kind) + "?".repeat(9)
       : modeString(status.kind, status.mode);
-  let line = `${mode} ${padStart(status === undefined ? "?" : String(status.links), widths.links)} `;
+  let line = `${entry.prefix ?? ""}${mode} ${padStart(status === undefined ? "?" : String(status.links), widths.links)} `;
   if (context.style.owner) {
     line += idColumn(status, ownerLabel, widths.owner, context);
   }
   if (context.style.group) {
     line += idColumn(status, groupLabel, widths.group, context);
   }
-  line += `${padStart(status === undefined ? "?" : String(status.size), widths.size)} `;
+  line += `${sizeColumn(status, widths, context)} `;
   line += status === undefined ? padStart("?", TIME_WIDTH) : formatTime(status.mtime, context.now);
   return `${line} ${entry.text}\n`;
 }

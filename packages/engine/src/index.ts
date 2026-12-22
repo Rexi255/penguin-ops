@@ -1,12 +1,15 @@
 // Public API of the engine package.
 export {
+  type CharacterDeviceNode,
   type DirectoryNode,
   type FileNode,
   type FsNode,
+  type HardLinks,
   type NodeAttributes,
   isValidEntryName,
   isValidMode,
   MAX_MODE,
+  type SymlinkNode,
 } from "./fs-node";
 export {
   BUILTIN_USAGE_STATUS,
@@ -71,6 +74,7 @@ export {
   type WriteMode,
   type WriteResult,
 } from "./fs-write";
+export { createHardLink, createSymlink, type LinkError, type LinkResult } from "./fs-link";
 export {
   addHistoryEntry,
   applyHistorySize,
@@ -144,7 +148,7 @@ export {
   type WordPart,
   type WordToken,
 } from "./lexer";
-export { lookup, type LookupError, type LookupResult } from "./lookup";
+export { lookup, type LookupError, lookupLink, type LookupResult } from "./lookup";
 export {
   type OptionArgument,
   type OptionError,

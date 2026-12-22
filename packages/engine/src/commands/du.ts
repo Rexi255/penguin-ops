@@ -1,16 +1,19 @@
 // The coreutils command `du` 9.7: the space that files and directories take on the disk, each
 // directory after everything below it. A file takes whole blocks of 4 KiB (`file-status.ts`), so the
-// numbers fit those of `ls -ls`. With several operands, a file that was already counted is skipped.
+// numbers fit those of `ls -ls`. With several operands, a file that was already counted is skipped,
+// and a file with several names (hard links) counts once, unless `-l` is given. A symbolic link takes
+// no space itself; `-L` counts what every link points to, `-D` what the operands point to.
 
 import { type CommandInvocation, defineCommand } from "../command-registry";
 import { fileStatus, STAT_BLOCK_SIZE } from "../file-status";
 import { openDirectory } from "../fs-read";
+import { inodeNumber } from "../inode";
 import type { CommandResult } from "../interpreter";
 import { tryHelpMessage } from "../options";
 import { localeQuote, shellQuoteAlways } from "../quote";
 import { xstrtoumax } from "../xstrtol";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
-import { childPath, humanSize, statPath } from "./file-details";
+import { childPath, humanSize, lstatPath, statPath } from "./file-details";
 import { compileFnmatch, type NameMatcher } from "./find-fnmatch";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
@@ -82,11 +85,15 @@ export const du = defineCommand<DuOption>({
     "apparent-size",
     "block-size",
     "bytes",
+    "count-links",
+    "dereference",
+    "dereference-args",
     "exclude",
     "human-readable",
     "si",
     "max-depth",
     "null",
+    "no-dereference",
     "one-file-system",
     "separate-dirs",
     "summarize",
@@ -180,8 +187,13 @@ class DiskUsage {
   private readonly separate: boolean;
   private readonly lineEnd: string;
   private readonly excluded: readonly NameMatcher[];
-  /** The canonical paths counted so far, if there are several operands. */
-  private readonly counted: Set<string> | undefined;
+  /** Which symbolic links du follows: the last of `-L`, `-D` and `-P`. */
+  private readonly follows: "always" | "operands" | "never";
+  /** The inodes counted so far. */
+  private readonly counted = new Set<number>();
+  /** Whether every file counts once, not only those with several names. */
+  private readonly remembersAll: boolean;
+  private readonly countsLinks: boolean;
 
   constructor(
     private readonly invocation: CommandInvocation<DuOption>,
@@ -197,7 +209,13 @@ class DiskUsage {
     this.excluded = options
       .filter((option) => option.id === "exclude")
       .map((option) => compileFnmatch(option.argument ?? ""));
-    this.counted = operands.length > 1 ? new Set() : undefined;
+    const follows = options.findLast(({ id }) =>
+      ["dereference", "dereference-args", "no-dereference"].includes(id),
+    )?.id;
+    this.follows =
+      follows === "dereference" ? "always" : follows === "dereference-args" ? "operands" : "never";
+    this.countsLinks = has("count-links");
+    this.remembersAll = operands.length > 1 || this.follows === "always";
   }
 
   run(): CommandResult {
@@ -218,17 +236,21 @@ class DiskUsage {
     if (this.isExcluded(path)) {
       return 0;
     }
-    const found = statPath(world, session, path);
+    const follow = this.follows === "always" || (this.follows === "operands" && depth === 0);
+    const found = (follow ? statPath : lstatPath)(world, session, path);
     if (!found.ok) {
       this.fail(`cannot access ${shellQuoteAlways(path)}: ${LOOKUP_ERROR_MESSAGES[found.error]}`);
       return 0;
     }
-    if (this.counted?.has(found.path) === true) {
-      return 0;
-    }
-    this.counted?.add(found.path);
     const status = fileStatus(found.node);
     const isDirectory = status.kind === "directory";
+    if (!this.countsLinks && (this.remembersAll || (!isDirectory && status.links > 1))) {
+      const inode = inodeNumber(found.node, found.path);
+      if (this.counted.has(inode)) {
+        return 0;
+      }
+      this.counted.add(inode);
+    }
     // The apparent size of a directory does not count.
     const own = !this.apparent ? status.blocks * STAT_BLOCK_SIZE : isDirectory ? 0 : status.size;
     if (!isDirectory) {

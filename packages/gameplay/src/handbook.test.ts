@@ -160,13 +160,13 @@ describe("checkHandbook", () => {
   test("reports options and examples that the game does not simulate or that are incomplete", () => {
     const problems = checkHandbook(
       content([
-        '  - { command: ls, options: ["-a", "-h"], examples: ["ls", "ls \'open", "ls &"] }',
+        '  - { command: ls, options: ["-a", "-F"], examples: ["ls", "ls \'open", "ls &"] }',
         '  - { command: cat, examples: ["cat"] }',
         CD,
       ]),
     );
     expect(problems.map(formatHandbookProblem)).toEqual([
-      'handbook "ls": the line `ls -h /handbook-check` uses something "ls" does not simulate (option-not-simulated)',
+      'handbook "ls": the line `ls -F /handbook-check` uses something "ls" does not simulate (option-not-simulated)',
       'handbook "ls": the line `ls \'open` is incomplete (single-quote missing)',
       'handbook "ls": the line `ls &` uses syntax the game does not simulate (background-job)',
       'handbook "cat": the line `cat` uses something "cat" does not simulate (terminal-input-not-simulated)',

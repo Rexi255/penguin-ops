@@ -8,7 +8,14 @@ import type { Clock } from "./clock";
 import type { Credentials } from "./credentials";
 import { type DirectoryNode, type FileNode, type FsNode, isValidMode } from "./fs-node";
 import type { Gid, Uid } from "./ids";
-import { lookup, type LookupError, nodeAtCanonicalPath } from "./lookup";
+import {
+  lookup,
+  type LookupError,
+  lookupLink,
+  MAX_SYMLINKS,
+  mayFollowLink,
+  nodeAtCanonicalPath,
+} from "./lookup";
 import { joinAbsolute, splitPath } from "./path";
 import { hasPermission } from "./permissions";
 import type { Session } from "./session";
@@ -38,10 +45,15 @@ export interface FileWrite {
 
 /**
  * The result of `writeFile`: the changed world and the canonical absolute path of the file, or an
- * error code.
+ * error code. `isDevice` tells that `path` is `/dev/null`, which discarded the text.
  */
 export type WriteResult =
-  | { readonly ok: true; readonly world: World; readonly path: string }
+  | {
+      readonly ok: true;
+      readonly world: World;
+      readonly path: string;
+      readonly isDevice: boolean;
+    }
   | { readonly ok: false; readonly error: WriteError };
 
 /** The mode that `open(2)` asks for when bash creates a file; the umask removes bits from it. */
@@ -70,6 +82,9 @@ const PERMISSION_BITS = 0o777;
  *   directory that holds the last component must allow searching (else EACCES).
  * - A path that names a directory gives EISDIR: `/`, a path ending in `.` or `..`, an existing
  *   directory, and every path with a trailing slash.
+ * - A symbolic link leads to its target; if that does not exist, the target is created (ELOOP
+ *   after too many links).
+ * - `/dev/null` needs write permission (else EACCES) and discards the text; nothing changes.
  * - An existing file needs write permission (else EACCES). "truncate" replaces its content,
  *   "append" adds the text to its end. Owner, group and mode stay. The mtime becomes the
  *   clock's time, except for an append of the empty text, which changes nothing.
@@ -96,7 +111,6 @@ export function writeFile(
   const path = joinAbsolute([...directoryComponents, name]);
   const existing = directory.entries.get(name);
   const now = clock.now();
-  let changed: DirectoryNode;
   switch (existing?.kind) {
     case "directory":
       return { ok: false, error: "EISDIR" };
@@ -106,11 +120,17 @@ export function writeFile(
       }
       const file = writeToFile(existing, write, now);
       if (file === existing) {
-        return { ok: true, world, path };
+        return { ok: true, world, path, isDevice: false };
       }
-      changed = withEntry(directory, name, file, directory.mtime);
-      break;
+      const root = replaceNode(host.root, [...directoryComponents, name], file);
+      return { ok: true, world: replaceHostRoot(world, host.name, root), path, isDevice: false };
     }
+    case "character-device":
+      return hasPermission(existing, session.credentials, "write")
+        ? { ok: true, world, path, isDevice: true }
+        : { ok: false, error: "EACCES" };
+    case "symlink":
+      throw new Error(`the symbolic link "${path}" was not followed`);
     case undefined: {
       if (!hasPermission(directory, session.credentials, "write")) {
         return { ok: false, error: "EACCES" };
@@ -123,12 +143,11 @@ export function writeFile(
         write.text,
         now,
       );
-      changed = withEntry(directory, name, file, now);
-      break;
+      const changed = withEntry(directory, name, file, now);
+      const root = replaceDirectory(host.root, directoryComponents, changed);
+      return { ok: true, world: replaceHostRoot(world, host.name, root), path, isDevice: false };
     }
   }
-  const root = replaceDirectory(host.root, directoryComponents, changed);
-  return { ok: true, world: replaceHostRoot(world, host.name, root), path };
 }
 
 /**
@@ -170,8 +189,7 @@ export function writeToOpenFile(
   if (written === file) {
     return world;
   }
-  const changed = withEntry(directory, name, written, directory.mtime);
-  const root = replaceDirectory(host.root, directoryComponents, changed);
+  const root = replaceNode(host.root, components, written);
   return replaceHostRoot(world, host.name, root);
 }
 
@@ -262,7 +280,8 @@ export type ChangeModeResult =
  * Sets the mode of the node at `path` on the session's host to `mode` (0 to 0o7777) like
  * chmod(2), as the session's user with its working directory: the path resolves like `lookup`,
  * and only root and the owner may change the mode (else EPERM). Like the kernel, it drops the setgid
- * bit without an error if a user other than root is not in the node's group. The mtime stays.
+ * bit without an error if a user other than root is not in the node's group. The mtime stays. A
+ * symbolic link has no mode of its own, so the node it points to changes.
  *
  * Throws a RangeError for an invalid mode and an Error if the session's host is not part of
  * `world`.
@@ -311,17 +330,20 @@ export interface Ownership {
  *
  * As in the kernel, a file loses its setuid bit, and its setgid bit if its group may execute it (or
  * if a user other than root is not in its group), also when root changes it. The mtime stays.
- * Without an owner and a group, nothing changes and nothing is checked but the path. Throws an
- * Error if the session's host is not part of `world`.
+ * Without an owner and a group, nothing changes and nothing is checked but the path. With
+ * `noDereference` a symbolic link changes itself, like lchown(2). Throws an Error if the session's
+ * host is not part of `world`.
  */
 export function changeOwner(
   world: World,
   session: Session,
   path: string,
   { owner, group }: Ownership,
+  noDereference = false,
 ): ChangeModeResult {
   const host = hostOf(world, session);
-  const found = lookup(host.root, session.credentials, session.cwd, path);
+  const find = noDereference ? lookupLink : lookup;
+  const found = find(host.root, session.credentials, session.cwd, path);
   if (!found.ok) {
     return found;
   }
@@ -380,7 +402,7 @@ export type SetTimesResult =
  * user with its working directory. The path resolves like `lookup` (ENOENT, ENOTDIR, EACCES).
  * Root may always change the times. For `now` other users need to own the node or have write
  * permission (else EACCES); for `explicit` times they need to own it (else EPERM). The parent
- * directory's mtime stays.
+ * directory's mtime stays. With `noDereference` a symbolic link changes itself.
  *
  * Throws an Error if the session's host is not part of `world`.
  */
@@ -390,9 +412,11 @@ export function setTimes(
   path: string,
   update: TimesUpdate,
   clock: Clock,
+  noDereference = false,
 ): SetTimesResult {
   const host = hostOf(world, session);
-  const found = lookup(host.root, session.credentials, session.cwd, path);
+  const find = noDereference ? lookupLink : lookup;
+  const found = find(host.root, session.credentials, session.cwd, path);
   if (!found.ok) {
     return found;
   }
@@ -427,17 +451,31 @@ type Target =
 /**
  * Resolves the directory that holds the last component of `path` for open(2) with O_CREAT:
  * like `resolveParent`, and a path that names a directory or has a trailing slash gives EISDIR.
+ * A symbolic link as the last component leads to the name it points to, which may be missing.
  */
-function resolveTarget(root: DirectoryNode, session: Session, path: string): Target {
+function resolveTarget(root: DirectoryNode, session: Session, path: string, followed = 0): Target {
   const parent = resolveParent(root, session, path);
   switch (parent.kind) {
     case "error":
       return { ok: false, error: parent.error };
     case "directory-itself":
       return { ok: false, error: "EISDIR" };
-    case "entry":
+    case "entry": {
       if (parent.trailingSlash) {
         return { ok: false, error: "EISDIR" };
+      }
+      const node = parent.directory.entries.get(parent.name);
+      if (node?.kind === "symlink") {
+        if (!mayFollowLink(parent.directory, node, session.credentials)) {
+          return { ok: false, error: "EACCES" };
+        }
+        if (followed >= MAX_SYMLINKS) {
+          return { ok: false, error: "ELOOP" };
+        }
+        const target = node.target.startsWith("/")
+          ? node.target
+          : `${parent.directoryPath}/${node.target}`;
+        return resolveTarget(root, session, target, followed + 1);
       }
       return {
         ok: true,
@@ -445,6 +483,7 @@ function resolveTarget(root: DirectoryNode, session: Session, path: string): Tar
         directoryPath: parent.directoryPath,
         name: parent.name,
       };
+    }
   }
 }
 

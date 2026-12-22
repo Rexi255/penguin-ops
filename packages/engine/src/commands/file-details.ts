@@ -1,13 +1,9 @@
 // What the file commands (`stat`, `find`, `du`, `tree`, `chmod` and so on) share: stat(2) of a
-// path, the names of paths below a directory, inode numbers and dates.
-//
-// The game's nodes have no inodes. The inode number of a file is derived from its canonical path,
-// so it is the same in every command and every game, but unlike on a real system it changes when
-// the file is renamed.
+// path, the names of paths below a directory and dates.
 
 import { type CalendarTime, utcCalendarTime } from "../calendar";
 import { hostOf } from "../fs-tree";
-import { lookup, type LookupResult } from "../lookup";
+import { lookup, lookupLink, type LookupResult } from "../lookup";
 import { shellQuote } from "../quote";
 import type { Session } from "../session";
 import { findGroupByGid, findUserByUid, type Host, type World } from "../world";
@@ -16,6 +12,11 @@ import type { FileStatus } from "../file-status";
 /** stat(2) of `path` as the session's user with its working directory. */
 export function statPath(world: World, session: Session, path: string): LookupResult {
   return lookup(hostOf(world, session).root, session.credentials, session.cwd, path);
+}
+
+/** lstat(2) of `path`: like `statPath`, but a symbolic link as the last component is the result. */
+export function lstatPath(world: World, session: Session, path: string): LookupResult {
+  return lookupLink(hostOf(world, session).root, session.credentials, session.cwd, path);
 }
 
 /** The path of the entry `name` of the directory `directory`, as gnulib's fts joins them. */
@@ -36,25 +37,6 @@ export function ownerName(host: Host, status: FileStatus): string | undefined {
 /** The name of the group of `status`, or `undefined` if the GID has no group. */
 export function groupName(host: Host, status: FileStatus): string | undefined {
   return findGroupByGid(host, status.group)?.name;
-}
-
-/** The inode of the root directory of an ext4 file system. */
-const ROOT_INODE = 2;
-
-/** The first inode number the game gives to other files, and how many there are. */
-const FIRST_INODE = 131_073;
-const INODE_COUNT = 1_900_000;
-
-/** The inode number of the node at the canonical absolute `path` (FNV-1a of the path). */
-export function inodeNumber(path: string): number {
-  if (path === "/") {
-    return ROOT_INODE;
-  }
-  let hash = 0x811c9dc5;
-  for (const character of path) {
-    hash = Math.imul(hash ^ (character.codePointAt(0) ?? 0), 0x01000193) >>> 0;
-  }
-  return FIRST_INODE + (hash % INODE_COUNT);
 }
 
 export const MONTHS = [

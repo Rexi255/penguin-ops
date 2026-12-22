@@ -25,7 +25,7 @@ import type { Session } from "../session";
 import type { World } from "../world";
 import { parseGroup, parseOwner } from "./chown-spec";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
-import { statPath } from "./file-details";
+import { lstatPath, statPath } from "./file-details";
 import { nameInDirectory } from "./file-names";
 import { ancestorsOf } from "./mkdir";
 import { adjustMode, type ModeChange, parseMode } from "./mode-spec";
@@ -253,6 +253,18 @@ class Installation {
     }
   }
 
+  /**
+   * copy.c's `same_file_ok` for a destination that is removed first: only another name of the
+   * source, a symbolic link or a hard link, may give way.
+   */
+  private isSameFile(source: string, destination: string): boolean {
+    const { session } = this.invocation;
+    const from = statPath(this.world, session, source);
+    const to = statPath(this.world, session, destination);
+    const entry = lstatPath(this.world, session, destination);
+    return from.ok && to.ok && from.path === to.path && entry.ok && entry.node.kind !== "symlink";
+  }
+
   private installFile(source: string, destination: string): void {
     const { session, clock } = this.invocation;
     const from = shellQuoteAlways(source);
@@ -275,7 +287,7 @@ class Installation {
       this.makeParents(destination);
     }
     const existing = statPath(this.world, session, destination);
-    if (existing.ok && existing.path === found.path) {
+    if (existing.ok && this.isSameFile(source, destination)) {
       this.fail(`${from} and ${to} are the same file`);
       return;
     }
@@ -283,7 +295,7 @@ class Installation {
       this.fail(`cannot overwrite directory ${to} with non-directory`);
       return;
     }
-    if (existing.ok) {
+    if (lstatPath(this.world, session, destination).ok) {
       const removed = removeEntry(this.world, session, destination, "file", clock);
       if (!removed.ok) {
         this.fail(`cannot remove ${to}: ${REMOVE_ERROR_MESSAGES[removed.error]}`);
@@ -292,7 +304,7 @@ class Installation {
       this.world = removed.world;
       this.announce(`removed ${to}`);
     }
-    const { content } = found.node;
+    const content = opened.opened.kind === "file" ? opened.opened.content : "";
     const written = writeFile(
       this.world,
       session,

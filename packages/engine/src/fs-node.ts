@@ -17,10 +17,45 @@ export interface NodeAttributes {
   readonly mtime: number;
 }
 
+/**
+ * The inode of a node with more than one name (or that had more than one, ADR 0186). The tree is
+ * immutable and has no inodes, so each name of such a node holds an equal copy of it; the `id`
+ * tells which copies are the same file, and `fs-tree.ts` changes all of them together.
+ */
+export interface HardLinks {
+  /** The inode number, unique among the inodes of the host's tree. */
+  readonly id: number;
+  /** The number of names (`st_nlink`), at least 1. */
+  readonly count: number;
+}
+
+/** Attributes of the nodes that `ln` can give a second name: all but directories. */
+export interface LinkableAttributes extends NodeAttributes {
+  /** Missing for a node that never had a second name. */
+  readonly hardLinks?: HardLinks;
+}
+
 /** A regular file with text content. */
-export interface FileNode extends NodeAttributes {
+export interface FileNode extends LinkableAttributes {
   readonly kind: "file";
   readonly content: string;
+}
+
+/** A symbolic link. Its mode is always 0o777 (`SYMLINK_MODE`), as on Linux. */
+export interface SymlinkNode extends LinkableAttributes {
+  readonly kind: "symlink";
+  /** The path the link points to, as written; it does not have to exist. Never empty. */
+  readonly target: string;
+}
+
+/**
+ * A character device. The game has only `/dev/null` (major 1, minor 3): writes to it are
+ * discarded, and reads from it give the end of the file at once.
+ */
+export interface CharacterDeviceNode extends LinkableAttributes {
+  readonly kind: "character-device";
+  readonly major: number;
+  readonly minor: number;
 }
 
 /** A directory. Its entries map names to nodes; "." and ".." are implicit and never stored. */
@@ -29,8 +64,14 @@ export interface DirectoryNode extends NodeAttributes {
   readonly entries: ReadonlyMap<string, FsNode>;
 }
 
-/** Any node of the file system. More kinds (for example symbolic links) can be added later. */
-export type FsNode = FileNode | DirectoryNode;
+/** A node that is no directory, so it may have several names (hard links). */
+export type LeafNode = FileNode | SymlinkNode | CharacterDeviceNode;
+
+/** Any node of the file system. */
+export type FsNode = LeafNode | DirectoryNode;
+
+/** The mode of every symbolic link; permission checks look at the node it points to instead. */
+export const SYMLINK_MODE = 0o777;
 
 /** The largest valid mode: all permission bits plus setuid, setgid and sticky. */
 export const MAX_MODE = 0o7777;

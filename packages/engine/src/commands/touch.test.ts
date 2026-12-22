@@ -231,7 +231,7 @@ describe("touch -h", () => {
     },
   );
 
-  test("sets the time of an existing file, as the game has no symbolic links", () => {
+  test("sets the time of an existing file, as it is no symbolic link", () => {
     expect(nodeAt(run("touch -h old.txt").world, "/home/alice/old.txt")?.mtime).toBe(NOW);
   });
 });

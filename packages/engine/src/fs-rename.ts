@@ -6,7 +6,14 @@
 import type { Clock } from "./clock";
 import type { Credentials } from "./credentials";
 import type { DirectoryNode, FsNode } from "./fs-node";
-import { hostOf, type Parent, replaceDirectory, resolveParent } from "./fs-tree";
+import {
+  afterUnlink,
+  hostOf,
+  isSameInode,
+  type Parent,
+  replaceDirectory,
+  resolveParent,
+} from "./fs-tree";
 import { type LookupError, nodeAtCanonicalPath } from "./lookup";
 import { joinAbsolute, splitPath } from "./path";
 import { hasPermission } from "./permissions";
@@ -43,7 +50,8 @@ type Entry = Extract<Parent, { kind: "entry" }>;
  * - A file with a trailing slash on either name gives ENOTDIR.
  * - A directory cannot move into itself or below itself (EINVAL), and the destination cannot
  *   be a directory above the source (ENOTEMPTY).
- * - Renaming an entry to itself changes nothing.
+ * - Renaming an entry to itself, or to another name of the same file (a hard link), changes
+ *   nothing. A symbolic link is renamed or replaced itself.
  * - Both directories need write permission (EACCES), with the sticky bit's ownership rule for
  *   the source and an existing destination (EPERM). A directory replaces only a directory
  *   (ENOTDIR), a file only a file (EISDIR). A directory that moves to another directory needs
@@ -105,7 +113,13 @@ export function renameEntry(
   if (replaced?.kind === "directory" && replaced.entries.size > 0) {
     return { ok: false, error: "ENOTEMPTY" };
   }
-  return { ok: true, world: moveEntry(world, host.name, host.root, source, target, moved, clock) };
+  if (replaced !== undefined && isSameInode(moved, replaced)) {
+    return { ok: true, world };
+  }
+  const { root } = host;
+  const renamed = moveEntry(root, source, target, moved, clock);
+  const changed = replaced === undefined ? renamed : afterUnlink(renamed, replaced);
+  return { ok: true, world: replaceHostRoot(world, host.name, changed) };
 }
 
 /** The canonical path of a resolved entry. */
@@ -173,14 +187,12 @@ function deletionError(
 
 /** Removes the source entry and sets the target entry, in one new tree. */
 function moveEntry(
-  world: World,
-  hostName: string,
   root: DirectoryNode,
   source: Entry,
   target: Entry,
   moved: FsNode,
   clock: Clock,
-): World {
+): DirectoryNode {
   const now = clock.now();
   const sourceComponents = splitPath(source.directoryPath).components;
   const withoutSource = new Map(source.directory.entries);
@@ -203,5 +215,5 @@ function moveEntry(
     mtime: now,
     entries: withTarget,
   });
-  return replaceHostRoot(world, hostName, current);
+  return current;
 }

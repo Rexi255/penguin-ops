@@ -1,6 +1,6 @@
 // The coreutils command `realpath` 9.7: the canonical absolute path of each operand, or with
-// `--relative-to` and `--relative-base` the way to it from another directory. The game has no
-// symbolic links, so `-s`, `-L` and `-P` change nothing.
+// `--relative-to` and `--relative-base` the way to it from another directory. `-s` keeps symbolic
+// links in the path, and `-L` takes out `..` before it resolves them.
 
 import { type CommandInvocation, defineCommand } from "../command-registry";
 import type { CommandResult } from "../interpreter";
@@ -61,6 +61,9 @@ export const realpath = defineCommand<RealpathOption>({
   run: runRealpath,
 });
 
+/** The options that decide what happens to symbolic links; the last one counts. */
+const LINK_MODES: ReadonlySet<RealpathOption> = new Set(["strip", "logical", "physical"]);
+
 function runRealpath(invocation: CommandInvocation<RealpathOption>): CommandResult {
   const { world, session, name, options, operands, stdout, stderr } = invocation;
   if (operands.length === 0) {
@@ -70,6 +73,14 @@ function runRealpath(invocation: CommandInvocation<RealpathOption>): CommandResu
   const has = (id: RealpathOption) => options.some((option) => option.id === id);
   const last = (id: RealpathOption) => options.findLast((option) => option.id === id)?.argument;
   const mode = canonicalizeMode(options.map((option) => option.id));
+  const links = options.findLast(({ id }) => LINK_MODES.has(id))?.id;
+  const resolve = (path: string) => {
+    if (links !== "strip" && links !== "logical") {
+      return canonicalize(world, session, path, mode);
+    }
+    const kept = canonicalize(world, session, path, mode, true);
+    return links === "strip" || !kept.ok ? kept : canonicalize(world, session, kept.path, mode);
+  };
   const end = has("zero") ? "\0" : "\n";
   const fail = (file: string, error: LookupError): CommandResult => {
     stderr(`${name}: ${quotef(file)}: ${LOOKUP_ERROR_MESSAGES[error]}\n`);
@@ -78,7 +89,7 @@ function runRealpath(invocation: CommandInvocation<RealpathOption>): CommandResu
 
   // The directories of --relative-to and --relative-base. With -e they must be directories.
   const resolveDirectory = (directory: string) => {
-    const resolved = canonicalize(world, session, directory, mode);
+    const resolved = resolve(directory);
     if (!resolved.ok || mode !== "existing") {
       return resolved;
     }
@@ -112,7 +123,7 @@ function runRealpath(invocation: CommandInvocation<RealpathOption>): CommandResu
 
   let exitStatus = 0;
   for (const operand of operands) {
-    const resolved = canonicalize(world, session, operand, mode);
+    const resolved = resolve(operand);
     if (!resolved.ok) {
       exitStatus = FAILURE;
       if (!has("quiet")) {

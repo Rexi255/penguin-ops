@@ -10,13 +10,14 @@ import { type CommandInvocation, defineCommand } from "../command-registry";
 import { modeString } from "../file-status";
 import type { FsNode } from "../fs-node";
 import { renameEntry, type RenameError } from "../fs-rename";
+import { isSameInode } from "../fs-tree";
 import type { CommandResult } from "../interpreter";
-import { lookup, type LookupError, type LookupResult } from "../lookup";
+import { type LookupError, type LookupResult } from "../lookup";
 import { hasPermission } from "../permissions";
 import { shellQuoteAlways } from "../quote";
-import { hostOf } from "../fs-tree";
 import { type World } from "../world";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
+import { lstatPath, statPath } from "./file-details";
 import { fileNameConcat, lastComponent, stripTrailingSlashes } from "./file-names";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
@@ -253,7 +254,7 @@ class Move {
     let sourceNode: FsNode | undefined;
     if (renamed ? !lastFile : true) {
       const name = renamed ? destination : source;
-      const found = this.stat(name);
+      const found = this.lstat(name);
       if (!found.ok) {
         this.fail(`cannot stat ${q(name)}`, found.error);
         return;
@@ -261,7 +262,7 @@ class Move {
       sourceNode = found.node;
     }
     if (!renamed && sourceNode !== undefined) {
-      const found = this.stat(destination);
+      const found = this.lstat(destination);
       if (found.ok) {
         attempt = "EEXIST";
         if (!this.mayReplace(source, destination, sourceNode, found)) {
@@ -309,7 +310,11 @@ class Move {
     found: Extract<LookupResult, { ok: true }>,
   ): boolean {
     const destinationNode = found.node;
-    if (this.entryPath(source) === this.entryPath(destination)) {
+    if (
+      this.entryPath(source) === this.entryPath(destination) ||
+      // Since coreutils 8.24, mv refuses two hard links to one file.
+      isSameInode(sourceNode, destinationNode)
+    ) {
       this.fail(`${q(source)} and ${q(destination)} are the same file`);
       return false;
     }
@@ -317,6 +322,7 @@ class Move {
     if (
       !this.force &&
       stdin.kind === "terminal" &&
+      destinationNode.kind !== "symlink" &&
       !hasPermission(destinationNode, session.credentials, "write")
     ) {
       const mode = destinationNode.mode & 0o7777;
@@ -338,7 +344,7 @@ class Move {
     }
     const entry = this.entryPath(destination);
     if (
-      destinationNode.kind === "file" &&
+      destinationNode.kind !== "directory" &&
       entry !== undefined &&
       this.destinationsSeen?.has(entry) === true
     ) {
@@ -372,11 +378,14 @@ class Move {
     return true;
   }
 
-  /** lstat(2) of `path` as the session's user. */
+  /** stat(2) of `path` as the session's user. */
   private stat(path: string): LookupResult {
-    const { session } = this.invocation;
-    const host = hostOf(this.world, session);
-    return lookup(host.root, session.credentials, session.cwd, path);
+    return statPath(this.world, this.invocation.session, path);
+  }
+
+  /** lstat(2) of `path` as the session's user. */
+  private lstat(path: string): LookupResult {
+    return lstatPath(this.world, this.invocation.session, path);
   }
 
   /** The canonical path of the directory entry `path` names, as in `cp`. */

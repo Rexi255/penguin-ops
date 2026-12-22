@@ -15,7 +15,7 @@ import {
   type WriteError,
 } from "../fs-write";
 import type { CommandResult } from "../interpreter";
-import { lookup } from "../lookup";
+import { lookup, lookupLink } from "../lookup";
 import { shellQuoteAlways } from "../quote";
 import type { Session } from "../session";
 import { hostOf } from "../fs-tree";
@@ -75,6 +75,8 @@ interface TouchSettings {
   readonly noOpen: boolean;
   /** `-c`: a missing file is no error. */
   readonly noCreate: boolean;
+  /** `-h`: change the times of a symbolic link itself. */
+  readonly noDereference: boolean;
   readonly update: TimesUpdate;
 }
 
@@ -89,7 +91,7 @@ function runTouch(invocation: CommandInvocation<TouchOption>): CommandResult {
   let update: TimesUpdate;
   const reference = options.findLast((option) => option.id === "reference")?.argument;
   if (reference !== undefined) {
-    const mtime = referenceTime(invocation, reference);
+    const mtime = referenceTime(invocation, reference, has("no-dereference"));
     if (mtime === undefined) {
       return { exitStatus: FAILURE };
     }
@@ -108,6 +110,7 @@ function runTouch(invocation: CommandInvocation<TouchOption>): CommandResult {
   const settings: TouchSettings = {
     noOpen: has("no-create") || has("no-dereference"),
     noCreate: has("no-create"),
+    noDereference: has("no-dereference"),
     update,
   };
   let world = invocation.world;
@@ -121,15 +124,18 @@ function runTouch(invocation: CommandInvocation<TouchOption>): CommandResult {
 }
 
 /**
- * The mtime of the reference file of `-r`, found like stat(2); `undefined` after writing
+ * The mtime of the reference file of `-r`, found like stat(2), or like lstat(2) with `-h`;
+ * `undefined` after writing
  * `failed to get attributes of 'FILE': MESSAGE`, after which touch exits.
  */
 function referenceTime(
   invocation: CommandInvocation<TouchOption>,
   reference: string,
+  noDereference: boolean,
 ): number | undefined {
   const { world, session } = invocation;
-  const found = lookup(hostRoot(world, session), session.credentials, session.cwd, reference);
+  const find = noDereference ? lookupLink : lookup;
+  const found = find(hostRoot(world, session), session.credentials, session.cwd, reference);
   if (!found.ok) {
     invocation.stderr(
       `${invocation.name}: failed to get attributes of ${shellQuoteAlways(reference)}: ` +
@@ -161,7 +167,8 @@ function touchOne(
       openError = opened.error;
     }
   }
-  const set = setTimes(current, session, operand, settings.update, clock);
+  const { noDereference } = settings;
+  const set = setTimes(current, session, operand, settings.update, clock, noDereference);
   if (set.ok) {
     return { world: set.world, ok: true };
   }

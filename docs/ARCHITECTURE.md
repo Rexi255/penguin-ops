@@ -139,8 +139,10 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   system, users, groups, services and processes. A session belongs to one host and user.
   Current state: all world data is immutable; a change returns a new world.
   - `src/ids.ts`: branded `Uid` and `Gid` number types, created with `toUid` and `toGid`.
-  - `src/fs-node.ts`: `FsNode`, a discriminated union of `file` and `directory`. A directory
-    maps entry names to nodes; every node has owner, group, mode and mtime.
+  - `src/fs-node.ts`: `FsNode`, a discriminated union of `file`, `symlink`, `character-device`
+    (only `/dev/null`) and `directory` (ADR 0186). A directory maps entry names to nodes; every
+    node has owner, group, mode and mtime. The names of a hard-linked file hold equal copies of its
+    node with the same `hardLinks`. `src/inode.ts` derives inode numbers from canonical paths.
   - `src/world.ts`: `World`, `Host`, `User`, `Group`; `createWorld` checks the structural rules
     and throws an `InvalidWorldError`; lookups by name and ID; `groupIdsOf` (like `id -G`);
     `replaceHostRoot` returns a world with a changed file system of one host.
@@ -178,7 +180,9 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
     kernel; root may read, write and search everything and execute files with any x bit.
   - `src/lookup.ts`: `lookup` walks a path component by component from the root or the working
     directory, needs search permission on every directory on the way and returns the node with
-    its canonical path, or `ENOENT`, `ENOTDIR` or `EACCES` as a value. From a removed working
+    its canonical path, or `ENOENT`, `ENOTDIR`, `EACCES` or `ELOOP` as a value. It follows symbolic
+    links; `lookupLink` stops at one that ends the path, and `workingDirectoryPath` is getcwd(3)
+    for a working directory that leads through links (ADR 0186). From a removed working
     directory a relative path leaves through `..` like in the kernel (ADR 0129).
     `nodeAtCanonicalPath` walks a canonical path without checks, for files a redirection already
     opened (ADR 0050).
@@ -192,7 +196,9 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
     file's canonical path. `writeToOpenFile` adds text to a file that a redirection opened
     before, without permission checks, and drops it if the file is gone (ADR 0049).
     The helpers for the immutable tree (finding the directory that holds a path's last
-    component, copying the directories on a changed path) are in `src/fs-tree.ts`.
+    component, copying the directories on a changed path) are in `src/fs-tree.ts`; its
+    `replaceNode` changes a file under all its hard links. `src/fs-link.ts` creates links like
+    symlink(2) and linkat(2) (ADR 0186).
     `FileWrite.createMode` gives a new file other permission bits (`cp`, ADR 0062).
     `makeDirectory` is mkdir(2) (`EEXIST`, write permission on the parent, setgid inherited)
     and `setTimes` is utimensat(2) with its two permission rules: the current time for the
@@ -321,6 +327,7 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
     writes the escape sequences of `xterm-256color`, the `TERM` that `createSession` sets (ADR
     0056). `ls` follows coreutils' `ls.c`: columns on a terminal, one name per line otherwise (ADR
     0054); `long-listing.ts` writes its long format with `-l`, `-g`, `-o`, `-G` and `-n` (ADR 0055).
+    `transcript-testing.ts` replays terminal transcripts for tests that cross many commands.
     `cat` reads files and standard input and refuses to read its own output file like `cat.c`;
     `cat-format.ts` is the state machine of its formatting options, kept across all inputs of one
     run (ADR 0058). `head` and `tail` share `head-tail.ts` (headers, counts, opening inputs, output

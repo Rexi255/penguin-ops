@@ -171,7 +171,7 @@ describe("buildWorld: users and groups", () => {
 });
 
 describe("buildWorld: files and directories", () => {
-  test("without files the host has only an empty root directory owned by root", () => {
+  test("without files the host has only a root directory with /dev/null", () => {
     const { name, groups, users } = workstation();
     const world = build({ name, groups, users });
     expect(onlyHost(world).root).toEqual({
@@ -180,8 +180,37 @@ describe("buildWorld: files and directories", () => {
       group: 0,
       mode: 0o755,
       mtime: START,
-      entries: new Map(),
+      entries: new Map([
+        [
+          "dev",
+          {
+            kind: "directory",
+            owner: 0,
+            group: 0,
+            mode: 0o755,
+            mtime: START,
+            entries: new Map([
+              [
+                "null",
+                {
+                  kind: "character-device",
+                  owner: 0,
+                  group: 0,
+                  mode: 0o666,
+                  mtime: START,
+                  major: 1,
+                  minor: 3,
+                },
+              ],
+            ]),
+          },
+        ],
+      ]),
     });
+  });
+
+  test("rejects a level that lists /dev/null itself", () => {
+    expect(() => build(workstation({ "/dev/null": "" }))).toThrow(/\/dev\/null/u);
   });
 
   test("a string is the content of a file with default attributes", () => {

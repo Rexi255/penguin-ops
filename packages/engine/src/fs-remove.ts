@@ -6,15 +6,15 @@
 import type { Clock } from "./clock";
 import type { Credentials } from "./credentials";
 import type { DirectoryNode, FsNode } from "./fs-node";
-import { hostOf, replaceDirectory, resolveParent } from "./fs-tree";
+import { afterUnlink, hostOf, replaceDirectory, resolveParent } from "./fs-tree";
 import type { LookupError } from "./lookup";
 import { splitPath } from "./path";
 import { hasPermission } from "./permissions";
 import type { Session } from "./session";
 import { replaceHostRoot, type World } from "./world";
 
-/** What a removal expects: a file (unlink(2)) or an empty directory (rmdir(2)). */
-export type RemovedKind = FsNode["kind"];
+/** What a removal expects: any node but a directory (unlink(2)), or an empty directory (rmdir(2)). */
+export type RemovedKind = "file" | "directory";
 
 /**
  * Errors of unlink(2) and rmdir(2), named like the Linux error codes: the lookup errors, and
@@ -45,6 +45,9 @@ const STICKY = 0o1000;
  *   the entry and the owner of the directory may remove it (EPERM).
  * - The entry must be of the expected kind: unlink(2) of a directory gives EISDIR, rmdir(2) of a
  *   file ENOTDIR, and a directory must be empty (ENOTEMPTY).
+ *
+ * A symbolic link is removed itself, never the node it points to. The other names of a file with
+ * hard links stay.
  *
  * The directory's mtime becomes the clock's time. Throws an Error if the session's host is not
  * part of `world`.
@@ -81,7 +84,7 @@ export function removeEntry(
   if (kind === "file" && node.kind === "directory") {
     return { ok: false, error: "EISDIR" };
   }
-  if (kind === "directory" && node.kind === "file") {
+  if (kind === "directory" && node.kind !== "directory") {
     return { ok: false, error: "ENOTDIR" };
   }
   if (node.kind === "directory" && node.entries.size > 0) {
@@ -91,7 +94,7 @@ export function removeEntry(
   entries.delete(name);
   const changed: DirectoryNode = { ...directory, mtime: clock.now(), entries };
   const root = replaceDirectory(host.root, splitPath(parent.directoryPath).components, changed);
-  return { ok: true, world: replaceHostRoot(world, host.name, root) };
+  return { ok: true, world: replaceHostRoot(world, host.name, afterUnlink(root, node)) };
 }
 
 /** The error of rmdir(2) for a path that names a directory itself: `/`, `.` or `..` at the end. */

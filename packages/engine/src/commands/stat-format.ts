@@ -1,22 +1,43 @@
 // The format directives of `stat` 9.7 (`-c` and `--printf`), following `print_it` and `print_stat` in
 // `src/stat.c`: `%` with flags, a width and a precision, then a letter; `--printf` also reads
 // backslash escapes. The game keeps one time per file, so the access, change and birth times are
-// the time of the last change; every file is on one ext4 file system, the device 8,1 mounted at `/`.
+// the time of the last change; every file is on one ext4 file system, the device 8,1 mounted at `/`,
+// but `/dev/null`, which is on the kernel's file system for devices at `/dev`.
 
-import { fileStatus, FILE_SYSTEM_BLOCK_SIZE, modeString, STAT_BLOCK_SIZE } from "../file-status";
+import {
+  type DeviceNumbers,
+  FILE_SYSTEM_BLOCK_SIZE,
+  fileStatus,
+  modeString,
+  STAT_BLOCK_SIZE,
+} from "../file-status";
 import type { FsNode } from "../fs-node";
+import { inodeNumber } from "../inode";
 import { shellQuoteAlways } from "../quote";
 import { decodeUtf8, encodeUtf8 } from "../utf8";
 import type { Host } from "../world";
-import { fullTime, groupName, inodeNumber, nanoseconds, ownerName } from "./file-details";
+import { fullTime, groupName, nanoseconds, ownerName } from "./file-details";
 
-/** The device 8,1 (`/dev/sda1`). */
-const DEVICE_MAJOR = 8;
-const DEVICE_MINOR = 1;
-const DEVICE = DEVICE_MAJOR * 256 + DEVICE_MINOR;
+/** The device 8,1 (`/dev/sda1`), which holds every file. */
+const DISK: DeviceNumbers = { major: 8, minor: 1 };
 
-/** The type bits of a mode (`S_IFREG`, `S_IFDIR`). */
-const TYPE_BITS: Readonly<Record<FsNode["kind"], number>> = { file: 0o100000, directory: 0o040000 };
+/** The device of the file system at `/dev` (devtmpfs). */
+const DEVTMPFS: DeviceNumbers = { major: 0, minor: 5 };
+
+const NO_DEVICE: DeviceNumbers = { major: 0, minor: 0 };
+
+/** A device as one number (`makedev`). */
+function deviceNumber({ major, minor }: DeviceNumbers): number {
+  return major * 256 + minor;
+}
+
+/** The type bits of a mode (`S_IFREG`, `S_IFDIR`, `S_IFLNK` and `S_IFCHR`). */
+const TYPE_BITS: Readonly<Record<FsNode["kind"], number>> = {
+  file: 0o100000,
+  directory: 0o040000,
+  symlink: 0o120000,
+  "character-device": 0o020000,
+};
 
 /** A file that `stat` shows. */
 export interface StatFile {
@@ -35,6 +56,10 @@ export function fileTypeName(node: FsNode): string {
       return "directory";
     case "file":
       return node.content === "" ? "regular empty file" : "regular file";
+    case "symlink":
+      return "symbolic link";
+    case "character-device":
+      return "character special file";
   }
 }
 
@@ -43,9 +68,12 @@ function directive(file: StatFile, letter: string, modifier: string): string | n
   const { node, host } = file;
   const status = fileStatus(node);
   const mode = TYPE_BITS[status.kind] | status.mode;
+  const isDevice = node.kind === "character-device";
+  const device = isDevice ? DEVTMPFS : DISK;
+  const own = status.device ?? NO_DEVICE;
   if (modifier !== "") {
     // %Hd and %Ld: the major and the minor number of a device.
-    const [major, minor] = letter === "d" ? [DEVICE_MAJOR, DEVICE_MINOR] : [0, 0];
+    const { major, minor } = letter === "d" ? device : own;
     return letter === "d" || letter === "r" ? (modifier === "H" ? major : minor) : undefined;
   }
   switch (letter) {
@@ -58,9 +86,9 @@ function directive(file: StatFile, letter: string, modifier: string): string | n
     case "B":
       return STAT_BLOCK_SIZE;
     case "d":
-      return DEVICE;
+      return deviceNumber(device);
     case "D":
-      return DEVICE.toString(16);
+      return deviceNumber(device).toString(16);
     case "f":
       return mode.toString(16);
     case "F":
@@ -72,19 +100,24 @@ function directive(file: StatFile, letter: string, modifier: string): string | n
     case "h":
       return status.links;
     case "i":
-      return inodeNumber(file.path);
+      return inodeNumber(node, file.path);
     case "m":
-      return "/";
+      return isDevice ? "/dev" : "/";
     case "n":
       return file.name;
     case "N":
-      return shellQuoteAlways(file.name);
+      return (
+        shellQuoteAlways(file.name) +
+        (node.kind === "symlink" ? ` -> ${shellQuoteAlways(node.target)}` : "")
+      );
     case "o":
       return FILE_SYSTEM_BLOCK_SIZE;
     case "r":
+      return deviceNumber(own);
     case "t":
+      return isDevice ? own.major.toString(16) : 0;
     case "T":
-      return 0;
+      return isDevice ? own.minor.toString(16) : 0;
     case "s":
       return status.size;
     case "u":

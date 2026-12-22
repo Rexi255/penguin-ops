@@ -7,7 +7,7 @@ import { isCSpace } from "./c-space";
 import { compareNames } from "./collation";
 import type { Credentials } from "./credentials";
 import type { DirectoryNode } from "./fs-node";
-import { lookup } from "./lookup";
+import { lookup, lookupLink } from "./lookup";
 import { hasPermission } from "./permissions";
 
 /** One character of a word after field splitting, and whether it was quoted. */
@@ -95,7 +95,7 @@ export function expandPathname(
     );
   });
   if (lastPattern < components.length - 1) {
-    paths = paths.filter((path) => lookup(root, credentials, cwd, path).ok);
+    paths = paths.filter((path) => lookupLink(root, credentials, cwd, path).ok);
   }
   return [...paths].sort(compareNames);
 }

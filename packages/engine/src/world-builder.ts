@@ -4,8 +4,16 @@
 // defaults, creates missing parent directories and checks the result with `createWorld`.
 
 import type { Clock } from "./clock";
-import type { DirectoryNode, FileNode, FsNode } from "./fs-node";
+import {
+  type CharacterDeviceNode,
+  type DirectoryNode,
+  type FileNode,
+  type FsNode,
+  SYMLINK_MODE,
+  type SymlinkNode,
+} from "./fs-node";
 import { type Gid, MAX_ID, toGid, toUid, type Uid } from "./ids";
+import { withEntry } from "./fs-tree";
 import { splitPath } from "./path";
 import {
   createWorld,
@@ -37,14 +45,17 @@ export interface UserSpec {
 }
 
 /**
- * A file or directory. A path that ends with "/" names a directory, any other path a file. A
- * plain string is the content of a file with default attributes.
+ * A file, directory or symbolic link. A path that ends with "/" names a directory, any other path
+ * a file or, with `linkTo`, a symbolic link. A plain string is the content of a file with default
+ * attributes.
  */
 export type NodeSpec =
   | string
   | {
       /** Content of a file. Default: empty. Not allowed for directories. */
       readonly content?: string;
+      /** Makes the path a symbolic link to this path. Not allowed with `content` or `mode`. */
+      readonly linkTo?: string;
       /** Name of the owning user. Default: see `buildWorld`. */
       readonly owner?: string;
       /** Name of the owning group. Default: the owner's primary group. */
@@ -92,7 +103,8 @@ const DEFAULT_DIRECTORY_MODE = 0o755;
  * - the default owner of a node inside the home directory of a regular user (UID 1000 or more),
  *   or of that home directory itself, is that user; every other node belongs to root (UID 0);
  * - the default group is the primary group of the owner; for root it is GID 0;
- * - the default mtime is `clock.now()`, so a world built at game start has the start time.
+ * - the default mtime is `clock.now()`, so a world built at game start has the start time;
+ * - every host has the device `/dev/null`, which `files` cannot list (ADR 0186).
  *
  * Entries of a directory keep the order of `files`; commands sort them as they need.
  */
@@ -188,7 +200,36 @@ function buildTree(
   }
   const attributes = (draft: DraftNode): Attributes =>
     resolveAttributes(draft, users, groups, now, fail);
-  return finishDirectory(root, attributes);
+  return withNullDevice(finishDirectory(root, attributes), now, fail);
+}
+
+/** The mode of `/dev/null`: everybody may read and write it. */
+const NULL_DEVICE_MODE = 0o666;
+
+/** Adds `/dev/null` (major 1, minor 3) to the tree, as the kernel's devtmpfs does. */
+function withNullDevice(root: DirectoryNode, now: number, fail: Fail): DirectoryNode {
+  const system = { owner: toUid(0), group: toGid(0), mtime: now };
+  const existing = root.entries.get("dev");
+  if (existing !== undefined && existing.kind !== "directory") {
+    return fail(`"/dev" must be a directory`);
+  }
+  const directory: DirectoryNode = existing ?? {
+    kind: "directory",
+    ...system,
+    mode: DEFAULT_DIRECTORY_MODE,
+    entries: new Map(),
+  };
+  if (directory.entries.has("null")) {
+    return fail(`"/dev/null" is a device that every host has; it cannot be listed`);
+  }
+  const device: CharacterDeviceNode = {
+    kind: "character-device",
+    ...system,
+    mode: NULL_DEVICE_MODE,
+    major: 1,
+    minor: 3,
+  };
+  return withEntry(root, "dev", withEntry(directory, "null", device, directory.mtime), root.mtime);
 }
 
 function placeSpec(path: string, spec: NodeSpec, fail: Fail): PlacedSpec {
@@ -205,6 +246,14 @@ function placeSpec(path: string, spec: NodeSpec, fail: Fail): PlacedSpec {
   const kind = parts.trailingSlash ? "directory" : "file";
   if (kind === "directory" && (typeof spec === "string" || spec.content !== undefined)) {
     return fail(`the directory "${path}" cannot have content`);
+  }
+  if (typeof spec !== "string" && spec.linkTo !== undefined) {
+    if (kind === "directory") {
+      return fail(`the symbolic link "${path}" must not end with "/"`);
+    }
+    if (spec.content !== undefined || spec.mode !== undefined) {
+      return fail(`the symbolic link "${path}" cannot have content or a mode`);
+    }
   }
   return { path, components: parts.components, kind, spec };
 }
@@ -270,11 +319,20 @@ function finishDirectory(
 function finishNode(draft: DraftNode, attributes: (draft: DraftNode) => Attributes): FsNode {
   switch (draft.kind) {
     case "file": {
+      const { spec } = draft.spec;
+      if (typeof spec !== "string" && spec.linkTo !== undefined) {
+        const link: SymlinkNode = {
+          kind: "symlink",
+          ...attributes(draft),
+          mode: SYMLINK_MODE,
+          target: spec.linkTo,
+        };
+        return link;
+      }
       const node: FileNode = {
         kind: "file",
         ...attributes(draft),
-        content:
-          typeof draft.spec.spec === "string" ? draft.spec.spec : (draft.spec.spec.content ?? ""),
+        content: typeof spec === "string" ? spec : (spec.content ?? ""),
       };
       return node;
     }

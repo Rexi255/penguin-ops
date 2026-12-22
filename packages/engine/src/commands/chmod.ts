@@ -14,7 +14,7 @@ import { tryHelpMessage } from "../options";
 import { localeQuote, shellQuoteAlways } from "../quote";
 import type { World } from "../world";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
-import { childPath, quotef, statPath } from "./file-details";
+import { childPath, lstatPath, quotef, statPath } from "./file-details";
 import { adjustMode, type ModeChange, parseMode } from "./mode-spec";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
@@ -66,13 +66,11 @@ export const chmod = defineCommand<ChmodOption>({
     "changes",
     "dereference",
     "recursive",
-    "no-dereference",
     "no-preserve-root",
     "preserve-root",
     "quiet",
     "reference",
     "verbose",
-    "walk-links",
     "mode",
   ],
   usageErrorStatus: FAILURE,
@@ -169,10 +167,27 @@ class ChangeModes {
     return { exitStatus: this.exitStatus, world: this.world };
   }
 
-  /** Changes `path`, and with `-R` then everything below it. */
-  private change(path: string): void {
+  /**
+   * Changes `path`, and with `-R` then everything below it. A symbolic link among the operands leads
+   * to its target; `-R` passes over the links it meets (`inside`).
+   */
+  private change(path: string, inside = false): void {
     const { session, stdout, stderr, name } = this.invocation;
+    const itself = lstatPath(this.world, session, path);
     const found = statPath(this.world, session, path);
+    if (itself.ok && itself.node.kind === "symlink") {
+      if (inside) {
+        if (this.report === "all") {
+          stdout(`neither symbolic link ${shellQuoteAlways(path)} nor referent has been changed\n`);
+        }
+        return;
+      }
+      if (!found.ok && found.error === "ENOENT") {
+        this.fail(`cannot operate on dangling symlink ${shellQuoteAlways(path)}`);
+        this.couldNotAccess(path);
+        return;
+      }
+    }
     if (!found.ok) {
       this.fail(`cannot access ${shellQuoteAlways(path)}: ${LOOKUP_ERROR_MESSAGES[found.error]}`);
       this.couldNotAccess(path);
@@ -227,7 +242,7 @@ class ChangeModes {
     }
     for (const entry of opened.entries) {
       if (entry.name !== "." && entry.name !== "..") {
-        this.change(childPath(path, entry.name));
+        this.change(childPath(path, entry.name), true);
       }
     }
   }

@@ -1,12 +1,11 @@
 // The coreutils command `readlink` 9.7. Without options it writes the target of a symbolic link and
-// fails silently for every other file; the game has no symbolic links yet, so that is every file.
-// With `-f`, `-e` or `-m` it writes canonical paths like `realpath`, but also fails silently.
+// fails silently for every other file. With `-f`, `-e` or `-m` it writes canonical paths like `realpath`, but also fails silently.
 
 import { defineCommand } from "../command-registry";
 import type { LookupError } from "../lookup";
 import { tryHelpMessage } from "../options";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
-import { quotef, statPath } from "./file-details";
+import { lstatPath, quotef } from "./file-details";
 import { canonicalize, type CanonicalizeMode } from "./realpath-canonicalize";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
@@ -85,7 +84,11 @@ export const readlink = defineCommand<ReadlinkOption>({
     for (const operand of operands) {
       let reason: string;
       if (mode === undefined) {
-        const found = statPath(world, session, operand);
+        const found = lstatPath(world, session, operand);
+        if (found.ok && found.node.kind === "symlink") {
+          stdout(found.node.target + end);
+          continue;
+        }
         // readlink(2) gives EINVAL for a file that is no symbolic link.
         reason = found.ok ? "Invalid argument" : message(found.error);
       } else {

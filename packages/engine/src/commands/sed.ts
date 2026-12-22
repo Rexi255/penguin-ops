@@ -68,8 +68,7 @@ export const sed = defineUsageCommand<SedOption>({
     { id: "follow-symlinks", long: "follow-symlinks", argument: "none" },
     { id: "regexp-extended", short: "E", argument: "none" },
   ],
-  // Files hold text without carriage return processing and there are no symbolic links, so
-  // `-b`, `-u` and `--follow-symlinks` change nothing.
+  // Files hold text without carriage return processing, so `-b` and `-u` change nothing.
   simulated: [
     "binary",
     "regexp-extended",
@@ -105,6 +104,7 @@ function runSed(invocation: CommandInvocation<SedOption>): CommandResult {
     const settings: SedSettings = {
       quiet: has("quiet"),
       separate: has("separate") || has("in-place"),
+      followsLinks: has("follow-symlinks"),
       inPlace: has("in-place") ? (argument("in-place") ?? "") : undefined,
       nullData: has("null-data"),
       // sed reads the number with atoi, which takes 0 for a text without digits.

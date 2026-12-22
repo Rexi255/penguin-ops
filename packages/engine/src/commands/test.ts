@@ -1,16 +1,16 @@
 // The bash builtins `test` and `[`, following bash 5.2's `test.c`: up to four arguments are read
 // by the rules that POSIX gives for each number of arguments, more of them by a small grammar with
 // `!`, `-a`, `-o` and parentheses. An expression that is not valid writes a message and has exit
-// status 2. The game has no symbolic links, devices, pipes and sockets, so the tests for them are
-// false; `-N` needs access times and `-o NAME` shell options, which stop with a game notice.
+// status 2. The game has no block devices, pipes and sockets, so the tests for them are false; `-N` needs access times and `-o NAME` shell options, which stop with a game notice.
 
 import { legalNumber } from "../bash-number";
 import { builtinError } from "../builtins";
 import type { RegisteredCommand } from "../command-registry";
+import { fileStatus } from "../file-status";
 import type { FsNode } from "../fs-node";
-import { hostOf } from "../fs-tree";
+import { hostOf, isSameInode } from "../fs-tree";
 import type { CommandContext, CommandResult } from "../interpreter";
-import { lookup } from "../lookup";
+import { lookup, lookupLink } from "../lookup";
 import { hasPermission } from "../permissions";
 
 /** The exit status after an expression that is not valid, bash's `TEST_ERREXIT_STATUS`. */
@@ -251,6 +251,17 @@ class Expression {
       case "-o":
       case "-N":
         throw new TestNotSimulated(operator);
+      case "-h":
+      case "-L": {
+        const { world } = this.context;
+        const found = lookupLink(
+          hostOf(world, session).root,
+          session.credentials,
+          session.cwd,
+          operand,
+        );
+        return found.ok && found.node.kind === "symlink";
+      }
       default: {
         const found = this.find(operand);
         return found !== undefined && this.fileTest(operator, found.node);
@@ -270,7 +281,9 @@ class Expression {
         return node.kind === "directory";
       case "-s":
         // A directory always takes up at least one block.
-        return node.kind === "directory" || node.content !== "";
+        return fileStatus(node).size > 0;
+      case "-c":
+        return node.kind === "character-device";
       case "-r":
         return hasPermission(node, credentials, "read");
       case "-w":
@@ -288,7 +301,7 @@ class Expression {
       case "-k":
         return (node.mode & STICKY) !== 0;
       default:
-        // `-b`, `-c`, `-h`, `-L`, `-p`, `-R` and `-S`: kinds the game does not have.
+        // `-b`, `-p`, `-R` and `-S`: kinds the game does not have.
         return false;
     }
   }
@@ -311,7 +324,12 @@ class Expression {
         return this.isNewer(right, left);
       case "-ef": {
         const file = this.find(left);
-        return file !== undefined && file.path === this.find(right)?.path;
+        const other = this.find(right);
+        return (
+          file !== undefined &&
+          other !== undefined &&
+          (file.path === other.path || isSameInode(file.node, other.node))
+        );
       }
       default:
         return left === right;

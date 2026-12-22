@@ -1,14 +1,15 @@
 // Names of the working directory (ADR 0053), as bash 5.2 keeps them for `cd` and `pwd`. Bash
 // remembers the working directory as a text (`the_current_working_directory`, the session's
 // `cwd`) and works out new names by text: `cd docs/..` removes the last component instead of
-// asking the kernel for `..`. The kernel still has the final say through chdir(2). The game has
-// no symbolic links, so the logical and the physical names differ only in a leading `//`, which
-// bash keeps as POSIX allows, and in directories that were removed.
+// asking the kernel for `..`. The kernel still has the final say through chdir(2). The logical name
+// may lead through symbolic links; the physical one, as `pwd -P` and other programs show it, does
+// not. They also differ in a leading `//`, which bash keeps as POSIX allows, and in directories that
+// were removed.
 
 import type { Credentials } from "../credentials";
 import type { DirectoryNode } from "../fs-node";
-import { lookup, type LookupError, nodeAtCanonicalPath } from "../lookup";
-import { joinAbsolute, splitPath } from "../path";
+import { lookup, type LookupError, lookupLink, workingDirectoryPath } from "../lookup";
+import { splitPath } from "../path";
 import { hasPermission } from "../permissions";
 import type { Session } from "../session";
 import { hostOf } from "../fs-tree";
@@ -55,13 +56,49 @@ export function canonicalPath(view: DirectoryView, path: string): string | undef
   });
 }
 
+/** The most symbolic links bash follows in one path (`MAXSYMLINKS`). */
+const MAX_LINKS = 32;
+
 /**
- * Bash's `sh_physpath` for the absolute `path` in a file system without symbolic links: like
- * `canonicalPath`, but `..` is removed without a check, and each path so far only has to exist
- * (`readlink(2)` fails only on lookup errors). Returns `undefined` if one does not.
+ * Bash's `sh_physpath` for the absolute `path`: like `canonicalPath`, but each symbolic link is
+ * replaced by its target, `..` is removed without a check, and each path so far only has to exist
+ * (`readlink(2)` fails only on lookup errors). Returns `undefined` if one does not, or after too
+ * many links.
  */
 export function physicalPath(view: DirectoryView, path: string): string | undefined {
-  return resolveByText(path, (prefix) => lookup(view.root, view.credentials, "/", prefix).ok);
+  let start = hasDoubleSlash(path) ? "//" : "/";
+  let components: string[] = [];
+  let links = 0;
+  // The components still to resolve, the next one last.
+  const pending = splitPath(path).components.toReversed();
+  for (let component = pending.pop(); component !== undefined; component = pending.pop()) {
+    if (component === ".") {
+      continue;
+    }
+    if (component === "..") {
+      components.pop();
+      continue;
+    }
+    components.push(component);
+    const found = lookupLink(view.root, view.credentials, "/", start + components.join("/"));
+    if (!found.ok) {
+      return undefined;
+    }
+    if (found.node.kind === "symlink") {
+      links += 1;
+      if (links > MAX_LINKS) {
+        return undefined;
+      }
+      const target = splitPath(found.node.target);
+      components.pop();
+      if (target.absolute) {
+        components = [];
+        start = "/";
+      }
+      pending.push(...target.components.toReversed());
+    }
+  }
+  return start + components.join("/");
 }
 
 /**
@@ -119,9 +156,7 @@ export function changeDirectory(view: DirectoryView, path: string): ChangeDirect
  * removed. Linux finds it without permission checks.
  */
 export function currentDirectory(view: DirectoryView): string | undefined {
-  const components = splitPath(view.cwd).components;
-  const node = nodeAtCanonicalPath(view.root, components);
-  return node?.kind === "directory" ? joinAbsolute(components) : undefined;
+  return workingDirectoryPath(view.root, view.cwd);
 }
 
 /** The messages of the lookup errors, as `strerror(3)` writes them. */
@@ -129,4 +164,5 @@ export const LOOKUP_ERROR_MESSAGES: Readonly<Record<LookupError, string>> = {
   ENOENT: "No such file or directory",
   ENOTDIR: "Not a directory",
   EACCES: "Permission denied",
+  ELOOP: "Too many levels of symbolic links",
 };

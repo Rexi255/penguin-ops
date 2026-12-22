@@ -8,7 +8,7 @@ import { hostOf } from "../fs-tree";
 import { tryHelpMessage } from "../options";
 import { shellQuoteAlways } from "../quote";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
-import { statPath } from "./file-details";
+import { lstatPath, statPath } from "./file-details";
 import { INVALID_UTF8, STDIN_OPERAND, TERMINAL_INPUT } from "./head-tail";
 import { formatStat } from "./stat-format";
 
@@ -27,6 +27,9 @@ const DEFAULT_FORMAT =
   "Modify: %y\n" +
   "Change: %z\n" +
   " Birth: %w\n";
+
+/** The default format of a device, which also shows its two numbers. */
+const DEVICE_FORMAT = DEFAULT_FORMAT.replace("Links: %h\n", "Links: %-5h Device type: %Hr,%Lr\n");
 
 const TERSE_FORMAT = "%n %s %b %f %u %g %D %i %h %t %T %X %Y %Z %W %o\n";
 
@@ -55,8 +58,7 @@ function runStat(invocation: CommandInvocation<StatOption>): CommandResult {
   }
   const custom = options.findLast(({ id }) => id === "format" || id === "printf");
   const terse = options.some((option) => option.id === "terse");
-  const format =
-    custom === undefined ? (terse ? TERSE_FORMAT : DEFAULT_FORMAT) : (custom.argument ?? "");
+  const find = options.some((option) => option.id === "dereference") ? statPath : lstatPath;
   // `-c` ends each file with a newline, `--printf` does not.
   const end = custom?.id === "format" ? "\n" : "";
   let exitStatus = 0;
@@ -65,16 +67,22 @@ function runStat(invocation: CommandInvocation<StatOption>): CommandResult {
       // fstat(2) of standard input: the game has no terminals and pipes as files.
       return TERMINAL_INPUT;
     }
-    const found = statPath(world, session, operand);
+    const found = find(world, session, operand);
     if (!found.ok) {
       const reason = LOOKUP_ERROR_MESSAGES[found.error];
       stderr(`${name}: cannot statx ${shellQuoteAlways(operand)}: ${reason}\n`);
       exitStatus = FAILURE;
       continue;
     }
+    const { node } = found;
+    // The default format names the target of a symbolic link, without quotes.
+    const isDefault = custom === undefined && !terse;
+    const format =
+      custom?.argument ??
+      (terse ? TERSE_FORMAT : node.kind === "character-device" ? DEVICE_FORMAT : DEFAULT_FORMAT);
     const file = {
-      name: operand,
-      node: found.node,
+      name: isDefault && node.kind === "symlink" ? `${operand} -> ${node.target}` : operand,
+      node,
       path: found.path,
       host: hostOf(world, session),
     };

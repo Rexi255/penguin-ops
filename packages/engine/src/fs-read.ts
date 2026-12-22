@@ -12,8 +12,9 @@ import { findHost, type World } from "./world";
 
 /**
  * What was opened: a file with its canonical absolute path and its content at the time it was
- * opened, or a directory, whose every read fails with EISDIR ("Is a directory"). Whoever reads
- * the file later must read it again with `readOpenFile`, because it may have changed since.
+ * opened, or a directory, whose every read fails with EISDIR ("Is a directory"). `/dev/null` counts
+ * as an empty file. Whoever reads the file later must read it again with `readOpenFile`, because
+ * it may have changed since.
  */
 export type OpenedForReading =
   | { readonly kind: "file"; readonly path: string; readonly content: string }
@@ -46,8 +47,13 @@ export function openForReading(world: World, session: Session, path: string): Re
         ok: true,
         opened: { kind: "file", path: found.path, content: found.node.content },
       };
+    case "character-device":
+      // `/dev/null` is at its end from the start.
+      return { ok: true, opened: { kind: "file", path: found.path, content: "" } };
     case "directory":
       return { ok: true, opened: { kind: "directory" } };
+    case "symlink":
+      throw new Error(`the symbolic link "${found.path}" was not followed`);
   }
 }
 

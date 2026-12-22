@@ -7,7 +7,7 @@
 import type { FsNode } from "./fs-node";
 import { toGid, toUid } from "./ids";
 import type { GameOutput, ShellEvent } from "./interpreter";
-import { lookup } from "./lookup";
+import { lookup, workingDirectoryPath } from "./lookup";
 import type { Session } from "./session";
 import { hostOf } from "./fs-tree";
 import { findUserByUid, type World } from "./world";
@@ -164,7 +164,10 @@ export function gameOutputKinds(events: readonly ShellEvent[]): GameOutputKind[]
 function holds(rule: Rule, context: RuleContext): boolean {
   switch (rule.kind) {
     case "cwd_is":
-      return normalize(resolvePath(context, rule.path)) === normalize(context.session.cwd);
+      return (
+        physical(context, resolvePath(context, rule.path)) ===
+        physical(context, context.session.cwd)
+      );
     case "exists":
       return nodeAt(context, rule.path) !== undefined;
     case "file_exists":
@@ -239,6 +242,12 @@ function nodeAt(context: RuleContext, path: string): FsNode | undefined {
 function contentOf(context: RuleContext, path: string): string | undefined {
   const node = nodeAt(context, path);
   return node?.kind === "file" ? node.content : undefined;
+}
+
+/** `path` without symbolic links; a path that leads to no directory stays as it is written. */
+function physical(context: RuleContext, path: string): string {
+  const { root } = hostOf(context.world, context.session);
+  return workingDirectoryPath(root, path) ?? normalize(path);
 }
 
 /** An absolute path without `.`, `..`, repeated slashes and a trailing slash. */

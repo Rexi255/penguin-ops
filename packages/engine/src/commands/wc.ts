@@ -296,7 +296,10 @@ class WordCount {
       case "file":
         return { kind: "regular", size: encodeUtf8(found.node.content).length };
       case "directory":
+      case "character-device":
         return { kind: "other" };
+      case "symlink":
+        throw new Error(`the symbolic link "${found.path}" was not followed`);
     }
   }
 

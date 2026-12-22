@@ -166,6 +166,12 @@ function checkNode(node: FsNode, path: string, fail: Fail): void {
   }
   switch (node.kind) {
     case "file":
+    case "character-device":
+      return;
+    case "symlink":
+      if (node.target === "" || node.target.includes("\0")) {
+        fail(`${path} is a symbolic link with the invalid target ${JSON.stringify(node.target)}`);
+      }
       return;
     case "directory":
       for (const [name, child] of node.entries) {

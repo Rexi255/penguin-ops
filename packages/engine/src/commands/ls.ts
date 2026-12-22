@@ -3,23 +3,28 @@
 // contents of the directories, each sorted by name. On a terminal it writes the names in
 // columns as wide as the terminal, quoted where a shell would need quotes; into a pipe or a
 // file it writes one name per line, as they are. `-l` writes one line per file in the long
-// format instead (see `long-listing.ts`). The game runs `ls` without Debian's
-// `alias ls='ls --color=auto'`, so there are no colours.
+// format instead (see `long-listing.ts`). `-d` lists directories themselves, `-R` also everything
+// below them; `-t` and `-S` sort by time and size, `-r` turns every order around (ADR 0186). The game
+// runs `ls` without Debian's `alias ls='ls --color=auto'`, so there are no colours.
 
 import { compareNames } from "../collation";
 import { type CommandInvocation, defineCommand } from "../command-registry";
+import type { Credentials } from "../credentials";
 import { displayWidth } from "../display-width";
 import { type FileStatus, fileStatus } from "../file-status";
 import type { FsNode } from "../fs-node";
 import { type DirectoryEntry, openDirectory } from "../fs-read";
+import { inodeNumber } from "../inode";
 import type { CommandResult } from "../interpreter";
-import { lookup } from "../lookup";
+import { lookup, lookupLink, type LookupResult } from "../lookup";
 import type { ParsedOption } from "../options";
 import { shellQuote, shellQuoteAlways } from "../quote";
 import type { Session } from "../session";
 import { hostOf } from "../fs-tree";
+import { toGid, toUid } from "../ids";
 import { type Host } from "../world";
 import { type DirectoryView, directoryView, LOOKUP_ERROR_MESSAGES } from "./directory-names";
+import { fileNameConcat } from "./file-names";
 import { formatLongListing, type LongEntry, type LongStyle, totalLine } from "./long-listing";
 
 /** The exit status of `ls` after a serious problem, such as an operand it cannot access. */
@@ -115,6 +120,16 @@ export const ls = defineCommand({
   ],
   simulated: [
     "all",
+    "almost-all",
+    "dereference",
+    "dereference-command-line",
+    "directory",
+    "human-readable",
+    "inode",
+    "recursive",
+    "reverse",
+    "sort-by-size",
+    "sort-by-time",
     "one-per-line",
     "long",
     "long-without-owner",
@@ -159,6 +174,7 @@ function longStyle(options: readonly ParsedOption[]): LongStyle | undefined {
     owner: !given.has("long-without-owner"),
     group: !given.has("long-without-group") && !given.has("no-group"),
     numericIds: given.has("numeric-uid-gid"),
+    humanSizes: given.has("human-readable"),
   };
 }
 
@@ -193,17 +209,22 @@ interface ShownName {
   readonly width: number;
 }
 
-/** An operand that `ls` could access. */
-interface Operand {
-  readonly name: string;
-  readonly node: FsNode;
-}
-
 /** A file of a listing: its name, its kind, and its status if `ls` needs and could get it. */
 interface ListedFile {
   readonly name: string;
   readonly kind: FsNode["kind"];
   readonly status: FileStatus | undefined;
+  /** The inode number, or `undefined` like the status. */
+  readonly inode: number | undefined;
+  /** What a symbolic link points to. */
+  readonly target: string | undefined;
+}
+
+/** A directory that is still to be listed (`struct pending`). */
+interface PendingDirectory {
+  readonly name: string;
+  /** The canonical paths of the directories above it, to find loops of symbolic links. */
+  readonly above: readonly string[];
 }
 
 /** One run of `ls`, with the state that `ls.c` keeps in global variables. */
@@ -211,10 +232,19 @@ class Listing {
   private exitStatus = 0;
   /** Whether no directory name has been written yet (the static `first` of `print_dir`). */
   private firstHeader = true;
-  private readonly all: boolean;
+  /** Which entries of a directory are listed: all, all but `.` and `..`, or none with a dot. */
+  private readonly shown: "all" | "almost-all" | "visible";
+  private readonly recursive: boolean;
+  private readonly directoriesAsFiles: boolean;
+  private readonly inodes: boolean;
+  /** Which symbolic links `ls` follows: `-L` all, `-H` those among the operands. */
+  private readonly follows: "always" | "operands" | "operands-to-directories" | "never";
+  private readonly compare: (a: ListedFile, b: ListedFile) => number;
   /** Whether names go to a terminal, where `ls` quotes them like a shell needs them. */
   private readonly quoted: boolean;
   private readonly view: DirectoryView;
+  /** `sort-by-time` or `sort-by-size`; else the names decide. */
+  private readonly sortKey: string | undefined;
 
   /**
    * @param columns The width of the terminal if `ls` writes in columns; `undefined` if it
@@ -226,40 +256,53 @@ class Listing {
     private readonly columns: number | undefined,
     private readonly long: LongStyle | undefined,
   ) {
-    this.all = invocation.options.some((option) => option.id === "all");
+    const last = (...ids: string[]) =>
+      invocation.options.findLast((option) => ids.includes(option.id))?.id;
+    const has = (id: string) => last(id) !== undefined;
+    const shown = last("all", "almost-all");
+    this.shown = shown === "all" || shown === "almost-all" ? shown : "visible";
+    this.directoriesAsFiles = has("directory");
+    // `-d` lists no directory, so there is nothing to go into.
+    this.recursive = has("recursive") && !this.directoriesAsFiles;
+    this.inodes = has("inode");
+    const follows = last("dereference", "dereference-command-line");
+    if (follows !== undefined) {
+      this.follows = follows === "dereference" ? "always" : "operands";
+    } else {
+      this.follows =
+        this.directoriesAsFiles || long !== undefined ? "never" : "operands-to-directories";
+    }
+    this.sortKey = last("sort-by-time", "sort-by-size");
+    const order = COMPARISONS[this.sortKey ?? "name"] ?? compareByName;
+    this.compare = has("reverse") ? (a, b) => order(b, a) : order;
     this.quoted = invocation.terminal !== undefined;
     this.view = directoryView(invocation.world, invocation.session);
   }
 
   run(): CommandResult {
     const { operands } = this.invocation;
-    if (operands.length === 0) {
-      this.listDirectory(".", false);
+    if (operands.length === 0 && !this.directoriesAsFiles) {
+      this.listDirectories([{ name: ".", above: [] }], this.recursive);
       return { exitStatus: this.exitStatus };
     }
-    const { root, credentials, cwd } = this.view;
-    const found: Operand[] = [];
+    const gathered: ListedFile[] = [];
     // `ls` checks whether a name needs quotes before it looks the name up, so operands it
     // cannot access still move the others aside.
     let someQuoted = false;
-    for (const operand of operands) {
+    for (const operand of operands.length === 0 ? ["."] : operands) {
       someQuoted ||= this.quoteName(operand) !== operand;
-      const result = lookup(root, credentials, cwd, operand);
+      const result = this.findOperand(operand);
       if (result.ok) {
-        found.push({ name: operand, node: result.node });
+        gathered.push(listedFile(operand, result));
       } else {
         const reason = LOOKUP_ERROR_MESSAGES[result.error];
         this.fail(`cannot access ${shellQuoteAlways(operand)}: ${reason}`);
       }
     }
-    found.sort((a, b) => compareNames(a.name, b.name));
-    const gathered = found.map((operand): ListedFile => ({
-      name: operand.name,
-      kind: operand.node.kind,
-      status: fileStatus(operand.node),
-    }));
-    const files = gathered.filter((file) => file.kind !== "directory");
-    const directories = found.filter((operand) => operand.node.kind === "directory");
+    gathered.sort(this.compare);
+    const isListed = (file: ListedFile) => file.kind === "directory" && !this.directoriesAsFiles;
+    const files = gathered.filter((file) => !isListed(file));
+    const directories = gathered.filter(isListed);
     let withHeader = true;
     if (files.length > 0) {
       // The columns of the long format are measured over all operands, also the directories:
@@ -269,16 +312,60 @@ class Listing {
         this.invocation.stdout("\n");
       }
     } else if (operands.length === 1) {
-      withHeader = false;
+      withHeader = this.recursive;
     }
-    for (const directory of directories) {
-      this.listDirectory(directory.name, withHeader);
-    }
+    this.listDirectories(
+      directories.map(({ name }) => ({ name, above: [] })),
+      withHeader,
+    );
     return { exitStatus: this.exitStatus };
   }
 
-  /** Writes the entries of the directory `name`, after its name and a colon if `withHeader`. */
-  private listDirectory(name: string, withHeader: boolean): void {
+  /**
+   * An operand as `gobble_file` looks it up: with `-L` and `-H` through a symbolic link, with the
+   * long format and `-d` the link itself, else through the link only if it leads to a directory.
+   */
+  private findOperand(operand: string): LookupResult {
+    const { root, credentials, cwd } = this.view;
+    const itself = lookupLink(root, credentials, cwd, operand);
+    if (this.follows === "never" || !itself.ok || itself.node.kind !== "symlink") {
+      return itself;
+    }
+    const target = lookup(root, credentials, cwd, operand);
+    if (this.follows !== "operands-to-directories") {
+      return target;
+    }
+    return target.ok && target.node.kind === "directory" ? target : itself;
+  }
+
+  /** Lists `directories`, with `-R` each one followed by the directories below it. */
+  private listDirectories(directories: readonly PendingDirectory[], withHeader: boolean): void {
+    // The next directory is the last one.
+    const pending = directories.toReversed();
+    for (let next = pending.pop(); next !== undefined; next = pending.pop()) {
+      const { root, credentials, cwd } = this.view;
+      const found = lookup(root, credentials, cwd, next.name);
+      const path = found.ok ? found.path : undefined;
+      if (this.recursive && path !== undefined && next.above.includes(path)) {
+        this.fail(`${this.quoteDirectoryName(next.name)}: not listing already-listed directory`);
+        continue;
+      }
+      const above = path === undefined ? next.above : [...next.above, path];
+      const below = this.listDirectory(next.name, withHeader);
+      if (this.recursive) {
+        const { name } = next;
+        pending.push(
+          ...below.map((entry) => ({ name: fileNameConcat(name, entry), above })).reverse(),
+        );
+      }
+    }
+  }
+
+  /**
+   * Writes the entries of the directory `name`, after its name and a colon if `withHeader`.
+   * Returns the names of the directories in it but `.` and `..`, in the order listed.
+   */
+  private listDirectory(name: string, withHeader: boolean): readonly string[] {
     const { world, session, stdout } = this.invocation;
     const opened = openDirectory(world, session, name);
     let entries: readonly DirectoryEntry[] = [];
@@ -287,7 +374,7 @@ class Listing {
     } else if (opened.error !== "ENOENT") {
       const reason = LOOKUP_ERROR_MESSAGES[opened.error];
       this.fail(`cannot open directory ${shellQuoteAlways(name)}: ${reason}`);
-      return;
+      return [];
     }
     // Else it is `.` in a working directory that was removed: Linux still opens the directory,
     // and it has no entries any more.
@@ -298,11 +385,16 @@ class Listing {
     // In the long format, `ls` stats each entry while it reads the directory, so its messages
     // come in the order of readdir(3), before the sorted listing.
     const files = entries
-      .filter((entry) => this.all || !entry.name.startsWith("."))
+      .filter((entry) => this.isShown(entry.name))
       .map((entry) => this.gatherEntry(name, entry));
-    files.sort((a, b) => compareNames(a.name, b.name));
+    files.sort(this.compare);
     if (this.long !== undefined) {
-      stdout(totalLine(files.map((file) => file.status)));
+      stdout(
+        totalLine(
+          files.map((file) => file.status),
+          this.long.humanSizes,
+        ),
+      );
     }
     if (files.length > 0) {
       this.writeFiles(
@@ -311,27 +403,56 @@ class Listing {
         files.some((file) => this.quoteName(file.name) !== file.name),
       );
     }
+    return files
+      .filter((file) => file.kind === "directory" && file.name !== "." && file.name !== "..")
+      .map((file) => file.name);
+  }
+
+  private isShown(name: string): boolean {
+    switch (this.shown) {
+      case "all":
+        return true;
+      case "almost-all":
+        return name !== "." && name !== "..";
+      case "visible":
+        return !name.startsWith(".");
+    }
   }
 
   /**
-   * The entry `entry` of the directory `directory`. In the long format, `ls` stats it through
-   * the path of the directory; if that fails, it reports the file, sets the exit status to 1
-   * and still lists the file, with `?` for what it does not know.
+   * The entry `entry` of the directory `directory`. If the output needs its status (the long
+   * format, `-i`, `-t`, `-S` or `-L`), `ls` stats it through the path of the directory; if that
+   * fails, it reports the file, sets the exit status to 1 and still lists the file, with `?` for
+   * what it does not know.
    */
   private gatherEntry(directory: string, entry: DirectoryEntry): ListedFile {
-    const unknown: ListedFile = { name: entry.name, kind: entry.kind, status: undefined };
-    if (this.long === undefined) {
-      return unknown;
-    }
+    const unknown: ListedFile = {
+      name: entry.name,
+      kind: entry.kind,
+      status: undefined,
+      inode: undefined,
+      target: undefined,
+    };
     const path = attach(directory, entry.name);
     const { root, credentials, cwd } = this.view;
-    const found = lookup(root, credentials, cwd, path);
+    const always = this.follows === "always";
+    if (this.long === undefined && this.sortKey === undefined) {
+      const needsTarget = always && entry.kind === "symlink" && (this.recursive || this.inodes);
+      if (!needsTarget) {
+        // readdir(3) knows the inode number, also in a directory that the user may not search.
+        const known = this.inodes ? lookupLink(root, ROOT, cwd, path) : undefined;
+        return known?.ok === true
+          ? { ...unknown, inode: inodeNumber(known.node, known.path) }
+          : unknown;
+      }
+    }
+    const found = (always ? lookup : lookupLink)(root, credentials, cwd, path);
     if (!found.ok) {
       const reason = LOOKUP_ERROR_MESSAGES[found.error];
       this.minorProblem(`cannot access ${shellQuoteAlways(path)}: ${reason}`);
       return unknown;
     }
-    return { ...unknown, status: fileStatus(found.node) };
+    return listedFile(entry.name, found);
   }
 
   /**
@@ -346,9 +467,15 @@ class Listing {
     someQuoted: boolean,
   ): void {
     const { long, columns, invocation } = this;
+    const inodeWidth = Math.max(...measured.map((file) => inodeText(file).length));
+    const inodeColumn = (file: ListedFile) =>
+      this.inodes ? `${inodeText(file).padStart(inodeWidth)} ` : "";
     if (long !== undefined) {
       const entries = files.map((file): LongEntry => ({
-        text: this.alignedName(file.name, someQuoted),
+        prefix: inodeColumn(file),
+        text:
+          this.alignedName(file.name, someQuoted) +
+          (file.target === undefined ? "" : ` -> ${this.quoteName(file.target)}`),
         kind: file.kind,
         status: file.status,
       }));
@@ -358,11 +485,13 @@ class Listing {
       return;
     }
     if (columns === undefined) {
-      invocation.stdout(files.map((file) => `${this.quoteName(file.name)}\n`).join(""));
+      invocation.stdout(
+        files.map((file) => `${inodeColumn(file)}${this.quoteName(file.name)}\n`).join(""),
+      );
       return;
     }
     const shown = files.map((file): ShownName => {
-      const text = this.alignedName(file.name, someQuoted);
+      const text = inodeColumn(file) + this.alignedName(file.name, someQuoted);
       return { text, width: displayWidth(text) };
     });
     invocation.stdout(layOutInColumns(shown, columns));
@@ -403,6 +532,35 @@ class Listing {
     this.exitStatus = Math.max(this.exitStatus, MINOR_PROBLEM);
   }
 }
+
+/** Root's credentials, for what `ls` knows without permission checks. */
+const ROOT: Credentials = { uid: toUid(0), gid: toGid(0), groups: [toGid(0)] };
+
+/** The file that `ls` lists as `name` and found as `found`. */
+function listedFile(name: string, found: Extract<LookupResult, { ok: true }>): ListedFile {
+  const { node } = found;
+  return {
+    name,
+    kind: node.kind,
+    status: fileStatus(node),
+    inode: inodeNumber(node, found.path),
+    target: node.kind === "symlink" ? node.target : undefined,
+  };
+}
+
+function inodeText({ inode }: ListedFile): string {
+  return inode === undefined ? "?" : String(inode);
+}
+
+function compareByName(a: ListedFile, b: ListedFile): number {
+  return compareNames(a.name, b.name);
+}
+
+/** The orders of `-t` (the newest first) and `-S` (the largest first); then the names decide. */
+const COMPARISONS: Readonly<Record<string, (a: ListedFile, b: ListedFile) => number>> = {
+  "sort-by-time": (a, b) => (b.status?.mtime ?? 0) - (a.status?.mtime ?? 0) || compareByName(a, b),
+  "sort-by-size": (a, b) => (b.status?.size ?? 0) - (a.status?.size ?? 0) || compareByName(a, b),
+};
 
 /**
  * The path of the entry `name` of the directory `directory`, like `attach` in `ls.c`: the name

@@ -206,7 +206,7 @@ class Concatenation {
 
   /**
    * Whether `cat.c` refuses to read `file` at the offset `position` because it is standard
-   * output's file: the same file (the game has no inodes, so the same path) and the output's
+   * output's file: the same file (by its canonical path) and the output's
    * offset is beyond the input's. The output's offset is the end of the file for `>>`
    * (`O_APPEND`), else the bytes `cat` has written so far.
    */

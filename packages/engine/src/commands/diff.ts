@@ -173,8 +173,7 @@ const OPTIONS: readonly OptionSpec<DiffOption>[] = [
 export const diff = defineUsageCommand<DiffOption>({
   name: "diff",
   options: OPTIONS,
-  // There are no symbolic links, and the comparison is always minimal, so `--no-dereference`
-  // and `-d` change nothing.
+  // The comparison is always minimal, so `-d` changes nothing.
   simulated: [
     "brief",
     "context",
@@ -191,7 +190,6 @@ export const diff = defineUsageCommand<DiffOption>({
     "left-column",
     "minimal",
     "new-file",
-    "no-dereference",
     "normal",
     "recursive",
     "report-identical-files",
@@ -423,7 +421,8 @@ class Diff {
     if (!opened.ok) {
       return { kind: "failed", name, message: LOOKUP_ERROR_MESSAGES[opened.error] };
     }
-    return { kind: "file", name, text: found.node.content, mtime: found.node.mtime };
+    const text = opened.opened.kind === "file" ? opened.opened.content : "";
+    return { kind: "file", name, text, mtime: found.node.mtime };
   }
 
   /** diff.c's `compare_files` after both sides are known; `nested` is true inside directories. */

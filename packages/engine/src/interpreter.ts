@@ -117,8 +117,8 @@ export interface CommandContext {
    */
   readonly terminal: CommandTerminal | undefined;
   /**
-   * The file that standard output goes to after `>` or `>>`; `undefined` for the terminal and a
-   * pipe. The game has no inodes, so the file is known by its path (ADR 0058). Output to it is
+   * The file that standard output goes to after `>` or `>>`; `undefined` for the terminal, a pipe
+   * and `/dev/null`. The file is known by its path (ADR 0058). Output to it is
    * added after the command, so the command must count what it wrote itself.
    */
   readonly stdoutFile: OutputFile | undefined;
@@ -402,6 +402,7 @@ const ERROR_MESSAGES: Readonly<Record<WriteError, string>> = {
   ENOENT: "No such file or directory",
   ENOTDIR: "Not a directory",
   EACCES: "Permission denied",
+  ELOOP: "Too many levels of symbolic links",
   EISDIR: "Is a directory",
 };
 
@@ -659,6 +660,9 @@ function redirectedStream(
   }
 }
 
+/** Where the output to `/dev/null` goes: nowhere. */
+const DISCARDED = "discarded";
+
 /** Standard input as the redirections leave it: given, or a file that `<` opened. */
 type RedirectedInput = StandardInput | ({ readonly kind: "file" } & OpenFile);
 
@@ -670,7 +674,7 @@ type RedirectedInput = StandardInput | ({ readonly kind: "file" } & OpenFile);
  * the world while it runs.
  */
 class CommandStreams {
-  private readonly files = new Map<OutputStream, OutputFile>();
+  private readonly files = new Map<OutputStream, OutputFile | typeof DISCARDED>();
   private readonly pending: { file: OpenFile; text: string }[] = [];
 
   constructor(
@@ -683,14 +687,15 @@ class CommandStreams {
     this.input = input;
   }
 
-  /** Sends the output of `stream` to `file` from now on. */
-  redirect(stream: OutputStream, file: OutputFile): void {
+  /** Sends the output of `stream` to `file` from now on, or throws it away. */
+  redirect(stream: OutputStream, file: OutputFile | typeof DISCARDED): void {
     this.files.set(stream, file);
   }
 
-  /** The file that standard output goes to, or `undefined` for the terminal or the pipe. */
+  /** The file that standard output goes to; `undefined` for the terminal, a pipe or `/dev/null`. */
   stdoutFile(): OutputFile | undefined {
-    return this.files.get("stdout");
+    const file = this.files.get("stdout");
+    return file === DISCARDED ? undefined : file;
   }
 
   /** Whether standard output goes to the terminal: not redirected to a file and not piped. */
@@ -719,7 +724,7 @@ class CommandStreams {
       this.output.write(stream, text);
       return;
     }
-    if (text === "") {
+    if (text === "" || file === DISCARDED) {
       return;
     }
     const last = this.pending.at(-1);
@@ -1071,7 +1076,12 @@ class Runner {
     if (!written.ok) {
       return { kind: "failed", error: written.error };
     }
-    streams.redirect(stream, { host: session.host, path: written.path, append: mode === "append" });
+    streams.redirect(
+      stream,
+      written.isDevice
+        ? DISCARDED
+        : { host: session.host, path: written.path, append: mode === "append" },
+    );
     return { kind: "opened", world: written.world };
   }
 }

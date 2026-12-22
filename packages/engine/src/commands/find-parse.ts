@@ -7,17 +7,18 @@
 // not simulated; neither are the actions that write to files (`-fprint`).
 
 import { utcCalendarTime } from "../calendar";
-import { hostOf } from "../fs-tree";
+import { hostOf, isSameInode } from "../fs-tree";
 import { MAX_ID } from "../ids";
 import type { CommandContext, CommandStop } from "../interpreter";
 import { type PatternSyntax, translatePattern } from "../grep-pattern";
+import { inodeNumber } from "../inode";
 import { hasPermission } from "../permissions";
 import { localeQuote } from "../quote";
 import { compileRegex, matchBudget } from "../regex";
 import { findGroup, findGroupByGid, findUser, findUserByUid } from "../world";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
-import { inodeNumber, statPath } from "./file-details";
-import type { FindFile } from "./find-file";
+import { lstatPath, statPath } from "./file-details";
+import { type FindFile, TYPE_LETTERS } from "./find-file";
 import { compileFnmatch } from "./find-fnmatch";
 import { type FindFormat, parseFindFormat } from "./find-printf";
 import { adjustMode, parseMode } from "./mode-spec";
@@ -52,7 +53,11 @@ export interface FindExec {
   readonly asks: boolean;
 }
 
+/** Which symbolic links `find` follows: none (`-P`), the starting points (`-H`) or all (`-L`). */
+export type FollowedLinks = "none" | "starts" | "all";
+
 export interface FindCommandLine {
+  readonly follows: FollowedLinks;
   readonly starts: readonly string[];
   readonly expression: FindExpression;
   readonly minDepth: number;
@@ -106,9 +111,8 @@ const NOT_SIMULATED: ReadonlySet<string> = new Set([
   "--version",
 ]);
 
-/** Options that change nothing in the game: one file system, no symbolic links. */
+/** Options that change nothing in the game, which has one file system. */
 const NO_EFFECT: ReadonlySet<string> = new Set([
-  "-follow",
   "-ignore_readdir_race",
   "-mount",
   "-noignore_readdir_race",
@@ -148,7 +152,12 @@ function startsExpression(arg: string): boolean {
 export function parseFind(context: CommandContext): FindCommandLine {
   const { args } = context;
   let index = 0;
+  let follows: FollowedLinks = "none";
   while (/^-(?:[HLP]+|O\d*)$/u.test(args[index] ?? "")) {
+    const last = (args[index] ?? "").at(-1);
+    if (last === "H" || last === "L" || last === "P") {
+      follows = last === "H" ? "starts" : last === "L" ? "all" : "none";
+    }
     index++;
   }
   if (args[index] === "-D") {
@@ -161,7 +170,8 @@ export function parseFind(context: CommandContext): FindCommandLine {
   for (; index < args.length && !startsExpression(args[index] ?? ""); index++) {
     starts.push(args[index] ?? "");
   }
-  return new ExpressionReader(context, args.slice(index)).read(starts.length > 0 ? starts : ["."]);
+  const reader = new ExpressionReader(context, args.slice(index), follows);
+  return reader.read(starts.length > 0 ? starts : ["."]);
 }
 
 /** A count such as `+5`, `-5` or `5`, as a test for a number. */
@@ -196,6 +206,7 @@ class ExpressionReader {
   constructor(
     private readonly context: CommandContext,
     private readonly args: readonly string[],
+    private follows: FollowedLinks,
   ) {
     this.warns = context.stdin.kind === "terminal";
   }
@@ -228,9 +239,9 @@ class ExpressionReader {
     if (!this.hasAction) {
       expression = { kind: "and", left: expression, right: { kind: "print", end: "\n" } };
     }
-    const { minDepth, maxDepth, warnings } = this;
+    const { follows, minDepth, maxDepth, warnings } = this;
     const depthFirst = this.depthFirst || this.hasDelete;
-    return { starts, expression, minDepth, maxDepth, depthFirst, warnings };
+    return { follows, starts, expression, minDepth, maxDepth, depthFirst, warnings };
   }
 
   /** A word that is no test: often the shell expanded a pattern that needed quotes. */
@@ -282,6 +293,9 @@ class ExpressionReader {
       case "-warn":
       case "-nowarn":
         this.warns = word === "-warn";
+        return TRUE;
+      case "-follow":
+        this.follows = "all";
         return TRUE;
       case "-regextype":
         this.regexSyntax = regexSyntax(this.argument(word));
@@ -407,6 +421,11 @@ class ExpressionReader {
         const matches = compileFnmatch(this.argument(word), word.startsWith("-i"));
         return ({ path }) => matches(path);
       }
+      case "-lname":
+      case "-ilname": {
+        const matches = compileFnmatch(this.argument(word), word === "-ilname");
+        return ({ node }) => node.kind === "symlink" && matches(node.target);
+      }
       case "-regex":
       case "-iregex":
         return this.regexTest(this.argument(word), word === "-iregex");
@@ -446,8 +465,8 @@ class ExpressionReader {
         return ({ status }) => status.mtime > node.mtime;
       }
       case "-samefile": {
-        const { path } = this.reference(this.argument(word));
-        return ({ canonicalPath }) => canonicalPath === path;
+        const { node: other, path } = this.reference(this.argument(word));
+        return ({ canonicalPath, node }) => canonicalPath === path || isSameInode(node, other);
       }
       case "-newermt": {
         const time = parseTime(this.argument(word)) ?? notSimulated(word);
@@ -475,7 +494,7 @@ class ExpressionReader {
       case "-links":
         return ({ status }) => test(status.links);
       case "-inum":
-        return ({ canonicalPath }) => test(inodeNumber(canonicalPath));
+        return ({ canonicalPath, node }) => test(inodeNumber(node, canonicalPath));
       case "-uid":
         return ({ status }) => test(status.owner);
       case "-gid":
@@ -492,7 +511,8 @@ class ExpressionReader {
 
   /** The file that a test compares with. */
   private reference(file: string) {
-    const found = statPath(this.context.world, this.context.session, file);
+    const find = this.follows === "none" ? lstatPath : statPath;
+    const found = find(this.context.world, this.context.session, file);
     return found.ok ? found : fail(`${localeQuote(file)}: ${LOOKUP_ERROR_MESSAGES[found.error]}`);
   }
 
@@ -599,7 +619,10 @@ function typeTest(word: string, text: string): FindTest {
       fail(`Must separate multiple arguments to ${word} using: ','`);
     }
   }
-  return ({ status }) => letters.includes(status.kind === "directory" ? "d" : "f");
+  return word === "-xtype"
+    ? // A missing target counts as a link, so `-xtype l` finds broken links; a loop is nothing.
+      ({ otherType }) => letters.includes(otherType() === "N" ? "l" : otherType())
+    : ({ status }) => letters.includes(TYPE_LETTERS[status.kind]);
 }
 
 /** The units of `-size` in bytes; without a letter, blocks of 512 bytes. */

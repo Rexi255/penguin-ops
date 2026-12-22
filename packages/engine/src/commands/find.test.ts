@@ -1,7 +1,7 @@
+import { inodeOfPath } from "../inode";
 import { describe, expect, test } from "vitest";
 
 import { rm } from "./rm";
-import { inodeNumber } from "./file-details";
 import { START, testShell, testWorld } from "./files-testing";
 import { find } from "./find";
 
@@ -96,7 +96,7 @@ describe("tests", () => {
     ["-name README.TXT -readable -writable", ["./README.TXT"]],
     ["-links 3", [".", "./docs"]],
     ["-samefile docs/../docs", ["./docs"]],
-    [`-inum ${String(inodeNumber("/home/alice/docs"))}`, ["./docs"]],
+    [`-inum ${String(inodeOfPath("/home/alice/docs"))}`, ["./docs"]],
     ["-regex '.*/n[a-z]+\\.txt'", ["./notes.txt"]],
     ["-regex notes.txt", []],
     ["-iregex '.*\\.\\(TXT\\|md\\)'", ["./notes.txt", "./README.TXT", "./docs/plan.md"]],
@@ -155,7 +155,7 @@ describe("actions", () => {
 
   test("-printf %h, %P and %i of other files", () => {
     expect(run("find notes.txt -printf '%h [%P] %i\\n'").out).toBe(
-      `. [] ${String(inodeNumber("/home/alice/notes.txt"))}\n`,
+      `. [] ${String(inodeOfPath("/home/alice/notes.txt"))}\n`,
     );
   });
 
@@ -171,7 +171,7 @@ describe("actions", () => {
   });
 
   test("-ls writes a long line", () => {
-    const inode = String(inodeNumber("/home/alice/docs")).padStart(9);
+    const inode = String(inodeOfPath("/home/alice/docs")).padStart(9);
     expect(run("find docs -maxdepth 0 -ls").out).toBe(
       `${inode}      4 drwxr-xr-x   3 alice    alice        4096 Nov 14 22:13 docs\n`,
     );

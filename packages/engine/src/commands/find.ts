@@ -9,21 +9,16 @@ import { fileStatus, modeString } from "../file-status";
 import { openDirectory } from "../fs-read";
 import { removeEntry } from "../fs-remove";
 import { hostOf } from "../fs-tree";
+import { inodeNumber } from "../inode";
 import type { CommandContext, CommandResult } from "../interpreter";
+import type { LookupResult } from "../lookup";
 import { localeQuote } from "../quote";
 import type { Host, World } from "../world";
 import { baseName } from "./basename";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
 import { directoryName } from "./dirname";
-import {
-  childPath,
-  groupName,
-  inodeNumber,
-  listingTime,
-  ownerName,
-  statPath,
-} from "./file-details";
-import type { FindFile } from "./find-file";
+import { childPath, groupName, listingTime, lstatPath, ownerName, statPath } from "./file-details";
+import { type FindFile, TYPE_LETTERS } from "./find-file";
 import {
   type FindCommandLine,
   type FindExec,
@@ -67,6 +62,17 @@ class Quit extends Error {
   }
 }
 
+/** A directory that the walk is in. */
+type OpenDirectory = Pick<FindFile, "path" | "canonicalPath">;
+
+/** The letter of `-xtype` for what lstat(2) or stat(2) found. */
+function otherType(found: LookupResult): string {
+  if (found.ok) {
+    return TYPE_LETTERS[found.node.kind];
+  }
+  return found.error === "ELOOP" ? "L" : "N";
+}
+
 /** One run of `find` over its starting points. */
 class Walk {
   private world: World;
@@ -103,7 +109,7 @@ class Walk {
   private walk(): void {
     try {
       for (const start of this.commandLine.starts) {
-        this.visit(start, start, 0);
+        this.visit(start, start, 0, []);
       }
     } catch (failure) {
       if (!(failure instanceof Quit)) {
@@ -116,11 +122,28 @@ class Walk {
     return hostOf(this.world, this.context.session);
   }
 
-  private visit(path: string, start: string, depth: number): void {
-    const { minDepth, maxDepth, depthFirst, expression } = this.commandLine;
-    const found = statPath(this.world, this.context.session, path);
+  /**
+   * Visits the file at `path` and everything below it. `above` are the directories the walk is in,
+   * by their canonical paths with the names it gave them.
+   */
+  private visit(path: string, start: string, depth: number, above: readonly OpenDirectory[]): void {
+    const { follows, minDepth, maxDepth, depthFirst, expression } = this.commandLine;
+    const { session } = this.context;
+    const itself = lstatPath(this.world, session, path);
+    const follow = follows === "all" || (follows === "starts" && depth === 0);
+    const target = statPath(this.world, session, path);
+    // A broken link counts as the link itself, also with `-L`.
+    const found = follow && target.ok ? target : itself;
     if (!found.ok) {
       this.fail(`${localeQuote(path)}: ${LOOKUP_ERROR_MESSAGES[found.error]}`);
+      return;
+    }
+    const loop = above.find((directory) => directory.canonicalPath === found.path);
+    if (loop !== undefined) {
+      this.fail(
+        "File system loop detected; the following directory is part of the cycle: " +
+          localeQuote(path),
+      );
       return;
     }
     const file: FindFile = {
@@ -130,6 +153,7 @@ class Walk {
       depth,
       node: found.node,
       status: fileStatus(found.node),
+      otherType: () => otherType(follow ? itself : target),
       canonicalPath: found.path,
     };
     if (!depthFirst && depth >= minDepth) {
@@ -137,14 +161,19 @@ class Walk {
     }
     const pruned = this.pruned.delete(file) && !depthFirst;
     if (found.node.kind === "directory" && depth < maxDepth && !pruned) {
-      this.visitEntries(path, start, depth + 1);
+      this.visitEntries(path, start, depth + 1, [...above, file]);
     }
     if (depthFirst && depth >= minDepth) {
       this.evaluate(expression, file);
     }
   }
 
-  private visitEntries(path: string, start: string, depth: number): void {
+  private visitEntries(
+    path: string,
+    start: string,
+    depth: number,
+    above: readonly OpenDirectory[],
+  ): void {
     const opened = openDirectory(this.world, this.context.session, path);
     if (!opened.ok) {
       this.fail(`${localeQuote(path)}: ${LOOKUP_ERROR_MESSAGES[opened.error]}`);
@@ -152,7 +181,7 @@ class Walk {
     }
     for (const entry of opened.entries) {
       if (entry.name !== "." && entry.name !== "..") {
-        this.visit(childPath(path, entry.name), start, depth);
+        this.visit(childPath(path, entry.name), start, depth, above);
       }
     }
   }
@@ -198,6 +227,9 @@ class Walk {
     if (node.kind === "file") {
       return node.content === "";
     }
+    if (node.kind !== "directory") {
+      return false;
+    }
     const opened = openDirectory(this.world, this.context.session, path);
     if (!opened.ok) {
       this.fail(`${localeQuote(path)}: ${LOOKUP_ERROR_MESSAGES[opened.error]}`);
@@ -208,18 +240,20 @@ class Walk {
   }
 
   /** The line of `-ls`, like `ls -dils`. */
-  private listingLine({ path, status, canonicalPath }: FindFile): string {
+  private listingLine({ path, node, status, canonicalPath }: FindFile): string {
     const host = this.host();
     const columns = [
-      String(inodeNumber(canonicalPath)).padStart(9),
+      String(inodeNumber(node, canonicalPath)).padStart(9),
       String(status.blocks / 2).padStart(6),
       modeString(status.kind, status.mode),
       String(status.links).padStart(3),
       (ownerName(host, status) ?? String(status.owner)).padEnd(8),
       (groupName(host, status) ?? String(status.group)).padEnd(8),
-      String(status.size).padStart(8),
+      status.device === undefined
+        ? String(status.size).padStart(8)
+        : `${String(status.device.major).padStart(3)}, ${String(status.device.minor).padStart(3)}`,
       listingTime(status.mtime, this.context.clock.now()),
-      path,
+      node.kind === "symlink" ? `${path} -> ${node.target}` : path,
     ];
     return `${columns.join(" ")}\n`;
   }
@@ -230,7 +264,8 @@ class Walk {
       return true;
     }
     const { session, clock } = this.context;
-    const removed = removeEntry(this.world, session, path, node.kind, clock);
+    const kind = node.kind === "directory" ? "directory" : "file";
+    const removed = removeEntry(this.world, session, path, kind, clock);
     if (!removed.ok) {
       this.fail(`cannot delete ${localeQuote(path)}: ${REMOVE_ERROR_MESSAGES[removed.error]}`);
       return false;

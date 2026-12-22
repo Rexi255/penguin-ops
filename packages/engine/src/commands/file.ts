@@ -9,7 +9,7 @@ import { optionErrorMessage, type OptionSpec, parseOptions } from "../options";
 import { displayWidth } from "../display-width";
 import { hasPermission } from "../permissions";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
-import { statPath } from "./file-details";
+import { lstatPath, statPath } from "./file-details";
 import { classifyContent, type FileDescription } from "./file-classify";
 import { STDIN_OPERAND, TERMINAL_INPUT } from "./head-tail";
 
@@ -85,9 +85,12 @@ function runFile(context: CommandContext): CommandResult {
   const { options, operands } = parsed;
   const has = (id: FileOption) => options.some((option) => option.id === id);
   const separator = options.findLast((option) => option.id === "separator")?.argument ?? ":";
+  // `-h`, the default, describes a symbolic link itself.
+  const linkOption = options.findLast((option) => option.id === "links")?.name;
+  const follow = linkOption === "-L" || linkOption === "--dereference";
   const width = Math.max(...operands.map(displayWidth));
   for (const operand of operands) {
-    const description = describe(context, operand);
+    const description = describe(context, operand, follow);
     if (description === "terminal") {
       return TERMINAL_INPUT;
     }
@@ -121,7 +124,11 @@ function plain(text: string): Description {
   return { text, mimeType: undefined, encoding: undefined };
 }
 
-function describe(context: CommandContext, operand: string): Description | "terminal" {
+function describe(
+  context: CommandContext,
+  operand: string,
+  follow: boolean,
+): Description | "terminal" {
   const { world, session, stdin } = context;
   if (operand === STDIN_OPERAND) {
     switch (stdin.kind) {
@@ -133,13 +140,22 @@ function describe(context: CommandContext, operand: string): Description | "term
         return classifyContent(stdin.text);
     }
   }
-  const found = statPath(world, session, operand);
+  const found = (follow ? statPath : lstatPath)(world, session, operand);
   if (!found.ok) {
     return plain(`cannot open \`${operand}' (${LOOKUP_ERROR_MESSAGES[found.error]})`);
   }
   const { node } = found;
   const special = specialBits(node);
   switch (node.kind) {
+    case "symlink": {
+      const broken = statPath(world, session, operand).ok ? "" : "broken ";
+      const text = `${broken}symbolic link to ${node.target}`;
+      return { text, mimeType: "inode/symlink", encoding: "binary" };
+    }
+    case "character-device": {
+      const text = `${special}character special (${String(node.major)}/${String(node.minor)})`;
+      return { text, mimeType: "inode/chardevice", encoding: "binary" };
+    }
     case "directory":
       return { text: `${special}directory`, mimeType: "inode/directory", encoding: "binary" };
     case "file": {

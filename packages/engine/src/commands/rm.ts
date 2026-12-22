@@ -11,13 +11,14 @@ import type { FsNode } from "../fs-node";
 import { openDirectory } from "../fs-read";
 import { removeEntry, type RemoveError, type RemovedKind } from "../fs-remove";
 import type { CommandContext, CommandResult } from "../interpreter";
-import { lookup, type LookupError } from "../lookup";
+import { type LookupError, lookupLink, type LookupResult } from "../lookup";
 import { splitPath } from "../path";
 import { hasPermission } from "../permissions";
 import { shellQuote, shellQuoteAlways } from "../quote";
 import { hostOf } from "../fs-tree";
 import { findHost, type World } from "../world";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
+import { fileTypeName } from "./stat-format";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
 const FAILURE = 1;
@@ -94,7 +95,7 @@ function leadingHyphenNote(context: CommandContext): string {
     (arg) =>
       arg.length > 1 &&
       arg.startsWith("-") &&
-      lookup(root, session.credentials, session.cwd, arg).ok,
+      lookupLink(root, session.credentials, session.cwd, arg).ok,
   );
   return file === undefined
     ? ""
@@ -164,7 +165,7 @@ class Removal {
       // fts reports FTS_NS; rm then tries unlink(2), which fails the same way.
       return this.removed(path, found.error);
     }
-    if (found.node.kind === "file") {
+    if (found.node.kind !== "directory") {
       return this.removeFile(path, found.node);
     }
     return this.removeDirectory(path, found.node, true);
@@ -173,9 +174,7 @@ class Removal {
   /** Removes the file at `path` (fts' FTS_F or FTS_NSOK). */
   private removeFile(path: string, node: FsNode): boolean {
     if (this.writeProtected(node)) {
-      const type =
-        node.kind === "file" && node.content === "" ? "regular empty file" : "regular file";
-      this.ask(`remove write-protected ${type} ${shellQuoteAlways(path)}`);
+      this.ask(`remove write-protected ${fileTypeName(node)} ${shellQuoteAlways(path)}`);
     }
     return this.excise(path, "file");
   }
@@ -244,7 +243,7 @@ class Removal {
       // end in unlink(2), which fails like the stat(2) when the directory cannot be searched.
       return this.excise(path, "file");
     }
-    return found.node.kind === "file"
+    return found.node.kind !== "directory"
       ? this.removeFile(path, found.node)
       : this.removeDirectory(path, found.node, false);
   }
@@ -343,14 +342,19 @@ class Removal {
    * write to it (root may write to everything).
    */
   private writeProtected(node: FsNode): boolean {
-    return this.asks && !hasPermission(node, this.invocation.session.credentials, "write");
+    // The mode of a symbolic link says nothing, so rm never asks about one.
+    return (
+      this.asks &&
+      node.kind !== "symlink" &&
+      !hasPermission(node, this.invocation.session.credentials, "write")
+    );
   }
 
   /** lstat(2) of `path`. */
-  private stat(path: string): ReturnType<typeof lookup> {
+  private stat(path: string): LookupResult {
     const { session } = this.invocation;
     const host = hostOf(this.world, session);
-    return lookup(host.root, session.credentials, session.cwd, path);
+    return lookupLink(host.root, session.credentials, session.cwd, path);
   }
 
   /** `directory_status`: whether the directory at `path` is empty, has entries, or cannot be read. */

@@ -1,6 +1,6 @@
+import { inodeOfPath } from "../inode";
 import { describe, expect, test } from "vitest";
 
-import { inodeNumber } from "./file-details";
 import { testShell, testWorld } from "./files-testing";
 import { stat } from "./stat";
 
@@ -17,7 +17,7 @@ const run = testShell(
 
 describe("stat", () => {
   test("shows a file in the default layout", () => {
-    const inode = String(inodeNumber("/home/alice/a.txt"));
+    const inode = String(inodeOfPath("/home/alice/a.txt"));
     const time = "2023-11-14 22:13:20.123000000 +0000";
     expect(run("stat a.txt")).toMatchObject({
       out:
@@ -49,7 +49,7 @@ describe("stat", () => {
     ["stat -L -c %i /", "2\n"],
     [
       "stat -t /",
-      "/ 4096 8 41ed 0 0 801 2 5 0 0 1700000000 1700000000 1700000000 1700000000 4096\n",
+      "/ 4096 8 41ed 0 0 801 2 6 0 0 1700000000 1700000000 1700000000 1700000000 4096\n",
     ],
   ])("%s", (input, out) => {
     expect(run(input)).toMatchObject({ out, err: "", status: 0 });

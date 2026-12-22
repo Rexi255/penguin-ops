@@ -54,6 +54,8 @@ export interface SedSettings {
   readonly separate: boolean;
   /** The suffix of `-i`: `undefined` without `-i`, the empty text for no backup. */
   readonly inPlace: string | undefined;
+  /** `--follow-symlinks`: `-i` changes the target of a symbolic link. */
+  readonly followsLinks: boolean;
   /** `-z`: lines end with NUL. */
   readonly nullData: boolean;
   readonly lineLength: number;
@@ -360,6 +362,8 @@ export class SedRun {
     const { credentials } = session;
     const host = hostOf(this.world, session);
     const found = lookup(host.root, credentials, session.cwd, input.name);
+    // Without `--follow-symlinks`, the new file takes the place of a symbolic link.
+    const name = this.settings.followsLinks && found.ok ? found.path : input.name;
     if (!found.ok || found.node.kind !== "file") {
       return;
     }
@@ -367,7 +371,8 @@ export class SedRun {
     const root = credentials.uid === 0;
     const inGroup = credentials.gid === old.group || credentials.groups.includes(old.group);
     const created: FileNode = {
-      ...old,
+      kind: "file",
+      mode: old.mode,
       owner: root ? old.owner : credentials.uid,
       group: root || inGroup ? old.group : credentials.gid,
       mtime: clock.now(),
@@ -375,14 +380,14 @@ export class SedRun {
     };
     const suffix = this.settings.inPlace ?? "";
     if (suffix !== "") {
-      this.rename(input.name, backupName(input.name, suffix));
+      this.rename(name, backupName(name, suffix));
     }
-    const parent = resolveParent(hostOf(this.world, session).root, session, input.name);
+    const parent = resolveParent(hostOf(this.world, session).root, session, name);
     if (parent.kind !== "entry") {
       return;
     }
     // The new file gets a name of its own first and is renamed over the old one, as sed does it.
-    const temporary = `${directoryPrefix(input.name)}${TEMPORARY_NAME}`;
+    const temporary = `${directoryPrefix(name)}${TEMPORARY_NAME}`;
     const directory = withEntry(parent.directory, TEMPORARY_NAME, created, clock.now());
     const components = splitPath(parent.directoryPath).components;
     const before = this.world;
@@ -392,7 +397,7 @@ export class SedRun {
       replaceDirectory(hostOf(this.world, session).root, components, directory),
     );
     try {
-      this.rename(temporary, input.name);
+      this.rename(temporary, name);
     } catch (failure) {
       this.world = before;
       throw failure;

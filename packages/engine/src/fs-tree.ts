@@ -3,7 +3,7 @@
 // like the kernel's path walk, and copying the directories on a changed path while every other
 // node is shared with the old tree.
 
-import type { DirectoryNode, FsNode } from "./fs-node";
+import type { DirectoryNode, FsNode, HardLinks, LeafNode } from "./fs-node";
 import { lookup, type LookupError, nodeAtCanonicalPath } from "./lookup";
 import { joinAbsolute, splitPath } from "./path";
 import { hasPermission } from "./permissions";
@@ -106,10 +106,23 @@ export function replaceDirectory(
 }
 
 /**
- * Returns a copy of `root` in which the node at the canonical `components` is `node`. The root
- * itself can only be replaced by a directory. The directories on the way keep their mtimes.
+ * Returns a copy of `root` in which the node at the canonical `components` is `node`, the changed
+ * version of the node that is there: the other names of a file with hard links change too. The
+ * root itself can only be replaced by a directory. The directories on the way keep their mtimes.
  */
 export function replaceNode(
+  root: DirectoryNode,
+  components: readonly string[],
+  node: FsNode,
+): DirectoryNode {
+  if (node.kind !== "directory" && node.hardLinks !== undefined) {
+    return replaceInode(root, node.hardLinks, node);
+  }
+  return replaceEntry(root, components, node);
+}
+
+/** Like `replaceNode`, but other names of the node stay as they are. */
+export function replaceEntry(
   root: DirectoryNode,
   components: readonly string[],
   node: FsNode,
@@ -127,4 +140,44 @@ export function replaceNode(
     throw new Error(`the canonical path component "${name}" has no directory above it`);
   }
   return replaceDirectory(root, parentComponents, withEntry(parent, name, node, parent.mtime));
+}
+
+/**
+ * Returns a copy of `root` after a name of `node` was removed or replaced: if `node` has other
+ * names, their count of hard links goes down by one.
+ */
+export function afterUnlink(root: DirectoryNode, node: FsNode): DirectoryNode {
+  if (node.kind === "directory" || node.hardLinks === undefined || node.hardLinks.count < 2) {
+    return root;
+  }
+  const { id, count } = node.hardLinks;
+  return replaceInode(root, node.hardLinks, { ...node, hardLinks: { id, count: count - 1 } });
+}
+
+/** Whether `first` and `second` are names of one file by hard links. */
+export function isSameInode(first: FsNode, second: FsNode): boolean {
+  return (
+    first.kind !== "directory" &&
+    second.kind !== "directory" &&
+    first.hardLinks !== undefined &&
+    first.hardLinks.id === second.hardLinks?.id
+  );
+}
+
+/** Returns a copy of `directory` in which every name of the inode `links` holds `node`. */
+function replaceInode(directory: DirectoryNode, links: HardLinks, node: LeafNode): DirectoryNode {
+  let entries: Map<string, FsNode> | undefined;
+  for (const [name, child] of directory.entries) {
+    let replaced: FsNode = child;
+    if (child.kind === "directory") {
+      replaced = replaceInode(child, links, node);
+    } else if (child.hardLinks?.id === links.id) {
+      replaced = node;
+    }
+    if (replaced !== child) {
+      entries ??= new Map(directory.entries);
+      entries.set(name, replaced);
+    }
+  }
+  return entries === undefined ? directory : { ...directory, entries };
 }

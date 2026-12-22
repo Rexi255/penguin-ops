@@ -488,6 +488,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "help-topics.kill": [],
   "help-topics.less": [],
   "help-topics.let": [],
+  "help-topics.link": [],
+  "help-topics.ln": [],
   "help-topics.logname": [],
   "help-topics.ls": [],
   "help-topics.lsblk": [],

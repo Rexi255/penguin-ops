@@ -3,7 +3,8 @@
 // node like on an ext4 file system with 4 KiB blocks, the default of Debian 13: the size of a
 // file is the number of UTF-8 bytes of its content, a directory is one block, a file takes
 // whole blocks, and a directory has a link for its entry in the parent, for its `.` and for the
-// `..` of each subdirectory.
+// `..` of each subdirectory. The size of a symbolic link is that of its target's path, which ext4
+// keeps in the inode, so it takes no block (ADR 0186).
 
 import type { FsNode } from "./fs-node";
 import type { Gid, Uid } from "./ids";
@@ -30,12 +31,21 @@ export interface FileStatus {
   readonly blocks: number;
   /** The time of the last content change, in milliseconds since the epoch. */
   readonly mtime: number;
+  /** The major and minor number of a device (`st_rdev`); missing for every other node. */
+  readonly device?: DeviceNumbers;
+}
+
+/** The numbers of a device, which name the driver and the device it serves. */
+export interface DeviceNumbers {
+  readonly major: number;
+  readonly minor: number;
 }
 
 /**
  * Returns the status of `node`:
  *
- * - a file has one link (the game has no hard links yet) and the size of its content in UTF-8;
+ * - a file has one link for each of its names and the size of its content in UTF-8;
+ * - a symbolic link has the size of its target and takes no blocks; a device has the size 0;
  * - a directory has 2 links plus one per subdirectory and the size of one block. Real ext4
  *   directories grow by whole blocks once their entries no longer fit into the first one (a few
  *   hundred entries); the game's directories are much smaller;
@@ -43,17 +53,38 @@ export interface FileStatus {
  *   and a file of one byte takes 8 (4 KiB).
  */
 export function fileStatus(node: FsNode): FileStatus {
-  const size = node.kind === "file" ? encodeUtf8(node.content).length : FILE_SYSTEM_BLOCK_SIZE;
+  const size = sizeOf(node);
+  const onDisk = node.kind === "symlink" ? 0 : size;
   return {
     kind: node.kind,
     mode: node.mode,
-    links: node.kind === "file" ? 1 : 2 + subdirectoryCount(node.entries.values()),
+    links:
+      node.kind === "directory"
+        ? 2 + subdirectoryCount(node.entries.values())
+        : (node.hardLinks?.count ?? 1),
     owner: node.owner,
     group: node.group,
     size,
-    blocks: (Math.ceil(size / FILE_SYSTEM_BLOCK_SIZE) * FILE_SYSTEM_BLOCK_SIZE) / STAT_BLOCK_SIZE,
+    blocks: (Math.ceil(onDisk / FILE_SYSTEM_BLOCK_SIZE) * FILE_SYSTEM_BLOCK_SIZE) / STAT_BLOCK_SIZE,
     mtime: node.mtime,
+    ...(node.kind === "character-device"
+      ? { device: { major: node.major, minor: node.minor } }
+      : {}),
   };
+}
+
+/** The size of `node` in bytes (`st_size`). */
+function sizeOf(node: FsNode): number {
+  switch (node.kind) {
+    case "file":
+      return encodeUtf8(node.content).length;
+    case "symlink":
+      return encodeUtf8(node.target).length;
+    case "character-device":
+      return 0;
+    case "directory":
+      return FILE_SYSTEM_BLOCK_SIZE;
+  }
 }
 
 function subdirectoryCount(entries: Iterable<FsNode>): number {
@@ -67,7 +98,12 @@ function subdirectoryCount(entries: Iterable<FsNode>): number {
 }
 
 /** The letter of each kind of node in `ls -l` and `stat -c %A`. */
-const TYPE_LETTERS: Readonly<Record<FsNode["kind"], string>> = { file: "-", directory: "d" };
+const TYPE_LETTERS: Readonly<Record<FsNode["kind"], string>> = {
+  file: "-",
+  directory: "d",
+  symlink: "l",
+  "character-device": "c",
+};
 
 /** Returns the letter that `ls -l` writes for the kind of node, such as `d` for a directory. */
 export function fileTypeLetter(kind: FsNode["kind"]): string {

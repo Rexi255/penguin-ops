@@ -55,6 +55,7 @@ import { join } from "./join";
 import { journalctl } from "./journalctl";
 import { kill } from "./kill";
 import { less } from "./less";
+import { link, ln } from "./ln";
 import { letCommand } from "./let";
 import { ls } from "./ls";
 import { dmesg, lsblk, lscpu } from "./lsblk";
@@ -202,6 +203,8 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   kill,
   less,
   letCommand,
+  link,
+  ln,
   logname,
   ls,
   lsblk,
