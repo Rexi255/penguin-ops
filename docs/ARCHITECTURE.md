@@ -1032,6 +1032,7 @@ end-to-end tests in `apps/desktop/e2e/` (`*.spec.ts`).
   touch icon, social preview) is drawn from the colour SVGs by `npm run brand:rasters`
   (`scripts/generate-brand-rasters.ts`) in Playwright's Chromium, following
   `scripts/brand/raster-plan.ts`; the script runs by hand after a logo change (ADR 0089).
+  Icons up to 24 px come from the simplified `logo-signet-small.svg` (ADR 0181).
 
 ## Claude Code setup
 

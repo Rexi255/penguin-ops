@@ -96,6 +96,8 @@ _Last updated: 2026-12-22_
   handbook entries of chapters 0 to 2 (M4.7) were written without the owner's review.
 - Linux is verified only by CI; the owner plays on Windows and has no Linux machine, so no
   manual Linux check is planned. CI starts the AppImage itself (ADR 0178).
+- The new small icons (ADR 0181) have not been seen in the title bar and taskbar of an installed
+  game on Windows yet.
 - The README's AppArmor profile for Ubuntu 24.04 and later (ADR 0180) has not been run on a real
   Ubuntu. CI could prove it by loading the profile instead of switching the restriction off
   before the packaged tests; this changes `.github/workflows/`, so it needs the owner's OK.
