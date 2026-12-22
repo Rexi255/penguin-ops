@@ -266,6 +266,16 @@ const SCENES: readonly Scene[] = [
     reach: ticketWithSteps,
   },
   {
+    // The question before a ticket starts again (ADR 0182).
+    name: "game-restart-dialog",
+    game: { slots: FULL_SLOTS },
+    reach: async (page) => {
+      await continueGame(page);
+      await page.locator(".restart-button").press("Enter");
+      await expect(page.locator(".dialog .button").first()).toBeFocused();
+    },
+  },
+  {
     name: "inbox",
     game: { slots: FULL_SLOTS },
     reach: async (page) => {

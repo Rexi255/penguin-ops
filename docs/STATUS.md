@@ -4,6 +4,8 @@ _Last updated: 2026-12-22_
 
 ## Recently completed
 
+- M5.9e "Start again" in the Tickets tab (ADR 0182): after a question, the open ticket's files and
+  terminal go back to its last completed step; everything the player reached stays.
 - M5.1-2 Logo polish (ADR 0181), chosen by the owner from three variants: a smooth back and foot in
   every logo file, and a simplified signet with a larger eye and beak for icons up to 24 px.
 - M5.9d A README note for the AppImage on Ubuntu 24.04 and later (ADR 0180): an AppArmor profile
@@ -20,12 +22,6 @@ _Last updated: 2026-12-22_
   the cloud container: `grep` refuses a class or an equivalence class as a range bound
   (`[[:alpha:]-z]`, `[[=a=]-z]`) with "Invalid range end"; `ls` and globs sort `ß` and `ẞ` as
   `ss`, after `ss` and `SS`; every host check of the commands calls `hostOf`.
-- M5.9b The open findings of the code reviews: `app:close-ready` is accepted only from the app's
-  own page; the browser version saves when its page is hidden or left and imports what the
-  desktop imports (ADR 0179); the backup copy of a save is flushed to disk; the save schema finds
-  repeated entries in linear time (a 200,000-entry save: 0.3 s instead of 27 s). The finding "a
-  new game is written only at the first autosave" no longer held: the game screen autosaves as
-  soon as it appears.
 
 ## In progress
 
@@ -33,18 +29,16 @@ _Last updated: 2026-12-22_
 
 ## Next 3 steps
 
-1. ROADMAP M5.6b: the owner's own playthrough on Windows (sounds, motion, humour, difficulty).
-2. ROADMAP M5.7: the tag `v0.1.0` with `/release`.
-3. After v0.1: the first package of the next milestone in the ROADMAP.
+1. ROADMAP M5.9f: the time of the working day on mails and achievements.
+2. ROADMAP M5.7: the tag `v0.1.0` with `/release`, perhaps after a test tag `v0.1.0-rc.1`.
+3. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
+   feel like it.
 
 ## Blockers and open questions
 
-- Two questions from M5.6a: mails and achievements all show "Mon 8:00 AM", because the game clock
-  moves one second per input (ADR 0104), while the clock in the top bar runs through the working
-  day (ADR 0150); and a ticket cannot be started again, so a deleted file is gone until the game
-  is loaded again (tips now name a way out where that blocks a ticket). Both need a decision.
 - The new tips and examples of M5.6a were written without the owner's review.
-
+- The layout at 200 % font size and a test of the AppArmor profile on a real Ubuntu are not worth
+  more work (the owner, 2026-12-22).
 - The mutation test policy of ADR 0176 (no `// Stryker disable` comments, no score that fails
   the run) was set without the owner's review.
 
@@ -69,8 +63,6 @@ _Last updated: 2026-12-22_
 - The owner has not heard the UI sounds yet (Claude cannot listen); their recipes in
   `apps/ui/src/sounds/ui-sounds.ts` may need tuning after the first game on Windows (ADR 0113).
 - The pager of `less` (ADR 0149) has no screenshot scene yet.
-- At 200 % in a 960 × 600 window the German top bar wraps into three lines and "200 XP" is cut off
-  at its right edge (approved screenshots `large-game-*`); the top bar needs a compact layout too.
 - The playground's practice files and intro (ADR 0165) and its place in the inbox (ADR 0166) were
   made without the owner's review. Commands run there count for no achievement; Story mode opens
   it silently after chapter 0.
@@ -98,9 +90,6 @@ _Last updated: 2026-12-22_
   manual Linux check is planned. CI starts the AppImage itself (ADR 0178).
 - The new small icons (ADR 0181) have not been seen in the title bar and taskbar of an installed
   game on Windows yet.
-- The README's AppArmor profile for Ubuntu 24.04 and later (ADR 0180) has not been run on a real
-  Ubuntu. CI could prove it by loading the profile instead of switching the restriction off
-  before the packaged tests; this changes `.github/workflows/`, so it needs the owner's OK.
 - Cloud sessions run the end-to-end tests with `npm run e2e:cloud` (as the user `e2e` under
   `xvfb-run`, ADR 0160) and the styleguide and screenshot tests with CI's Chromium from
   `npm run chromium:ci` (ADR 0156); the packaged app is tested only in CI. Playwright's keyboard does
@@ -112,8 +101,7 @@ _Last updated: 2026-12-22_
   and the bench need the owner's first try. Its labels are English only. The play test (ADR 0128)
   sees only the bench: mail, the inbox, the career and the game modes are outside it.
 - The compact game screen (ADR 0124) needs the owner's review on Windows: F3 as its key, Esc
-  staying with the pause menu, and the limit of 90 cells. At 200 % toasts still cover much of
-  the terminal for 8 seconds, and the top bar's titles wrap (ROADMAP ideas).
+  staying with the pause menu, and the limit of 90 cells.
 - Electron's default application menu stays, hidden: Ctrl+R reloads the page and Ctrl+Plus or
   Ctrl+Minus zoom in the game (ROADMAP ideas). Whether the game keeps it needs a decision.
 - A save whose user name a later world reserves is locked (ADR 0106); the player can only delete

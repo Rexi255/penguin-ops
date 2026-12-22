@@ -376,7 +376,8 @@ Sandbox mode, and the owner has played them once.
 - [ ] M5.6 Full playthrough by the owner on Windows in both languages; fix findings.
   - [x] M5.6a Claude's playthrough of all 25 tickets and of Story mode in Electron, asked for by
         the owner, with its findings fixed.
-  - [ ] M5.6b The owner's own playthrough: sounds, motion, humour and difficulty.
+  - [ ] M5.6b The owner's own playthrough: sounds, motion, humour and difficulty. Set aside by
+        the owner on 2026-12-22.
 - [ ] M5.7 Tag `v0.1.0`.
 - M5.8 Fixes from the code review of 2026-12-17, asked for by the owner:
   - [x] M5.8a `grep` and `less` search with the game's own matcher, which never backtracks
@@ -392,6 +393,9 @@ Sandbox mode, and the owner has played them once.
   - [x] M5.9b The open findings of the code reviews of 2026-12-04 and 2026-12-17 (ADR 0179).
   - [x] M5.9c The findings of the mutation test run of M5.4 (ADR 0176).
   - [x] M5.9d A README note for the AppImage on Ubuntu 24.04 and later (ADR 0180).
+  - [x] M5.9e "Start again": a ticket starts again from its last completed step (ADR 0182).
+  - [ ] M5.9f Mails and achievements stamped with the time of the working day in the top bar
+        (ADR 0150) instead of the game clock, which stays at Monday 08:00.
 
 **Done when:** the installer from the GitHub Release installs and runs on Windows, the
 AppImage runs on Linux, and chapters 0–2 are playable in both languages.
@@ -409,10 +413,6 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
-- "Start this ticket again" in the ticket panel: a deleted file is gone until the game is loaded
-  again (found in M5.6a).
-- Mails and achievements stamped with the time of the working day in the top bar (ADR 0150)
-  instead of the game clock, which stays at Monday 08:00 (found in M5.6a).
 - `npm run playtest` with several play files at once: one build and two pages at a time played
   a whole chapter in under a minute (found in M5.6a).
 - A CI job for the browser version (ADR 0168): `npm run build:web` and a Playwright test that
@@ -455,8 +455,6 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 - Mail senders as references to a list of characters in the world, once the story workshop has
   decided the characters, instead of a translated sender text per mail (ADR 0115).
 - A light colour scheme, such as Solarized light, with its own design pass (ADR 0111).
-- Fewer or smaller toasts at once in the compact layout of the game screen, where they cover
-  much of the terminal at 200 % (ADR 0124).
 - F3 could also move the focus between the terminal and the side panel in the wide layout
   (ADR 0124).
 - A small preview of each colour scheme next to its choice in the settings (ADR 0111).

@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- "Start again" next to "Back to the inbox" starts the open ticket again when a file is gone: the
+  files and the terminal go back to your last completed step, and everything you reached stays.
 - The installed game contains the license texts of the open source packages it is built with,
   in `resources/licenses/third-party-notices.txt`.
 - A browser version of the game: it runs in any current browser without installing anything,

@@ -100,6 +100,15 @@ export function applyGameEvents(
   }, progress);
 }
 
+/**
+ * The progress after the player started the ticket again (ADR 0182): what a save would keep of it.
+ * Completed steps, the solved state, extra goals and hints stay; tips go away, because the files
+ * they were about are back.
+ */
+export function restartProgress(level: Level, progress: TicketProgress): TicketProgress {
+  return progressFromRecord(level, ticketRecordOf(level, progress));
+}
+
 /** Where the player is in a ticket with steps: the step to play, counting from 1. */
 export interface StepPosition {
   readonly current: number;

@@ -10,6 +10,7 @@ import {
   applyGameEvents,
   HINT_COUNT,
   progressFromRecord,
+  restartProgress,
   showNextHint,
   stepPosition,
   TICKET_START,
@@ -255,5 +256,36 @@ describe("saved tickets (ADR 0106)", () => {
       { kind: "hint-requested" },
     ]);
     expect(progressFromRecord(steps, ticketRecordOf(steps, progress))).toEqual(progress);
+  });
+});
+
+describe("restartProgress (ADR 0182)", () => {
+  const level = loadTestContent().levels.get("project-folders");
+  if (level === undefined) {
+    throw new Error("The test content has no project-folders.");
+  }
+
+  test("keeps steps, extra goals and hints and drops the tips", () => {
+    const record = {
+      ...newTicketRecord("project-folders"),
+      checkpoint: "folders",
+      hintsShown: 2,
+      reachedExtraGoals: ["readme"],
+    };
+    const before = progressFromRecord(level, record);
+    const withTip = applyGameEvents(before, [{ kind: "tip", say: "tip-any" }]);
+    expect(restartProgress(level, withTip)).toEqual(before);
+  });
+
+  test("keeps a solved ticket solved", () => {
+    const solved = progressFromRecord(level, {
+      ...newTicketRecord("project-folders"),
+      solved: true,
+    });
+    expect(restartProgress(level, solved)).toEqual(solved);
+  });
+
+  test("changes nothing in a ticket that just started", () => {
+    expect(restartProgress(level, TICKET_START)).toEqual(TICKET_START);
   });
 });

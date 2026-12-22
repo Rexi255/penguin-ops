@@ -250,7 +250,8 @@ describe("keyboard-only play", () => {
     await userEvent.keyboard("{Enter}{Enter}Max{Enter}");
     const input = screen.getByRole("textbox", { name: "Command line" });
     expect(focused()).toBe(input);
-    // Back to the inbox, the ticket's panel, then the chosen tab.
+    // Start again, back to the inbox, the ticket's panel, then the chosen tab.
+    await userEvent.tab({ shift: true });
     await userEvent.tab({ shift: true });
     await userEvent.tab({ shift: true });
     await userEvent.tab({ shift: true });

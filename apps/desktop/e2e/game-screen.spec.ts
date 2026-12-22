@@ -29,6 +29,7 @@ const LANGUAGES = [
     ticketTitle: "First steps",
     ticketStart: "Hi, I'm Kai, your trainer!",
     back: "Back to the inbox",
+    restart: "Start again",
     inbox: "Inbox",
     nextTicket: "Forms, forms, forms",
     firstStep: "Step 1 of 3",
@@ -57,6 +58,7 @@ const LANGUAGES = [
     ticketTitle: "Erste Schritte",
     ticketStart: "Hi, ich bin Kai, dein Ausbilder!",
     back: "Zurück zum Posteingang",
+    restart: "Neu starten",
     inbox: "Posteingang",
     nextTicket: "Formulare, Formulare, Formulare",
     firstStep: "Schritt 1 von 3",
@@ -143,7 +145,10 @@ for (const language of LANGUAGES) {
 
     test("switches the side panel's tabs with the keyboard and goes back", async ({ page }) => {
       await startGame(page);
-      // Shift+Tab goes from the terminal to the button back to the inbox, the ticket and the tabs.
+      // Shift+Tab goes from the terminal to the buttons that start the ticket again and go
+      // back to the inbox, the ticket and the tabs.
+      await page.keyboard.press("Shift+Tab");
+      await expect(page.getByRole("button", { name: language.restart })).toBeFocused();
       await page.keyboard.press("Shift+Tab");
       await expect(page.getByRole("button", { name: language.back })).toBeFocused();
       await page.keyboard.press("Shift+Tab");
@@ -184,6 +189,7 @@ for (const language of LANGUAGES) {
       await expect(page.getByRole("textbox", { name: language.input })).toBeFocused();
 
       // Back to the inbox: the current ticket's row has the focus.
+      await page.keyboard.press("Shift+Tab");
       await page.keyboard.press("Shift+Tab");
       await page.keyboard.press("Enter");
       await expect(page.getByRole("heading", { level: 2, name: language.inbox })).toBeVisible();

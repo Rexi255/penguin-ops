@@ -140,6 +140,10 @@ ticket:
   explanation: Was du gelernt hast
   options: Nützliche Varianten
   example: "Probier es aus:"
+  restart: Neu starten
+  restart-title: Ticket neu starten?
+  restart-text: Dateien und Terminal sind danach wieder auf dem Stand deines letzten erledigten Schritts oder am Anfang des Tickets. Erledigte Schritte, Extraziele und Hinweise bleiben erhalten.
+  restart-cancel: Abbrechen
 inbox:
   title: Posteingang
   progress: "{solved} von {count} gelöst"

@@ -7,7 +7,8 @@
 // the open ticket (ADR 0113). It delivers the mails of opened and solved tickets, shows them in the
 // Mail tab and marks an opened mail read (ADR 0115), in Story mode only (ADR 0121). The ticket panel
 // announces a hint of F1 and the terminal one of `hint` (ADR 0123); the compact layout shows the
-// terminal or the side panel, switched with F3 (ADR 0124).
+// terminal or the side panel, switched with F3 (ADR 0124). A ticket starts again after a question
+// (ADR 0182).
 import { type Content, MANDATORY_LANGUAGES, type MandatoryLanguage } from "@penguin-ops/content";
 import {
   GAME_START_TIME,
@@ -287,8 +288,10 @@ describe("GameScreen", () => {
     expect(screen.getAllByRole("tab")).toHaveLength(4);
   });
 
-  test("leaves the terminal for the inbox button, the ticket and the tabs with Shift+Tab", async () => {
+  test("leaves the terminal for the ticket's buttons, the ticket and the tabs with Shift+Tab", async () => {
     renderGameScreen();
+    await userEvent.tab({ shift: true });
+    expect(screen.getByRole("button", { name: "Start again" })).toBe(document.activeElement);
     await userEvent.tab({ shift: true });
     expect(screen.getByRole("button", { name: "Back to the inbox" })).toBe(document.activeElement);
     await userEvent.tab({ shift: true });
@@ -300,6 +303,7 @@ describe("GameScreen", () => {
   test("keeps the terminal's focus and input when the player switches tabs", async () => {
     renderGameScreen();
     await userEvent.keyboard("pw");
+    await userEvent.tab({ shift: true });
     await userEvent.tab({ shift: true });
     await userEvent.tab({ shift: true });
     await userEvent.tab({ shift: true });
@@ -318,6 +322,7 @@ describe("GameScreen", () => {
 
   test("opens the pause menu with Esc from a tab and gives the focus back to it", async () => {
     renderGameScreen();
+    await userEvent.tab({ shift: true });
     await userEvent.tab({ shift: true });
     await userEvent.tab({ shift: true });
     await userEvent.tab({ shift: true });
@@ -2420,5 +2425,116 @@ describe("GameScreen: the chapter map (ADR 0167)", () => {
     expect(within(dialog).getByRole("button", { name: /You are here$/u }).textContent).toBe(
       "Tidying up 0 of 3 solved You are here",
     );
+  });
+});
+
+const RESTART: Readonly<
+  Record<MandatoryLanguage, { button: string; title: string; cancel: string }>
+> = {
+  en: { button: "Start again", title: "Start this ticket again?", cancel: "Cancel" },
+  de: { button: "Neu starten", title: "Ticket neu starten?", cancel: "Abbrechen" },
+};
+
+function terminalOutput() {
+  return screen.getByRole("log", { name: "Terminal output" });
+}
+
+/** Starts the open ticket again and confirms the question. */
+async function restart() {
+  await userEvent.click(screen.getByRole("button", { name: "Start again" }));
+  const dialog = screen.getByRole("alertdialog", { name: "Start this ticket again?" });
+  await userEvent.click(within(dialog).getByRole("button", { name: "Start again" }));
+}
+
+describe("GameScreen: starting a ticket again (ADR 0182)", () => {
+  test.each(MANDATORY_LANGUAGES)("asks first and pauses the game in %s", async (language) => {
+    renderGameScreen(language);
+    const expected = RESTART[language];
+    const button = screen.getByRole("button", { name: expected.button });
+    await userEvent.click(button);
+    const dialog = screen.getByRole("alertdialog", { name: expected.title });
+    expect(frame().hasAttribute("inert")).toBe(true);
+    expect(within(dialog).getByRole("button", { name: expected.cancel })).toBe(
+      document.activeElement,
+    );
+  });
+
+  test.each(["{Escape}", "{Enter}"])("changes nothing after %s", async (key) => {
+    renderGameScreen("en", "switch-backup");
+    await userEvent.keyboard("rm ~/network/switch-floor2.conf{Enter}");
+    const button = screen.getByRole("button", { name: "Start again" });
+    await userEvent.click(button);
+    await userEvent.keyboard(key);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(pauseMenu()).toBeNull();
+    expect(button).toBe(document.activeElement);
+    expect(terminalOutput().textContent).toContain("rm ~/network/switch-floor2.conf");
+  });
+
+  test("brings a deleted file back in an empty terminal with the focus", async () => {
+    renderGameScreen("en", "switch-backup");
+    await userEvent.keyboard("rm ~/network/switch-floor2.conf{Enter}");
+    await restart();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(commandLine()).toBe(document.activeElement);
+    expect(terminalOutput().textContent).not.toContain("rm ~/network");
+    await userEvent.keyboard("ls ~/network{Enter}");
+    expect(terminalOutput().textContent).toContain("switch-floor2.conf");
+    // The ticket can be solved after all.
+    await solve("switch-backup");
+    expect(guideWords().textContent).toContain("Solved");
+  });
+
+  test("goes back to the last completed step and keeps the hints", async () => {
+    const { onProgress } = renderGameScreen("en", "project-folders");
+    await userEvent.keyboard("mkdir -p ~/projects/relaunch/docs ~/projects/relaunch/drafts{Enter}");
+    await userEvent.keyboard("{F1}");
+    await userEvent.keyboard("rm -r ~/projects/relaunch{Enter}");
+    await restart();
+    expect(guideWords().textContent).toContain("Step 2 of 2");
+    expect(hintLabels()).toEqual(["Hint 1 of 3"]);
+    await userEvent.keyboard("ls ~/projects/relaunch{Enter}");
+    expect(terminalOutput().textContent).toContain("drafts");
+    expect(lastAutosave(onProgress).tickets).toEqual([
+      ticketRecord("project-folders", { checkpoint: "folders", hintsShown: 1 }),
+    ]);
+  });
+
+  test("keeps a solved ticket solved, silently", async () => {
+    const { onProgress, play } = renderGameScreen("en", "first-steps", "sandbox");
+    await userEvent.keyboard("cd welcome{Enter}");
+    play.mockClear();
+    await restart();
+    expect(guideWords().textContent).toContain("Solved");
+    expect(play).not.toHaveBeenCalled();
+    expect(lastAutosave(onProgress).tickets).toEqual([
+      ticketRecord("first-steps", { solved: true }),
+    ]);
+  });
+
+  test("starts again more than once, and the new terminal stays across tickets", async () => {
+    renderGameScreen("en", "switch-backup");
+    await restart();
+    await userEvent.keyboard("rm ~/network/switch-floor2.conf{Enter}");
+    await restart();
+    await userEvent.keyboard("echo second{Enter}");
+    await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
+    await userEvent.click(screen.getByRole("button", { name: /^New project folders/u }));
+    expect(commandLine()).toBe(document.activeElement);
+    await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
+    await userEvent.click(screen.getByRole("button", { name: /^Backup before/u }));
+    expect(terminalOutput().textContent).toContain("echo second");
+    expect(terminalOutput().textContent).not.toContain("rm ~/network");
+  });
+
+  test("the playground has no ticket to start again", async () => {
+    renderGameScreen("en", "first-steps", "sandbox");
+    await userEvent.click(screen.getByRole("button", { name: "Back to the inbox" }));
+    const row = document.querySelector<HTMLElement>(".inbox-ticket--playground");
+    if (row === null) {
+      throw new Error("The inbox has no playground.");
+    }
+    await userEvent.click(row);
+    expect(screen.queryByRole("button", { name: "Start again" })).toBeNull();
   });
 });

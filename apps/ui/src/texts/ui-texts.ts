@@ -263,6 +263,14 @@ export const UI_TEXT_PLACEHOLDERS = {
   "ticket.options": [],
   /** The label before the explanation's command to try. */
   "ticket.example": [],
+  /** The button that starts the ticket again, and the one that confirms it (ADR 0182). */
+  "ticket.restart": [],
+  /** The question before the ticket starts again. */
+  "ticket.restart-title": [],
+  /** What starting again resets and what it keeps. */
+  "ticket.restart-text": [],
+  /** The button that leaves the ticket as it is. */
+  "ticket.restart-cancel": [],
   /** The heading of the chapter inbox, the list of the open chapters' tickets (ADR 0099). */
   "inbox.title": [],
   /** How many tickets of a chapter are solved; `solved` and `count` are numbers. */

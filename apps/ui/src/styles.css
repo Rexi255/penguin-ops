@@ -1846,7 +1846,8 @@ pre {
 
 /* The button back to the inbox: quiet like a key hint, so the ticket stays the main thing. Its
    negative margin lines its text up with the ticket's. */
-.back-button {
+.back-button,
+.restart-button {
   display: flex;
   align-self: flex-start;
   align-items: center;
@@ -1867,9 +1868,20 @@ pre {
     background-color var(--motion-duration-state) var(--motion-easing-state);
 }
 
-.back-button:hover {
+.back-button:hover,
+.restart-button:hover {
   background: var(--color-surface-raised);
   color: var(--color-text);
+}
+
+/* The way back to the inbox with the button that starts the ticket again at the row's end
+   (ADR 0182). */
+.tickets-tab__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
 /* The next ticket follows the ticket like its other sections, after a hairline rule. */

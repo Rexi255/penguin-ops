@@ -1,11 +1,11 @@
 // What floats over the game: the pause menu, the settings in its place, the card of a promotion
-// (ADR 0120) or the chapter map (ADR 0167), with the focus they take and give back; hooks of the
-// game screen (ADR 0175).
+// (ADR 0120), the chapter map (ADR 0167) or the question before a ticket starts again (ADR 0182),
+// with the focus they take and give back; hooks of the game screen (ADR 0175).
 
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 
 /** What floats over the game; `none` while the player plays. */
-export type GameMenuKind = "none" | "pause" | "settings" | "promotion" | "map";
+export type GameMenuKind = "none" | "pause" | "settings" | "promotion" | "map" | "restart";
 
 /** The menu over the game and the ways to open and close it. */
 export interface GameMenu {
@@ -18,6 +18,8 @@ export interface GameMenu {
   readonly pauseFocus: "continue" | "settings";
   readonly openPause: () => void;
   readonly openMap: () => void;
+  /** Asks whether the open ticket should start again. */
+  readonly openRestart: () => void;
   readonly openSettings: () => void;
   /** Goes back from the settings to the pause menu, with the focus on its Settings entry. */
   readonly closeSettings: () => void;
@@ -58,6 +60,10 @@ export function useGameMenu(): GameMenu {
     focusBefore.current = activeElement();
     setKind("map");
   }, []);
+  const openRestart = useCallback(() => {
+    focusBefore.current = activeElement();
+    setKind("restart");
+  }, []);
   const openSettings = useCallback(() => {
     setKind("settings");
   }, []);
@@ -89,6 +95,7 @@ export function useGameMenu(): GameMenu {
     pauseFocus,
     openPause,
     openMap,
+    openRestart,
     openSettings,
     closeSettings,
     showPromotion,

@@ -111,6 +111,7 @@ test("plays the first chapter with the keyboard alone and always shows the focus
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Shift+Tab");
   await expect(page.getByRole("tab", { name: "Tickets" })).toBeFocused();
   await expectVisibleFocus(page);
   for (const name of [/^Mail/u, /^Handbook$/u, /^Dossier$/u]) {

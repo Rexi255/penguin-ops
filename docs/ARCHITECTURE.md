@@ -741,7 +741,7 @@ Below 90 cells of width the game screen uses the compact layout (ADR 0124):
 `src/screens/compact-layout.ts` compares the frame with a hidden probe element as wide as the limit
 in the stylesheet (`useCompactLayout`, with a `ResizeObserver`) and the frame's `data-layout` tells
 the stylesheet; the terminal fills the width, and F3 or its key hint, which only this layout shows,
-puts the side panel in its place as the main landmark, the other part being `inert` and hidden. The Tickets tab shows the ticket below "Back to the inbox", with the next ticket after
+puts the side panel in its place as the main landmark, the other part being `inert` and hidden. The Tickets tab shows the ticket below "Back to the inbox" and "Start again" (which asks in `confirm-dialog.tsx` and then resumes the ticket from the record a save would keep, `restartProgress`, ADR 0182), with the next ticket after
 solving, or the chapter inbox (ADR 0099). Once `isPlaygroundOpen` holds, the inbox ends with the
 playground's row; opening it starts a visit (ADR 0166): a fresh `startPlayground` session in a
 terminal of its own, `src/tickets/playground-panel.tsx` with the playground's title and intro in

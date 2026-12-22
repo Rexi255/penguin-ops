@@ -62,6 +62,10 @@
 // pauses it like the pause menu. Choosing an open floor shows its chapter in the inbox with the
 // focus on the floor's next ticket; closing the map gives the focus back to the button.
 //
+// The button "Start again" next to the way back to the inbox starts the open ticket again after a
+// question (ADR 0182): its world and a new terminal go back to the last completed step, as after
+// loading the game, and what the player reached stays.
+//
 // Each concern lives in a hook or component of its own in `./game/` (ADR 0175); the game screen
 // keeps the tickets' progress, the open ticket and its terminals, the playground's visits, the
 // tabs and the compact layout, and the markup of the frame.
@@ -125,6 +129,7 @@ import {
   applyGameEvents,
   HINT_COUNT,
   progressFromRecord,
+  restartProgress,
   showNextHint,
   TICKET_START,
   type TicketProgress,
@@ -133,6 +138,7 @@ import {
 import { ticketTexts } from "../tickets/ticket-texts";
 import { addToasts, removeToast, type Toast, Toasts } from "../toasts/toasts";
 import { useCompactLayout } from "./compact-layout";
+import { ConfirmDialog } from "./confirm-dialog";
 import { GameFooter } from "./game/game-footer";
 import { GuideWords, PlaygroundGuideWords } from "./game/guide-words";
 import { nextTicketOffer } from "./game/next-ticket-offer";
@@ -191,6 +197,8 @@ export type TicketsView = "ticket" | "inbox";
 /** The ticket being played and the terminal it starts with. */
 interface OpenedTicket {
   readonly levelId: string;
+  /** How often the player started a ticket again (ADR 0182), so each start gets a new terminal. */
+  readonly restarts: number;
   readonly terminal: TerminalState;
 }
 
@@ -201,6 +209,11 @@ interface OpenedTicket {
 interface PlaygroundVisit {
   readonly number: number;
   readonly terminal: TerminalState;
+}
+
+/** The key of the terminal of the ticket `levelId` after `restarts` restarts. */
+function ticketTerminalKey(levelId: string, restarts: number): string {
+  return `${levelId}-${String(restarts)}`;
 }
 
 /** What the playground's terminal does with game events: nothing, since it never has any. */
@@ -288,7 +301,7 @@ export function GameScreen({
     if (record === undefined || !isTicketOpen(chapters, mode, solvedBefore, record.level)) {
       throw new Error(`The current ticket "${save.currentTicket}" of the save is not open.`);
     }
-    return { levelId: record.level, terminal: resumeTerminal(record) };
+    return { levelId: record.level, restarts: 0, terminal: resumeTerminal(record) };
   });
   // The visit to the playground while the player is there, in place of the ticket (ADR 0166).
   const [visit, setVisit] = useState<PlaygroundVisit | undefined>(undefined);
@@ -326,7 +339,9 @@ export function GameScreen({
   const ticketProgress = progress.get(levelId) ?? TICKET_START;
   // Each ticket and each visit to the playground has a terminal of its own.
   const terminalKey =
-    visit === undefined ? levelId : `${PLAYGROUND_CURRENT}-${String(visit.number)}`;
+    visit === undefined
+      ? ticketTerminalKey(levelId, opened.restarts)
+      : `${PLAYGROUND_CURRENT}-${String(visit.number)}`;
   // The hooks below with effects run them in this order, which matters (ADR 0175): the ticket's
   // sound is decided before a new mail or achievement chooses its own, and toasts arrive as
   // promotion, mail, achievement. Keep a new effect in its place in this order.
@@ -596,7 +611,7 @@ export function GameScreen({
                   : ticketRecordOf(levelOf(content, id), ticket),
               )
             : { ...kept, time: Math.max(kept.time, gameTime.current) };
-        setOpened({ levelId: id, terminal });
+        setOpened({ levelId: id, restarts: opened.restarts, terminal });
         setVisit(undefined);
         setProgress((current) =>
           current.has(id) ? current : new Map(current).set(id, TICKET_START),
@@ -605,10 +620,32 @@ export function GameScreen({
       setTicketsView("ticket");
       // The player plays the ticket in the terminal, which the compact layout shows again.
       setPanelOpen(false);
-      focusAfterRender("terminal", { terminal: id });
+      focusAfterRender("terminal", { terminal: ticketTerminalKey(id, opened.restarts) });
     },
-    [levelId, visit, opened.terminal, progress, content, resumeTerminal, focusAfterRender],
+    [levelId, visit, opened, progress, content, resumeTerminal, focusAfterRender],
   );
+
+  // Starting the ticket again resumes it like a loaded game does (ADR 0182): at its last completed
+  // step, in a new terminal with the focus, at the game time.
+  const restartTicket = useCallback(() => {
+    const restarted = restartProgress(levelOf(content, levelId), ticketProgress);
+    const terminal = resumeTerminal(ticketRecordOf(levelOf(content, levelId), restarted));
+    const restarts = opened.restarts + 1;
+    terminals.current.set(levelId, terminal);
+    setOpened({ levelId, restarts, terminal });
+    setProgress((current) => new Map(current).set(levelId, restarted));
+    setPanelOpen(false);
+    focusAfterRender("terminal", { terminal: ticketTerminalKey(levelId, restarts) });
+    menu.closeForPendingFocus();
+  }, [
+    content,
+    levelId,
+    ticketProgress,
+    opened.restarts,
+    resumeTerminal,
+    focusAfterRender,
+    menu.closeForPendingFocus,
+  ]);
 
   // Opening the playground starts a fresh visit at the game time (ADR 0166); the ticket's terminal
   // is kept, to go on there when the player opens the ticket again. The visit's own time runs on
@@ -726,10 +763,15 @@ export function GameScreen({
         </>
       ) : (
         <>
-          <button type="button" className="back-button" onClick={showInbox}>
-            <Icon name="ticket" />
-            <InlineText text={texts.rich("inbox.back")} textKey="inbox.back" />
-          </button>
+          <div className="tickets-tab__actions">
+            <button type="button" className="back-button" onClick={showInbox}>
+              <Icon name="ticket" />
+              <InlineText text={texts.rich("inbox.back")} textKey="inbox.back" />
+            </button>
+            <button type="button" className="restart-button" onClick={menu.openRestart}>
+              <InlineText text={texts.rich("ticket.restart")} textKey="ticket.restart" />
+            </button>
+          </div>
           <TicketPanel
             key={levelId}
             texts={ticket}
@@ -883,6 +925,25 @@ export function GameScreen({
         />
       )}
       {menu.kind === "settings" && settingsDialog(menu.closeSettings)}
+      {menu.kind === "restart" && (
+        <ConfirmDialog
+          title={
+            <InlineText text={texts.rich("ticket.restart-title")} textKey="ticket.restart-title" />
+          }
+          text={
+            <InlineText text={texts.rich("ticket.restart-text")} textKey="ticket.restart-text" />
+          }
+          confirmLabel={<InlineText text={texts.rich("ticket.restart")} textKey="ticket.restart" />}
+          cancelLabel={
+            <InlineText
+              text={texts.rich("ticket.restart-cancel")}
+              textKey="ticket.restart-cancel"
+            />
+          }
+          onConfirm={restartTicket}
+          onCancel={menu.close}
+        />
+      )}
       {menu.kind === "map" && (
         <ChapterMap
           floors={floors}

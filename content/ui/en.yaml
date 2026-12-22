@@ -140,6 +140,10 @@ ticket:
   explanation: What you learned
   options: Useful variants
   example: "Try it:"
+  restart: Start again
+  restart-title: Start this ticket again?
+  restart-text: The files and the terminal go back to your last completed step, or to the start of the ticket. Completed steps, extra goals and hints are kept.
+  restart-cancel: Cancel
 inbox:
   title: Inbox
   progress: "{solved} of {count} solved"
