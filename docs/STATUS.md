@@ -4,6 +4,9 @@ _Last updated: 2026-12-22_
 
 ## Recently completed
 
+- M5.10d The shell as a language (ADR 0187): `if`, loops, `case`, functions, `$(…)`, `2>&1`,
+  here-documents, scripts, aliases, `bash` in `bash`, and typing into running commands (`read`,
+  `cat`, `rm -i`).
 - M5.10b and M5.10e Links and `/dev/null` (ADR 0186): `ln`, symbolic and hard links in every command
   that meets them, and the everyday options of `ls` (`-d -h -R -t -S -r`).
 - M5.10a More than 100 new commands (ADR 0185), among them `find`, `sort`, `sed`, `awk`, `chmod`,
@@ -13,8 +16,6 @@ _Last updated: 2026-12-22_
 - CI is paused at the owner's wish (ADR 0183): the workflow is disabled, tests run locally.
 - M5.9e "Start again" in the Tickets tab (ADR 0182): after a question, the open ticket's files and
   terminal go back to its last completed step; everything the player reached stays.
-- M5.1-2 Logo polish (ADR 0181), chosen by the owner from three variants: a smooth back and foot in
-  every logo file, and a simplified signet with a larger eye and beak for icons up to 24 px.
 
 ## In progress
 
@@ -22,7 +23,7 @@ _Last updated: 2026-12-22_
 
 ## Next 3 steps
 
-1. ROADMAP M5.10d (aliases, `read`, `$(...)`, `2>&1`, scripts), then M5.10c (`sudo` and users).
+1. ROADMAP M5.10c (`sudo` and users).
 2. ROADMAP M5.7: the tag `v0.1.0` with `/release`, perhaps after a test tag `v0.1.0-rc.1`.
 3. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
    feel like it.
@@ -31,6 +32,8 @@ _Last updated: 2026-12-22_
 
 - `sudo` and the commands that manage users (M5.10c) need the owner's decision: who may use `sudo`
   in the story?
+- `sh` scripts run like bash with dash's messages; rare messages and the layout of `type FUNCTION`
+  come from memory (ADR 0187).
 - Most outputs of the new commands (ADR 0185) come from memory and were not compared with a real
   Debian 13; their help texts were written without the owner's review.
 - The approved screenshots `game-new-mail`, `game-hint` and `game-restart-dialog` do not match since

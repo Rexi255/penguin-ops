@@ -8,6 +8,8 @@ import { applyHistorySize, EMPTY_HISTORY, type History } from "./history";
 import { lookup } from "./lookup";
 import { hasPermission } from "./permissions";
 import { hostOf } from "./fs-tree";
+import type { FunctionDefinition } from "./parser";
+import type { ShellSource } from "./shell-source";
 import {
   findGroupByGid,
   findHost,
@@ -54,6 +56,41 @@ export interface Session {
    * means none. `dirs` shows the working directory and then these.
    */
   readonly directoryStack?: readonly string[];
+  /**
+   * The positional parameters `$1`, `$2` and so on of a script or a function (ADR 0187); missing
+   * means none, as in a new interactive shell.
+   */
+  readonly positional?: readonly string[] | undefined;
+  /** What `$0` expands to in a script: its name; missing in an interactive shell. */
+  readonly shellName?: string;
+  /** The functions of the shell by name; missing means none. */
+  readonly functions?: ReadonlyMap<string, ShellFunction>;
+  /** The aliases of the shell by name with their text; missing means none. */
+  readonly aliases?: ReadonlyMap<string, string>;
+  /**
+   * The earlier values of the variables that `local` made local to the running function; missing
+   * outside functions.
+   */
+  readonly locals?: ReadonlyMap<string, SavedVariable> | undefined;
+  /**
+   * The shell that waits until this one ends, after `bash` or `su` started a new interactive
+   * shell; missing in the login shell of the terminal.
+   */
+  readonly parent?: Session;
+  /** Whether a shell with a `parent` is a login shell, like the one of `su -`. */
+  readonly isLogin?: true;
+}
+
+/** A function of the shell and the text it was defined in, for its error messages. */
+export interface ShellFunction {
+  readonly definition: FunctionDefinition;
+  readonly source: ShellSource;
+}
+
+/** The value of a variable and whether it was exported. */
+export interface SavedVariable {
+  readonly value: string | undefined;
+  readonly isExported: boolean;
 }
 
 /**
@@ -172,6 +209,39 @@ export function createSession(world: World, hostName: string, userName: string):
 }
 
 /**
+ * A new interactive shell that `session` starts and waits for, such as `bash`: it finds the
+ * exported variables, and `~/.bashrc` sets the history variables again. Aliases, functions and the
+ * history of the old shell stay there.
+ */
+export function childShell(session: Session): Session {
+  const { host, credentials, cwd, umask } = session;
+  const isRoot = credentials.uid === 0;
+  const size = isRoot ? DEFAULT_HISTORY_SIZE : USER_HISTORY_SIZE;
+  const environment = environmentOf(session);
+  const variables = new Map([
+    ["HISTSIZE", size],
+    ["HOSTNAME", host],
+    ["IFS", DEFAULT_IFS],
+    ...environment,
+    ["PWD", cwd],
+  ]);
+  if (!isRoot) {
+    variables.set("HISTCONTROL", USER_HISTORY_CONTROL);
+  }
+  return {
+    host,
+    credentials,
+    cwd,
+    variables,
+    exported: new Set([...environment.keys(), "PWD"]),
+    exitStatus: 0,
+    umask,
+    history: applyHistorySize(EMPTY_HISTORY, size),
+    parent: session,
+  };
+}
+
+/**
  * Sets the shell variable `name` to `value`, or unsets it if `value` is `undefined`, which also
  * takes its export attribute. Like bash's special variables, a new `HISTSIZE` applies to the
  * history at once (`applyHistorySize`).
@@ -186,6 +256,19 @@ export function setVariable(session: Session, name: string, value: string | unde
   const history = name === "HISTSIZE" ? applyHistorySize(session.history, value) : session.history;
   const changed = { ...session, variables, history };
   return value === undefined ? setExported(changed, name, false) : changed;
+}
+
+/** Makes the variable `name` local to the running function: it is unset until it gets a value. */
+export function makeLocal(session: Session, name: string): Session {
+  if (session.locals === undefined || session.locals.has(name)) {
+    return session;
+  }
+  const locals = new Map(session.locals);
+  locals.set(name, {
+    value: session.variables.get(name),
+    isExported: session.exported.has(name),
+  });
+  return { ...setExported(setVariable(session, name, undefined), name, false), locals };
 }
 
 /** Gives the shell variable `name` the export attribute or takes it away. */

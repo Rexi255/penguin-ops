@@ -141,6 +141,15 @@ function matchingEntries(
   return [...found.node.entries.keys()].filter((name) => matchesName(tokens, name));
 }
 
+/**
+ * Whether `pattern` matches all of `text`, as in the clauses of `case`: `/` and a `.` at the start
+ * are ordinary characters there.
+ */
+export function matchesPattern(pattern: readonly PatternChar[], text: string): boolean {
+  const { text: literal, tokens } = compileComponent(pattern);
+  return tokens === undefined ? literal === text : matches(tokens, Array.from(text));
+}
+
 function matchesName(tokens: readonly PatternToken[], name: string): boolean {
   const first = tokens[0];
   const startsWithLiteralDot = first?.kind === "literal" && first.c === ".";

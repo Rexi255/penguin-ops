@@ -30,6 +30,8 @@ function shapes(input: string): string[] {
         return `redirection:${token.fd ?? ""}${token.operator}`;
       case "newline":
         return "newline";
+      case "arithmetic":
+        return `arithmetic:${token.source}`;
     }
   });
 }
@@ -400,6 +402,60 @@ describe("lex: incomplete input", () => {
   });
 });
 
+describe("lex: substitutions, arithmetic and here-documents (ADR 0187)", () => {
+  const command = (source: string, start: number, quoted = false): WordPart => ({
+    kind: "command",
+    source,
+    start,
+    quoted,
+  });
+
+  test("command substitution with $( and backquotes", () => {
+    expect(partsOf("$(date +%F)")).toEqual([command("date +%F", 2)]);
+    expect(partsOf('"a$(b)c"')).toEqual([text("a", true), command("b", 4, true), text("c", true)]);
+    expect(partsOf("`date`")).toEqual([command("date", 1)]);
+  });
+
+  test("a substitution ends at its own parenthesis", () => {
+    expect(partsOf("$(echo $(a) ')' \"$(b)\")")).toEqual([command("echo $(a) ')' \"$(b)\"", 2)]);
+    expect(partsOf("$(case x in a) b;; esac)")).toEqual([command("case x in a) b;; esac", 2)]);
+    expect(partsOf("$( (a) )")).toEqual([command(" (a) ", 2)]);
+  });
+
+  test("backquotes keep only some backslashes", () => {
+    expect(partsOf("`echo \\`a\\` \\$x \\n`")).toEqual([command("echo `a` $x \\n", 1)]);
+  });
+
+  test("arithmetic expansion holds its parameters as parts", () => {
+    expect(partsOf("$((1 + $x))")).toEqual([
+      { kind: "arithmetic", expression: [text("1 + ", true), parameter("x", true)], quoted: false },
+    ]);
+  });
+
+  test("((…)) is one token where a command starts", () => {
+    expect(shapes("((i++)); echo ok")).toEqual([
+      "arithmetic:i++",
+      "control:;",
+      "word:echo",
+      "word:ok",
+    ]);
+    expect(shapes("for ((;;))")).toEqual(["word:for", "arithmetic:;;"]);
+  });
+
+  test.each([
+    ["echo $(a", "closing-parenthesis"],
+    ["echo $((1", "closing-parenthesis"],
+    ["echo `a", "backquote"],
+    ["cat << E\na", "here-document"],
+  ])("%j is incomplete", (input, missing) => {
+    expect(errorOf(input)).toMatchObject({ kind: "incomplete", missing });
+  });
+
+  test("a script has no history expansion", () => {
+    expect(lex("echo !!", { historyExpansion: false }).ok).toBe(true);
+  });
+});
+
 describe("lex: unsupported features", () => {
   function unsupported(input: string): string {
     const error = errorOf(input);
@@ -409,15 +465,7 @@ describe("lex: unsupported features", () => {
     return `${error.feature}@${String(error.start)}`;
   }
 
-  test("rejects command substitution with $( and backticks", () => {
-    expect(unsupported("echo $(date)")).toBe("command-substitution@5");
-    expect(unsupported("echo `date`")).toBe("command-substitution@5");
-    expect(unsupported('echo "$(date)"')).toBe("command-substitution@6");
-    expect(unsupported('echo "`date`"')).toBe("command-substitution@6");
-  });
-
-  test("rejects arithmetic expansion", () => {
-    expect(unsupported("echo $((1+2))")).toBe("arithmetic-expansion@5");
+  test("rejects the old arithmetic expansion $[…]", () => {
     expect(unsupported("echo $[1+2]")).toBe("arithmetic-expansion@5");
   });
 
@@ -462,8 +510,8 @@ describe("lex: unsupported features", () => {
   });
 
   test("reports the first problem of the input", () => {
-    expect(unsupported("echo $(a) 'b")).toBe("command-substitution@5");
-    expect(errorOf("echo 'b $(a)")).toEqual({
+    expect(unsupported("echo ${#a} 'b")).toBe("parameter-expansion@5");
+    expect(errorOf("echo 'b ${#a}")).toEqual({
       kind: "incomplete",
       missing: "single-quote",
       start: 5,

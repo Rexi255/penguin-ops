@@ -64,8 +64,12 @@ describe("the UI catalogs", () => {
 
 describe("helpTopicKey", () => {
   test("names a description for every command the game simulates and for nothing else", () => {
-    // `:` and `[` cannot be keys of a catalog.
-    const special: Readonly<Record<string, string>> = { ":": "colon", "[": "bracket" };
+    // `:`, `.` and `[` cannot be keys of a catalog.
+    const special: Readonly<Record<string, string>> = {
+      ":": "colon",
+      ".": "dot",
+      "[": "bracket",
+    };
     const expected = COMMAND_NAMES.map((name) => `help-topics.${special[name] ?? name}`);
     expect(COMMAND_NAMES.map(helpTopicKey)).toEqual(expected);
     const topics = Object.keys(UI_TEXT_PLACEHOLDERS).filter((key) =>

@@ -8,6 +8,11 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Shell scripts: `if`, `for`, `while`, `case`, functions, `$(…)`, `$((…))`, `2>&1` and here-documents
+  work, and you can run your own scripts with `./script.sh`, `bash script.sh` or `source`.
+- Commands can wait for you to type: `read` asks a question, `cat > note.txt` takes your lines until
+  Ctrl+D, and `rm -i`, `cp -i` and `mv -i` ask before they touch a file. Ctrl+C stops them.
+- Short names for commands with `alias`, and a new shell with `bash`, which `exit` leaves again.
 - Links: `ln` and `ln -s` create them, and `ls`, `cp`, `rm`, `find`, `stat` and the other commands
   treat them like a real Linux. `/dev/null` swallows what you do not want to see.
 - `ls` knows `-d`, `-h`, `-R`, `-t`, `-S`, `-r`, `-A` and `-i`, and `cp` knows `-a` and `-p`.

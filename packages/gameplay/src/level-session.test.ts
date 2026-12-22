@@ -14,6 +14,7 @@ import {
   TIME_PER_INPUT,
   toGid,
   toUid,
+  type TypedInput,
 } from "@penguin-ops/engine";
 import { describe, expect, test } from "vitest";
 
@@ -197,10 +198,59 @@ describe("runInput: the shell", () => {
     ]);
     expect(game.session.shell.cwd).toBe("/home/alice");
     expect(game.session.solved).toBe(false);
-    expect(play(game, "echo $(pwd)").terminal).toEqual([
-      { kind: "syntax-unsupported", feature: "command-substitution", start: 5 },
+    expect(play(game, "echo ${#HOME}").terminal).toEqual([
+      { kind: "syntax-unsupported", feature: "parameter-expansion", start: 5 },
     ]);
     expect(game.session.shell.exitStatus).toBe(1);
+  });
+
+  test("runs the lines before the one with a syntax error, like bash (ADR 0187)", () => {
+    const game = start(CD_GOAL);
+    expect(text(play(game, "echo a\nfi\necho b").terminal)).toBe(
+      "a\nbash: syntax error near unexpected token `fi'\n",
+    );
+    expect(game.session.shell.exitStatus).toBe(2);
+    expect(play(game, "nano\nfi").terminal).toEqual([
+      { kind: "notice", command: "nano", notice: { key: "command-not-simulated" } },
+    ]);
+    expect(text(play(game, "for 1x in a; do ls; done").terminal)).toBe(
+      "bash: `1x': not a valid identifier\n",
+    );
+    expect(game.session.shell.exitStatus).toBe(1);
+  });
+
+  test("replaces the aliases of the player's shell (ADR 0187)", () => {
+    const game = start(CD_GOAL);
+    play(game, "alias logs='cd /var/log'");
+    play(game, "logs");
+    expect(game.session.solved).toBe(true);
+  });
+
+  test("a command waits for the player to type (ADR 0187)", () => {
+    const { clock, session } = start(CD_GOAL);
+    const run = (typed: readonly TypedInput[]) =>
+      runInput(session, "cd /var/log; read -s x; echo $x", {
+        clock,
+        terminal: { columns: 80 },
+        typed,
+      });
+    const waiting = run([]);
+    expect(waiting).toMatchObject({ kind: "waiting", hidden: true, terminal: [] });
+    if (waiting.kind !== "waiting") {
+      throw new Error("the input does not wait");
+    }
+    expect(waiting.interrupted.shell).toMatchObject({ cwd: "/var/log", exitStatus: 130 });
+    expect(waiting.interrupted.solved).toBe(false);
+    const done = run([{ kind: "line", text: "tux" }]);
+    expect(done).toMatchObject({ kind: "ran", output: "tux\n", game: [{ kind: "solved" }] });
+    expect(clock.now()).toBe(START_TIME + TIME_PER_INPUT);
+  });
+
+  test("a command that reads from the terminal stops with a notice if nobody can type", () => {
+    const { terminal } = play(start(CD_GOAL), "cat");
+    expect(terminal).toEqual([
+      { kind: "notice", command: "cat", notice: { key: "terminal-input-not-simulated" } },
+    ]);
   });
 
   test("returns the output that the rules saw, stdout and stderr, without the notices", () => {
@@ -377,8 +427,10 @@ describe("runInput: the commands used (ADR 0119)", () => {
     play(game, "nano notes.txt");
     play(game, "false && ls");
     play(game, "ls )");
-    play(game, "echo $(ls)");
+    play(game, "echo ${#HOME}; ls");
     expect(game.session.commandsUsed).toEqual(["false"]);
+    play(game, "echo $(ls)");
+    expect(game.session.commandsUsed).toEqual(["false", "ls", "echo"]);
   });
 
   test("counts no command that stopped with a game notice, such as an option not simulated", () => {

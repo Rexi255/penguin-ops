@@ -448,8 +448,6 @@ describe("rm: options", () => {
   });
 
   test.each([
-    ["rm -i a.txt", "-i"],
-    ["rm -I a.txt", "-I"],
     ["rm --interactive=never a.txt", "--interactive"],
     ["rm --one-file-system a.txt", "--one-file-system"],
     ["rm -rf --no-preserve-root /", "--no-preserve-root"],

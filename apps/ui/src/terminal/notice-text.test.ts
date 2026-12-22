@@ -20,40 +20,27 @@ const INPUTS: Readonly<Record<string, string>> = {
   "notices.variable-not-simulated": "HISTTIMEFORMAT=%F history",
   "notices.invalid-utf8-not-simulated": "echo -e '\\xff'",
   "notices.terminal-input-not-simulated": "cat",
+  "notices.last-shell-not-simulated": "exit",
+  "notices.array-element": "echo $((a[1]))",
+  "notices.input-after-new-shell": "bash; ls",
   "notices.endless-command-not-simulated": "ping localhost",
   "notices.game-output-not-simulated": "help > out.txt",
   // 16 characters doubled 15 times are half a million; `cat` writes them three times.
   "notices.large-output-not-simulated":
     "x=0123456789abcdef; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; echo $x > big.txt; cat big.txt big.txt big.txt",
   "notices.complex-pattern-not-simulated": "grep -E '(a{1,1000}){1,1000}' /etc/hostname",
-  "notices.command-substitution": "echo $(pwd)",
-  "notices.arithmetic-expansion": "echo $((1 + 2))",
+  "notices.arithmetic-expansion": "echo $[1 + 2]",
   "notices.parameter-expansion": "echo ${HOME:-/}",
   "notices.process-substitution": "cat <(ls)",
   "notices.ansi-c-quoting": "echo $'a'",
   "notices.locale-quoting": 'echo $"a"',
   "notices.history-expansion": "echo !!",
   "notices.background-job": "ls &",
-  "notices.subshell": "(ls)",
-  "notices.arithmetic-command": "((1))",
-  "notices.stderr-pipe": "ls |& cat",
-  "notices.here-document": "cat <<END",
-  "notices.here-string": "cat <<< a",
-  "notices.fd-duplication": "ls 2>&1",
-  "notices.output-and-error-redirection": "ls &> out.txt",
   "notices.read-write-redirection": "ls <> out.txt",
   "notices.clobber-redirection": "ls >| out.txt",
-  "notices.pipeline-negation": "! ls",
   "notices.time-keyword": "time ls",
-  "notices.if-clause": "if ls; then ls; fi",
-  "notices.while-loop": "while ls; do ls; done",
-  "notices.until-loop": "until ls; do ls; done",
-  "notices.for-loop": "for name in a b; do ls; done",
   "notices.select-loop": "select name in a b; do ls; done",
-  "notices.case-clause": "case a in a) ls;; esac",
-  "notices.command-group": "{ ls; }",
   "notices.conditional-command": "[[ -e a ]]",
-  "notices.function-definition": "list() { ls; }",
   "notices.coprocess": "coproc ls",
   "notices.array": "names=(a b)",
   "notices.process-id": "echo $$",
@@ -64,7 +51,6 @@ const INPUTS: Readonly<Record<string, string>> = {
     "x=0123456789abcdef; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x",
   "notices.file-descriptor": "ls 3> out.txt",
   "notices.reversed-redirection": "ls 0> out.txt",
-  "notices.command-path": "/bin/ls",
 };
 
 /** The notice that `input` stops with in the first level. */
@@ -141,15 +127,15 @@ describe("noticeText", () => {
   test("names the command as the player wrote it", () => {
     const texts = createTexts(content.uiCatalogs, "en");
     expect(plain(noticeText(texts, noticeOf("c'a't")))).toBe(
-      "cat would now wait for you to type something. PenguinOps does not simulate typing into " +
-        "a running command yet, so the input stopped here.",
+      "cat would now wait for you to type something. PenguinOps does not simulate that here, " +
+        "so the input stopped here.",
     );
   });
 
   test("explains a feature of the shell with its syntax", () => {
     const texts = createTexts(content.uiCatalogs, "en");
-    expect(plain(noticeText(texts, noticeOf("cat <<< a")))).toBe(
-      "PenguinOps does not simulate here strings (<<<) yet, so the input stopped here.",
+    expect(plain(noticeText(texts, noticeOf("ls >| a")))).toBe(
+      "PenguinOps does not simulate the redirection >| yet, so the input stopped here.",
     );
   });
 });

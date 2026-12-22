@@ -369,7 +369,6 @@ describe("cp -r", () => {
 
 describe("cp: options that give a notice", () => {
   test.each([
-    ["cp -i a.txt b.txt", "-i"],
     ["cp -n a.txt b.txt", "-n"],
     ["cp -u a.txt b.txt", "-u"],
     ["cp --parents a.txt dir", "--parents"],

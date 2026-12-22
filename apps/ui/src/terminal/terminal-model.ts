@@ -8,6 +8,10 @@
 // the completion and the history navigation. This module owns what readline and the terminal
 // emulator add: the line editing, when Tab lists, the question before long lists, Ctrl+C, Ctrl+L,
 // the continuation prompt and the scrollback.
+//
+// A command that reads from the terminal waits for what the player types (ADR 0187): the session
+// runs the whole input again with each line the player adds, and the screen shows only the events
+// that are new (`WaitingCommand`).
 
 import {
   acceptHistoryLine,
@@ -27,18 +31,20 @@ import {
   previousHistory,
   recordHistory,
   type Session,
+  type TypedInput,
 } from "@penguin-ops/engine";
 import {
   completeInput,
   type GameEvent,
   interruptLevelInput,
   levelPrompt,
-  type InputOptions,
+  type InteractiveOptions,
   type LevelSession,
   type PlaygroundSession,
   runInput,
   runPlaygroundInput,
   type TerminalEvent,
+  type WaitingInput,
 } from "@penguin-ops/gameplay";
 
 import { HINT_COUNT } from "../tickets/ticket-progress";
@@ -162,6 +168,27 @@ export interface TerminalState {
    * input that follow it; `undefined` while the shell has the terminal.
    */
   readonly program: RunningProgram | undefined;
+  /**
+   * The running command that waits for the player to type (ADR 0187), as `cat` or `read` do. The
+   * input line then holds what the player types for it, and there is no prompt; `undefined` while
+   * the shell reads the line.
+   */
+  readonly waiting: WaitingCommand | undefined;
+}
+
+/** An input whose command waits for the player to type. */
+export interface WaitingCommand {
+  readonly input: string;
+  /** The session before the input, from which it runs again with every line the player adds. */
+  readonly session: TerminalSession;
+  /** The session if the player presses Ctrl+C now. */
+  readonly interrupted: TerminalSession;
+  /** What the player typed for the input so far. */
+  readonly typed: readonly TypedInput[];
+  /** Whether the terminal must not show what the player types, as for a password. */
+  readonly hidden: boolean;
+  /** How many events of the input are on the screen already. */
+  readonly shownEvents: number;
 }
 
 /**
@@ -211,11 +238,18 @@ export function createTerminal(session: TerminalSession, time: number): Terminal
     output: "",
     gameOutput: [],
     program: undefined,
+    waiting: undefined,
   };
 }
 
-/** The prompt before the input line: Debian's `PS1`, or `PS2` while an input continues. */
+/**
+ * The prompt before the input line: Debian's `PS1`, `PS2` while an input continues, or none while a
+ * command waits for the player to type.
+ */
 export function promptSpans(state: TerminalState): readonly Span[] {
+  if (state.waiting !== undefined) {
+    return [];
+  }
   if (state.pending !== undefined) {
     return [{ text: CONTINUATION_PROMPT, style: "plain" }];
   }
@@ -248,6 +282,9 @@ export function activeLine(state: TerminalState): ActiveLine {
   const { screen, question, line, cursor } = state;
   if (question !== undefined) {
     return { before: [...screen.partial, plain(question.text)], atCursor: " ", after: "" };
+  }
+  if (state.waiting?.hidden === true) {
+    return { before: screen.partial, atCursor: " ", after: "" };
   }
   const next = nextBoundary(line, cursor);
   const character = line.slice(cursor, next);
@@ -296,6 +333,26 @@ export function deleteBackward(state: TerminalState, columns: number): TerminalS
   return edited(state, line.slice(0, start) + line.slice(cursor), start);
 }
 
+/**
+ * Ctrl+D: at the end of a line it does what Delete does (`delete-char`). On an empty line it ends
+ * the input: a command that waits for the player finds the end of its input, and a shell that
+ * another shell started ends, as with `exit`. The player's first shell stays open.
+ */
+export function endInput(state: TerminalState, columns: number, hintsShown = 0): TerminalState {
+  const { waiting, session } = state;
+  if (state.question !== undefined || state.line !== "") {
+    return waiting === undefined ? deleteForward(state) : state;
+  }
+  if (waiting !== undefined) {
+    return runTyped(state, waiting, { kind: "end" }, columns, hintsShown);
+  }
+  if (state.pending !== undefined || session.shell.parent === undefined) {
+    return state;
+  }
+  const screen = { ...state.screen, partial: currentLineSpans(state) };
+  return runLine(state, screen, "exit", columns, hintsShown);
+}
+
 /** Delete (Debian's `/etc/inputrc` binds it to `delete-char`): removes the character under the cursor. */
 export function deleteForward(state: TerminalState): TerminalState {
   const { line, cursor } = state;
@@ -327,7 +384,7 @@ export function moveToEnd(state: TerminalState): TerminalState {
 
 /** Up (`previous-history`, ADR 0066). */
 export function historyUp(state: TerminalState): TerminalState {
-  if (state.question !== undefined) {
+  if (state.question !== undefined || state.waiting !== undefined) {
     return state;
   }
   const step = previousHistory(state.session.shell, state.navigation, state.line);
@@ -343,7 +400,7 @@ export function historyUp(state: TerminalState): TerminalState {
 
 /** Down (`next-history`, ADR 0066). */
 export function historyDown(state: TerminalState): TerminalState {
-  if (state.question !== undefined) {
+  if (state.question !== undefined || state.waiting !== undefined) {
     return state;
   }
   const step = nextHistory(state.session.shell, state.navigation, state.line);
@@ -361,11 +418,15 @@ export function historyDown(state: TerminalState): TerminalState {
  * Tab (`complete`, ADR 0065). The first Tab applies the completion. A Tab right after a Tab that
  * left the line unchanged lists the matches below the input line, in columns for a terminal
  * `columns` wide, and shows the prompt and the line again; from `COMPLETION_QUERY_ITEMS`
- * matches on, readline first asks whether to show them all.
+ * matches on, readline first asks whether to show them all. A command that waits for the player
+ * gets the tab as a character.
  */
 export function pressTab(state: TerminalState, columns: number): TerminalState {
   if (state.question !== undefined) {
     return state;
+  }
+  if (state.waiting !== undefined) {
+    return insertText(state, "\t", columns);
   }
   const completion = completeInput(state.session, state.line, state.cursor);
   if (!state.tabUnchanged) {
@@ -410,7 +471,8 @@ type SessionInputResult =
       readonly game: readonly GameEvent[];
       readonly output: string;
       readonly gameOutput: readonly GameOutputKind[];
-    };
+    }
+  | WaitingInput<TerminalSession>;
 
 /** No game events: what every input in the playground gives. */
 const NO_GAME_EVENTS: readonly GameEvent[] = [];
@@ -419,7 +481,7 @@ const NO_GAME_EVENTS: readonly GameEvent[] = [];
 function runSessionInput(
   session: TerminalSession,
   input: string,
-  options: InputOptions,
+  options: InteractiveOptions,
 ): SessionInputResult {
   if (!isPlaygroundSession(session)) {
     return runInput(session, input, options);
@@ -439,21 +501,70 @@ function runSessionInput(
  * `hint` of the input shows the next one, or says that every hint is shown (ADR 0103). The game
  * screen counts them with the input's `hint-requested` game events. In the playground, `hint`
  * says that there are no hints, and no input has game events (ADR 0166).
+ *
+ * While a command waits for the player to type (ADR 0187), the line goes to that command. A pasted
+ * text of several lines goes to it line by line; what the command leaves is the next input line.
  */
 export function submit(state: TerminalState, columns: number, hintsShown = 0): TerminalState {
   if (state.question !== undefined) {
     return state;
   }
+  if (state.waiting !== undefined) {
+    const [line = "", ...rest] = state.line.split("\n");
+    const typed: TypedInput = { kind: "line", text: line };
+    const next = runTyped(state, state.waiting, typed, columns, hintsShown);
+    if (rest.length === 0) {
+      return next;
+    }
+    const left = edited(next, rest.join("\n"), rest.join("\n").length);
+    return next.waiting === undefined ? left : submit(left, columns, hintsShown);
+  }
   const screen = finishLine(state.screen, currentLineSpans(state));
   const input = state.pending === undefined ? state.line : `${state.pending}\n${state.line}`;
+  return runLine(state, screen, input, columns, hintsShown);
+}
+
+/** Runs `input`, a new input of the shell, below what is on `screen`. */
+function runLine(
+  state: TerminalState,
+  screen: Screen,
+  input: string,
+  columns: number,
+  hintsShown: number,
+): TerminalState {
   const session = withShell(
     state.session,
     acceptHistoryLine(state.session.shell, state.navigation),
   );
+  return run(state, screen, { input, session, typed: [], shownEvents: 0 }, columns, hintsShown);
+}
+
+/** Runs the input of `waiting` again, with `typed` as what the player typed last. */
+function runTyped(
+  state: TerminalState,
+  waiting: WaitingCommand,
+  typed: TypedInput,
+  columns: number,
+  hintsShown: number,
+): TerminalState {
+  const again = { ...waiting, typed: [...waiting.typed, typed] };
+  return run(state, state.screen, again, columns, hintsShown);
+}
+
+/** An input to run: its text, the session before it, and how far it came before. */
+type InputRun = Pick<WaitingCommand, "input" | "session" | "typed" | "shownEvents">;
+
+function run(
+  state: TerminalState,
+  screen: Screen,
+  { input, session, typed, shownEvents }: InputRun,
+  columns: number,
+  hintsShown: number,
+): TerminalState {
   const clock = createGameClock(state.time);
   let result: SessionInputResult;
   try {
-    result = runSessionInput(session, input, { clock, terminal: { columns } });
+    result = runSessionInput(session, input, { clock, terminal: { columns }, typed });
   } catch (error) {
     return inputFailed(
       state,
@@ -469,18 +580,29 @@ export function submit(state: TerminalState, columns: number, hintsShown = 0): T
     navigation: AT_NEW_LINE,
     tabUnchanged: false,
     time: clock.now(),
+    waiting: undefined,
   };
+  if (result.kind === "incomplete") {
+    return { ...next, session, screen, pending: input };
+  }
+  const hints: HintsShown = isPlaygroundSession(session)
+    ? "no-ticket"
+    : hintsShown + result.terminal.slice(0, shownEvents).filter(isHint).length;
+  const shown = showEvents(screen, result.terminal.slice(shownEvents), hints);
   switch (result.kind) {
-    case "incomplete":
-      return { ...next, session, screen, pending: input };
+    case "waiting": {
+      const { hidden, interrupted, terminal } = result;
+      return {
+        ...next,
+        ...shown,
+        pending: undefined,
+        waiting: { input, session, interrupted, typed, hidden, shownEvents: terminal.length },
+      };
+    }
     case "ran":
       return {
         ...next,
-        ...showEvents(
-          screen,
-          result.terminal,
-          isPlaygroundSession(result.session) ? "no-ticket" : hintsShown,
-        ),
+        ...shown,
         session: result.session,
         pending: undefined,
         // A copy, so that every input that runs has a list of its own (see `gameEvents`).
@@ -489,6 +611,11 @@ export function submit(state: TerminalState, columns: number, hintsShown = 0): T
         gameOutput: result.gameOutput,
       };
   }
+}
+
+/** Whether `event` shows a hint of the ticket. */
+function isHint(event: TerminalEvent): boolean {
+  return event.kind === "game-output" && event.output.kind === "hint";
 }
 
 /**
@@ -512,6 +639,7 @@ function inputFailed(
     session,
     screen: addLine(screen, { kind: "game", id: screen.nextId, message: { kind: "input-failed" } }),
     pending: undefined,
+    waiting: undefined,
     gameEvents: [],
     output: "",
     gameOutput: [],
@@ -521,16 +649,19 @@ function inputFailed(
 /**
  * Ctrl+C: readline echoes `^C` after the line and drops it, with the earlier lines of an
  * incomplete input; the next prompt is the primary one, and the shell's exit status becomes 130.
- * While readline asks its question, the question line gets the `^C`.
+ * While readline asks its question, the question line gets the `^C`. A command that waits for the
+ * player to type ends, and what the input did before stays.
  */
 export function interrupt(state: TerminalState): TerminalState {
+  const { waiting } = state;
   const shown =
     state.question === undefined
       ? currentLineSpans(state)
       : [...state.screen.partial, plain(state.question.text)];
   return {
     ...state,
-    session: interruptLevelInput(state.session),
+    session: waiting === undefined ? interruptLevelInput(state.session) : waiting.interrupted,
+    waiting: undefined,
     screen: finishLine(state.screen, [...shown, plain(INTERRUPT_ECHO)]),
     line: "",
     cursor: 0,
@@ -544,10 +675,10 @@ export function interrupt(state: TerminalState): TerminalState {
 /**
  * Ctrl+L (`clear-screen`): the screen is cleared and the prompt and the line are drawn again at
  * its top; the lines before stay in the scrollback, like `clear -x`. While readline asks its
- * question, Ctrl+L changes nothing.
+ * question or a command waits for the player to type, Ctrl+L changes nothing.
  */
 export function clearScreen(state: TerminalState): TerminalState {
-  if (state.question !== undefined) {
+  if (state.question !== undefined || state.waiting !== undefined) {
     return state;
   }
   return { ...state, screen: clearPage(state.screen), tabUnchanged: false };
@@ -603,6 +734,9 @@ function answerQuestion(state: TerminalState, key: string, columns: number): Ter
 
 /** The current line as it stands: partial output, prompt and the whole input line. */
 function currentLineSpans(state: TerminalState): readonly Span[] {
+  if (state.waiting?.hidden === true) {
+    return state.screen.partial;
+  }
   return [...state.screen.partial, ...promptSpans(state), plain(visibleText(state.line))];
 }
 
@@ -611,7 +745,8 @@ function edited(state: TerminalState, line: string, cursor: number): TerminalSta
 }
 
 function moveTo(state: TerminalState, cursor: number): TerminalState {
-  if (state.question !== undefined) {
+  // The terminal itself, unlike readline, has no keys to move in the line.
+  if (state.question !== undefined || state.waiting !== undefined) {
     return state;
   }
   return { ...state, cursor, tabUnchanged: false };
@@ -650,6 +785,12 @@ function showEvents(
     switch (event.kind) {
       case "output":
         current = showText(current, event.text);
+        break;
+      case "typed":
+        // The terminal shows what the player types, but not a password and not Ctrl+D.
+        if (event.input.kind === "line" && !event.hidden) {
+          current = showText(current, `${event.input.text}\n`);
+        }
         break;
       case "clear-screen":
         current = event.clearsScrollback

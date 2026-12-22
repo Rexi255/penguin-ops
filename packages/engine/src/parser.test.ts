@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import { type WordPart } from "./lexer";
 import {
   type AndOrList,
+  type Command,
   parse,
   type ParseError,
   type Pipeline,
@@ -26,8 +27,17 @@ function errorOf(input: string): ParseError {
   return result.error;
 }
 
+/** `command`, which must be a simple command. */
+function simple(command: Command | undefined): SimpleCommand {
+  if (command?.kind !== "simple") {
+    throw new Error("expected a simple command");
+  }
+  return command;
+}
+
 /** A simple command as `{assignments words redirections}`. */
-function commandShape(command: SimpleCommand): string {
+function commandShape(anyCommand: Command): string {
+  const command = simple(anyCommand);
   const items = [
     ...command.assignments.map((assignment) => assignment.raw),
     ...command.words.map((word) => word.raw),
@@ -69,7 +79,7 @@ function commandOf(input: string): SimpleCommand {
   ) {
     throw new Error(`expected exactly one command in ${JSON.stringify(input)}`);
   }
-  return command;
+  return simple(command);
 }
 
 /** The value of the only assignment of `input`. */
@@ -479,36 +489,11 @@ describe("parse: unsupported syntax", () => {
   test.each([
     ["ls &", "background-job", 3],
     ["ls & pwd", "background-job", 3],
-    ["(ls)", "subshell", 0],
-    ["( (ls) )", "subshell", 0],
-    ["a && (ls)", "subshell", 5],
-    ["((x = 1))", "arithmetic-command", 0],
-    ["ls |& wc", "stderr-pipe", 3],
-    ["cat <<EOF", "here-document", 4],
-    ["cat <<-EOF", "here-document", 4],
-    ["cat <<< hi", "here-string", 4],
-    ["ls 2>&1", "fd-duplication", 3],
-    ["ls >&2", "fd-duplication", 3],
-    ["cat <&3", "fd-duplication", 4],
-    ["ls &> out", "output-and-error-redirection", 3],
-    ["ls &>> out", "output-and-error-redirection", 3],
     ["cat <> f", "read-write-redirection", 4],
     ["ls >| out", "clobber-redirection", 3],
-    ["! ls", "pipeline-negation", 0],
-    ["true && ! false", "pipeline-negation", 8],
     ["time ls", "time-keyword", 0],
     ["ls; time ls", "time-keyword", 4],
-    ["if true; then ls; fi", "if-clause", 0],
-    ["while true; do ls; done", "while-loop", 0],
-    ["until true; do ls; done", "until-loop", 0],
-    ["for f in *; do ls; done", "for-loop", 0],
     ["select f in a b; do ls; done", "select-loop", 0],
-    ["case x in *) ;; esac", "case-clause", 0],
-    ["function f { ls; }", "function-definition", 0],
-    ["f () { ls; }", "function-definition", 0],
-    ["f() { ls; }", "function-definition", 0],
-    ["{ ls; }", "command-group", 0],
-    ["ls | { cat; }", "command-group", 5],
     ["[[ -f x ]]", "conditional-command", 0],
     ["coproc ls", "coprocess", 0],
     ["x=(1 2)", "array", 0],
@@ -521,9 +506,9 @@ describe("parse: unsupported syntax", () => {
   });
 
   test("returns unsupported features of the lexer unchanged", () => {
-    expect(errorOf("echo $(date)")).toEqual({
+    expect(errorOf("echo ${#x}")).toEqual({
       kind: "unsupported",
-      feature: "command-substitution",
+      feature: "parameter-expansion",
       start: 5,
     });
   });

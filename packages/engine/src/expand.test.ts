@@ -71,7 +71,7 @@ function command(input: string): SimpleCommand {
     throw new Error(`cannot parse ${input}`);
   }
   const first = parsed.script.lists[0]?.first.commands[0];
-  if (first === undefined) {
+  if (first?.kind !== "simple") {
     throw new Error(`no command in ${input}`);
   }
   return first;
@@ -81,7 +81,7 @@ function command(input: string): SimpleCommand {
 function expand(input: string, session: Session = alice): readonly string[] {
   const result = expandWords(world, session, command(input).words);
   if (!result.ok) {
-    throw new Error(`cannot expand ${input}: ${result.error.feature}`);
+    throw new Error(`cannot expand ${input}: ${JSON.stringify(result.error)}`);
   }
   return result.fields;
 }

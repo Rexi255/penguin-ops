@@ -14,8 +14,7 @@ const LANGUAGES = [
     input: "Command line",
     output: "Terminal output",
     hint: "Hint 1 of 3",
-    notice:
-      "cat would now wait for you to type something. PenguinOps does not simulate typing into a running command yet, so the input stopped here.",
+    notice: "PenguinOps does not simulate the command nano yet, so the input stopped here.",
   },
   {
     locale: "de-DE",
@@ -23,7 +22,7 @@ const LANGUAGES = [
     output: "Terminalausgabe",
     hint: "Hinweis 1 von 3",
     notice:
-      "cat würde jetzt warten, bis du etwas eintippst. Eingaben in einen laufenden Befehl simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.",
+      "Den Befehl nano simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.",
   },
 ] as const;
 
@@ -61,16 +60,30 @@ for (const language of LANGUAGES) {
       await expect(inputLine(page)).toHaveText("max@it-pc03:~$  ");
       await run(page, "pwd");
       await expect(log).toContainText("max@it-pc03:~$ pwd/home/max");
-      await run(page, "cat");
+      await run(page, "nano");
       await expect(page.locator(".terminal__notice")).toHaveText(language.notice);
       await run(page, "cd welcome");
       await expect(inputLine(page)).toHaveText("max@it-pc03:~/welcome$  ");
     });
 
+    test("types into a running command, which Ctrl+D ends", async ({ page }) => {
+      await startGame(page);
+      await run(page, 'read -p "Name: " name');
+      await expect(inputLine(page)).toHaveText("Name:  ");
+      await run(page, "Tux");
+      await run(page, "cat > note.txt");
+      await run(page, "Hello $name");
+      await page.keyboard.press("Control+d");
+      await expect(inputLine(page)).toHaveText("max@it-pc03:~$  ");
+      await run(page, "echo $name; cat note.txt");
+      const log = page.getByRole("log", { name: language.output });
+      await expect(log).toContainText("TuxHello $name");
+    });
+
     test("has no accessibility violations that axe-core finds", async ({ page }) => {
       await startGame(page);
       await run(page, "ls");
-      await run(page, "cat");
+      await run(page, "nano");
       await run(page, "help");
       await run(page, "hint");
       await page.keyboard.type("echo");
@@ -80,7 +93,7 @@ for (const language of LANGUAGES) {
     test("shows the texts of the game commands help and hint", async ({ page }) => {
       await startGame(page);
       await run(page, "help");
-      await expect(page.locator(".terminal__commands code").first()).toHaveText(":");
+      await expect(page.locator(".terminal__commands code").first()).toHaveText(".");
       await run(page, "hint");
       await expect(page.locator(".terminal__game-label")).toHaveText(language.hint);
       await expect(page.locator(".ticket__hint-label")).toHaveText(language.hint);

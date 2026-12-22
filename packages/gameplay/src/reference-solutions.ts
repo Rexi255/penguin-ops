@@ -106,10 +106,11 @@ function playSolution(
   report: Report,
 ): void {
   const clock = newClock();
-  let session: LevelSession | undefined = tryStart(setup, clock, undefined, report);
-  if (session === undefined) {
+  const start = tryStart(setup, clock, undefined, report);
+  if (start === undefined) {
     return;
   }
+  let session: LevelSession = start;
   for (const line of solution) {
     const result = runInput(session, line, { clock, terminal: { columns: REFERENCE_COLUMNS } });
     if (result.kind === "incomplete") {
@@ -176,6 +177,7 @@ function unsimulatedFeature(event: TerminalEvent): string | undefined {
     case "clear-screen":
     case "game-output":
     case "full-screen":
+    case "typed":
       return undefined;
     case "syntax-unsupported":
       return `syntax the game does not simulate (${event.feature})`;

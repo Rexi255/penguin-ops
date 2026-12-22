@@ -20,6 +20,7 @@ import {
   type GameClock,
   type GameOutputKind,
   gameOutputKinds,
+  INTERACTIVE_SOURCE,
   lookup,
   type ParseError,
   type ParseMissingInput,
@@ -27,16 +28,17 @@ import {
   recordHistory,
   type Rule,
   runScript,
+  type Script,
+  type ScriptResult,
   type Session,
   setVariable,
   type ShellEvent,
+  syntaxErrorMessage,
   type Terminal,
   terminalOutput,
-  TIME_PER_INPUT,
   toGid,
   toUid,
-  type UnsupportedFeature,
-  type UnsupportedSyntax,
+  type TypedInput,
   type World,
   buildWorld,
   clearHistory,
@@ -89,19 +91,8 @@ export interface LevelSession extends ShellState {
   readonly reachedExtraGoals: readonly string[];
 }
 
-/** What the terminal shows for an input: the shell's events, or syntax the game lacks. */
-export type TerminalEvent =
-  | ShellEvent
-  | {
-      /**
-       * The input uses bash syntax that the game does not simulate yet (ADR 0045); nothing ran.
-       * The UI explains it with a game notice.
-       */
-      readonly kind: "syntax-unsupported";
-      readonly feature: UnsupportedFeature | UnsupportedSyntax;
-      /** The offset in the input where the feature starts. */
-      readonly start: number;
-    };
+/** What the terminal shows for an input: the shell's events. */
+export type TerminalEvent = ShellEvent;
 
 /** What happened in the game after an input, in this order. */
 export type GameEvent =
@@ -123,6 +114,21 @@ export type GameEvent =
 export interface IncompleteInput {
   readonly kind: "incomplete";
   readonly missing: ParseMissingInput;
+}
+
+/**
+ * An input in which a command waits until the player types something (ADR 0187). The caller runs
+ * the same input again with what the player typed as one more entry of `InteractiveOptions.typed`,
+ * from the session it had before the input. The events are the same again, with new ones after them.
+ */
+export interface WaitingInput<State extends ShellState> {
+  readonly kind: "waiting";
+  /** Whether the terminal must not show what the player types, as for a password. */
+  readonly hidden: boolean;
+  /** Everything the input wrote so far. */
+  readonly terminal: readonly TerminalEvent[];
+  /** The session if the player presses Ctrl+C now; its exit status is 130. */
+  readonly interrupted: State;
 }
 
 /** What a shell session did with an input that ran (`runShellInput`). */
@@ -165,8 +171,17 @@ export interface InputOptions {
   readonly terminal: Terminal;
 }
 
+/** What running an input needs if the player can type into its commands. */
+export interface InteractiveOptions extends InputOptions {
+  /** What the player typed for the commands of this input so far, in order; first nothing. */
+  readonly typed: readonly TypedInput[];
+}
+
 /** The exit status bash sets after a syntax error in an interactive shell (`EX_BADUSAGE`). */
 const SYNTAX_ERROR_STATUS = 2;
+
+/** The exit status after a `for` loop whose variable has no valid name. */
+const IDENTIFIER_ERROR_STATUS = 1;
 
 /** The exit status of an input that the game stops for an unsupported feature (ADR 0047). */
 const UNSUPPORTED_STATUS = 1;
@@ -250,10 +265,23 @@ export function startShell(
  * `evaluate`), and the game events are returned, after a `hint-requested` event for every game
  * command `hint` that showed its output. Every command that the shell found and ran joins
  * `commandsUsed` (ADR 0119), unless it stopped with a game notice.
+ *
+ * With `typed`, a command that reads from the terminal gives "waiting" until the player typed
+ * enough, and no rule is evaluated before; without it, the command stops with a notice.
  */
-export function runInput(session: LevelSession, input: string, options: InputOptions): InputResult {
-  const ran = runShellInput(session, input, options);
-  if (ran.kind === "incomplete") {
+export function runInput(
+  session: LevelSession,
+  input: string,
+  options: InteractiveOptions,
+): InputResult | WaitingInput<LevelSession>;
+export function runInput(session: LevelSession, input: string, options: InputOptions): InputResult;
+export function runInput(
+  session: LevelSession,
+  input: string,
+  options: InputOptions | InteractiveOptions,
+): InputResult | WaitingInput<LevelSession> {
+  const ran = runShell(session, input, options);
+  if (ran.kind !== "ran") {
     return ran;
   }
   const { session: evaluated, game } = evaluate(ran.session, ran.output, ran.gameOutput);
@@ -273,9 +301,28 @@ export function runInput(session: LevelSession, input: string, options: InputOpt
 export function runShellInput<State extends ShellState>(
   session: State,
   input: string,
+  options: InteractiveOptions,
+): IncompleteInput | ShellInputResult<State> | WaitingInput<State>;
+export function runShellInput<State extends ShellState>(
+  session: State,
+  input: string,
   options: InputOptions,
-): IncompleteInput | ShellInputResult<State> {
-  const parsed = parse(input);
+): IncompleteInput | ShellInputResult<State>;
+export function runShellInput<State extends ShellState>(
+  session: State,
+  input: string,
+  options: InputOptions | InteractiveOptions,
+): IncompleteInput | ShellInputResult<State> | WaitingInput<State> {
+  return runShell(session, input, options);
+}
+
+function runShell<State extends ShellState>(
+  session: State,
+  input: string,
+  options: InputOptions | InteractiveOptions,
+): IncompleteInput | ShellInputResult<State> | WaitingInput<State> {
+  const { aliases } = session.shell;
+  const parsed = parse(input, aliases === undefined ? {} : { aliases });
   if (!parsed.ok && parsed.error.kind === "incomplete") {
     return { kind: "incomplete", missing: parsed.error.missing };
   }
@@ -296,26 +343,32 @@ export function runShellInput<State extends ShellState>(
       return result;
     };
   };
+  const run = (script: Script): ScriptResult =>
+    runScript({
+      world: session.world,
+      session: shell,
+      script,
+      commands: recording,
+      ...options,
+    });
+  // Bash runs the lines before the one with a syntax error.
   const result = parsed.ok
-    ? runScript({
-        world: session.world,
-        session: shell,
-        script: parsed.script,
-        commands: recording,
-        clock: options.clock,
-        terminal: options.terminal,
-      })
-    : rejectInput(session.world, shell, parsed.error, options.clock);
-  const shellEvents = result.events.filter((event) => event.kind !== "syntax-unsupported");
+    ? run(parsed.script)
+    : rejectInput(run(parsed.before ?? { lists: [] }), parsed.error, input);
   const newCommands = [...new Set(ran)].filter((name) => !session.commandsUsed.includes(name));
   const commandsUsed =
     newCommands.length === 0 ? session.commandsUsed : [...session.commandsUsed, ...newCommands];
+  const after: State = { ...session, world: result.world, shell: result.session, commandsUsed };
+  if (result.waiting !== undefined) {
+    const { hidden } = result.waiting;
+    return { kind: "waiting", hidden, terminal: result.events, interrupted: after };
+  }
   return {
     kind: "ran",
-    session: { ...session, world: result.world, shell: result.session, commandsUsed },
+    session: after,
     terminal: result.events,
-    output: terminalOutput(shellEvents),
-    gameOutput: gameOutputKinds(shellEvents),
+    output: terminalOutput(result.events),
+    gameOutput: gameOutputKinds(result.events),
   };
 }
 
@@ -349,39 +402,31 @@ export function interruptLevelInput<State extends ShellState>(session: State): S
 }
 
 /**
- * An input that did not parse and runs no command: a syntax error as bash reports it, or a
- * game notice for unsupported syntax. The clock moves forward as for any input.
+ * Adds the error of an input that did not parse to `before`, what the lines before the error did:
+ * the shell's message for a syntax error, or a game notice for unsupported syntax. If one of those
+ * lines stopped or waits for the player, the shell never reads the line with the error.
  */
-function rejectInput(
-  world: World,
-  shell: Session,
-  error: ParseError,
-  clock: GameClock,
-): { readonly world: World; readonly session: Session; readonly events: TerminalEvent[] } {
-  clock.advance(TIME_PER_INPUT);
-  switch (error.kind) {
-    case "incomplete":
-      // runInput returns before; an incomplete input never runs.
-      throw new Error("an incomplete input cannot be rejected");
-    case "syntax":
-      return {
-        world,
-        session: { ...shell, exitStatus: SYNTAX_ERROR_STATUS },
-        events: [
-          {
-            kind: "output",
-            stream: "stderr",
-            text: `bash: syntax error near unexpected token \`${error.near}'\n`,
-          },
-        ],
-      };
-    case "unsupported":
-      return {
-        world,
-        session: { ...shell, exitStatus: UNSUPPORTED_STATUS },
-        events: [{ kind: "syntax-unsupported", feature: error.feature, start: error.start }],
-      };
+function rejectInput(before: ScriptResult, error: ParseError, input: string): ScriptResult {
+  const { world, session, events, waiting } = before;
+  const last = events.at(-1)?.kind;
+  if (waiting !== undefined || last === "notice" || last === "unsupported") {
+    return before;
   }
+  if (error.kind === "unsupported") {
+    const { feature, start } = error;
+    return {
+      world,
+      session: { ...session, exitStatus: UNSUPPORTED_STATUS },
+      events: [...events, { kind: "syntax-unsupported", feature, start }],
+    };
+  }
+  const text = syntaxErrorMessage(error, { ...INTERACTIVE_SOURCE, text: input });
+  const exitStatus = error.kind === "identifier" ? IDENTIFIER_ERROR_STATUS : SYNTAX_ERROR_STATUS;
+  return {
+    world,
+    session: { ...session, exitStatus },
+    events: [...events, { kind: "output", stream: "stderr", text }],
+  };
 }
 
 /**

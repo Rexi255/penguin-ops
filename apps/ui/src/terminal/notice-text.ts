@@ -56,6 +56,7 @@ function commandNoticeText(
     case "terminal-input-not-simulated":
     case "endless-command-not-simulated":
     case "game-output-not-simulated":
+    case "last-shell-not-simulated":
       return texts.rich(`notices.${notice.key}`, { command });
   }
 }

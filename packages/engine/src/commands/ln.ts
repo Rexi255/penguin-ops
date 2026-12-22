@@ -17,6 +17,7 @@ import type { World } from "../world";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
 import { lstatPath, quotef, statPath } from "./file-details";
 import { fileNameConcat, lastComponent, stripTrailingSlashes } from "./file-names";
+import { confirm, UnansweredQuestion, unansweredStop } from "./question";
 import { relativePath } from "./realpath";
 import { canonicalize } from "./realpath-canonicalize";
 import { REMOVE_ERROR_MESSAGES } from "./unlink";
@@ -122,13 +123,6 @@ export const LINK_ERROR_MESSAGES: Readonly<Record<LinkError, string>> = {
 /** The result of the first try to create a link; `undefined` if `ln` has not tried yet. */
 type Attempt = "ok" | LinkError | undefined;
 
-/** `ln -i` asks a question on the terminal, which the game cannot answer. */
-class Question extends Error {
-  constructor() {
-    super("ln asks a question");
-  }
-}
-
 /** One run of `ln`. */
 class Linking {
   private world: World;
@@ -154,8 +148,8 @@ class Linking {
     try {
       this.linkOperands();
     } catch (failure) {
-      if (failure instanceof Question) {
-        return { stop: { key: "terminal-input-not-simulated" }, world: this.world };
+      if (failure instanceof UnansweredQuestion) {
+        return unansweredStop(this.world);
       }
       throw failure;
     }
@@ -327,7 +321,7 @@ class Linking {
 
   /** Removes an existing `destination` for `-f` and `-i`; returns whether `ln` goes on. */
   private makeRoom(source: string, destination: string): boolean {
-    const { name, session, clock, stderr } = this.invocation;
+    const { session, clock } = this.invocation;
     const existing = lstatPath(this.world, session, destination);
     if (!existing.ok) {
       if (existing.error === "ENOENT") {
@@ -351,9 +345,9 @@ class Linking {
         return false;
       }
     }
-    if (this.replaces === "interactive") {
-      stderr(`${name}: replace ${q(destination)}? `);
-      throw new Question();
+    if (this.replaces === "interactive" && !confirm(this.invocation, `replace ${q(destination)}`)) {
+      this.failed = true;
+      return false;
     }
     const removed = removeEntry(this.world, session, destination, "file", clock);
     if (!removed.ok) {

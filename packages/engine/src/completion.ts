@@ -21,7 +21,8 @@ export interface CompletionRequest {
   readonly session: Session;
   /**
    * The names of the commands the shell can run, the game's `PATH`. Real bash also offers its
-   * builtins, keywords, aliases and functions; the game offers the commands it simulates.
+   * builtins and keywords; the game offers the commands it simulates and the shell's own aliases
+   * and functions.
    */
   readonly commandNames: readonly string[];
   readonly line: string;
@@ -481,7 +482,9 @@ function commandCandidates(context: Context, text: string): Candidates {
         (node !== undefined && hasPermission(node, context.session.credentials, "execute")),
     );
   }
-  const candidates = context.commandNames
+  const { aliases, functions } = context.session;
+  const names = [...context.commandNames, ...(aliases?.keys() ?? []), ...(functions?.keys() ?? [])];
+  const candidates = [...new Set(names)]
     .filter((name) => name.startsWith(text))
     .map((name): Candidate => ({ text: name, directory: isDirectory(context, name) }));
   return { candidates: sortCandidates(candidates), filenames: true };

@@ -39,8 +39,26 @@ export interface TildePart {
   readonly user: string;
 }
 
+/**
+ * A command substitution, `$(…)` or `` `…` `` (ADR 0187). `source` is the text of the commands,
+ * which the parser checks and the interpreter runs; `start` is its offset in the input.
+ */
+export interface CommandPart {
+  readonly kind: "command";
+  readonly source: string;
+  readonly start: number;
+  readonly quoted: boolean;
+}
+
+/** An arithmetic expansion `$((…))` with the parts of its expression (ADR 0187). */
+export interface ArithmeticPart {
+  readonly kind: "arithmetic";
+  readonly expression: readonly WordPart[];
+  readonly quoted: boolean;
+}
+
 /** One part of a word. Adjacent text parts with the same `quoted` value are merged. */
-export type WordPart = TextPart | ParameterPart | TildePart;
+export type WordPart = TextPart | ParameterPart | TildePart | CommandPart | ArithmeticPart;
 
 /** Where a token was found: offsets into the input, `end` exclusive, and the source text. */
 interface TokenSource {
@@ -53,6 +71,8 @@ interface TokenSource {
 export interface WordToken extends TokenSource {
   readonly kind: "word";
   readonly parts: readonly WordPart[];
+  /** The lines of the here-document whose delimiter this word is, after `<<` or `<<-`. */
+  readonly hereDocument?: readonly WordPart[];
 }
 
 /** A control operator such as `|`, `&&` or `;`. */
@@ -71,24 +91,41 @@ export interface RedirectionToken extends TokenSource {
   readonly fd: string | undefined;
 }
 
+/**
+ * `((…))` at the start of a command or after `for`: `source` is the text between the parentheses,
+ * whose start is at the offset `sourceStart`.
+ */
+export interface ArithmeticToken extends TokenSource {
+  readonly kind: "arithmetic";
+  readonly source: string;
+  readonly sourceStart: number;
+}
+
 /** An unquoted line break; it ends a command like `;`. */
 export interface NewlineToken extends TokenSource {
   readonly kind: "newline";
 }
 
 /** One token of the input. */
-export type Token = WordToken | ControlToken | RedirectionToken | NewlineToken;
+export type Token = WordToken | ControlToken | RedirectionToken | ArithmeticToken | NewlineToken;
 
 /**
- * What the input still needs: a closing quote, the `}` of `${`, or another line after a
- * backslash at the very end. An interactive shell asks for the next line; at the end of a
- * script bash reports "unexpected EOF while looking for matching …".
+ * What the input still needs: a closing quote, the `}` of `${`, the `)` of `$(`, the second
+ * backquote, the last line of a here-document, or another line after a backslash at the very end.
+ * An interactive shell asks for the next line; at the end of a script bash reports "unexpected EOF
+ * while looking for matching …".
  */
-export type MissingInput = "single-quote" | "double-quote" | "closing-brace" | "next-line";
+export type MissingInput =
+  | "single-quote"
+  | "double-quote"
+  | "closing-brace"
+  | "closing-parenthesis"
+  | "backquote"
+  | "here-document"
+  | "next-line";
 
 /** Bash features that the game does not simulate yet. The UI explains them with a game notice. */
 export type UnsupportedFeature =
-  | "command-substitution"
   | "arithmetic-expansion"
   | "parameter-expansion"
   | "process-substitution"
@@ -154,6 +191,15 @@ const NAME_CHARACTER = /^[A-Za-z0-9_]$/;
 const DIGITS = /^[0-9]+$/;
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
+/** Reserved words after which a command starts, so that `((` begins an arithmetic command. */
+const COMMAND_STARTERS = new Set("if then elif else while until do { ! time for".split(" "));
+
+/** How the lexer reads its input. */
+export interface LexOptions {
+  /** Whether `!` starts a history expansion, as in an interactive shell; true by default. */
+  readonly historyExpansion?: boolean;
+}
+
 /** Carries a lex error from deep inside the lexer to `lex`, which returns it as a value. */
 class LexFailure extends Error {
   constructor(readonly error: LexError) {
@@ -182,14 +228,39 @@ interface OpenWord {
  * - the longest bash operator wins (`>>` before `>`); digits directly before `<` or `>` become
  *   the file descriptor of the redirection.
  *
- * Unterminated quotes, an unterminated `${` and a backslash at the end of the input give an
- * "incomplete" error. Command substitution, arithmetic expansion, parameter expansion with
- * operators (`${x:-y}`), process substitution, `$'…'`, `$"…"` and history expansion (`!!`) give
- * an "unsupported" error. Tildes after `=` in assignments are found by the parser.
+ * - `$(…)` and `` `…` `` become command parts with their text, `$((…))` arithmetic parts, and `((…))`
+ *   where a command may start becomes one token (ADR 0187);
+ * - the word after `<<` or `<<-` gets the lines of its here-document, which start after the next
+ *   line break.
+ *
+ * Unterminated quotes, substitutions and here-documents, an unterminated `${` and a backslash at
+ * the end of the input give an "incomplete" error. Parameter expansion with operators (`${x:-y}`),
+ * `$[…]`, process substitution, `$'…'`, `$"…"` and history expansion (`!!`) give an "unsupported"
+ * error. Tildes after `=` in assignments are found by the parser.
  */
-export function lex(input: string): LexResult {
+export function lex(input: string, options: LexOptions = {}): LexResult {
+  return attempt(() => new Lexer(input, options).run());
+}
+
+/** The result of `lexExpression`: the parts, or the first error. */
+export type ExpressionResult =
+  | { readonly ok: true; readonly parts: readonly WordPart[] }
+  | { readonly ok: false; readonly error: LexError };
+
+/**
+ * Reads the text of an arithmetic expression, whose parameters and substitutions expand as inside
+ * double quotes while quotes stay ordinary characters.
+ */
+export function lexExpression(text: string): ExpressionResult {
+  const result = attempt(() => new Lexer(text, { historyExpansion: false }).readText());
+  return result.ok ? { ok: true, parts: result.tokens } : result;
+}
+
+function attempt<T>(
+  read: () => T,
+): { readonly ok: true; readonly tokens: T } | { readonly ok: false; readonly error: LexError } {
   try {
-    return { ok: true, tokens: new Lexer(input).run() };
+    return { ok: true, tokens: read() };
   } catch (failure) {
     if (failure instanceof LexFailure) {
       return { ok: false, error: failure.error };
@@ -198,21 +269,99 @@ export function lex(input: string): LexResult {
   }
 }
 
+/** A here-document whose lines follow after the next line break. */
+interface PendingHereDocument {
+  /** The index of its delimiter's word in the tokens. */
+  readonly token: number;
+  readonly delimiter: string;
+  /** Whether part of the delimiter was quoted, so that nothing in the lines expands. */
+  readonly literal: boolean;
+  /** `<<-`: tabs at the start of the lines and of the delimiter are removed. */
+  readonly stripsTabs: boolean;
+  readonly start: number;
+}
+
 class Lexer {
   private readonly tokens: Token[] = [];
   private position = 0;
+  private readonly historyExpansion: boolean;
+  /** The here-documents of the current line, in order. */
+  private hereDocuments: PendingHereDocument[] = [];
+  /** Open `(` and `case` commands; in a substitution they tell which `)` ends it. */
+  private openParentheses = 0;
+  private openCases = 0;
   private word: OpenWord | undefined;
   /** How many non-empty parts were appended so far; tells whether `""` had any content. */
   private contentCount = 0;
 
-  constructor(private readonly input: string) {}
+  constructor(
+    private readonly input: string,
+    private readonly options: LexOptions,
+    start = 0,
+  ) {
+    this.position = start;
+    this.historyExpansion = options.historyExpansion ?? true;
+  }
 
   run(): readonly Token[] {
     while (this.position < this.input.length) {
       this.step();
     }
     this.finishWord();
+    this.requireHereDocuments();
     return this.tokens;
+  }
+
+  /** Reads up to the `)` that ends a substitution and returns its offset, if there is one. */
+  findSubstitutionEnd(): number | undefined {
+    while (this.position < this.input.length) {
+      if (this.char() === ")") {
+        this.finishWord();
+        if (this.openParentheses === 0 && this.openCases === 0) {
+          return this.position;
+        }
+      }
+      this.step();
+    }
+    this.finishWord();
+    return undefined;
+  }
+
+  /** Reads the whole input as text in which parameters and substitutions expand. */
+  readText(): readonly WordPart[] {
+    this.openWord();
+    while (this.position < this.input.length) {
+      const c = this.char();
+      if (c === "\\") {
+        this.readBackslashInText();
+      } else if (c === "$") {
+        this.readDollar(true);
+      } else if (c === "`") {
+        this.readBackquoted(true);
+      } else {
+        this.appendText(c, true);
+        this.position += 1;
+      }
+    }
+    return this.openWord().parts;
+  }
+
+  /** A backslash in a here-document or an expression quotes only `$`, `` ` `` and itself. */
+  private readBackslashInText(): void {
+    const next = this.char(1);
+    if (next === "$" || next === "`" || next === "\\") {
+      this.appendText(next, true);
+    } else if (next !== "\n") {
+      this.appendText(`\\${next}`, true);
+    }
+    this.position += 2;
+  }
+
+  private requireHereDocuments(): void {
+    const [first] = this.hereDocuments;
+    if (first !== undefined) {
+      this.fail({ kind: "incomplete", missing: "here-document", start: first.start });
+    }
   }
 
   private char(offset = 0): string {
@@ -227,6 +376,7 @@ class Lexer {
     } else if (c === "\n") {
       this.finishWord();
       this.pushNewline();
+      this.readHereDocuments();
     } else if (c === "#" && this.word === undefined) {
       this.skipComment();
     } else if (OPERATOR_START.has(c)) {
@@ -240,7 +390,7 @@ class Lexer {
     } else if (c === "$") {
       this.readDollar(false);
     } else if (c === "`") {
-      this.fail({ kind: "unsupported", feature: "command-substitution", start: this.position });
+      this.readBackquoted(false);
     } else if (c === "!") {
       this.readExclamationMark(false);
     } else if (c === "~" && this.word === undefined) {
@@ -279,13 +429,87 @@ class Lexer {
       return;
     }
     this.word = undefined;
+    const raw = this.input.slice(word.start, this.position);
+    this.countCase(raw);
+    const before = this.tokens.at(-1);
+    if (before?.kind === "redirection" && (before.operator === "<<" || before.operator === "<<-")) {
+      this.hereDocuments.push({
+        token: this.tokens.length,
+        delimiter: word.parts.map(delimiterText).join(""),
+        literal: /["'\\]/u.test(raw),
+        stripsTabs: before.operator === "<<-",
+        start: before.start,
+      });
+    }
     this.tokens.push({
       kind: "word",
       parts: word.parts,
       start: word.start,
       end: this.position,
-      raw: this.input.slice(word.start, this.position),
+      raw,
     });
+  }
+
+  /** Whether a command starts after the last token. */
+  private atCommandStart(): boolean {
+    const last = this.tokens.at(-1);
+    switch (last?.kind) {
+      case undefined:
+      case "newline":
+        return true;
+      case "control":
+        return true;
+      case "word":
+        return COMMAND_STARTERS.has(last.raw);
+      case "redirection":
+      case "arithmetic":
+        return false;
+    }
+  }
+
+  /** Counts the `case` commands, whose patterns end with a `)` that nothing opened. */
+  private countCase(raw: string): void {
+    if (raw === "case" && this.atCommandStart()) {
+      this.openCases += 1;
+    } else if (raw === "esac" && this.openCases > 0 && this.atCommandStart()) {
+      this.openCases -= 1;
+    }
+  }
+
+  /** Reads the lines of the here-documents that the line before this one announced. */
+  private readHereDocuments(): void {
+    const pending = this.hereDocuments;
+    this.hereDocuments = [];
+    for (const document of pending) {
+      const lines: string[] = [];
+      for (;;) {
+        if (this.position >= this.input.length) {
+          this.fail({ kind: "incomplete", missing: "here-document", start: document.start });
+        }
+        const lineEnd = this.input.indexOf("\n", this.position);
+        const end = lineEnd === -1 ? this.input.length : lineEnd;
+        const line = this.input.slice(this.position, end);
+        const text = document.stripsTabs ? line.replace(/^\t+/u, "") : line;
+        if (text === document.delimiter) {
+          // The line break after the delimiter is left for the next token.
+          this.position = end;
+          break;
+        }
+        this.position = lineEnd === -1 ? end : end + 1;
+        lines.push(`${text}\n`);
+      }
+      const word = this.tokens[document.token];
+      if (word?.kind === "word") {
+        const hereDocument = this.hereDocumentParts(lines.join(""), document.literal);
+        this.tokens[document.token] = { ...word, hereDocument };
+      }
+    }
+  }
+
+  private hereDocumentParts(text: string, literal: boolean): readonly WordPart[] {
+    return literal
+      ? [{ kind: "text", text, quoted: true }]
+      : new Lexer(text, { historyExpansion: false }).readText();
   }
 
   private pushNewline(): void {
@@ -306,6 +530,15 @@ class Lexer {
       throw new Error(`no operator starts at offset ${String(start)}`);
     }
     const end = start + match.operator.length;
+    if (match.operator === "(") {
+      this.finishWord();
+      if (this.readArithmeticCommand()) {
+        return;
+      }
+      this.openParentheses += 1;
+    } else if (match.operator === ")" && this.openParentheses > 0) {
+      this.openParentheses -= 1;
+    }
     if ((match.operator === "<" || match.operator === ">") && this.input.charAt(end) === "(") {
       this.fail({ kind: "unsupported", feature: "process-substitution", start });
     }
@@ -391,7 +624,7 @@ class Lexer {
       } else if (c === "$") {
         this.readDollar(true);
       } else if (c === "`") {
-        this.fail({ kind: "unsupported", feature: "command-substitution", start: this.position });
+        this.readBackquoted(true);
       } else if (c === "!") {
         this.readExclamationMark(true);
       } else {
@@ -420,8 +653,9 @@ class Lexer {
     const start = this.position;
     const next = this.char(1);
     if (next === "(") {
-      const feature = this.char(2) === "(" ? "arithmetic-expansion" : "command-substitution";
-      this.fail({ kind: "unsupported", feature, start });
+      if (this.char(2) !== "(" || !this.readArithmeticExpansion(quoted)) {
+        this.readCommandSubstitution(quoted);
+      }
     } else if (next === "[") {
       this.fail({ kind: "unsupported", feature: "arithmetic-expansion", start });
     } else if (next === "{") {
@@ -444,6 +678,104 @@ class Lexer {
     }
   }
 
+  /** Reads `$(…)`: the commands up to the `)` that ends them, whatever is quoted in between. */
+  private readCommandSubstitution(quoted: boolean): void {
+    const start = this.position;
+    const inner = new Lexer(this.input, this.options, start + 2);
+    const end = inner.findSubstitutionEnd();
+    if (end === undefined) {
+      this.fail({ kind: "incomplete", missing: "closing-parenthesis", start });
+    }
+    const source = this.input.slice(start + 2, end);
+    this.appendPart({ kind: "command", source, start: start + 2, quoted }, end + 1);
+  }
+
+  /** Reads `` `…` ``, in which a backslash quotes `$`, `` ` `` and `\`, and `"` in double quotes. */
+  private readBackquoted(quoted: boolean): void {
+    const start = this.position;
+    let source = "";
+    let end = start + 1;
+    for (;;) {
+      const c = this.input.charAt(end);
+      if (c === "") {
+        this.fail({ kind: "incomplete", missing: "backquote", start });
+      }
+      if (c === "`") {
+        break;
+      }
+      const next = this.input.charAt(end + 1);
+      if (c === "\\" && (/[$`\\]/u.test(next) || (quoted && next === '"'))) {
+        source += next;
+        end += 2;
+      } else {
+        source += c;
+        end += 1;
+      }
+    }
+    this.appendPart({ kind: "command", source, start: start + 1, quoted }, end + 1);
+  }
+
+  /** Reads `$((…))`. Returns false if it is a substitution that starts with a subshell. */
+  private readArithmeticExpansion(quoted: boolean): boolean {
+    const start = this.position;
+    const end = this.arithmeticEnd(start + 3);
+    if (end === undefined) {
+      return false;
+    }
+    if (end === "missing") {
+      this.fail({ kind: "incomplete", missing: "closing-parenthesis", start });
+    }
+    const text = this.input.slice(start + 3, end);
+    const expression = new Lexer(text, { historyExpansion: false }).readText();
+    this.appendPart({ kind: "arithmetic", expression, quoted }, end + 2);
+    return true;
+  }
+
+  /** Reads `((…))` where a command may start. Returns false if it is two subshells. */
+  private readArithmeticCommand(): boolean {
+    const start = this.position;
+    if (this.char(1) !== "(" || !this.atCommandStart()) {
+      return false;
+    }
+    const end = this.arithmeticEnd(start + 2);
+    if (end === undefined) {
+      return false;
+    }
+    if (end === "missing") {
+      this.fail({ kind: "incomplete", missing: "closing-parenthesis", start });
+    }
+    this.position = end + 2;
+    this.tokens.push({
+      kind: "arithmetic",
+      source: this.input.slice(start + 2, end),
+      sourceStart: start + 2,
+      start,
+      end: this.position,
+      raw: this.input.slice(start, this.position),
+    });
+    return true;
+  }
+
+  /**
+   * The offset of the `))` that ends the expression starting at `from`; `undefined` if its last
+   * parentheses do not close together, and "missing" if they do not close at all.
+   */
+  private arithmeticEnd(from: number): number | "missing" | undefined {
+    let depth = 0;
+    for (let index = from; index < this.input.length; index += 1) {
+      const c = this.input.charAt(index);
+      if (c === "(") {
+        depth += 1;
+      } else if (c === ")") {
+        if (depth === 0) {
+          return this.input.charAt(index + 1) === ")" ? index : undefined;
+        }
+        depth -= 1;
+      }
+    }
+    return "missing";
+  }
+
   private readBracedParameter(quoted: boolean): void {
     const start = this.position;
     const close = this.input.indexOf("}", start + 2);
@@ -458,8 +790,12 @@ class Lexer {
   }
 
   private appendParameter(name: string, quoted: boolean, end: number): void {
+    this.appendPart({ kind: "parameter", name, quoted }, end);
+  }
+
+  private appendPart(part: WordPart, end: number): void {
     this.contentCount += 1;
-    this.openWord().parts.push({ kind: "parameter", name, quoted });
+    this.openWord().parts.push(part);
     this.position = end;
   }
 
@@ -469,7 +805,8 @@ class Lexer {
    */
   private readExclamationMark(quoted: boolean): void {
     const next = this.char(1);
-    if (!HISTORY_SAFE_FOLLOWERS.has(next) && !(quoted && next === '"')) {
+    const isSafe = HISTORY_SAFE_FOLLOWERS.has(next) || (quoted && next === '"');
+    if (this.historyExpansion && !isSafe) {
       this.fail({ kind: "unsupported", feature: "history-expansion", start: this.position });
     }
     this.appendText("!", quoted);
@@ -493,5 +830,21 @@ class Lexer {
     }
     this.openWord().parts.push({ kind: "tilde", user: this.input.slice(this.position + 1, end) });
     this.position = end;
+  }
+}
+
+/** The text of a part of a here-document's delimiter, in which nothing expands. */
+function delimiterText(part: WordPart): string {
+  switch (part.kind) {
+    case "text":
+      return part.text;
+    case "parameter":
+      return `$${part.name}`;
+    case "tilde":
+      return `~${part.user}`;
+    case "command":
+      return `$(${part.source})`;
+    case "arithmetic":
+      return `$((${part.expression.map(delimiterText).join("")}))`;
   }
 }

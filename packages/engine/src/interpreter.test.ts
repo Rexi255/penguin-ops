@@ -447,8 +447,8 @@ describe("runScript: real commands that the game does not simulate (ADR 0130)", 
   });
 
   test("bash builtins count as real commands", () => {
-    expect(run("alias x=ls").events).toEqual([
-      { kind: "notice", command: "alias", notice: { key: "command-not-simulated" } },
+    expect(run("trap x").events).toEqual([
+      { kind: "notice", command: "trap", notice: { key: "command-not-simulated" } },
     ]);
   });
 
@@ -629,12 +629,14 @@ describe("runScript: unsupported features", () => {
     expect(result.events).toEqual([stdout("{a,b}\n")]);
   });
 
-  test("command names with a slash are not simulated yet", () => {
-    const result = run("X=1 ./run.sh; say no");
-    expect(result.events).toEqual([{ kind: "unsupported", feature: "command-path", start: 4 }]);
-    expect(result.session.exitStatus).toBe(1);
-    expect(run("/bin/ls").events).toEqual([
-      { kind: "unsupported", feature: "command-path", start: 0 },
+  test("command names with a slash are paths of programs and scripts (ADR 0187)", () => {
+    const result = run("X=1 ./run.sh; say $?");
+    expect(result.events).toEqual([
+      stderr("bash: ./run.sh: No such file or directory\n"),
+      stdout("127\n"),
+    ]);
+    expect(run("/sbin/chroot /").events).toEqual([
+      { kind: "notice", command: "/sbin/chroot", notice: { key: "command-not-simulated" } },
     ]);
   });
 
@@ -1297,7 +1299,7 @@ describe("runScript: commands that run other commands (ADR 0185)", () => {
     ["child stopper", "stopper", { key: "option-not-simulated", option: "-z" }],
     ["child child stopper", "stopper", { key: "option-not-simulated", option: "-z" }],
     ["child chroot /", "chroot", { key: "command-not-simulated" }],
-    ["child /bin/ls", "/bin/ls", { key: "command-not-simulated" }],
+    ["child /usr/sbin/chroot", "/usr/sbin/chroot", { key: "command-not-simulated" }],
   ])("%s stops the input with a notice that names the child", (input, command, notice) => {
     expect(runChild(input).events).toEqual([{ kind: "notice", command, notice }]);
   });

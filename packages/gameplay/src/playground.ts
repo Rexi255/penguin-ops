@@ -16,7 +16,9 @@ import {
   type IncompleteInput,
   type InputOptions,
   runShellInput,
+  type InteractiveOptions,
   type ShellInputResult,
+  type WaitingInput,
   type ShellState,
   startShell,
 } from "./level-session";
@@ -71,7 +73,17 @@ export function startPlayground(setup: PlaygroundSetup, clock: GameClock): Playg
 export function runPlaygroundInput(
   session: PlaygroundSession,
   input: string,
+  options: InteractiveOptions,
+): PlaygroundInputResult | WaitingInput<PlaygroundSession>;
+export function runPlaygroundInput(
+  session: PlaygroundSession,
+  input: string,
   options: InputOptions,
-): PlaygroundInputResult {
+): PlaygroundInputResult;
+export function runPlaygroundInput(
+  session: PlaygroundSession,
+  input: string,
+  options: InputOptions | InteractiveOptions,
+): PlaygroundInputResult | WaitingInput<PlaygroundSession> {
   return runShellInput(session, input, options);
 }

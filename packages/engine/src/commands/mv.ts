@@ -4,7 +4,7 @@
 // under its own last component. An existing destination is replaced like rename(2) does. The
 // game has one file system per host, so mv never has to copy and remove. Without `-f`, mv asks
 // before it replaces a destination the user may not write to when standard input is the
-// terminal; the game writes the question and stops the input with a notice.
+// terminal, and with `-i` before it replaces any (ADR 0187).
 
 import { type CommandInvocation, defineCommand } from "../command-registry";
 import { modeString } from "../file-status";
@@ -19,6 +19,7 @@ import { type World } from "../world";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
 import { lstatPath, statPath } from "./file-details";
 import { fileNameConcat, lastComponent, stripTrailingSlashes } from "./file-names";
+import { confirm, UnansweredQuestion, unansweredStop } from "./question";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
 const FAILURE = 1;
@@ -67,6 +68,7 @@ export const mv = defineCommand<MvOption>({
   // --no-copy only forbids copying across file systems, which the game never needs.
   simulated: [
     "force",
+    "interactive",
     "no-copy",
     "no-target-directory",
     "strip-trailing-slashes",
@@ -95,20 +97,14 @@ const ERROR_MESSAGES: Readonly<Record<RenameError, string>> = {
 /** rename(2) errors after which mv blames the destination: "cannot overwrite 'DEST'". */
 const DESTINATION_ERRORS: ReadonlySet<RenameError> = new Set(["EEXIST", "EISDIR", "ENOTEMPTY"]);
 
-/** mv asked a question on the terminal, which the game cannot answer. */
-class Question extends Error {
-  constructor() {
-    super("mv asks a question");
-  }
-}
-
 /** The result of an earlier rename(2): it worked, or why not; `undefined` if not tried yet. */
 type RenameAttempt = "ok" | RenameError | undefined;
 
 /** One run of `mv`. */
 class Move {
   private world: World;
-  private readonly force: boolean;
+  /** The last of `-f` and `-i`. */
+  private readonly replaces: "force" | "interactive" | undefined;
   private readonly verbose: boolean;
   private failed = false;
   /** The canonical paths of the destinations moved to, with two or more sources. */
@@ -119,7 +115,10 @@ class Move {
   constructor(private readonly invocation: CommandInvocation<MvOption>) {
     const has = (id: MvOption): boolean => invocation.options.some((option) => option.id === id);
     this.world = invocation.world;
-    this.force = has("force");
+    const replaces = invocation.options.findLast(
+      ({ id }) => id === "force" || id === "interactive",
+    )?.id;
+    this.replaces = replaces === "force" || replaces === "interactive" ? replaces : undefined;
     this.verbose = has("verbose");
   }
 
@@ -127,8 +126,8 @@ class Move {
     try {
       this.moveOperands();
     } catch (failure) {
-      if (failure instanceof Question) {
-        return { stop: { key: "terminal-input-not-simulated" }, world: this.world };
+      if (failure instanceof UnansweredQuestion) {
+        return unansweredStop(this.world);
       }
       throw failure;
     }
@@ -319,19 +318,24 @@ class Move {
       return false;
     }
     const { session, stdin } = this.invocation;
-    if (
-      !this.force &&
-      stdin.kind === "terminal" &&
+    const isProtected =
       destinationNode.kind !== "symlink" &&
-      !hasPermission(destinationNode, session.credentials, "write")
-    ) {
+      !hasPermission(destinationNode, session.credentials, "write");
+    const asks =
+      this.replaces === "interactive" ||
+      (this.replaces === undefined && stdin.kind === "terminal" && isProtected);
+    if (asks) {
       const mode = destinationNode.mode & 0o7777;
       const permissions = modeString(destinationNode.kind, destinationNode.mode).slice(1);
-      this.invocation.stderr(
-        `${this.invocation.name}: replace ${q(destination)}, overriding mode ` +
-          `${mode.toString(8).padStart(4, "0")} (${permissions})? `,
-      );
-      throw new Question();
+      const question = isProtected
+        ? `replace ${q(destination)}, overriding mode ` +
+          `${mode.toString(8).padStart(4, "0")} (${permissions})`
+        : `overwrite ${q(destination)}`;
+      if (!confirm(this.invocation, question)) {
+        // Since coreutils 9.2 a declined question counts as a failure.
+        this.failed = true;
+        return false;
+      }
     }
     const sourceIsDirectory = sourceNode.kind === "directory";
     if (sourceIsDirectory !== (destinationNode.kind === "directory")) {

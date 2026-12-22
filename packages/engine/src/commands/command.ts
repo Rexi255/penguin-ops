@@ -32,7 +32,7 @@ export const command = defineBuiltin({
             stdout(`${operand} is ${meaning.description}\n`);
           }
         } else if (meaning !== undefined) {
-          stdout(`${meaning.kind === "file" ? meaning.description : operand}\n`);
+          stdout(`${meaning.short ?? operand}\n`);
         }
       }
       return { exitStatus: found ? 0 : 1 };

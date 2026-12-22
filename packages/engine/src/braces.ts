@@ -37,6 +37,8 @@ function braceChars(parts: readonly WordPart[]): readonly BraceChar[] {
         return Array.from(part.text, (c) => ({ c, unquoted: !part.quoted }));
       case "tilde":
       case "parameter":
+      case "command":
+      case "arithmetic":
         return [{ c: "", unquoted: false }];
     }
   });

@@ -9,13 +9,66 @@
 
 import type { PagerFile } from "./pager";
 import type { Clock, GameClock } from "./clock";
-import { expandAssignment, expandWords, type UnsupportedParameter } from "./expand";
-import { openForReading, readOpenFile } from "./fs-read";
-import { writeFile, type WriteError, writeToOpenFile } from "./fs-write";
+import {
+  expandArithmetic,
+  expandAssignment,
+  expandPattern,
+  expandText,
+  expandWords,
+  type ExpansionError,
+  type ExpansionState,
+  type Substitution,
+  type UnsupportedParameter,
+} from "./expand";
+import type { FileNode } from "./fs-node";
+import { openForReading } from "./fs-read";
+import { writeFile, type WriteError } from "./fs-write";
+import { matchesPattern } from "./glob";
+import { EMPTY_HISTORY } from "./history";
 import { KNOWN_COMMANDS } from "./known-commands";
+import type { UnsupportedFeature } from "./lexer";
 import { MAX_TEXT_LENGTH } from "./limits";
-import type { AndOrList, Assignment, Pipeline, Redirection, Script, SimpleCommand } from "./parser";
-import { type Session, setExported, setVariable } from "./session";
+import {
+  type AndOrList,
+  type ArithmeticForCommand,
+  type Assignment,
+  type CaseCommand,
+  type Command,
+  type CompoundCommand,
+  type Expression,
+  parse,
+  type Pipeline,
+  type Redirection,
+  type Script,
+  type SimpleCommand,
+  type UnsupportedSyntax,
+  type Word,
+} from "./parser";
+import { programAt, type ProgramSearch, searchPath } from "./programs";
+import {
+  DEFAULT_IFS,
+  environmentOf,
+  type Session,
+  setExported,
+  setVariable,
+  type ShellFunction,
+} from "./session";
+import {
+  INTERACTIVE_SOURCE,
+  lineAt,
+  messagePrefix,
+  type ShellSource,
+  syntaxErrorMessage,
+} from "./shell-source";
+import {
+  Capture,
+  CommandStreams,
+  DISCARDED,
+  type Input,
+  inputOf,
+  type Output,
+  textInput,
+} from "./streams";
 import type { World } from "./world";
 
 /** The output streams of a command. */
@@ -36,13 +89,31 @@ export interface OutputFile extends OpenFile {
 /** The standard input of a command. */
 export type StandardInput =
   /** The terminal. The game does not simulate typing into a running command. */
-  | { readonly kind: "terminal" }
+  | {
+      readonly kind: "terminal";
+      /**
+       * Waits until the player types a line, and returns it without its line break, or `undefined`
+       * after Ctrl+D (ADR 0187). A `hidden` line, such as a password, does not show. Missing if
+       * nobody can type, as when a reference solution is checked.
+       */
+      readonly readLine?: (options?: { readonly hidden: boolean }) => string | undefined;
+    }
   /**
    * Text from the previous command of a pipeline, or the content of a file (`< file`) at the
    * time the command starts. `file` names that file; commands that refuse to read their own
    * output file (`cat < f >> f`) compare it with `CommandContext.stdoutFile` (ADR 0058).
    */
-  | { readonly kind: "text"; readonly text: string; readonly file?: OpenFile }
+  | {
+      readonly kind: "text";
+      readonly text: string;
+      readonly file?: OpenFile;
+      /**
+       * Takes only the start of the text, as long as `measure` says for the text that is left, and
+       * leaves the rest to the next command of a loop or a script. Missing if no other command
+       * reads the text.
+       */
+      readonly consume?: (measure: (rest: string) => number) => string;
+    }
   /** A directory (`< /tmp`): bash opens it, but every read fails with "Is a directory". */
   | { readonly kind: "directory" };
 
@@ -138,6 +209,41 @@ export interface CommandContext {
    * command that gives a notice. `type`, `which` and `command -v` ask it.
    */
   readonly isCommand: (name: string) => boolean;
+  /** The shell that runs the command, for its builtins and for `bash` (ADR 0187). */
+  readonly shell: ShellAccess;
+}
+
+/** What the builtins of the shell can do with it. */
+export interface ShellAccess {
+  /** How many loops of the shell the command is in, for `break` and `continue`. */
+  readonly loops: number;
+  /** Whether the command is in a function or in a file that `source` runs, for `return`. */
+  readonly canReturn: boolean;
+  /**
+   * Whether the command may put a new interactive shell in the place of the current one: it is
+   * a whole command that the player typed, and its input and output are the terminal.
+   */
+  readonly canStartShell: boolean;
+  /**
+   * Runs the commands in `text` in the shell itself, for `eval` and `source`. `file` is the file
+   * that `source` runs, in which `return` works.
+   */
+  readonly runText: (text: string, state: ExpansionState, file?: string) => ExpansionState;
+  /** Runs `script` in a new shell that is not interactive, like `bash FILE`. */
+  readonly runScript: (script: ShellScript, state: ExpansionState) => CommandExit;
+}
+
+/** The commands for a new shell, and how it is called. */
+export interface ShellScript {
+  readonly text: string;
+  readonly style: "bash" | "dash";
+  /** What `$0` expands to and what starts the messages. */
+  readonly name: string;
+  /** What starts the messages about syntax errors, such as `bash: -c`; the name by default. */
+  readonly syntaxName?: string;
+  readonly args: readonly string[];
+  /** Whether the commands came from standard input, which is empty for them then. */
+  readonly isInput?: boolean;
 }
 
 /** The command that `CommandContext.runCommand` runs, with the state it starts in. */
@@ -228,6 +334,11 @@ export interface EndlessCommandNotSimulated {
  * A game command (`help`, `hint`) whose standard output goes to a pipe or a file: its text is
  * the game's, in the player's language, and only the terminal shows it (ADR 0103).
  */
+/** `exit` in the login shell of the terminal, after which there would be no shell any more. */
+export interface LastShellNotSimulated {
+  readonly key: "last-shell-not-simulated";
+}
+
 export interface GameOutputNotSimulated {
   readonly key: "game-output-not-simulated";
 }
@@ -264,6 +375,7 @@ export type CommandNotice =
   | OptionNotSimulated
   | VariableNotSimulated
   | InvalidUtf8NotSimulated
+  | LastShellNotSimulated
   | TerminalInputNotSimulated
   | GameOutputNotSimulated;
 
@@ -307,8 +419,19 @@ export interface CommandDiscard {
   readonly session?: Session;
 }
 
+/**
+ * A builtin that leaves the commands around it (ADR 0187): `break` and `continue` leave or repeat
+ * the loop `count` levels up, `return` ends the function or the file of `source`, and `exit` the
+ * shell or subshell.
+ */
+export interface CommandJump {
+  readonly jump:
+    | { readonly kind: "break" | "continue"; readonly count: number }
+    | { readonly kind: "return" | "exit"; readonly exitStatus: number };
+}
+
 /** What a command returns. */
-export type CommandResult = CommandExit | CommandStop | CommandDiscard;
+export type CommandResult = CommandExit | CommandStop | CommandDiscard | CommandJump;
 
 /** A simulated command. `defineCommand` builds commands with an option table on this. */
 export type ShellCommand = (context: CommandContext) => CommandResult;
@@ -327,8 +450,10 @@ export type UnsupportedExecution =
   | "file-descriptor"
   /** Output redirection of standard input (`0> file`), or input redirection of `1<` or `2<`. */
   | "reversed-redirection"
-  /** A command name with a `/`, such as `./run.sh` or `/bin/ls`: needs executable files. */
-  | "command-path";
+  /** An array element in an arithmetic expression, such as `$((a[0]))`. */
+  | "array-element"
+  /** Commands after one that started a new interactive shell, such as `bash; ls`. */
+  | "input-after-new-shell";
 
 /**
  * What the shell shows while it runs an input, in order: output of commands to the terminal,
@@ -362,8 +487,23 @@ export type ShellEvent =
     }
   /** A game command showed its text (`CommandTerminal.showGameOutput`). */
   | { readonly kind: "game-output"; readonly output: GameOutput }
+  /**
+   * The commands of a script, `eval` or `source` use bash syntax that the game does not simulate
+   * yet (ADR 0045). `start` is the offset in the text of these commands.
+   */
+  | {
+      readonly kind: "syntax-unsupported";
+      readonly feature: UnsupportedFeature | UnsupportedSyntax;
+      readonly start: number;
+    }
+  /** The player typed `input` for a running command; a `hidden` line must not show. */
+  | { readonly kind: "typed"; readonly input: TypedInput; readonly hidden: boolean }
   /** A command started a full-screen program (`CommandTerminal.runFullScreen`). */
   | { readonly kind: "full-screen"; readonly program: FullScreenProgram };
+
+/** What the player types for a running command: a line with Enter, or Ctrl+D. */
+export type TypedInput =
+  { readonly kind: "line"; readonly text: string } | { readonly kind: "end" };
 
 /** What `runScript` needs. */
 export interface ScriptRun {
@@ -375,6 +515,13 @@ export interface ScriptRun {
   readonly clock: GameClock;
   /** The terminal that shows the output. */
   readonly terminal: Terminal;
+  /**
+   * What the player typed so far for the commands that read from the terminal (ADR 0187). When a
+   * command needs more, the result is `waiting`, and the caller runs the same input again from
+   * the same state with one more entry; the clock moves only in the first run. Missing if nobody
+   * can type: a command that reads from the terminal then stops with a notice.
+   */
+  readonly typed?: readonly TypedInput[];
 }
 
 /** The state after an input: the changed world and session, and what the terminal shows. */
@@ -383,6 +530,11 @@ export interface ScriptResult {
   /** The session after the input; its `exitStatus` is what `$?` expands to next. */
   readonly session: Session;
   readonly events: readonly ShellEvent[];
+  /**
+   * A command waits for the player to type (`ScriptRun.typed`); a `hidden` line must not show. The
+   * world and the session are the ones that Ctrl+C leaves behind.
+   */
+  readonly waiting?: { readonly hidden: boolean };
 }
 
 /** How far the game clock moves for each input the player runs: one second, in milliseconds. */
@@ -393,6 +545,32 @@ const COMMAND_NOT_FOUND = 127;
 
 /** The exit status bash returns when an expansion error stops an input. */
 const ABORT_STATUS = 1;
+
+/** The exit status of a file that cannot be run. */
+const COMMAND_NOT_EXECUTABLE = 126;
+
+/** The exit status after Ctrl+C. */
+const INTERRUPTED = 130;
+
+/** The exit status of a shell after a syntax error. */
+const SYNTAX_ERROR_STATUS = 2;
+
+/** How many commands and rounds of loops one input may run before the game calls it endless. */
+export const MAX_STEPS = 10_000;
+
+/** How deep functions, scripts and substitutions may call each other. */
+const MAX_DEPTH = 100;
+
+/** How much text all commands of one input may write together. */
+const MAX_INPUT_OUTPUT = 4 * MAX_TEXT_LENGTH;
+
+/**
+ * Commands that write each line as soon as they read it, so that their answer to a typed line
+ * shows before the next one.
+ */
+const LINE_COMMANDS: ReadonlySet<string> = new Set(
+  "awk base64 bc cat cut egrep factor fgrep grep nl numfmt rev sed tee tr".split(" "),
+);
 
 /** The exit status of a command whose redirection failed; the command does not run. */
 const REDIRECTION_FAILED = 1;
@@ -405,9 +583,6 @@ const ERROR_MESSAGES: Readonly<Record<WriteError, string>> = {
   ELOOP: "Too many levels of symbolic links",
   EISDIR: "Is a directory",
 };
-
-/** The standard input of a command that reads from the terminal. */
-const TERMINAL: StandardInput = { kind: "terminal" };
 
 /** A command wrote more than `MAX_TEXT_LENGTH` characters; the interpreter stops it. */
 class OutputLimit extends Error {
@@ -433,6 +608,23 @@ class Abort extends Error {
 class Discard extends Error {
   constructor(readonly state: ShellState) {
     super("discarded");
+  }
+}
+
+/** A command needs a line that the player has not typed yet. */
+class Waiting extends Error {
+  constructor(readonly hidden: boolean) {
+    super("waiting for the player");
+  }
+}
+
+/** Leaves the commands around a `CommandJump`; `state` is the state after the builtin. */
+class Jump extends Error {
+  constructor(
+    readonly jump: CommandJump["jump"],
+    readonly state: ShellState,
+  ) {
+    super(`jump: ${jump.kind}`);
   }
 }
 
@@ -537,12 +729,18 @@ interface ShellState {
  *   the command does not run, but the files opened before stay. A later redirection of the same
  *   stream wins, and a redirection of standard input or output wins over the pipe.
  * - The output to a file is added to it after the command, in the order the command wrote it.
- * - An unknown command writes `bash: NAME: command not found` (after its redirections) and has
- *   exit status 127.
+ * - A name is a function, a builtin or a program in `PATH`, in this order; with a `/` it is the
+ *   path of a program. An executable file runs as a script in a new shell, which sees only the
+ *   exported variables. An unknown command writes `bash: NAME: command not found` (after its
+ *   redirections) and has exit status 127.
+ * - Compound commands run in the shell itself, and `( … )`, `$(…)` and scripts in a shell of
+ *   their own whose changes to the session are lost. Redirections of a compound command hold for
+ *   all commands in it, which also share its standard input (ADR 0187).
  *
- * Expansion errors, redirections of file descriptors other than 0, 1 and 2, reversed
- * redirections (`0>`, `1<`) and command names with a `/` stop the rest of the input with an
- * "unsupported" event and exit status 1. A command that returns a `CommandStop` stops it the
+ * Expansion errors, redirections of file descriptors other than 0, 1 and 2 and reversed
+ * redirections (`0>`, `1<`) stop the rest of the input with an "unsupported" event and exit
+ * status 1. So does an input that runs more than `MAX_STEPS` commands, with the notice
+ * `endless-command-not-simulated`. A command that returns a `CommandStop` stops it the
  * same way with a "notice" event, after the files its redirections opened and the standard
  * error it wrote. A `CommandDiscard` ends the rest of the input without an event, or only its
  * subshell inside a pipeline (ADR 0057). A command learns whether its standard output goes to the terminal (neither
@@ -558,13 +756,14 @@ export function runScript(run: ScriptRun): ScriptResult {
   if (!Number.isSafeInteger(columns) || columns < 1) {
     throw new RangeError(`the terminal must be at least 1 column wide, got ${String(columns)}`);
   }
-  run.clock.advance(TIME_PER_INPUT);
-  const runner = new Runner(run.commands, run.clock, run.terminal);
+  if ((run.typed ?? []).length === 0) {
+    run.clock.advance(TIME_PER_INPUT);
+  }
+  const runner = new Runner(run);
   let state: ShellState = { world: run.world, session: run.session };
+  let waiting: { readonly hidden: boolean } | undefined;
   try {
-    for (const list of run.script.lists) {
-      state = runner.runAndOrList(state, list);
-    }
+    state = runner.runInput(state, run.script);
   } catch (failure) {
     if (failure instanceof Discard) {
       // `reader_loop` keeps a non-zero status, for example 130 after a signal.
@@ -573,48 +772,114 @@ export function runScript(run: ScriptRun): ScriptResult {
     } else if (failure instanceof Abort) {
       runner.events.push(failure.event);
       state = withExitStatus(runner.lastState ?? state, ABORT_STATUS);
+    } else if (failure instanceof Waiting) {
+      waiting = { hidden: failure.hidden };
+      state = withExitStatus(runner.lastState ?? state, INTERRUPTED);
+    } else if (failure instanceof Jump) {
+      state = runner.leaveShell(failure);
     } else {
       throw failure;
     }
   }
-  return { world: state.world, session: state.session, events: runner.events };
+  const { world, session } = state;
+  return { world, session, events: runner.events, ...(waiting === undefined ? {} : { waiting }) };
 }
 
 function withExitStatus(state: ShellState, exitStatus: number): ShellState {
   return { world: state.world, session: { ...state.session, exitStatus } };
 }
 
-/** Where a command writes its output. */
-interface Output {
-  /** Whether the output goes to the terminal; else it goes to the next command of a pipeline. */
-  readonly terminal: boolean;
-  write(stream: OutputStream, text: string): void;
+/** A command that the shell found: a builtin or program, with its name and arguments. */
+interface FoundCommand {
+  readonly kind: "command";
+  readonly run: ShellCommand;
+  readonly name: string;
+  readonly args: readonly string[];
 }
 
-/** The output of a command inside a pipeline, merged into chunks of consecutive output. */
-class OutputBuffer implements Output {
-  readonly terminal = false;
-  readonly events: { stream: OutputStream; text: string }[] = [];
+/** What a command name stands for, without functions. */
+type Resolution =
+  | FoundCommand
+  | { readonly kind: "not-found" }
+  /** A command that the game does not simulate. */
+  | { readonly kind: "not-simulated"; readonly name: string }
+  /** A path that cannot be run, with the message after `bash: PATH: `. */
+  | { readonly kind: "error"; readonly message: string; readonly exitStatus: number };
 
-  write(stream: OutputStream, text: string): void {
-    if (text === "") {
-      return;
-    }
-    const last = this.events.at(-1);
+/** What the commands of a list share: their streams and the place in the shell they are in. */
+interface Scope {
+  readonly input: Input;
+  readonly output: Output;
+  /** The text the commands come from. */
+  readonly source: ShellSource;
+  /** How many loops of the shell are around the commands. */
+  readonly loops: number;
+  readonly canReturn: boolean;
+  /** Whether the commands are not part of a subshell, function or compound command. */
+  readonly isTopLevel: boolean;
+}
+
+/** The text that goes to a stream, merged into chunks of the same stream. */
+interface Chunk {
+  readonly stream: OutputStream;
+  readonly text: string;
+}
+
+/**
+ * The output of a command that may read from the terminal. While nobody typed, it is held back:
+ * if the command then needs the whole input, it runs again with the typed text, and only what is
+ * new shows.
+ */
+class Attempt {
+  readonly chunks: Chunk[] = [];
+  private pending: (() => void)[] = [];
+
+  constructor(private isDirect: boolean) {}
+
+  write(stream: OutputStream, text: string, emit: () => void): void {
+    const last = this.chunks.at(-1);
     if (last?.stream === stream) {
-      last.text += text;
+      this.chunks[this.chunks.length - 1] = { stream, text: last.text + text };
     } else {
-      this.events.push({ stream, text });
+      this.chunks.push({ stream, text });
+    }
+    this.do(emit);
+  }
+
+  /** Does `action` now, or when the output is released. */
+  do(action: () => void): void {
+    if (this.isDirect) {
+      action();
+    } else {
+      this.pending.push(action);
     }
   }
 
-  /** All text written to `stream`, in order. */
-  text(stream: OutputStream): string {
-    return this.events
-      .filter((event) => event.stream === stream)
-      .map((event) => event.text)
-      .join("");
+  /** Shows the output held back; what follows shows at once. */
+  release(): void {
+    this.isDirect = true;
+    const pending = this.pending;
+    this.pending = [];
+    for (const action of pending) {
+      action();
+    }
   }
+}
+
+/** What `after` adds to `before`, or `undefined` if it does not start with it. */
+function addedOutput(before: readonly Chunk[], after: readonly Chunk[]): Chunk[] | undefined {
+  const added = [...after];
+  for (const chunk of before) {
+    const next = added.shift();
+    if (next?.stream !== chunk.stream || !next.text.startsWith(chunk.text)) {
+      return undefined;
+    }
+    const text = next.text.slice(chunk.text.length);
+    if (text !== "") {
+      added.unshift({ stream: next.stream, text });
+    }
+  }
+  return added;
 }
 
 /** The streams a redirection can connect to a file. */
@@ -622,21 +887,45 @@ type RedirectedStream = "stdin" | OutputStream;
 
 /**
  * The result of the redirections of one command: all opened, one failed (bash's message is
- * written), or one the game does not simulate. `world` holds the files opened until then.
+ * written), or one the game does not simulate. `state` holds the files opened until then.
  */
 type RedirectionResult =
-  | { readonly kind: "opened" | "failed"; readonly world: World }
+  | { readonly kind: "opened" | "failed"; readonly state: ShellState }
   | {
       readonly kind: "unsupported";
-      readonly world: World;
+      readonly state: ShellState;
       readonly feature: UnsupportedExecution;
       readonly start: number;
     };
 
-/** The result of opening the target of one redirection. */
+/** The result of performing one redirection. */
 type OpenResult =
-  | { readonly kind: "opened"; readonly world: World }
-  | { readonly kind: "failed"; readonly error: WriteError };
+  | { readonly kind: "opened"; readonly state: ShellState }
+  /** `message` comes after `bash: `. */
+  | { readonly kind: "failed"; readonly message: string }
+  /** `start` is where the feature starts, if that is not the redirection. */
+  | {
+      readonly kind: "unsupported";
+      readonly feature: UnsupportedExecution;
+      readonly start?: number;
+    };
+
+/** Whether `redirection` connects an input; the others connect an output. */
+function isInput(redirection: Redirection): boolean {
+  switch (redirection.operator) {
+    case "<":
+    case "<<":
+    case "<<<":
+    case "<&":
+      return true;
+    case ">":
+    case ">>":
+    case ">&":
+    case "&>":
+    case "&>>":
+      return false;
+  }
+}
 
 /**
  * The stream that `redirection` connects: file descriptor 0 for `<`, 1 for `>` and `>>`, or the
@@ -645,7 +934,7 @@ type OpenResult =
 function redirectedStream(
   redirection: Redirection,
 ): RedirectedStream | { readonly feature: UnsupportedExecution; readonly start: number } {
-  const input = redirection.operator === "<";
+  const input = isInput(redirection);
   const fd = redirection.fd === undefined ? (input ? 0 : 1) : Number(redirection.fd);
   const start = redirection.start;
   switch (fd) {
@@ -660,93 +949,6 @@ function redirectedStream(
   }
 }
 
-/** Where the output to `/dev/null` goes: nowhere. */
-const DISCARDED = "discarded";
-
-/** Standard input as the redirections leave it: given, or a file that `<` opened. */
-type RedirectedInput = StandardInput | ({ readonly kind: "file" } & OpenFile);
-
-/**
- * The standard streams of one command after its redirections. A file opened with `<` is read
- * only when the command starts, so it sees what later redirections did to it (`< f > f` reads
- * the emptied file). Output to the terminal or the pipe goes on at once; output to a file is
- * kept in order and added to the files by `flush`, because the command works on its own copy of
- * the world while it runs.
- */
-class CommandStreams {
-  private readonly files = new Map<OutputStream, OutputFile | typeof DISCARDED>();
-  private readonly pending: { file: OpenFile; text: string }[] = [];
-
-  constructor(
-    private input: RedirectedInput,
-    private readonly output: Output,
-  ) {}
-
-  /** Reads standard input from `input` from now on. */
-  readFrom(input: RedirectedInput): void {
-    this.input = input;
-  }
-
-  /** Sends the output of `stream` to `file` from now on, or throws it away. */
-  redirect(stream: OutputStream, file: OutputFile | typeof DISCARDED): void {
-    this.files.set(stream, file);
-  }
-
-  /** The file that standard output goes to; `undefined` for the terminal, a pipe or `/dev/null`. */
-  stdoutFile(): OutputFile | undefined {
-    const file = this.files.get("stdout");
-    return file === DISCARDED ? undefined : file;
-  }
-
-  /** Whether standard output goes to the terminal: not redirected to a file and not piped. */
-  stdoutIsTerminal(): boolean {
-    return this.output.terminal && !this.files.has("stdout");
-  }
-
-  /** The standard input for the command; a file opened with `<` is read from `world` now. */
-  stdin(world: World): StandardInput {
-    const input = this.input;
-    switch (input.kind) {
-      case "terminal":
-      case "text":
-      case "directory":
-        return input;
-      case "file": {
-        const file: OpenFile = { host: input.host, path: input.path };
-        return { kind: "text", text: readOpenFile(world, input.host, input.path), file };
-      }
-    }
-  }
-
-  write(stream: OutputStream, text: string): void {
-    const file = this.files.get(stream);
-    if (file === undefined) {
-      this.output.write(stream, text);
-      return;
-    }
-    if (text === "" || file === DISCARDED) {
-      return;
-    }
-    const last = this.pending.at(-1);
-    // Two redirections to the same file (`> f 2>> f`) share one chunk while they take turns.
-    if (last?.file.host === file.host && last.file.path === file.path) {
-      last.text += text;
-    } else {
-      this.pending.push({ file, text });
-    }
-  }
-
-  /** Adds the output kept for files to them in `world`, in the order it was written. */
-  flush(world: World, clock: Clock): World {
-    let current = world;
-    for (const { file, text } of this.pending) {
-      current = writeToOpenFile(current, file.host, file.path, text, clock);
-    }
-    this.pending.length = 0;
-    return current;
-  }
-}
-
 class Runner {
   readonly events: ShellEvent[] = [];
 
@@ -756,73 +958,25 @@ class Runner {
    */
   lastState: ShellState | undefined;
 
-  constructor(
-    private readonly commands: CommandLookup,
-    private readonly clock: Clock,
-    private readonly terminal: Terminal,
-  ) {}
+  private readonly commands: CommandLookup;
+  private readonly clock: Clock;
+  /** What the player typed that no command read yet; `undefined` if nobody can type. */
+  private readonly typed: TypedInput[] | undefined;
+  /** The commands that are running and may hold output back, the outermost first. */
+  private readonly attempts: Attempt[] = [];
+  private readonly terminal: Output;
+  private steps = 0;
+  private depth = 0;
+  private written = 0;
+  /** The exit status of the last `$(…)` of the current command. */
+  private substitutionStatus: number | undefined;
 
-  runAndOrList(state: ShellState, list: AndOrList): ShellState {
-    let current = this.runPipeline(state, list.first);
-    for (const part of list.rest) {
-      const succeeded = current.session.exitStatus === 0;
-      if (part.operator === "&&" ? succeeded : !succeeded) {
-        current = this.runPipeline(current, part.pipeline);
-      }
-    }
-    return current;
-  }
-
-  private runPipeline(state: ShellState, pipeline: Pipeline): ShellState {
-    const [only, ...more] = pipeline.commands;
-    if (only !== undefined && more.length === 0) {
-      return this.runCommand(state, only, TERMINAL, this.terminalOutput());
-    }
-    let world = state.world;
-    let stdin: StandardInput = TERMINAL;
-    let exitStatus = 0;
-    pipeline.commands.forEach((command, index) => {
-      const isLast = index === pipeline.commands.length - 1;
-      const buffer = new OutputBuffer();
-      const output = isLast ? this.terminalOutput() : buffer;
-      // Each command of the pipeline runs in a subshell of the shell's session.
-      let result: ShellState;
-      try {
-        result = this.runCommand({ world, session: state.session }, command, stdin, output);
-      } catch (failure) {
-        if (!(failure instanceof Discard)) {
-          throw failure;
-        }
-        result = withExitStatus(failure.state, DISCARD_STATUS);
-      } finally {
-        // Also when the input stops, the standard error written before goes to the terminal.
-        for (const event of buffer.events) {
-          if (event.stream === "stderr") {
-            this.write("stderr", event.text);
-          }
-        }
-      }
-      world = result.world;
-      exitStatus = result.session.exitStatus;
-      stdin = { kind: "text", text: buffer.text("stdout") };
-    });
-    return { world, session: { ...state.session, exitStatus } };
-  }
-
-  /** An output that writes straight to the terminal events. */
-  private terminalOutput(): Output {
-    return {
-      terminal: true,
-      write: (stream, text) => {
-        this.write(stream, text);
-      },
-    };
-  }
-
-  /** The terminal for a command whose standard output goes to it. */
-  private commandTerminal(): CommandTerminal {
-    return {
-      columns: this.terminal.columns,
+  constructor(run: ScriptRun) {
+    this.commands = run.commands;
+    this.clock = run.clock;
+    this.typed = run.typed === undefined ? undefined : [...run.typed];
+    const terminal: CommandTerminal = {
+      columns: run.terminal.columns,
       clearScreen: (clearsScrollback) => {
         this.events.push({ kind: "clear-screen", clearsScrollback });
       },
@@ -833,6 +987,41 @@ class Runner {
         this.events.push({ kind: "full-screen", program });
       },
     };
+    this.terminal = {
+      write: (stream, text) => {
+        this.write(stream, text);
+      },
+      terminal: () => terminal,
+      file: () => undefined,
+      flush: (world) => world,
+    };
+  }
+
+  /** Runs the player's input in the interactive shell. */
+  runInput(state: ShellState, script: Script): ShellState {
+    return this.runLists(state, script, {
+      input: { kind: "terminal" },
+      output: this.terminal,
+      source: INTERACTIVE_SOURCE,
+      loops: 0,
+      canReturn: false,
+      isTopLevel: true,
+    });
+  }
+
+  /** `exit` in the interactive shell itself: back to the shell that started it, if there is one. */
+  leaveShell({ jump, state }: Jump): ShellState {
+    const { parent } = state.session;
+    if (jump.kind !== "exit") {
+      throw new Error(`"${jump.kind}" outside of its command`);
+    }
+    if (parent === undefined) {
+      const notice: CommandNotice = { key: "last-shell-not-simulated" };
+      this.events.push({ kind: "notice", command: "exit", notice });
+      return withExitStatus(state, ABORT_STATUS);
+    }
+    this.write("stderr", state.session.isLogin === true ? "logout\n" : "exit\n");
+    return withExitStatus({ world: state.world, session: parent }, jump.exitStatus);
   }
 
   private write(stream: OutputStream, text: string): void {
@@ -847,244 +1036,1229 @@ class Runner {
     }
   }
 
-  private runCommand(
+  /** The next line the player typed, or Ctrl+D; stops the input if there is none yet. */
+  private nextTyped(hidden: boolean): TypedInput {
+    for (const attempt of this.attempts) {
+      attempt.release();
+    }
+    const input = this.typed?.shift();
+    if (input === undefined) {
+      throw new Waiting(hidden);
+    }
+    this.events.push({ kind: "typed", input, hidden });
+    return input;
+  }
+
+  /** Counts a command or a round of a loop; stops an input that would run on and on. */
+  private step(command: string): void {
+    this.steps += 1;
+    if (this.steps > MAX_STEPS) {
+      throw endless(command);
+    }
+  }
+
+  /** Runs `body` one level deeper: a function, a script or a substitution. */
+  private deeper<T>(command: string, body: () => T): T {
+    if (this.depth >= MAX_DEPTH) {
+      throw endless(command);
+    }
+    this.depth += 1;
+    try {
+      return body();
+    } finally {
+      this.depth -= 1;
+    }
+  }
+
+  private runLists(state: ShellState, script: Script, scope: Scope): ShellState {
+    let current = state;
+    for (const list of script.lists) {
+      checkSameShell(state, current, list.start);
+      current = this.runAndOrList(current, list, scope);
+    }
+    return current;
+  }
+
+  private runAndOrList(state: ShellState, list: AndOrList, scope: Scope): ShellState {
+    let current = this.runPipeline(state, list.first, scope);
+    for (const part of list.rest) {
+      const succeeded = current.session.exitStatus === 0;
+      if (part.operator === "&&" ? succeeded : !succeeded) {
+        checkSameShell(state, current, part.pipeline.start);
+        current = this.runPipeline(current, part.pipeline, scope);
+      }
+    }
+    return current;
+  }
+
+  private runPipeline(state: ShellState, pipeline: Pipeline, scope: Scope): ShellState {
+    const [only, ...more] = pipeline.commands;
+    const result =
+      only !== undefined && more.length === 0
+        ? this.runCommand(state, only, scope)
+        : this.runPipedCommands(state, pipeline.commands, scope);
+    return pipeline.negated === true
+      ? withExitStatus(result, result.session.exitStatus === 0 ? 1 : 0)
+      : result;
+  }
+
+  /** Runs each command in a subshell, with the output of one as the input of the next. */
+  private runPipedCommands(
     state: ShellState,
-    command: SimpleCommand,
-    stdin: StandardInput,
+    commands: readonly Command[],
+    scope: Scope,
+  ): ShellState {
+    let current = state;
+    let { input } = scope;
+    commands.forEach((command, index) => {
+      const isLast = index === commands.length - 1;
+      const capture = new Capture(scope.output);
+      const output = isLast ? scope.output : capture;
+      const inner = { ...scope, input, output, loops: 0, isTopLevel: false };
+      const start = { world: current.world, session: state.session };
+      current = this.inSubshell(start, () => this.runCommand(start, command, inner));
+      input = textInput(capture.text);
+    });
+    return current;
+  }
+
+  /**
+   * Runs `body` in a subshell of `state`: only its changes to the world and its exit status stay,
+   * and `exit`, `return` or a discarded input end only the subshell.
+   */
+  private inSubshell(state: ShellState, body: () => ShellState): ShellState {
+    let result: ShellState;
+    try {
+      result = body();
+    } catch (failure) {
+      if (failure instanceof Discard) {
+        result = withExitStatus(failure.state, DISCARD_STATUS);
+      } else if (failure instanceof Jump) {
+        const { jump } = failure;
+        result = withExitStatus(failure.state, "exitStatus" in jump ? jump.exitStatus : 0);
+      } else {
+        this.leaveSession(() => state.session);
+        throw failure;
+      }
+    }
+    const { exitStatus } = result.session;
+    return withExitStatus({ world: result.world, session: state.session }, exitStatus);
+  }
+
+  /** After a stop: the session goes back from the one of a function or a subshell. */
+  private leaveSession(leave: (session: Session) => Session): void {
+    if (this.lastState !== undefined) {
+      const { world, session } = this.lastState;
+      this.lastState = { world, session: leave(session) };
+    }
+  }
+
+  /**
+   * Runs `body`, which changed the session in a way that `leave` takes back, also when the
+   * commands stop or jump out of it.
+   */
+  private withSession(leave: (session: Session) => Session, body: () => ShellState): ShellState {
+    try {
+      const { world, session } = body();
+      return { world, session: leave(session) };
+    } catch (failure) {
+      if (failure instanceof Discard) {
+        const { world, session } = failure.state;
+        throw new Discard({ world, session: leave(session) });
+      }
+      if (failure instanceof Jump) {
+        const { world, session } = failure.state;
+        throw new Jump(failure.jump, { world, session: leave(session) });
+      }
+      this.leaveSession(leave);
+      throw failure;
+    }
+  }
+
+  private runCommand(state: ShellState, command: Command, scope: Scope): ShellState {
+    this.lastState = state;
+    switch (command.kind) {
+      case "simple":
+        return this.runSimpleCommand(state, command, scope);
+      case "function": {
+        const functions = new Map(state.session.functions);
+        functions.set(command.name, { definition: command, source: scope.source });
+        return withExitStatus({ ...state, session: { ...state.session, functions } }, 0);
+      }
+      case "if":
+      case "while":
+      case "until":
+      case "for":
+      case "arithmetic-for":
+      case "case":
+      case "group":
+      case "subshell":
+      case "arithmetic":
+        this.step(command.kind);
+        return this.runCompoundCommand(state, command, scope);
+    }
+  }
+
+  private runCompoundCommand(
+    state: ShellState,
+    command: CompoundCommand,
+    scope: Scope,
+  ): ShellState {
+    const inner = { ...scope, isTopLevel: false };
+    if (command.redirections.length === 0) {
+      return this.runBody(state, command, inner);
+    }
+    const streams = new CommandStreams(scope.input, scope.output, this.clock);
+    const redirected = this.redirect(state, command.redirections, streams, scope);
+    if (redirected.kind === "unsupported") {
+      this.lastState = redirected.state;
+      throw unsupported(redirected.feature, redirected.start);
+    }
+    const { world, session } = redirected.state;
+    if (redirected.kind === "failed") {
+      return withExitStatus({ world: streams.flush(world), session }, REDIRECTION_FAILED);
+    }
+    const input = streams.innerInput(world);
+    const result = this.runBody(redirected.state, command, { ...inner, input, output: streams });
+    return { world: streams.flush(result.world), session: result.session };
+  }
+
+  private runBody(state: ShellState, command: CompoundCommand, scope: Scope): ShellState {
+    switch (command.kind) {
+      case "if": {
+        let current = state;
+        for (const { condition, body } of command.branches) {
+          current = this.runLists(current, condition, scope);
+          if (current.session.exitStatus === 0) {
+            return this.runLists(current, body, scope);
+          }
+        }
+        const done = withExitStatus(current, 0);
+        return command.otherwise === undefined
+          ? done
+          : this.runLists(current, command.otherwise, scope);
+      }
+      case "while":
+      case "until": {
+        const { condition, body, kind } = command;
+        return this.runLoop(state, scope, kind, (current, inner) => {
+          const checked = this.runLists(current, condition, inner);
+          const goesOn = (checked.session.exitStatus === 0) === (kind === "while");
+          return goesOn ? { state: checked, body } : { state: checked };
+        });
+      }
+      case "for": {
+        let start = state;
+        let words = state.session.positional ?? [];
+        if (command.words !== undefined) {
+          const expanded = this.expand(state, command.words, scope);
+          start = { world: expanded.world, session: expanded.session };
+          words = expanded.fields;
+        }
+        let index = 0;
+        return this.runLoop(start, scope, "for", ({ world, session }) => {
+          const word = words[index];
+          index += 1;
+          return word === undefined
+            ? { state: { world, session } }
+            : {
+                state: { world, session: setVariable(session, command.name, word) },
+                body: command.body,
+              };
+        });
+      }
+      case "arithmetic-for":
+        return this.runArithmeticFor(state, command, scope);
+      case "case":
+        return this.runCase(state, command, scope);
+      case "group":
+        return this.runLists(state, command.body, scope);
+      case "subshell": {
+        const inner = { ...scope, loops: 0 };
+        return this.inSubshell(state, () => this.runLists(state, command.body, inner));
+      }
+      case "arithmetic": {
+        const result = this.arithmetic(state, command.expression, command.start, scope);
+        return result === undefined
+          ? withExitStatus(state, ABORT_STATUS)
+          : withExitStatus(result.state, result.value === 0n ? 1 : 0);
+      }
+    }
+  }
+
+  /**
+   * Runs a loop: `next` prepares a round and returns its commands, or none if the loop is over.
+   * The exit status is that of the last command that ran in the loop, or 0.
+   */
+  private runLoop(
+    state: ShellState,
+    scope: Scope,
+    name: string,
+    next: (
+      state: ShellState,
+      scope: Scope,
+    ) => { readonly state: ShellState; readonly body?: Script },
+  ): ShellState {
+    const inner = { ...scope, loops: scope.loops + 1 };
+    let current = state;
+    let exitStatus = 0;
+    for (;;) {
+      this.step(name);
+      try {
+        const round = next(current, inner);
+        current = round.state;
+        if (round.body === undefined) {
+          return withExitStatus(current, exitStatus);
+        }
+        current = this.runLists(current, round.body, inner);
+        ({ exitStatus } = current.session);
+      } catch (failure) {
+        if (!(failure instanceof Jump) || !("count" in failure.jump)) {
+          throw failure;
+        }
+        const { kind, count } = failure.jump;
+        current = withExitStatus(failure.state, 0);
+        exitStatus = 0;
+        if (count > 1) {
+          throw new Jump({ kind, count: count - 1 }, current);
+        }
+        if (kind === "break") {
+          return current;
+        }
+      }
+    }
+  }
+
+  private runArithmeticFor(
+    state: ShellState,
+    command: ArithmeticForCommand,
+    scope: Scope,
+  ): ShellState {
+    let failed = false;
+    // A function, because the compiler does not see that `evaluate` changes `failed`.
+    const hasFailed = (): boolean => failed;
+    const evaluate = (current: ShellState, expression: Expression | undefined) => {
+      if (expression === undefined) {
+        return { state: current, value: 1n };
+      }
+      const result = this.arithmetic(current, expression, command.start, scope);
+      failed ||= result === undefined;
+      return result ?? { state: current, value: 0n };
+    };
+    let isFirst = true;
+    const start = evaluate(state, command.init).state;
+    if (hasFailed()) {
+      return withExitStatus(start, ABORT_STATUS);
+    }
+    const result = this.runLoop(start, scope, "for", (current) => {
+      const updated = isFirst ? current : evaluate(current, command.update).state;
+      isFirst = false;
+      const checked = evaluate(updated, command.condition);
+      return hasFailed() || checked.value === 0n
+        ? { state: checked.state }
+        : { state: checked.state, body: command.body };
+    });
+    return hasFailed() ? withExitStatus(result, ABORT_STATUS) : result;
+  }
+
+  /** The exit status of the last `$(…)` in a command without a name, or 0 if it has none. */
+  private lastSubstitutionStatus(): number {
+    return this.substitutionStatus ?? 0;
+  }
+
+  /** The value of the expression in `((…))`, or `undefined` after bash's error message. */
+  private arithmetic(
+    state: ShellState,
+    { parts }: Expression,
+    start: number,
+    scope: Scope,
+  ): { readonly state: ShellState; readonly value: bigint } | undefined {
+    const result = expandArithmetic(state, parts, start, this.substitution(scope, start));
+    if (result.ok) {
+      const { value, world, session } = result;
+      return { value, state: { world, session } };
+    }
+    if (result.error.kind === "unsupported") {
+      throw unsupported(result.error.feature, start);
+    }
+    const prefix = messagePrefix(scope.source, start);
+    scope.output.write("stderr", `${prefix}((: ${result.error.message}\n`);
+    return undefined;
+  }
+
+  private runCase(state: ShellState, command: CaseCommand, scope: Scope): ShellState {
+    const { word } = command;
+    const expanded = expandText(
+      state,
+      word.parts,
+      word.start,
+      this.substitution(scope, word.start),
+    );
+    if (!expanded.ok) {
+      throw this.expansionFailure(expanded.error, state, scope);
+    }
+    let current: ShellState = { world: expanded.world, session: expanded.session };
+    let exitStatus = 0;
+    let fallsThrough = false;
+    for (const clause of command.clauses) {
+      let matches = fallsThrough;
+      for (const pattern of matches ? [] : clause.patterns) {
+        const substitute = this.substitution(scope, pattern.start);
+        const compiled = expandPattern(current, pattern.parts, pattern.start, substitute);
+        if (!compiled.ok) {
+          throw this.expansionFailure(compiled.error, current, scope);
+        }
+        current = { world: compiled.world, session: compiled.session };
+        if (matchesPattern(compiled.pattern, expanded.value)) {
+          matches = true;
+          break;
+        }
+      }
+      if (!matches) {
+        continue;
+      }
+      current = this.runLists(withExitStatus(current, 0), clause.body, scope);
+      ({ exitStatus } = current.session);
+      if (clause.terminator === ";;") {
+        break;
+      }
+      fallsThrough = clause.terminator === ";&";
+    }
+    return withExitStatus(current, exitStatus);
+  }
+
+  /** Runs the commands of `$(…)` for the expansions of the command at `offset`. */
+  private substitution(scope: Scope, offset: number): Substitution {
+    return (state, text) => {
+      const output = new Capture(scope.output);
+      const firstLine = lineAt(scope.source, offset);
+      const source: ShellSource = { ...scope.source, text, firstLine };
+      const inner = { ...scope, output, source, loops: 0, isTopLevel: false };
+      const result = this.deeper("$( )", () =>
+        this.inSubshell(state, () => this.runText(state, inner, source.name)),
+      );
+      this.substitutionStatus = result.session.exitStatus;
+      if (output.text.length > MAX_TEXT_LENGTH) {
+        throw unsupported("large-text", offset);
+      }
+      return { world: result.world, output: output.text };
+    };
+  }
+
+  /**
+   * Parses and runs the commands of `scope.source`. Like bash, which reads a script line by line,
+   * it runs the lines before a syntax error; the messages about one start with `syntaxName`.
+   */
+  private runText(state: ShellState, scope: Scope, syntaxName: string): ShellState {
+    const { source } = scope;
+    const aliases = state.session.shellName === undefined ? state.session.aliases : undefined;
+    const parsed = parse(source.text, {
+      historyExpansion: false,
+      ...(aliases === undefined ? {} : { aliases }),
+    });
+    let current = state;
+    let discardedUntil = 0;
+    for (const list of (parsed.ok ? parsed.script : (parsed.before ?? { lists: [] })).lists) {
+      if (list.start < discardedUntil) {
+        continue;
+      }
+      checkSameShell(state, current, list.start);
+      try {
+        current = this.runAndOrList(current, list, scope);
+      } catch (failure) {
+        if (!(failure instanceof Discard) || source.style === "interactive") {
+          throw failure;
+        }
+        // Only the rest of the line is lost in a script.
+        current = withExitStatus(failure.state, DISCARD_STATUS);
+        const lineEnd = source.text.indexOf("\n", list.end);
+        discardedUntil = lineEnd === -1 ? source.text.length + 1 : lineEnd;
+      }
+    }
+    if (parsed.ok) {
+      return current;
+    }
+    const { error } = parsed;
+    this.lastState = current;
+    if (error.kind === "unsupported") {
+      const { feature, start } = error;
+      throw new Abort({ kind: "syntax-unsupported", feature, start });
+    }
+    const style = source.style === "interactive" ? "bash" : source.style;
+    const named: ShellSource = { ...source, style, name: syntaxName };
+    scope.output.write("stderr", syntaxErrorMessage(error, named));
+    return withExitStatus(current, SYNTAX_ERROR_STATUS);
+  }
+
+  /** Runs `script` in a new shell with the exported variables of the session. */
+  private runScriptShell(
+    state: ShellState,
+    script: ShellScript,
+    input: Input,
     output: Output,
   ): ShellState {
-    this.lastState = state;
-    const expanded = expandWords(state.world, state.session, command.words);
+    const { text, style, name, args } = script;
+    const { host, credentials, cwd, umask } = state.session;
+    const environment = environmentOf(state.session);
+    const session: Session = {
+      host,
+      credentials,
+      cwd,
+      umask,
+      variables: new Map([["IFS", DEFAULT_IFS], ...environment, ["PWD", cwd]]),
+      exported: new Set([...environment.keys(), "PWD"]),
+      exitStatus: 0,
+      history: EMPTY_HISTORY,
+      positional: args,
+      shellName: name,
+    };
+    const source: ShellSource = { style, name, text, firstLine: 1 };
+    const scope = { input, output, source, loops: 0, canReturn: false, isTopLevel: false };
+    return this.deeper(name, () =>
+      this.inSubshell(state, () =>
+        this.runText({ world: state.world, session }, scope, script.syntaxName ?? name),
+      ),
+    );
+  }
+
+  /** Expands `words` for a command; an error ends it. */
+  private expand(
+    state: ShellState,
+    words: readonly Word[],
+    scope: Scope,
+  ): ShellState & { readonly fields: readonly string[] } {
+    const start = words[0]?.start ?? 0;
+    const substitute = this.substitution(scope, start);
+    const expanded = expandWords(state.world, state.session, words, substitute);
     if (!expanded.ok) {
-      throw unsupported(expanded.error.feature, expanded.error.start);
+      throw this.expansionFailure(expanded.error, state, scope);
     }
+    return expanded;
+  }
+
+  /** The failure to throw after an expansion error: a notice, or bash's message and a discard. */
+  private expansionFailure(error: ExpansionError, state: ShellState, scope: Scope): Error {
+    switch (error.kind) {
+      case "unsupported":
+        return unsupported(error.feature, error.start);
+      case "failed": {
+        const prefix = messagePrefix(scope.source, error.start);
+        scope.output.write("stderr", `${prefix}${error.message}\n`);
+        return new Discard(withExitStatus(state, DISCARD_STATUS));
+      }
+    }
+  }
+
+  private runSimpleCommand(state: ShellState, command: SimpleCommand, scope: Scope): ShellState {
+    this.substitutionStatus = undefined;
+    const expanded = this.expand(state, command.words, scope);
+    // Arithmetic in the words may have set variables, which stay after the command.
+    const before: ShellState = { world: expanded.world, session: expanded.session };
     const [name, ...args] = expanded.fields;
-    if (name?.includes("/") === true) {
-      throw unsupported("command-path", command.words[0]?.start ?? command.start);
-    }
-    const assigned = this.assign(state.world, state.session, command.assignments);
+    this.step(name ?? "=");
+    const assigned = this.assign(before, command.assignments, scope);
     // The command finds the variables assigned before its name in its environment.
-    const commandSession = name === undefined ? assigned : exportAll(assigned, command.assignments);
-    const streams = new CommandStreams(stdin, output);
-    const redirected = this.redirect(state.world, commandSession, command.redirections, streams);
-    const opened = redirected.world;
+    const commandSession =
+      name === undefined ? assigned.session : exportAll(assigned.session, command.assignments);
+    const streams = new CommandStreams(scope.input, scope.output, this.clock);
+    const redirected = this.redirect(
+      { world: assigned.world, session: commandSession },
+      command.redirections,
+      streams,
+      scope,
+    );
+    const opened = redirected.state.world;
     if (redirected.kind === "unsupported") {
       // The files opened before the stop stay, like every other change before a stop. Without a
       // command name that includes the assignments, which are made before the redirections.
-      const session = name === undefined ? commandSession : state.session;
+      const session = name === undefined ? commandSession : before.session;
       this.lastState = { world: opened, session };
       throw unsupported(redirected.feature, redirected.start);
     }
     if (name === undefined) {
       // Without a command name the assignments stay, even after a failed redirection.
-      const exitStatus = redirected.kind === "opened" ? 0 : REDIRECTION_FAILED;
-      const world = streams.flush(opened, this.clock);
-      return { world, session: { ...commandSession, exitStatus } };
+      const exitStatus =
+        redirected.kind === "opened" ? this.lastSubstitutionStatus() : REDIRECTION_FAILED;
+      return withExitStatus({ world: streams.flush(opened), session: commandSession }, exitStatus);
     }
+    const leave = (session: Session): Session =>
+      restoreVariables(session, before.session, command.assignments);
+    const finish = (world: World, exitStatus: number): ShellState =>
+      withExitStatus({ world: streams.flush(world), session: before.session }, exitStatus);
     if (redirected.kind === "failed") {
-      const world = streams.flush(opened, this.clock);
-      return withExitStatus({ world, session: state.session }, REDIRECTION_FAILED);
+      return finish(opened, REDIRECTION_FAILED);
     }
-    const implementation = this.commands(name);
-    if (implementation === undefined && KNOWN_COMMANDS.has(name)) {
-      const world = streams.flush(opened, this.clock);
-      this.lastState = { world, session: state.session };
-      throw new Abort({ kind: "notice", command: name, notice: { key: "command-not-simulated" } });
+    const start: ShellState = { world: opened, session: commandSession };
+    this.lastState = { world: opened, session: before.session };
+    const shellFunction = commandSession.functions?.get(name);
+    if (shellFunction !== undefined) {
+      return this.withSession(leave, () => {
+        const result = this.callFunction(start, name, args, shellFunction, streams, scope);
+        return { world: streams.flush(result.world), session: result.session };
+      });
     }
-    if (implementation === undefined) {
-      streams.write("stderr", `bash: ${name}: command not found\n`);
-      const world = streams.flush(opened, this.clock);
-      return withExitStatus({ world, session: state.session }, COMMAND_NOT_FOUND);
-    }
-    // What the command may still write (ADR 0172).
-    let remaining = MAX_TEXT_LENGTH;
-    const write = (stream: OutputStream, text: string) => {
-      remaining -= text.length;
-      if (remaining < 0) {
-        throw new OutputLimit();
+    const prefix = messagePrefix(scope.source, command.start);
+    const isDash = scope.source.style === "dash";
+    const resolved: Resolution =
+      isDash && BASH_ONLY_BUILTINS.has(name)
+        ? { kind: "not-found" }
+        : this.resolve(start, name, args);
+    switch (resolved.kind) {
+      case "not-found": {
+        const problem = isDash ? "not found" : "command not found";
+        streams.write("stderr", `${prefix}${name}: ${problem}\n`);
+        return finish(opened, COMMAND_NOT_FOUND);
       }
-      streams.write(stream, text);
+      case "error":
+        streams.write("stderr", `${prefix}${name}: ${resolved.message}\n`);
+        return finish(opened, resolved.exitStatus);
+      case "not-simulated":
+        this.lastState = { world: streams.flush(opened), session: before.session };
+        throw new Abort({
+          kind: "notice",
+          command: resolved.name,
+          notice: { key: "command-not-simulated" },
+        });
+      case "command":
+        break;
+    }
+    return this.withSession(leave, () => {
+      const result = this.callCommand(start, resolved, streams, scope, prefix);
+      if ("stop" in result) {
+        // Like after an unsupported redirection: the files opened before the stop stay, and so
+        // do the changes the command made before it.
+        this.lastState = { world: streams.flush(result.world ?? opened), session: before.session };
+        const stopped = result.command ?? resolved.name;
+        throw new Abort({ kind: "notice", command: stopped, notice: result.stop });
+      }
+      if ("discard" in result) {
+        const session = result.session ?? commandSession;
+        const { exitStatus } = state.session;
+        throw new Discard(withExitStatus({ world: streams.flush(opened), session }, exitStatus));
+      }
+      if ("jump" in result) {
+        throw new Jump(result.jump, { world: streams.flush(opened), session: commandSession });
+      }
+      checkExitStatus(name, result.exitStatus);
+      const session = result.session ?? commandSession;
+      const world = streams.flush(result.world ?? opened);
+      return withExitStatus({ world, session }, result.exitStatus);
+    });
+  }
+
+  /** Finds the builtin or program that `name` stands for and the arguments it gets. */
+  private resolve(state: ShellState, name: string, args: readonly string[]): Resolution {
+    const { world, session } = state;
+    const search: ProgramSearch = { world, session, isProgram: (name) => this.isProgram(name) };
+    if (!name.includes("/")) {
+      const implementation = this.commands(name);
+      const isBuiltin = SHELL_ONLY_BUILTINS.has(name);
+      const [path] = isBuiltin ? [] : searchPath(search, name);
+      const found = path === undefined ? undefined : programAt(search, path);
+      if (path !== undefined && found?.kind === "file") {
+        return this.resolveFile(search, path, found.node, args, 0);
+      }
+      if (implementation !== undefined) {
+        return { kind: "command", run: implementation, name, args };
+      }
+      return KNOWN_COMMANDS.has(name) ? { kind: "not-simulated", name } : { kind: "not-found" };
+    }
+    return this.resolvePath(search, name, args, 0);
+  }
+
+  private isProgram(name: string): boolean {
+    return (
+      !SHELL_ONLY_BUILTINS.has(name) &&
+      (this.commands(name) !== undefined || KNOWN_COMMANDS.has(name))
+    );
+  }
+
+  private resolvePath(
+    search: ProgramSearch,
+    path: string,
+    args: readonly string[],
+    level: number,
+  ): Resolution {
+    const found = programAt(search, path);
+    switch (found.kind) {
+      case "command": {
+        const implementation = this.commands(found.name);
+        return implementation === undefined
+          ? { kind: "not-simulated", name: path }
+          : { kind: "command", run: implementation, name: path, args };
+      }
+      case "file":
+        return this.resolveFile(search, path, found.node, args, level);
+      case "error": {
+        const exitStatus = found.error === "ENOENT" ? COMMAND_NOT_FOUND : COMMAND_NOT_EXECUTABLE;
+        return { kind: "error", message: ERROR_MESSAGES[found.error], exitStatus };
+      }
+    }
+  }
+
+  /**
+   * An executable file is a script: the program of its first line, `#!PROGRAM [ARGUMENT]`, runs
+   * it, or bash if it has no such line.
+   */
+  private resolveFile(
+    search: ProgramSearch,
+    path: string,
+    node: FileNode,
+    args: readonly string[],
+    level: number,
+  ): Resolution {
+    const interpreter = /^#![ \t]*([^ \t\n]+)[ \t]*([^\n]*)/u.exec(node.content);
+    const [, program = "/bin/bash", argument = ""] = interpreter ?? [];
+    if (level >= MAX_INTERPRETERS) {
+      const message = `${program}: bad interpreter: ${ERROR_MESSAGES.ELOOP}`;
+      return { kind: "error", message, exitStatus: COMMAND_NOT_EXECUTABLE };
+    }
+    const scriptArgs = [...(argument.trim() === "" ? [] : [argument.trim()]), path, ...args];
+    const resolved = this.resolvePath(search, program, scriptArgs, level + 1);
+    if (interpreter === null && resolved.kind === "command") {
+      // Without such a line the shell itself reads the script, under its own name.
+      return { ...resolved, name: "bash" };
+    }
+    if (resolved.kind !== "error" || level > 0) {
+      return resolved;
+    }
+    return resolved.exitStatus === COMMAND_NOT_FOUND
+      ? { ...resolved, message: "cannot execute: required file not found" }
+      : { ...resolved, message: `${program}: bad interpreter: ${resolved.message}` };
+  }
+
+  private callFunction(
+    state: ShellState,
+    name: string,
+    args: readonly string[],
+    { definition, source }: ShellFunction,
+    streams: CommandStreams,
+    scope: Scope,
+  ): ShellState {
+    const { positional, locals } = state.session;
+    const session: Session = { ...state.session, positional: args, locals: new Map() };
+    const leave = (after: Session): Session => {
+      let current = after;
+      for (const [variable, { value, isExported }] of after.locals ?? []) {
+        current = setExported(setVariable(current, variable, value), variable, isExported);
+      }
+      return { ...current, positional, locals };
     };
-    const shared = {
-      terminal: streams.stdoutIsTerminal() ? this.commandTerminal() : undefined,
-      stdoutFile: streams.stdoutFile(),
-      clock: this.clock,
-      stdout: (text: string) => {
-        write("stdout", text);
-      },
-      stderr: (text: string) => {
-        write("stderr", text);
-      },
-      runCommand: (child: ChildCommand, options?: ChildOptions): ChildResult =>
-        this.runChild(shared, child, options?.inShell === true),
-      isCommand: (candidate: string) =>
-        this.commands(candidate) !== undefined || KNOWN_COMMANDS.has(candidate),
+    const inner: Scope = {
+      ...scope,
+      input: streams.innerInput(state.world),
+      output: streams,
+      source: scope.source.style === "interactive" ? scope.source : source,
+      loops: 0,
+      canReturn: true,
+      isTopLevel: false,
     };
+    return this.withSession(leave, () =>
+      this.deeper(name, () =>
+        this.untilReturn(() =>
+          this.runCommand({ world: state.world, session }, definition.body, inner),
+        ),
+      ),
+    );
+  }
+
+  /** Runs `body`, which `return` ends. */
+  private untilReturn(body: () => ShellState): ShellState {
+    try {
+      return body();
+    } catch (failure) {
+      if (failure instanceof Jump && failure.jump.kind === "return") {
+        return withExitStatus(failure.state, failure.jump.exitStatus);
+      }
+      throw failure;
+    }
+  }
+
+  /**
+   * Runs a builtin or a program with the streams of the command. If it reads from the terminal,
+   * it gets what the player typed.
+   */
+  private callCommand(
+    state: ShellState,
+    { run, name, args }: FoundCommand,
+    streams: CommandStreams,
+    scope: Scope,
+    prefix: string,
+  ): CommandResult {
+    const isBuiltin = !name.includes("/") && (SHELL_ONLY_BUILTINS.has(name) || isBashBuiltin(name));
+    const call = (stdin: StandardInput, attempt: Attempt): CommandResult => {
+      const shared = this.sharedContext(name, streams, scope, attempt, stdin, (text) =>
+        isBuiltin ? text.replace(/^bash: /gmu, prefix) : text,
+      );
+      this.attempts.push(attempt);
+      try {
+        return run({ ...shared, ...state, name, args, stdin });
+      } catch (failure) {
+        if (!(failure instanceof OutputLimit)) {
+          throw failure;
+        }
+        // Like a stop: the output before it stays, also in files, but the command's changes are
+        // lost, because it never returned them.
+        return { stop: { key: "large-output-not-simulated" } };
+      } finally {
+        this.attempts.pop();
+      }
+    };
+    const stdin = streams.stdin(state.world);
+    if (this.typed === undefined || stdin.kind !== "terminal") {
+      return call(stdin, new Attempt(true));
+    }
+    return this.converse(name, call, streams);
+  }
+
+  /** Runs a command whose standard input is the terminal, where the player can type. */
+  private converse(
+    name: string,
+    call: (stdin: StandardInput, attempt: Attempt) => CommandResult,
+    streams: CommandStreams,
+  ): CommandResult {
+    const readLine = (options?: { readonly hidden: boolean }): string | undefined => {
+      const input = this.nextTyped(options?.hidden ?? false);
+      return input.kind === "line" ? input.text : undefined;
+    };
+    const first = new Attempt(false);
     let result: CommandResult;
     try {
-      result = implementation({
-        ...shared,
-        world: opened,
-        session: commandSession,
-        name,
-        args,
-        stdin: streams.stdin(opened),
-      });
-    } catch (failure) {
-      if (!(failure instanceof OutputLimit)) {
-        throw failure;
+      result = call({ kind: "terminal", readLine }, first);
+    } finally {
+      first.release();
+    }
+    if (!("stop" in result) || result.stop.key !== "terminal-input-not-simulated") {
+      return result;
+    }
+    // The command reads its whole input: it runs again with the text the player typed.
+    let shown: readonly Chunk[] = first.chunks;
+    const show = (chunks: readonly Chunk[]): boolean => {
+      const added = addedOutput(shown, chunks);
+      for (const { stream, text } of added ?? []) {
+        streams.write(stream, text);
       }
-      // Like a stop: the output before it stays, also in files, but the command's changes are
-      // lost, because it never returned them.
-      result = { stop: { key: "large-output-not-simulated" } };
-    }
-    if ("stop" in result) {
-      // Like after an unsupported redirection: the files opened before the stop stay, and so do
-      // the changes the command made before it.
-      const world = streams.flush(result.world ?? opened, this.clock);
-      this.lastState = { world, session: state.session };
-      throw new Abort({ kind: "notice", command: result.command ?? name, notice: result.stop });
-    }
-    if ("discard" in result) {
-      const changed = result.session ?? commandSession;
-      const session = restoreVariables(changed, state.session, command.assignments);
-      const world = streams.flush(opened, this.clock);
-      throw new Discard({ world, session: { ...session, exitStatus: state.session.exitStatus } });
-    }
-    checkExitStatus(name, result.exitStatus);
-    const session = restoreVariables(
-      result.session ?? commandSession,
-      state.session,
-      command.assignments,
-    );
-    return {
-      world: streams.flush(result.world ?? opened, this.clock),
-      session: { ...session, exitStatus: result.exitStatus },
+      shown = added === undefined ? shown : chunks;
+      return added !== undefined;
     };
+    let text = "";
+    for (let input = this.nextTyped(false); input.kind === "line"; input = this.nextTyped(false)) {
+      text += `${input.text}\n`;
+      if (LINE_COMMANDS.has(name)) {
+        const attempt = new Attempt(false);
+        call({ kind: "text", text }, attempt);
+        show(attempt.chunks);
+      }
+    }
+    const last = new Attempt(false);
+    result = call({ kind: "text", text }, last);
+    if (!show(last.chunks)) {
+      last.release();
+    }
+    return result;
+  }
+
+  /** What a command and its children share, with output that goes to `streams`. */
+  private sharedContext(
+    name: string,
+    streams: CommandStreams,
+    scope: Scope,
+    attempt: Attempt,
+    stdin: StandardInput,
+    shellMessage: (text: string) => string,
+  ): SharedContext {
+    // What the command may still write (ADR 0172).
+    let remaining = MAX_TEXT_LENGTH;
+    const write = (stream: OutputStream, text: string): void => {
+      remaining -= text.length;
+      this.written += text.length;
+      if (remaining < 0 || this.written > MAX_INPUT_OUTPUT) {
+        throw new OutputLimit();
+      }
+      attempt.write(stream, text, () => {
+        streams.write(stream, text);
+      });
+    };
+    const outer = streams.terminal("stdout");
+    const terminal: CommandTerminal | undefined = outer && {
+      columns: outer.columns,
+      clearScreen: (clearsScrollback) => {
+        attempt.do(() => {
+          outer.clearScreen(clearsScrollback);
+        });
+      },
+      showGameOutput: (output) => {
+        attempt.do(() => {
+          outer.showGameOutput(output);
+        });
+      },
+      runFullScreen: (program) => {
+        attempt.do(() => {
+          outer.runFullScreen(program);
+        });
+      },
+    };
+    const output: Output = {
+      write,
+      terminal: (stream) => (stream === "stdout" ? terminal : streams.terminal(stream)),
+      file: (stream) => streams.file(stream),
+      flush: (world) => world,
+    };
+    const shell: ShellAccess = {
+      loops: scope.loops,
+      canReturn: scope.canReturn,
+      canStartShell: scope.isTopLevel && stdin.kind === "terminal" && terminal !== undefined,
+      runText: (text, start, file) => {
+        const { style, name: shellName } = scope.source;
+        const syntaxName =
+          file === undefined
+            ? `${shellName}: ${name}`
+            : style === "interactive"
+              ? `${shellName}: ${file}`
+              : file;
+        // The lines of `eval` count from the line of the command, those of a file from 1.
+        const source: ShellSource =
+          file === undefined || style === "interactive"
+            ? { ...scope.source, text }
+            : { style, name: file, text, firstLine: 1 };
+        const inner: Scope = {
+          ...scope,
+          input: inputOf(stdin),
+          output,
+          source,
+          canReturn: scope.canReturn || file !== undefined,
+        };
+        const body = (): ShellState => this.runText(start, inner, syntaxName);
+        return this.deeper(name, () => (file === undefined ? body() : this.untilReturn(body)));
+      },
+      runScript: (script, start) => {
+        const input = script.isInput === true ? textInput("") : inputOf(stdin);
+        const { world, session } = this.runScriptShell(start, script, input, output);
+        return { world, exitStatus: session.exitStatus };
+      },
+    };
+    const shared: SharedContext = {
+      terminal,
+      stdoutFile: streams.file("stdout"),
+      clock: this.clock,
+      stdout: (text) => {
+        write("stdout", text);
+      },
+      stderr: (text) => {
+        write("stderr", shellMessage(text));
+      },
+      runCommand: (child, options) => this.runChild(shared, name, child, options?.inShell === true),
+      isCommand: (candidate) =>
+        this.commands(candidate) !== undefined || KNOWN_COMMANDS.has(candidate),
+      shell,
+    };
+    return shared;
   }
 
   /** Runs a child of the command with the streams `shared` (`CommandContext.runCommand`). */
-  private runChild(shared: SharedContext, child: ChildCommand, inShell: boolean): ChildResult {
-    const { name, session } = child;
+  private runChild(
+    shared: SharedContext,
+    parent: string,
+    child: ChildCommand,
+    inShell: boolean,
+  ): ChildResult {
+    const { name, session, world } = child;
     if (!inShell && SHELL_ONLY_BUILTINS.has(name)) {
       return { kind: "not-found" };
     }
-    const implementation = this.commands(name);
-    // A path such as `/bin/ls` needs executable files, which the game does not have.
-    if (implementation === undefined && (KNOWN_COMMANDS.has(name) || name.includes("/"))) {
-      const stop: CommandStop = { stop: { key: "command-not-simulated" }, command: name };
-      return { kind: "stop", stop: { ...stop, world: child.world } };
+    this.step(name);
+    const resolved = this.resolve({ world, session }, name, child.args);
+    switch (resolved.kind) {
+      case "not-found":
+        return { kind: "not-found" };
+      case "not-simulated": {
+        const stop: CommandStop = { stop: { key: "command-not-simulated" }, command: name, world };
+        return { kind: "stop", stop };
+      }
+      case "error":
+        if (resolved.exitStatus === COMMAND_NOT_FOUND && !inShell) {
+          return { kind: "not-found" };
+        }
+        shared.stderr(`${inShell ? "bash" : parent}: ${name}: ${resolved.message}\n`);
+        return { kind: "exit", exitStatus: resolved.exitStatus, world, session };
+      case "command":
+        break;
     }
-    if (implementation === undefined) {
-      return { kind: "not-found" };
-    }
-    const result = implementation({ ...shared, ...child });
+    const result = resolved.run({
+      ...shared,
+      ...child,
+      name: resolved.name,
+      args: resolved.args,
+      shell: { ...shared.shell, canStartShell: inShell && shared.shell.canStartShell },
+    });
     if ("stop" in result) {
       const command = result.command ?? name;
-      return { kind: "stop", stop: { ...result, command, world: result.world ?? child.world } };
+      return { kind: "stop", stop: { ...result, command, world: result.world ?? world } };
     }
     if ("discard" in result) {
       const changed = inShell ? (result.session ?? session) : session;
-      return { kind: "exit", exitStatus: DISCARD_STATUS, world: child.world, session: changed };
+      return { kind: "exit", exitStatus: DISCARD_STATUS, world, session: changed };
+    }
+    if ("jump" in result) {
+      throw new Jump(result.jump, { world, session });
     }
     const { exitStatus } = result;
     checkExitStatus(name, exitStatus);
     return {
       kind: "exit",
       exitStatus,
-      world: result.world ?? child.world,
+      world: result.world ?? world,
       session: inShell ? (result.session ?? session) : session,
     };
   }
 
   /** Applies `assignments` from left to right; each one sees the variables set before it. */
-  private assign(world: World, session: Session, assignments: readonly Assignment[]): Session {
-    let current = session;
+  private assign(state: ShellState, assignments: readonly Assignment[], scope: Scope): ShellState {
+    let current = state;
     for (const assignment of assignments) {
-      const expanded = expandAssignment(world, current, assignment);
+      const substitute = this.substitution(scope, assignment.start);
+      const { world, session } = current;
+      const expanded = expandAssignment(world, session, assignment, substitute);
       if (!expanded.ok) {
-        throw unsupported(expanded.error.feature, expanded.error.start);
+        throw this.expansionFailure(expanded.error, current, scope);
       }
-      const previous = assignment.append ? (current.variables.get(assignment.name) ?? "") : "";
-      if (previous.length + expanded.value.length > MAX_TEXT_LENGTH) {
+      const { value } = expanded;
+      const previous = assignment.append
+        ? (expanded.session.variables.get(assignment.name) ?? "")
+        : "";
+      if (previous.length + value.length > MAX_TEXT_LENGTH) {
         throw unsupported("large-text", assignment.start);
       }
-      current = setVariable(current, assignment.name, previous + expanded.value);
+      const changed = setVariable(expanded.session, assignment.name, previous + value);
+      current = { world: expanded.world, session: changed };
     }
     return current;
   }
 
   /**
-   * Performs `redirections` from left to right for a command with `session`. Stops at the first
-   * redirection that fails, after writing bash's message to the standard error as redirected so
-   * far, or at the first one the game does not simulate.
+   * Performs `redirections` from left to right for a command with the session of `state`. Stops
+   * at the first redirection that fails, after writing bash's message to the standard error as
+   * redirected so far, or at the first one the game does not simulate.
    */
   private redirect(
-    world: World,
-    session: Session,
+    state: ShellState,
     redirections: readonly Redirection[],
     streams: CommandStreams,
+    scope: Scope,
   ): RedirectionResult {
-    let current = world;
+    let current = state;
     for (const redirection of redirections) {
       const stream = redirectedStream(redirection);
       if (typeof stream !== "string") {
-        return { kind: "unsupported", world: current, ...stream };
+        return { kind: "unsupported", state: current, ...stream };
       }
-      const target = expandWords(current, session, [redirection.target]);
-      if (!target.ok) {
-        const { feature, start } = target.error;
-        return { kind: "unsupported", world: current, feature, start };
+      const opened = this.performRedirection(current, redirection, stream, streams, scope);
+      switch (opened.kind) {
+        case "opened":
+          current = opened.state;
+          break;
+        case "failed": {
+          const prefix = messagePrefix(scope.source, redirection.start);
+          streams.write("stderr", `${prefix}${opened.message}\n`);
+          return { kind: "failed", state: current };
+        }
+        case "unsupported": {
+          const { feature, start = redirection.start } = opened;
+          return { kind: "unsupported", state: current, feature, start };
+        }
       }
-      const [path, ...more] = target.fields;
-      if (path === undefined || more.length > 0) {
-        streams.write("stderr", `bash: ${redirection.target.raw}: ambiguous redirect\n`);
-        return { kind: "failed", world: current };
-      }
-      const opened = this.open(current, session, path, stream, redirection, streams);
-      if (opened.kind === "failed") {
-        streams.write("stderr", `bash: ${path}: ${ERROR_MESSAGES[opened.error]}\n`);
-        return { kind: "failed", world: current };
-      }
-      current = opened.world;
     }
-    return { kind: "opened", world: current };
+    return { kind: "opened", state: current };
   }
 
-  /** Opens `path` for one redirection and connects it to `stream`. */
-  private open(
-    world: World,
-    session: Session,
-    path: string,
-    stream: RedirectedStream,
+  private performRedirection(
+    state: ShellState,
     redirection: Redirection,
+    stream: RedirectedStream,
+    streams: CommandStreams,
+    scope: Scope,
+  ): OpenResult {
+    const { operator, target } = redirection;
+    if (operator === "<<" || operator === "<<<") {
+      const substitute = this.substitution(scope, target.start);
+      const expanded = expandText(state, target.parts, target.start, substitute);
+      if (!expanded.ok) {
+        throw this.expansionFailure(expanded.error, state, scope);
+      }
+      streams.readFrom(textInput(operator === "<<" ? expanded.value : `${expanded.value}\n`));
+      return { kind: "opened", state: { world: expanded.world, session: expanded.session } };
+    }
+    const expanded = this.expandTarget(state, target, scope);
+    if (expanded.kind === "unsupported") {
+      return expanded;
+    }
+    const [path, ...more] = expanded.fields;
+    if (path === undefined || more.length > 0) {
+      return { kind: "failed", message: `${target.raw}: ambiguous redirect` };
+    }
+    const next = expanded.state;
+    if (stream === "stdin") {
+      return operator === "<&" ? duplicateInput(next, path) : openInput(next, path, streams);
+    }
+    if (operator === ">&" && /^([0-9]+|-)$/u.test(path)) {
+      return duplicateOutput(next, path, stream, streams);
+    }
+    if (operator === ">&" && redirection.fd !== undefined) {
+      return { kind: "failed", message: `${target.raw}: ambiguous redirect` };
+    }
+    const mode = operator === ">>" || operator === "&>>" ? "append" : "truncate";
+    const opened = this.openOutput(next, path, mode, stream, streams);
+    if (opened.kind === "opened" && (operator === ">&" || operator.startsWith("&"))) {
+      streams.duplicate("stderr", "stdout");
+    }
+    return opened;
+  }
+
+  /** The fields of a redirection's target; an unsupported expansion comes back as a result. */
+  private expandTarget(
+    state: ShellState,
+    target: Word,
+    scope: Scope,
+  ):
+    | { readonly kind: "expanded"; readonly state: ShellState; readonly fields: readonly string[] }
+    | {
+        readonly kind: "unsupported";
+        readonly feature: UnsupportedExecution;
+        readonly start: number;
+      } {
+    const substitute = this.substitution(scope, target.start);
+    const expanded = expandWords(state.world, state.session, [target], substitute);
+    if (expanded.ok) {
+      const { world, session, fields } = expanded;
+      return { kind: "expanded", state: { world, session }, fields };
+    }
+    if (expanded.error.kind === "unsupported") {
+      return expanded.error;
+    }
+    throw this.expansionFailure(expanded.error, state, scope);
+  }
+
+  /** Opens `path` for writing and connects `stream` to it. */
+  private openOutput(
+    state: ShellState,
+    path: string,
+    mode: "append" | "truncate",
+    stream: OutputStream,
     streams: CommandStreams,
   ): OpenResult {
-    if (stream === "stdin") {
-      const read = openForReading(world, session, path);
-      if (!read.ok) {
-        return { kind: "failed", error: read.error };
-      }
-      const opened = read.opened;
-      streams.readFrom(
-        opened.kind === "file" ? { kind: "file", host: session.host, path: opened.path } : opened,
-      );
-      return { kind: "opened", world };
-    }
-    const mode = redirection.operator === ">>" ? "append" : "truncate";
+    const { world, session } = state;
     const written = writeFile(world, session, { path, text: "", mode }, this.clock);
     if (!written.ok) {
-      return { kind: "failed", error: written.error };
+      return { kind: "failed", message: `${path}: ${ERROR_MESSAGES[written.error]}` };
     }
+    const append = mode === "append";
     streams.redirect(
       stream,
       written.isDevice
         ? DISCARDED
-        : { host: session.host, path: written.path, append: mode === "append" },
+        : { kind: "file", file: { host: session.host, path: written.path, append } },
     );
-    return { kind: "opened", world: written.world };
+    return { kind: "opened", state: { world: written.world, session } };
   }
 }
+
+/** Opens `path` for reading and connects standard input to it. */
+function openInput(state: ShellState, path: string, streams: CommandStreams): OpenResult {
+  const { world, session } = state;
+  const read = openForReading(world, session, path);
+  if (!read.ok) {
+    return { kind: "failed", message: `${path}: ${ERROR_MESSAGES[read.error]}` };
+  }
+  const { opened } = read;
+  if (opened.kind === "file") {
+    streams.readFrom({ kind: "file", host: session.host, path: opened.path });
+  } else {
+    streams.readFrom(inputOf(opened));
+  }
+  return { kind: "opened", state };
+}
+
+/** `<&N`: only file descriptor 0 is open for reading. */
+function duplicateInput(state: ShellState, source: string): OpenResult {
+  if (Number(source) === 0) {
+    return { kind: "opened", state };
+  }
+  return duplicationProblem(source);
+}
+
+/** `>&N`: sends `stream` where file descriptor `source` goes now. */
+function duplicateOutput(
+  state: ShellState,
+  source: string,
+  stream: OutputStream,
+  streams: CommandStreams,
+): OpenResult {
+  switch (Number(source)) {
+    case 1:
+      streams.duplicate(stream, "stdout");
+      return { kind: "opened", state };
+    case 2:
+      streams.duplicate(stream, "stderr");
+      return { kind: "opened", state };
+    default:
+      return duplicationProblem(source);
+  }
+}
+
+/** Bash's error for a descriptor that is not open, or the notice for what it can do otherwise. */
+function duplicationProblem(source: string): OpenResult {
+  return Number(source) > 2
+    ? { kind: "failed", message: `${source}: Bad file descriptor` }
+    : { kind: "unsupported", feature: "file-descriptor" };
+}
+
+/** The notice for commands that would run until the player presses Ctrl+C. */
+function endless(command: string): Abort {
+  const notice: CommandNotice = { key: "endless-command-not-simulated" };
+  return new Abort({ kind: "notice", command, notice });
+}
+
+/**
+ * Stops the input before the commands at `start` if a command before them started a new
+ * interactive shell: the real shell runs them only after that one ends.
+ */
+function checkSameShell(before: ShellState, now: ShellState, start: number): void {
+  if (shellLevel(before.session) !== shellLevel(now.session)) {
+    throw unsupported("input-after-new-shell", start);
+  }
+}
+
+/** How many shells wait for `session` to end. */
+function shellLevel(session: Session): number {
+  return session.parent === undefined ? 0 : 1 + shellLevel(session.parent);
+}
+
+/** Builtins of bash that are programs too; the shell writes their messages itself. */
+const PROGRAM_BUILTINS: ReadonlySet<string> = new Set([
+  "[",
+  "echo",
+  "false",
+  "kill",
+  "printf",
+  "pwd",
+  "test",
+  "true",
+]);
+
+function isBashBuiltin(name: string): boolean {
+  return PROGRAM_BUILTINS.has(name);
+}
+
+/** Builtins of bash that dash, Debian's `sh`, does not have. */
+const BASH_ONLY_BUILTINS: ReadonlySet<string> = new Set(
+  (
+    "bind builtin caller compgen complete compopt declare dirs disown enable help hint history let " +
+    "logout mapfile popd pushd readarray shopt source suspend typeset"
+  ).split(" "),
+);
+
+/** How many scripts may be the interpreter of each other. */
+const MAX_INTERPRETERS = 4;
 
 /** Gives the variables that `assignments` set the export attribute. */
 function exportAll(session: Session, assignments: readonly Assignment[]): Session {

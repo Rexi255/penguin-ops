@@ -180,43 +180,30 @@ terminal:
   pager-complex-pattern: Mit einem so verschachtelten Suchmuster kann PenguinOps noch nicht suchen. Drück eine Taste, um weiterzumachen.
   input-failed: In PenguinOps ist etwas schiefgegangen, darum ist diese Eingabe nicht gelaufen. Dein Spielstand ist sicher; versuch die Eingabe noch einmal oder eine andere.
 notices:
+  last-shell-not-simulated: "{command} würde jetzt dein Terminal schließen. Deine erste Shell lässt PenguinOps offen, darum hat die Eingabe hier angehalten. Esc öffnet das Menü, wenn du aufhören möchtest."
+  array-element: Arrays simuliert PenguinOps noch nicht, auch nicht in einer Rechnung (etwa `$((a[1]))`), darum hat die Eingabe hier angehalten.
+  input-after-new-shell: Befehle, die auf das Ende einer neuen Shell warten (etwa `ls` in `bash; ls`), simuliert PenguinOps nicht, darum hat die Eingabe hier angehalten. Starte die Shell allein und tippe den Rest nach `exit`.
   command-not-simulated: Den Befehl {command} simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   option-not-simulated: Die Option {option} von {command} simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   variable-not-simulated: Die Wirkung der Variablen {variable} auf {command} simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   invalid-utf8-not-simulated: "{command} würde Bytes schreiben, die kein gültiger UTF-8-Text sind. Dateien und Terminal enthalten in PenguinOps nur Text, darum hat die Eingabe hier angehalten."
-  terminal-input-not-simulated: "{command} würde jetzt warten, bis du etwas eintippst. Eingaben in einen laufenden Befehl simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten."
+  terminal-input-not-simulated: "{command} würde jetzt warten, bis du etwas eintippst. Das simuliert PenguinOps hier nicht, darum hat die Eingabe hier angehalten."
   endless-command-not-simulated: "{command} würde jetzt weiterlaufen, bis du Strg+C drückst. Das simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten."
   game-output-not-simulated: "{command} ist ein Spielbefehl: Sein Text erscheint nur im Terminal, nicht in einer Pipe oder Datei, darum hat die Eingabe hier angehalten."
   complex-pattern-not-simulated: Mit einem so verschachtelten Suchmuster kann PenguinOps in {command} noch nicht suchen, darum hat die Eingabe hier angehalten.
   large-output-not-simulated: "{command} würde mehr als eine Million Zeichen auf einmal ausgeben. So viel Ausgabe simuliert PenguinOps nicht, darum hat die Eingabe hier angehalten."
-  command-substitution: Befehlssubstitution (`$(…)`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
-  arithmetic-expansion: Arithmetische Expansion (`$((…))`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
+  arithmetic-expansion: Die alte Form `$[…]` der arithmetischen Expansion simuliert PenguinOps nicht, darum hat die Eingabe hier angehalten. Schreib stattdessen `$((…))`.
   parameter-expansion: Diese Form der Parameterexpansion (`${…}` mit mehr als einem Namen) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   process-substitution: Prozesssubstitution (`<(…)` und `>(…)`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   ansi-c-quoting: ANSI-C-Quoting (`$'…'`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   locale-quoting: Locale-Quoting (`$"…"`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   history-expansion: History-Expansion mit `!` (etwa `!!`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   background-job: Hintergrundjobs (`&`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
-  subshell: Subshells (`( … )`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
-  arithmetic-command: Arithmetische Befehle (`(( … ))`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
-  stderr-pipe: Die Pipe für die Standardfehlerausgabe (`|&`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
-  here-document: Here-Documents (`<<`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
-  here-string: Here-Strings (`<<<`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
-  fd-duplication: Das Duplizieren von Dateideskriptoren (`>&` und `<&`, wie in `2>&1`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
-  output-and-error-redirection: Das gemeinsame Umleiten von Ausgabe und Fehlern (`&>` und `&>>`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   read-write-redirection: Das Öffnen einer Datei zum Lesen und Schreiben (`<>`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   clobber-redirection: Die Umleitung `>|` simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
-  pipeline-negation: Das Verneinen einer Pipeline mit `!` simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   time-keyword: Das Schlüsselwort `time` simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
-  if-clause: "`if`-Abfragen simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten."
-  while-loop: "`while`-Schleifen simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten."
-  until-loop: "`until`-Schleifen simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten."
-  for-loop: "`for`-Schleifen simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten."
   select-loop: "`select`-Menüs simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten."
-  case-clause: "`case`-Anweisungen simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten."
-  command-group: Befehlsgruppen (`{ …; }`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   conditional-command: Den Testbefehl `[[ … ]]` simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
-  function-definition: Shell-Funktionen simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   coprocess: Koprozesse (`coproc`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   array: Arrays (etwa `a=(…)` oder `a[1]=…`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   process-id: Prozess-IDs (`$$`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
@@ -225,7 +212,6 @@ notices:
   brace-expansion: Klammererweiterung (`{a,b}` und `{1..5}`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten. Schreib jedes Wort aus, etwa `mkdir a b`, oder setz die Klammern in Anführungszeichen, etwa `'{a,b}'`, wenn du sie als Text meinst.
   file-descriptor: Andere Dateideskriptoren als 0, 1 und 2 (etwa `3>`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   reversed-redirection: Umleitungen in diese Richtung (etwa `0>` oder `2<`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
-  command-path: Programme über ihren Pfad starten (etwa `./script.sh` oder `/bin/ls`) kann PenguinOps noch nicht, darum hat die Eingabe hier angehalten. Tippe einen Befehl nur mit seinem Namen, etwa `ls`.
 help:
   overview: |-
     Du arbeitest in einem Debian-Terminal: Tippe einen Befehl und drücke Enter.
@@ -235,17 +221,21 @@ help:
     - `help NAME` erklärt einen Befehl, etwa `help ls`.
     - `hint` zeigt den nächsten Hinweis zu deinem Ticket, wie F1.
 
-    Tasten: Tab vervollständigt, Pfeil hoch und runter holen frühere Befehle zurück, Strg+C verwirft die Zeile, Strg+L leert den Bildschirm, Esc öffnet das Menü.
+    Tasten: Tab vervollständigt, Pfeil hoch und runter holen frühere Befehle zurück, Strg+C verwirft die Zeile oder bricht einen laufenden Befehl ab, Strg+D beendet deine Eingabe für einen Befehl, Strg+L leert den Bildschirm, Esc öffnet das Menü.
   commands: "Befehle, die du nutzen kannst:"
   unknown: Den Befehl {topic} kennt PenguinOps nicht. `help` listet die Befehle, die du nutzen kannst.
 help-topics:
+  alias: "`alias NAME='BEFEHL'` gibt einem Befehl einen Kurznamen, etwa `alias ll='ls -l'`. `alias` allein listet alle auf, `unalias NAME` entfernt einen."
   arch: "`arch` gibt die Art des Prozessors aus, zum Beispiel `x86_64`."
   awk: "`awk PROGRAMM DATEI…` zerlegt jede Zeile in Felder und führt ein kleines Programm darauf aus: `$1` ist das erste Feld, `$NF` das letzte und `NR` die Zeilennummer. `awk -F:` trennt die Felder an Doppelpunkten, mit `awk -v` setzt du eine Variable."
   base32: "`base32 DATEI` gibt eine Datei als Base32-Text aus, nur mit Großbuchstaben und Ziffern. `base32 -d` wandelt ihn zurück."
   base64: "`base64 DATEI` gibt eine Datei als Base64-Text aus, `base64 -d` wandelt ihn zurück. Das kann jeder: Es ist keine Verschlüsselung."
   basename: "`basename PFAD` gibt den letzten Teil eines Pfads aus. `basename PFAD .txt` schneidet auch die Endung ab."
+  bash: "`bash DATEI` führt die Befehle in einer Datei aus, einem Skript. `bash -c 'BEFEHLE'` nimmt sie von der Kommandozeile. `bash` allein startet eine neue Shell, die du mit `exit` wieder verlässt."
   bc: "`echo '2 + 3 * 4' | bc` rechnet für dich. `scale=2` legt die Nachkommastellen fest, und `bc -l` kennt Funktionen wie den Sinus `s(x)`."
   bracket: "`[ -f DATEI ]` ist eine andere Schreibweise für `test -f DATEI`. Die Leerzeichen an den Klammern müssen sein."
+  break: "`break` verlässt eine Schleife vorzeitig. `break 2` verlässt zwei ineinander liegende Schleifen."
+  builtin: "`builtin NAME` führt einen eingebauten Befehl der Shell aus, auch wenn eine Funktion genauso heißt."
   cal: "`cal` zeigt den aktuellen Monat als Kalender, `cal 2026` ein ganzes Jahr und `cal 5 2026` einen Monat. `cal -3` zeigt auch den Monat davor und danach, `cal -M` beginnt die Woche mit Montag."
   cat: "`cat DATEI…` gibt den Inhalt von Dateien nacheinander aus. `cat -n` nummeriert die Zeilen."
   cd: "`cd VERZEICHNIS` wechselt das Arbeitsverzeichnis. `cd` allein bringt dich in dein Home-Verzeichnis, `cd ..` eine Ebene nach oben und `cd -` dorthin zurück, wo du vorher warst."
@@ -259,8 +249,10 @@ help-topics:
   column: "`column -t DATEI` richtet die Wörter einer Datei als Tabelle aus. `column -t -s :` trennt die Spalten an Doppelpunkten."
   comm: "`comm DATEI1 DATEI2` vergleicht zwei sortierte Dateien in drei Spalten: nur in der ersten, nur in der zweiten, in beiden. `comm -12` zeigt nur die Zeilen, die in beiden stehen."
   command: "`command -v NAME` zeigt, wo ein Befehl liegt, und nichts, wenn es ihn nicht gibt. `command NAME` führt ihn aus."
+  continue: "`continue` überspringt den Rest dieser Runde einer Schleife und beginnt die nächste."
   cp: "`cp QUELLE ZIEL` kopiert eine Datei. `cp -r` kopiert ein Verzeichnis mit allem, was darin ist, `cp -a` behält auch Zeiten und Rechte."
   cut: "`cut` schneidet Spalten aus jeder Zeile: `cut -d : -f 1 DATEI` gibt das erste Feld zwischen Doppelpunkten aus, `cut -c 1-5 DATEI` die ersten fünf Bytes."
+  dash: "`dash DATEI` führt ein Skript mit Debians kleiner, schneller Shell aus. Es ist dasselbe Programm wie `sh`."
   date: "`date` zeigt Datum und Uhrzeit. `date +%F` wählt ein Format, `date -d '+2 days'` berechnet einen anderen Tag, und `date -r DATEI` zeigt, wann eine Datei geändert wurde."
   declare: "`declare NAME=WERT` setzt eine Variable, `declare -x` exportiert sie auch, und `declare -p NAME` zeigt sie an."
   df: "`df -h` zeigt, wie voll jedes Dateisystem ist, in lesbaren Einheiten wie `G`. `df -h /home` zeigt nur das Dateisystem, auf dem `/home` liegt."
@@ -269,10 +261,13 @@ help-topics:
   dirname: "`dirname PFAD` gibt einen Pfad ohne seinen letzten Teil aus: das Verzeichnis, in dem die Datei liegt."
   dirs: "`dirs` zeigt die Verzeichnisse, die sich `pushd` gemerkt hat. `dirs -v` nummeriert sie, `dirs -c` leert die Liste."
   dmesg: "`dmesg` zeigt die Meldungen des Kernels seit dem Start des Rechners, zum Beispiel zu Festplatten und Netzwerkkarten. Nur `root` darf sie lesen; `-T` zeigt die Uhrzeit und `-l err` nur Fehler."
+  dot: "`. DATEI` führt die Befehle einer Datei in deiner eigenen Shell aus, wie `source`."
   du: "`du VERZEICHNIS` zeigt, wie viel Platz Verzeichnisse belegen. `du -sh VERZEICHNIS` gibt eine gut lesbare Summe aus, `du -h -d 1` eine Zeile pro Unterverzeichnis."
   echo: "`echo TEXT` gibt seine Argumente aus, getrennt durch Leerzeichen. Mit `>` landet der Text in einer Datei: `echo hallo > notiz.txt`."
   egrep: "`egrep MUSTER DATEI…` ist der alte Name von `grep -E`, das erweiterte Muster wie `error|warning` liest. Nimm besser `grep -E`."
   env: "`env` listet die Umgebungsvariablen auf. `env NAME=WERT BEFEHL` startet einen Befehl mit einer zusätzlichen Variable, `env -i` mit einer leeren Umgebung."
+  eval: "`eval TEXT` führt einen Text aus, als hättest du ihn getippt. Vorsicht bei Text, der nicht von dir stammt."
+  exit: "`exit` beendet die Shell oder das Skript. `exit 1` meldet dabei den Exit-Status 1: Etwas ist schiefgegangen."
   expand: "`expand DATEI` macht aus Tabs Leerzeichen. `expand -t 4` setzt alle 4 statt alle 8 Spalten einen Tabstopp."
   export: "`export NAME=WERT` setzt eine Variable, die auch die Programme sehen, die du startest. `export -p` listet alle auf."
   expr: "`expr 2 + 3` rechnet mit ganzen Zahlen. Um jedes Zeichen gehören Leerzeichen, und `*` braucht Anführungszeichen."
@@ -303,7 +298,9 @@ help-topics:
   let: "`let 'x = 2 + 3'` rechnet mit ganzen Zahlen und speichert das Ergebnis in einer Variable."
   link: "`link DATEI NAME` gibt einer Datei einen zweiten Namen, einen Hardlink. Normalerweise nimmst du `ln`."
   ln: "`ln -s ZIEL NAME` legt einen symbolischen Link an: eine kleine Datei, die auf einen anderen Pfad zeigt. `ln ZIEL NAME` ohne `-s` gibt derselben Datei einen zweiten Namen, einen Hardlink."
+  local: "`local NAME=WERT` setzt eine Variable, die es nur innerhalb einer Funktion gibt."
   logname: "`logname` gibt den Namen aus, mit dem du dich angemeldet hast."
+  logout: "`logout` beendet eine Login-Shell. In jeder anderen Shell nimmst du `exit`."
   ls: "`ls` listet die Dateien in einem Verzeichnis auf, ohne Namen im Arbeitsverzeichnis. `ls -l` zeigt Details, `ls -a` auch die versteckten Dateien, deren Namen mit einem Punkt beginnen. `ls -lh` schreibt lesbare Größen, `ls -t` sortiert nach der Zeit, `ls -R` zeigt auch, was in den Verzeichnissen darunter liegt."
   lsblk: "`lsblk` zeigt die Festplatten und ihre Partitionen als Baum, mit Größen und Einhängepunkten. `lsblk -f` zeigt die Dateisysteme darauf."
   lscpu: "`lscpu` zeigt, welcher Prozessor im Rechner steckt: Modell, Anzahl der Kerne, Takt und Caches."
@@ -328,22 +325,27 @@ help-topics:
   ps: "`ps` listet die Prozesse deines Terminals auf; `ps aux` und `ps -ef` zeigen alle Prozesse des Rechners. `ps -u alice` zeigt die Prozesse eines Benutzers, und `ps aux --sort=-%mem` stellt die größten nach vorn."
   pushd: "`pushd VERZEICHNIS` wechselt das Verzeichnis und merkt sich das alte. `popd` bringt dich zurück."
   pwd: "`pwd` gibt das Arbeitsverzeichnis aus: wo du gerade bist."
+  read: "`read NAME` liest eine Zeile, die du tippst, in eine Variable. `read -p 'Name: ' NAME` stellt vorher eine Frage, `read -s` verbirgt deine Eingabe, und `read -r` lässt Backslashes stehen."
   readlink: "`readlink LINK` gibt aus, wohin ein symbolischer Link zeigt. `readlink -f DATEI` gibt den vollständigen Pfad jeder Datei aus."
   realpath: "`realpath DATEI` gibt den vollständigen Pfad einer Datei aus, ohne `.` und `..`. `realpath --relative-to=VERZEICHNIS DATEI` gibt den Weg dorthin von einem Verzeichnis aus."
+  return: "`return` beendet eine Funktion. `return 1` meldet dabei den Exit-Status 1."
   rev: "`rev DATEI` gibt jede Zeile einer Datei rückwärts aus, Zeichen für Zeichen."
   rm: "`rm DATEI` löscht Dateien endgültig, einen Papierkorb gibt es nicht. `rm -r` löscht ein Verzeichnis mit allem, was darin ist."
   rmdir: "`rmdir VERZEICHNIS` löscht ein leeres Verzeichnis. `rmdir -p` löscht auch die leeren Verzeichnisse darüber."
   sed: "`sed SKRIPT DATEI…` bearbeitet Text Zeile für Zeile und gibt das Ergebnis aus: `sed 's/alt/neu/g'` ersetzt Text, `sed -n '2,5p'` gibt nur bestimmte Zeilen aus und `sed '/wort/d'` löscht Zeilen. Mit `sed -i` änderst du die Datei selbst, `sed -E` liest erweiterte Muster."
   seq: "`seq 5` zählt von 1 bis 5, `seq 2 8` von 2 bis 8 und `seq 0 5 20` in Fünferschritten. `seq -w` macht alle Zahlen gleich breit, `seq -s ,` setzt Kommas dazwischen."
   set: "`set` listet alle Variablen der Shell auf."
+  sh: "`sh DATEI` führt ein Skript mit Debians kleiner Shell `dash` aus. Sie kann weniger als `bash`: `source` und `declare` fehlen zum Beispiel."
   sha1sum: "`sha1sum DATEI` gibt die SHA-1-Prüfsumme einer Datei aus. `sha1sum -c LISTE` prüft Dateien anhand einer Liste solcher Prüfsummen."
   sha224sum: "`sha224sum DATEI` gibt die SHA-224-Prüfsumme einer Datei aus. `sha224sum -c LISTE` prüft Dateien anhand einer Liste solcher Prüfsummen."
   sha256sum: "`sha256sum DATEI` gibt die SHA-256-Prüfsumme einer Datei aus. `sha256sum -c LISTE` prüft Dateien anhand einer Liste solcher Prüfsummen."
   sha384sum: "`sha384sum DATEI` gibt die SHA-384-Prüfsumme einer Datei aus. `sha384sum -c LISTE` prüft Dateien anhand einer Liste solcher Prüfsummen."
   sha512sum: "`sha512sum DATEI` gibt die SHA-512-Prüfsumme einer Datei aus. `sha512sum -c LISTE` prüft Dateien anhand einer Liste solcher Prüfsummen."
+  shift: "`shift` wirft das erste Argument eines Skripts oder einer Funktion weg: Aus `$2` wird `$1`. `shift 2` wirft zwei weg."
   shuf: "`shuf DATEI` gibt die Zeilen einer Datei in zufälliger Reihenfolge aus. `shuf -n 1` zieht eine davon, `shuf -i 1-6` mischt die Zahlen von 1 bis 6."
   sleep: "`sleep 5` wartet fünf Sekunden, `sleep 2m` zwei Minuten. In diesem Spiel ist die Wartezeit sofort vorbei."
   sort: "`sort DATEI` gibt die Zeilen einer Datei sortiert aus. `sort -n` sortiert nach Zahlen, `sort -r` umgekehrt, `sort -k 2` nach der zweiten Spalte und `sort -u` lässt Doppelte weg."
+  source: "`source DATEI` führt die Befehle einer Datei in deiner eigenen Shell aus. Ihre Variablen, Aliasse und Funktionen bleiben danach erhalten."
   split: "`split DATEI` zerlegt eine Datei in Teile zu je 1000 Zeilen mit den Namen `xaa`, `xab` und so weiter. `split -l 100` nimmt je 100 Zeilen, `split -n 3` macht drei Teile."
   ss: "`ss -tln` zeigt die TCP-Ports, auf denen Programme auf Verbindungen warten, `ss -tulpn` auch UDP und die Programme dahinter. Programme anderer Benutzer siehst du nur als `root`."
   stat: "`stat DATEI` zeigt alles, was das System über eine Datei weiß: Größe, Rechte, Besitzer und Zeiten. `stat -c %a DATEI` gibt nur die Rechte als Zahl aus."
@@ -363,6 +365,7 @@ help-topics:
   type: "`type NAME` sagt dir, was ein Befehl ist: Teil der Shell oder ein Programm, und wo es liegt. `type -a` zeigt alle Treffer."
   typeset: "`typeset` ist ein älterer Name für `declare`."
   umask: "`umask` zeigt, welche Rechte neue Dateien nicht bekommen, `umask -S` die, die sie haben dürfen. `umask 027` ändert das."
+  unalias: "`unalias NAME` entfernt einen Alias, `unalias -a` entfernt alle."
   uname: "`uname` gibt den Namen des Systems aus, `uname -r` die Version des Kernels und `uname -a` alles."
   unexpand: "`unexpand DATEI` macht aus den Leerzeichen am Zeilenanfang Tabs, `unexpand -a` auch aus denen mitten in der Zeile."
   uniq: "`uniq DATEI` fasst gleiche Zeilen zusammen, die direkt aufeinander folgen, also vorher sortieren: `sort DATEI | uniq`. `uniq -c` zählt sie, `uniq -d` zeigt nur die mehrfachen."

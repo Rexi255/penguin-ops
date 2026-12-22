@@ -44,6 +44,7 @@ import {
   clearScreen,
   deleteBackward,
   deleteForward,
+  endInput,
   historyDown,
   historyUp,
   insertText,
@@ -71,7 +72,7 @@ const MEASURED_CELLS = 10;
 
 /** What each key action does to the state; the scroll keys move the view instead. */
 const CHANGES: Readonly<
-  Record<Exclude<TerminalKeyAction, "scroll-up" | "scroll-down" | "submit">, Change>
+  Record<Exclude<TerminalKeyAction, "scroll-up" | "scroll-down" | "submit" | "end-input">, Change>
 > = {
   "delete-backward": deleteBackward,
   "delete-forward": (state) => deleteForward(state),
@@ -259,6 +260,8 @@ export function Terminal({
       scrollPage(viewport.current, measure.current, action === "scroll-up" ? -1 : 1);
     } else if (action === "submit") {
       apply((current, width) => submit(current, width, hintsSeen.current));
+    } else if (action === "end-input") {
+      apply((current, width) => endInput(current, width, hintsSeen.current));
     } else {
       apply(CHANGES[action]);
     }

@@ -424,7 +424,9 @@ The level session (ADR 0077) starts the level and evaluates its rules after ever
 - **Inputs:** an input that bash would continue on the next line (open quote, trailing `|`)
   waits for the next line. A syntax error prints bash's message
   (``bash: syntax error near unexpected token `;;'``) and counts as output. Syntax the game
-  does not simulate yet shows a game notice and runs nothing.
+  does not simulate yet shows a game notice and runs nothing. If a command waits for the player to
+  type (`read`, `cat`, `rm -i`), the rules are evaluated when the input ends. A reference solution
+  cannot type into a command, so a level cannot require it yet (ADR 0187).
 - **Order after an input:** first the goal or the next steps, then the extra goals, then the
   tips. A solved ticket stays solved.
 - **Extra goals** are reached once each, also after the ticket is solved.

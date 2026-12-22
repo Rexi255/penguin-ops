@@ -43,12 +43,13 @@ describe("terminalKeyAction", () => {
     ["e", "move-to-end"],
     ["c", "interrupt"],
     ["l", "clear-screen"],
+    ["d", "end-input"],
     ["A", "move-to-start"],
   ])("maps Ctrl+%s to %s", (name, action) => {
     expect(terminalKeyAction(key(name, { ctrlKey: true }))).toBe(action);
   });
 
-  test.each(["w", "r", "u", "k", "d", "z", "x"])(
+  test.each(["w", "r", "u", "k", "z", "x"])(
     "ignores Ctrl+%s, which readline binds but the game does not simulate yet",
     (name) => {
       expect(terminalKeyAction(key(name, { ctrlKey: true }))).toBe("ignore");

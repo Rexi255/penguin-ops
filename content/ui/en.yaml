@@ -180,43 +180,30 @@ terminal:
   pager-complex-pattern: PenguinOps cannot search with a pattern this complex yet. Press a key to go on.
   input-failed: Something went wrong inside PenguinOps, so this input did not run. Your game is safe; try the input again or a different one.
 notices:
+  last-shell-not-simulated: "{command} would now close your terminal. PenguinOps keeps your first shell open, so the input stopped here. Esc opens the menu if you want to stop playing."
+  array-element: PenguinOps does not simulate arrays yet, not even inside a calculation (such as `$((a[1]))`), so the input stopped here.
+  input-after-new-shell: PenguinOps does not simulate commands that wait for a new shell to end (such as `ls` in `bash; ls`), so the input stopped here. Start the shell alone, and type the rest after `exit`.
   command-not-simulated: PenguinOps does not simulate the command {command} yet, so the input stopped here.
   option-not-simulated: PenguinOps does not simulate the option {option} of {command} yet, so the input stopped here.
   variable-not-simulated: PenguinOps does not simulate the effect of the variable {variable} on {command} yet, so the input stopped here.
   invalid-utf8-not-simulated: "{command} would write bytes that are not valid UTF-8 text. Files and the terminal hold only text in PenguinOps, so the input stopped here."
-  terminal-input-not-simulated: "{command} would now wait for you to type something. PenguinOps does not simulate typing into a running command yet, so the input stopped here."
+  terminal-input-not-simulated: "{command} would now wait for you to type something. PenguinOps does not simulate that here, so the input stopped here."
   endless-command-not-simulated: "{command} would now keep running until you press Ctrl+C. PenguinOps does not simulate that yet, so the input stopped here."
   game-output-not-simulated: "{command} is a game command: its text appears only in the terminal, not in a pipe or a file, so the input stopped here."
   complex-pattern-not-simulated: PenguinOps cannot search with a pattern this complex in {command} yet, so the input stopped here.
   large-output-not-simulated: "{command} would write more than a million characters at once. PenguinOps does not simulate output that large, so the input stopped here."
-  command-substitution: PenguinOps does not simulate command substitution (`$(…)`) yet, so the input stopped here.
-  arithmetic-expansion: PenguinOps does not simulate arithmetic expansion (`$((…))`) yet, so the input stopped here.
+  arithmetic-expansion: PenguinOps does not simulate the old form `$[…]` of arithmetic expansion, so the input stopped here. Write `$((…))` instead.
   parameter-expansion: PenguinOps does not simulate this form of parameter expansion (`${…}` with more than a name) yet, so the input stopped here.
   process-substitution: PenguinOps does not simulate process substitution (`<(…)` and `>(…)`) yet, so the input stopped here.
   ansi-c-quoting: PenguinOps does not simulate ANSI-C quoting (`$'…'`) yet, so the input stopped here.
   locale-quoting: PenguinOps does not simulate locale quoting (`$"…"`) yet, so the input stopped here.
   history-expansion: PenguinOps does not simulate history expansion with `!` (such as `!!`) yet, so the input stopped here.
   background-job: PenguinOps does not simulate background jobs (`&`) yet, so the input stopped here.
-  subshell: PenguinOps does not simulate subshells (`( … )`) yet, so the input stopped here.
-  arithmetic-command: PenguinOps does not simulate arithmetic commands (`(( … ))`) yet, so the input stopped here.
-  stderr-pipe: PenguinOps does not simulate the pipe for standard error (`|&`) yet, so the input stopped here.
-  here-document: PenguinOps does not simulate here documents (`<<`) yet, so the input stopped here.
-  here-string: PenguinOps does not simulate here strings (`<<<`) yet, so the input stopped here.
-  fd-duplication: PenguinOps does not simulate duplicating file descriptors (`>&` and `<&`, as in `2>&1`) yet, so the input stopped here.
-  output-and-error-redirection: PenguinOps does not simulate redirecting output and errors together (`&>` and `&>>`) yet, so the input stopped here.
   read-write-redirection: PenguinOps does not simulate opening a file for reading and writing (`<>`) yet, so the input stopped here.
   clobber-redirection: PenguinOps does not simulate the redirection `>|` yet, so the input stopped here.
-  pipeline-negation: PenguinOps does not simulate negating a pipeline with `!` yet, so the input stopped here.
   time-keyword: PenguinOps does not simulate the keyword `time` yet, so the input stopped here.
-  if-clause: PenguinOps does not simulate `if` statements yet, so the input stopped here.
-  while-loop: PenguinOps does not simulate `while` loops yet, so the input stopped here.
-  until-loop: PenguinOps does not simulate `until` loops yet, so the input stopped here.
-  for-loop: PenguinOps does not simulate `for` loops yet, so the input stopped here.
   select-loop: PenguinOps does not simulate `select` menus yet, so the input stopped here.
-  case-clause: PenguinOps does not simulate `case` statements yet, so the input stopped here.
-  command-group: PenguinOps does not simulate command groups (`{ …; }`) yet, so the input stopped here.
   conditional-command: PenguinOps does not simulate the test command `[[ … ]]` yet, so the input stopped here.
-  function-definition: PenguinOps does not simulate shell functions yet, so the input stopped here.
   coprocess: PenguinOps does not simulate coprocesses (`coproc`) yet, so the input stopped here.
   array: PenguinOps does not simulate arrays (such as `a=(…)` or `a[1]=…`) yet, so the input stopped here.
   process-id: PenguinOps does not simulate process IDs (`$$`) yet, so the input stopped here.
@@ -225,7 +212,6 @@ notices:
   brace-expansion: PenguinOps does not simulate brace expansion (`{a,b}` and `{1..5}`) yet, so the input stopped here. Write each word out, such as `mkdir a b`, or quote the braces, such as `'{a,b}'`, if you mean them as text.
   file-descriptor: PenguinOps does not simulate file descriptors other than 0, 1 and 2 (such as `3>`) yet, so the input stopped here.
   reversed-redirection: PenguinOps does not simulate redirections in this direction (such as `0>` or `2<`) yet, so the input stopped here.
-  command-path: PenguinOps does not run programs by their path (such as `./script.sh` or `/bin/ls`) yet, so the input stopped here. Type a command by its name alone, such as `ls`.
 help:
   overview: |-
     You work in a Debian terminal: type a command and press Enter.
@@ -235,17 +221,21 @@ help:
     - `help NAME` explains a command, such as `help ls`.
     - `hint` shows the next hint for your ticket, like F1.
 
-    Keys: Tab completes, Up and Down bring back earlier commands, Ctrl+C cancels the line, Ctrl+L clears the screen, Esc opens the menu.
+    Keys: Tab completes, Up and Down bring back earlier commands, Ctrl+C cancels the line or a running command, Ctrl+D ends what you type for a command, Ctrl+L clears the screen, Esc opens the menu.
   commands: "Commands you can use:"
   unknown: PenguinOps does not know the command {topic}. `help` lists the commands you can use.
 help-topics:
+  alias: "`alias NAME='COMMAND'` gives a command a short name, such as `alias ll='ls -l'`. `alias` alone lists all of them, `unalias NAME` removes one."
   arch: "`arch` prints the type of the processor, for example `x86_64`."
   awk: "`awk PROGRAM FILE…` splits every line into fields and runs a small program on it: `$1` is the first field, `$NF` the last one and `NR` the line number. `awk -F:` separates the fields at colons, `awk -v` sets a variable."
   base32: "`base32 FILE` writes a file as Base32 text, with capital letters and digits only. `base32 -d` turns it back."
   base64: "`base64 FILE` writes a file as Base64 text, `base64 -d` turns it back. Anyone can do that: it is no encryption."
   basename: "`basename PATH` prints the last part of a path. `basename PATH .txt` also cuts off the ending."
+  bash: "`bash FILE` runs the commands in a file, a script. `bash -c 'COMMANDS'` runs them from the command line. `bash` alone starts a new shell, which `exit` leaves again."
   bc: "`echo '2 + 3 * 4' | bc` calculates. `scale=2` sets the digits after the point, and `bc -l` knows functions such as the sine `s(x)`."
   bracket: "`[ -f FILE ]` is another way to write `test -f FILE`. The blanks around the brackets are needed."
+  break: "`break` leaves a loop early. `break 2` leaves two loops that are inside each other."
+  builtin: "`builtin NAME` runs a command of the shell itself, even if a function has the same name."
   cal: "`cal` shows this month as a calendar, `cal 2026` a whole year and `cal 5 2026` one month. `cal -3` also shows the months before and after, `cal -M` starts the week on Monday."
   cat: "`cat FILE…` prints the content of files, one after the other. `cat -n` numbers the lines."
   cd: "`cd DIRECTORY` changes the working directory. `cd` alone takes you to your home directory, `cd ..` one level up and `cd -` back to where you were before."
@@ -259,8 +249,10 @@ help-topics:
   column: "`column -t FILE` lines up the words of a file as a table. `column -t -s :` separates the columns at colons."
   comm: "`comm FILE1 FILE2` compares two sorted files in three columns: only in the first, only in the second, in both. `comm -12` shows only the lines in both."
   command: "`command -v NAME` prints where a command is, and nothing if there is none. `command NAME` runs it."
+  continue: "`continue` skips the rest of this round of a loop and starts the next one."
   cp: "`cp SOURCE TARGET` copies a file. `cp -r` copies a directory with everything in it, `cp -a` also keeps the times and permissions."
   cut: "`cut` cuts columns out of every line: `cut -d : -f 1 FILE` prints the first field between colons, `cut -c 1-5 FILE` the first five bytes."
+  dash: "`dash FILE` runs a script with Debian's small, fast shell. It is the same program as `sh`."
   date: "`date` shows the date and time. `date +%F` picks a format, `date -d '+2 days'` calculates another day and `date -r FILE` shows when a file changed."
   declare: "`declare NAME=VALUE` sets a variable, `declare -x` also exports it, and `declare -p NAME` shows it."
   df: "`df -h` shows how full every file system is, in readable units such as `G`. `df -h /home` shows only the file system that holds `/home`."
@@ -269,10 +261,13 @@ help-topics:
   dirname: "`dirname PATH` prints a path without its last part: the directory the file is in."
   dirs: "`dirs` shows the directories that `pushd` has remembered. `dirs -v` numbers them, `dirs -c` clears the list."
   dmesg: "`dmesg` shows the messages of the kernel since the start of the computer, for example about disks and network cards. Only `root` may read them; `-T` shows the time of day and `-l err` only errors."
+  dot: "`. FILE` runs the commands of a file in your own shell, like `source`."
   du: "`du DIRECTORY` shows how much space directories take. `du -sh DIRECTORY` prints one readable total, `du -h -d 1` one line per subdirectory."
   echo: "`echo TEXT` prints its arguments, separated by spaces. With `>` the text goes into a file: `echo hello > note.txt`."
   egrep: "`egrep PATTERN FILE…` is the old name of `grep -E`, which reads extended patterns such as `error|warning`. Use `grep -E` instead."
   env: "`env` lists the environment variables. `env NAME=VALUE COMMAND` runs a command with one more variable, `env -i` with an empty environment."
+  eval: "`eval TEXT` runs a text as if you had typed it. Take care with text you did not write yourself."
+  exit: "`exit` ends the shell or script. `exit 1` also reports the exit status 1, which means that something failed."
   expand: "`expand FILE` turns tabs into spaces. `expand -t 4` sets a tab stop every 4 columns instead of every 8."
   export: "`export NAME=VALUE` sets a variable that the programs you start see too. `export -p` lists all of them."
   expr: "`expr 2 + 3` calculates with whole numbers. Blanks are needed around every sign, and `*` needs quotes."
@@ -303,7 +298,9 @@ help-topics:
   let: "`let 'x = 2 + 3'` calculates with whole numbers and stores the result in a variable."
   link: "`link FILE NAME` gives a file a second name, a hard link. Usually you use `ln`."
   ln: "`ln -s TARGET NAME` creates a symbolic link: a small file that points to another path. `ln TARGET NAME` without `-s` gives the same file a second name, a hard link."
+  local: "`local NAME=VALUE` sets a variable that exists only inside a function."
   logname: "`logname` prints the name you logged in with."
+  logout: "`logout` ends a login shell. In every other shell, use `exit`."
   ls: "`ls` lists the files in a directory, without a name the working directory. `ls -l` shows details, `ls -a` also the hidden files whose names start with a dot. `ls -lh` writes readable sizes, `ls -t` sorts by time, `ls -R` also lists what is in the directories below."
   lsblk: "`lsblk` shows the disks and their partitions as a tree, with sizes and mount points. `lsblk -f` shows the file systems on them."
   lscpu: "`lscpu` shows what processor the computer has: model, number of cores, clock speed and caches."
@@ -328,22 +325,27 @@ help-topics:
   ps: "`ps` lists the processes of your terminal; `ps aux` and `ps -ef` list every process on the computer. `ps -u alice` shows the processes of one user, and `ps aux --sort=-%mem` puts the biggest ones first."
   pushd: "`pushd DIRECTORY` changes the directory and remembers the old one. `popd` takes you back."
   pwd: "`pwd` prints the working directory: where you are."
+  read: "`read NAME` reads a line that you type into a variable. `read -p 'Name: ' NAME` asks a question first, `read -s` hides what you type, and `read -r` keeps backslashes."
   readlink: "`readlink LINK` prints where a symbolic link points to. `readlink -f FILE` prints the full path of any file."
   realpath: "`realpath FILE` prints the full path of a file, without `.` and `..`. `realpath --relative-to=DIRECTORY FILE` prints the way to it from a directory."
+  return: "`return` ends a function. `return 1` also reports the exit status 1."
   rev: "`rev FILE` prints every line of a file backwards, character by character."
   rm: "`rm FILE` deletes files for good, there is no recycle bin. `rm -r` deletes a directory with everything in it."
   rmdir: "`rmdir DIRECTORY` deletes an empty directory. `rmdir -p` also deletes the empty directories above it."
   sed: "`sed SCRIPT FILE…` edits text line by line and prints the result: `sed 's/old/new/g'` replaces text, `sed -n '2,5p'` prints only some lines and `sed '/word/d'` deletes lines. `sed -i` changes the file itself, `sed -E` reads extended patterns."
   seq: "`seq 5` counts from 1 to 5, `seq 2 8` from 2 to 8 and `seq 0 5 20` in steps of 5. `seq -w` makes all numbers equally wide, `seq -s ,` puts commas between them."
   set: "`set` lists all variables of the shell."
+  sh: "`sh FILE` runs a script with Debian's small shell, `dash`. It knows less than `bash`: `source` and `declare`, for example, are missing."
   sha1sum: "`sha1sum FILE` prints the SHA-1 checksum of a file. `sha1sum -c LIST` checks files against a list of such checksums."
   sha224sum: "`sha224sum FILE` prints the SHA-224 checksum of a file. `sha224sum -c LIST` checks files against a list of such checksums."
   sha256sum: "`sha256sum FILE` prints the SHA-256 checksum of a file. `sha256sum -c LIST` checks files against a list of such checksums."
   sha384sum: "`sha384sum FILE` prints the SHA-384 checksum of a file. `sha384sum -c LIST` checks files against a list of such checksums."
   sha512sum: "`sha512sum FILE` prints the SHA-512 checksum of a file. `sha512sum -c LIST` checks files against a list of such checksums."
+  shift: "`shift` drops the first argument of a script or function: `$2` becomes `$1`. `shift 2` drops two."
   shuf: "`shuf FILE` prints the lines of a file in random order. `shuf -n 1` picks one of them, `shuf -i 1-6` shuffles the numbers from 1 to 6."
   sleep: "`sleep 5` waits five seconds, `sleep 2m` two minutes. In this game the wait is over at once."
   sort: "`sort FILE` prints the lines of a file in order. `sort -n` sorts by number, `sort -r` in reverse, `sort -k 2` by the second column and `sort -u` leaves out duplicates."
+  source: "`source FILE` runs the commands of a file in your own shell. Its variables, aliases and functions stay afterwards."
   split: "`split FILE` cuts a file into parts of 1000 lines called `xaa`, `xab` and so on. `split -l 100` takes 100 lines each, `split -n 3` makes three parts."
   ss: "`ss -tln` shows the TCP ports on which programs wait for connections, `ss -tulpn` also UDP and the programs behind them. You see the programs of other users only as `root`."
   stat: "`stat FILE` shows everything the system knows about a file: size, permissions, owner and times. `stat -c %a FILE` prints only the permissions as a number."
@@ -363,6 +365,7 @@ help-topics:
   type: "`type NAME` tells what a command is: part of the shell or a program, and where it is. `type -a` shows all matches."
   typeset: "`typeset` is an older name for `declare`."
   umask: "`umask` shows which permissions new files do not get, `umask -S` shows the ones they may have. `umask 027` changes it."
+  unalias: "`unalias NAME` removes an alias, `unalias -a` removes all of them."
   uname: "`uname` prints the name of the system, `uname -r` the version of the kernel and `uname -a` everything."
   unexpand: "`unexpand FILE` turns the spaces at the start of lines into tabs, `unexpand -a` also those inside the lines."
   uniq: "`uniq FILE` merges equal lines that follow each other, so sort first: `sort FILE | uniq`. `uniq -c` counts them, `uniq -d` shows only the repeated ones."

@@ -11,7 +11,7 @@
 // between the copied files. `-l` and `-s` create links instead of copies (ADR 0186).
 
 import { type CommandInvocation, defineCommand } from "../command-registry";
-import { fileStatus } from "../file-status";
+import { fileStatus, modeString } from "../file-status";
 import { createHardLink, createSymlink } from "../fs-link";
 import type { DirectoryNode, FsNode } from "../fs-node";
 import { openDirectory, openForReading } from "../fs-read";
@@ -22,10 +22,12 @@ import { type LookupError, type LookupResult } from "../lookup";
 import { shellQuoteAlways } from "../quote";
 import { hostOf, isSameInode, resolveParent } from "../fs-tree";
 import { inodeNumber } from "../inode";
+import { hasPermission } from "../permissions";
 import { type World } from "../world";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
 import { lstatPath, quotef, statPath } from "./file-details";
 import { fileNameConcat, nameInDirectory } from "./file-names";
+import { confirm, UnansweredQuestion, unansweredStop } from "./question";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
 const FAILURE = 1;
@@ -119,6 +121,7 @@ export const cp = defineCommand<CpOption>({
     "dereference",
     "dereference-command-line",
     "force",
+    "interactive",
     "link",
     "no-dereference",
     "no-dereference-preserve-links",
@@ -134,7 +137,17 @@ export const cp = defineCommand<CpOption>({
     option.id === "target-directory" && before.some((earlier) => earlier.id === option.id)
       ? { message: "multiple target directories specified", tryHelp: false }
       : undefined,
-  run: (invocation) => runCp(invocation),
+  run: (invocation) => {
+    const copier = new Copier(invocation);
+    try {
+      return runCp(invocation, copier);
+    } catch (failure) {
+      if (failure instanceof UnansweredQuestion) {
+        return copier.unanswered();
+      }
+      throw failure;
+    }
+  },
 });
 
 /** The errors cp reports, as `strerror(3)` writes them. */
@@ -151,7 +164,7 @@ const ERROR_MESSAGES: Readonly<Record<CopyError, string>> = {
 };
 
 /** cp.c's `do_copy`: finds the target directory and copies each source. */
-function runCp(invocation: CommandInvocation<CpOption>): CommandResult {
+function runCp(invocation: CommandInvocation<CpOption>, copier: Copier): CommandResult {
   const { name, options, operands } = invocation;
   const tryHelp = `Try '${name} --help' for more information.\n`;
   const target = options.find((option) => option.id === "target-directory")?.argument;
@@ -170,7 +183,6 @@ function runCp(invocation: CommandInvocation<CpOption>): CommandResult {
     invocation.stderr(`${name}: cannot make both hard and symbolic links\n${tryHelp}`);
     return { exitStatus: FAILURE };
   }
-  const copier = new Copier(invocation);
   if (noTarget) {
     if (target !== undefined) {
       invocation.stderr(
@@ -273,6 +285,8 @@ class Copier {
   private readonly recursive: boolean;
   private readonly force: boolean;
   private readonly verbose: boolean;
+  /** `-i`: asks before it replaces a file. */
+  private readonly asks: boolean;
   private readonly follows: Follows;
   /** `-l` and `-s`: links instead of copies. */
   private readonly links: "hard" | "symbolic" | undefined;
@@ -305,6 +319,7 @@ class Copier {
     this.preservesLinks = has("archive") || has("no-dereference-preserve-links");
     this.force = has("force");
     this.verbose = has("verbose");
+    this.asks = has("interactive");
   }
 
   /**
@@ -338,6 +353,27 @@ class Copier {
       this.copyOperand(source, nameInDirectory(target, source), "unknown");
     }
     return this.result();
+  }
+
+  /** The result after a question that nobody can answer. */
+  unanswered(): CommandResult {
+    return unansweredStop(this.world);
+  }
+
+  /** The question of `-i` before `destination` is replaced (`overwrite_ok`). */
+  private mayReplace(destination: string, node: FsNode): boolean {
+    const { credentials } = this.invocation.session;
+    if (node.kind === "symlink" || hasPermission(node, credentials, "write")) {
+      return confirm(this.invocation, `overwrite ${q(destination)}`);
+    }
+    const mode = (node.mode & 0o7777).toString(8).padStart(4, "0");
+    const permissions = modeString(node.kind, node.mode).slice(1);
+    return confirm(
+      this.invocation,
+      this.force
+        ? `replace ${q(destination)}, overriding mode ${mode} (${permissions})`
+        : `unwritable ${q(destination)} (mode ${mode}, ${permissions}); try anyway`,
+    );
   }
 
   private result(): CommandResult {
@@ -401,6 +437,10 @@ class Copier {
       }
     }
     if (destinationNode !== undefined) {
+      if (this.asks && !sourceIsDirectory && !this.mayReplace(destination, destinationNode)) {
+        // Since coreutils 9.2 a declined question counts as a failure.
+        return FAILED;
+      }
       if (sourceIsDirectory !== (destinationNode.kind === "directory")) {
         return this.fail(
           sourceIsDirectory

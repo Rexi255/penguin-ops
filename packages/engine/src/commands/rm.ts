@@ -1,9 +1,8 @@
 // The coreutils command `rm` 9.7 (ADR 0061), following `src/rm.c` and `src/remove.c`, which walk
 // each operand with gnulib's fts. `rm` removes files; directories only with `-r` (recursively)
 // or `-d` (if empty). `-f` ignores missing files and never asks. Without `-f`, `rm` asks before
-// it removes a write-protected file when standard input is the terminal; the game cannot take
-// the answer, so it writes the question and stops the input with a notice, keeping what `rm`
-// removed before. Operands whose last component is `.` or `..` are refused, and `rm -r /` is
+// it removes a write-protected file when standard input is the terminal, `-i` asks before every
+// removal and `-I` once before many (ADR 0187). Operands whose last component is `.` or `..` are refused, and `rm -r /` is
 // refused like `--preserve-root`.
 
 import { type CommandInvocation, defineCommand } from "../command-registry";
@@ -18,6 +17,7 @@ import { shellQuote, shellQuoteAlways } from "../quote";
 import { hostOf } from "../fs-tree";
 import { findHost, type World } from "../world";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
+import { confirm, UnansweredQuestion, unansweredStop } from "./question";
 import { fileTypeName } from "./stat-format";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
@@ -57,7 +57,15 @@ export const rm = defineCommand<RmOption>({
     { id: "interactive-once", short: "I", argument: "none" },
     { id: "recursive", short: "R", argument: "none" },
   ],
-  simulated: ["force", "preserve-root", "recursive", "dir", "verbose"],
+  simulated: [
+    "force",
+    "preserve-root",
+    "recursive",
+    "dir",
+    "verbose",
+    "interactive-always",
+    "interactive-once",
+  ],
   usageErrorStatus: FAILURE,
   checkOption: (option) =>
     option.id === "preserve-root" && option.argument !== undefined && option.argument !== "all"
@@ -69,7 +77,11 @@ export const rm = defineCommand<RmOption>({
   usageErrorNote: leadingHyphenNote,
   run: (invocation) => {
     const { options, operands, name } = invocation;
-    const force = options.some((option) => option.id === "force");
+    // The last of these options counts.
+    const mode = options.findLast(
+      ({ id }) => id === "force" || id === "interactive-always" || id === "interactive-once",
+    )?.id;
+    const force = mode === "force";
     if (operands.length === 0) {
       if (force) {
         return { exitStatus: 0 };
@@ -77,7 +89,7 @@ export const rm = defineCommand<RmOption>({
       invocation.stderr(`${name}: missing operand\nTry '${name} --help' for more information.\n`);
       return { exitStatus: FAILURE };
     }
-    return new Removal(invocation, force).run();
+    return new Removal(invocation, force, mode).run();
   },
 });
 
@@ -112,13 +124,6 @@ const ERROR_MESSAGES: Readonly<Record<RemoveError, string>> = {
   EINVAL: "Invalid argument",
 };
 
-/** rm asked a question on the terminal, which the game cannot answer. */
-class Question extends Error {
-  constructor() {
-    super("rm asks a question");
-  }
-}
-
 /** Whether a directory is empty, has entries, or cannot be read (`directory_status`). */
 type DirectoryStatus = "empty" | "nonempty" | { readonly error: LookupError };
 
@@ -135,6 +140,7 @@ class Removal {
   constructor(
     private readonly invocation: CommandInvocation<RmOption>,
     private readonly force: boolean,
+    private readonly mode: RmOption | undefined,
   ) {
     const has = (id: RmOption): boolean => invocation.options.some((option) => option.id === id);
     this.world = invocation.world;
@@ -146,16 +152,29 @@ class Removal {
 
   run(): CommandResult {
     try {
+      if (!this.confirmedOnce()) {
+        return { exitStatus: 0 };
+      }
       for (const operand of this.invocation.operands) {
         this.removeOperand(trimTrailingSlashes(operand));
       }
     } catch (failure) {
-      if (failure instanceof Question) {
-        return { stop: { key: "terminal-input-not-simulated" }, world: this.world };
+      if (failure instanceof UnansweredQuestion) {
+        return unansweredStop(this.world);
       }
       throw failure;
     }
     return { exitStatus: this.failed ? FAILURE : 0, world: this.world };
+  }
+
+  /** The question of `-I` before more than three operands or with `-r`. */
+  private confirmedOnce(): boolean {
+    const count = this.invocation.operands.length;
+    if (this.mode !== "interactive-once" || (count <= 3 && !this.recursive)) {
+      return true;
+    }
+    const operands = `${String(count)} ${count === 1 ? "argument" : "arguments"}`;
+    return this.ask(`remove ${operands}${this.recursive ? " recursively" : ""}`);
   }
 
   /** Removes one operand; returns whether it is gone. */
@@ -173,8 +192,8 @@ class Removal {
 
   /** Removes the file at `path` (fts' FTS_F or FTS_NSOK). */
   private removeFile(path: string, node: FsNode): boolean {
-    if (this.writeProtected(node)) {
-      this.ask(`remove write-protected ${fileTypeName(node)} ${shellQuoteAlways(path)}`);
+    if (!this.confirmed(node, `${fileTypeName(node)} ${shellQuoteAlways(path)}`)) {
+      return false;
     }
     return this.excise(path, "file");
   }
@@ -191,30 +210,33 @@ class Removal {
     if (operand && !this.operandAllowed(path)) {
       return false;
     }
-    if (this.writeProtected(node)) {
+    const what = `directory ${shellQuoteAlways(path)}`;
+    if (this.asksAbout(node)) {
       const current = statusOf();
-      const quoted = shellQuoteAlways(path);
       if (current === "nonempty") {
-        this.ask(`descend into write-protected directory ${quoted}`);
+        if (!this.confirmed(node, what, "descend into")) {
+          return false;
+        }
       } else if (current !== "empty") {
         if (!(this.emptyDirectories && current.error === "EACCES")) {
           this.report(path, current.error);
           return false;
         }
       } else {
-        this.ask(`remove write-protected directory ${quoted}`);
+        return this.confirmed(node, what) && this.excise(path, "directory");
       }
     }
     const opened = openDirectory(this.world, this.invocation.session, path);
     if (!opened.ok) {
       // fts' FTS_DNR: the directory cannot be read, but rmdir(2) may still remove it if empty.
       // A write-protected one only gets here with -d and EACCES; remove.c then asks again.
-      if (this.writeProtected(node)) {
-        this.ask(
-          this.recursive
-            ? `remove write-protected directory ${shellQuoteAlways(path)}`
-            : `attempt removal of inaccessible directory ${shellQuoteAlways(path)}`,
-        );
+      if (this.asksAbout(node)) {
+        const agreed = this.recursive
+          ? this.confirmed(node, what)
+          : this.ask(`attempt removal of inaccessible ${what}`);
+        if (!agreed) {
+          return false;
+        }
       }
       return this.excise(path, "directory", opened.error);
     }
@@ -226,10 +248,9 @@ class Removal {
       const child = path.endsWith("/") ? path + entry.name : `${path}/${entry.name}`;
       complete = this.removeEntryOf(child) && complete;
     }
-    // fts' FTS_DP: a directory with an entry that stayed is left alone without a message. A
-    // write-protected directory would be asked about again, but the game stopped at the first
-    // question above.
-    if (!complete) {
+    // fts' FTS_DP: a directory with an entry that stayed is left alone without a message;
+    // before any other, rm asks again.
+    if (!complete || !this.confirmed(node, what)) {
       return false;
     }
     return this.excise(path, "directory");
@@ -331,20 +352,32 @@ class Removal {
     this.failed = true;
   }
 
-  /** Asks `rm: QUESTION? ` on standard error; the game stops there. */
-  private ask(question: string): never {
-    this.invocation.stderr(`${this.invocation.name}: ${question}? `);
-    throw new Question();
+  /** Asks `rm: QUESTION? ` on standard error; returns whether the answer is yes. */
+  private ask(question: string): boolean {
+    return confirm(this.invocation, question);
+  }
+
+  /** Whether rm may do `action` with the node that `what` names; asks if it has to. */
+  private confirmed(node: FsNode, what: string, action = "remove"): boolean {
+    const isProtected = this.writeProtected(node);
+    return (
+      !this.asksAbout(node) || this.ask(`${action} ${isProtected ? "write-protected " : ""}${what}`)
+    );
+  }
+
+  /** Whether rm asks before removing `node`: always with `-i`, else if it is write-protected. */
+  private asksAbout(node: FsNode): boolean {
+    return this.mode === "interactive-always" || this.writeProtected(node);
   }
 
   /**
-   * Whether rm asks before removing `node`: only when it asks at all, and when the user may not
-   * write to it (root may write to everything).
+   * Whether the user may not write to `node`, which rm only checks when it can ask: with `-i` or
+   * on the terminal (root may write to everything).
    */
   private writeProtected(node: FsNode): boolean {
     // The mode of a symbolic link says nothing, so rm never asks about one.
     return (
-      this.asks &&
+      (this.asks || this.mode === "interactive-always") &&
       node.kind !== "symlink" &&
       !hasPermission(node, this.invocation.session.credentials, "write")
     );

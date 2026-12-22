@@ -225,12 +225,14 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   globs; pipelines; lists with `;`, `&&`, `||`; redirections; exit codes.
   - `src/lexer.ts`: `lex` splits an input text into word, control operator, redirection and
     newline tokens with offsets (ADR 0044). Words keep their parts (text, parameter, tilde)
-    with a `quoted` flag, so the interpreter expands and globs only unquoted parts. Incomplete
-    input and features the game does not simulate yet are returned as errors.
+    with a `quoted` flag, so the interpreter expands and globs only unquoted parts. `$(…)`,
+    `$((…))` and here-documents are parts and tokens too (ADR 0187). Incomplete input and features the game does not simulate yet are returned as errors.
   - `src/parser.ts`: `parse` lexes an input text and builds the tree (ADR 0045): a `Script` of
     and-or lists, each a chain of pipelines with `&&`/`||`, each a list of simple commands with
     assignments, words and `<`/`>`/`>>` redirections. It finds tildes in assignments and
     returns bash's syntax errors, incomplete input and unsupported bash syntax as values.
+    Compound commands and functions hold scripts of their own, and the first word of a command is
+    replaced by its alias (ADR 0187).
   - `src/expand.ts`: `expandWords` turns the words of a command into fields in bash's order
     (ADR 0046): tilde and parameter expansion, field splitting with `IFS`, pathname expansion,
     quote removal. `expandAssignment` expands assignment values without splitting and
@@ -270,6 +272,15 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
     `text` input from `<` carries its `file`, and `CommandContext.stdoutFile` names the file of
     `>` or `>>` (ADR 0058). A failed redirection writes bash's message and gives exit status 1 without running
     the command; file descriptors from 3 on and reversed forms (`0>`, `1<`) are game notices.
+  - Scripts (ADR 0187): the class `Runner` in `src/interpreter.ts` runs compound commands and
+    functions with a `Scope` (input, output, source, loops). `CommandContext.shell` lets the builtins
+    `eval`, `source`, `bash` and `break` reach it. `src/shell-source.ts` says where the commands come
+    from and so how messages start (`bash: `, `./x.sh: line 3: `, `./x.sh: 3: `), `src/streams.ts`
+    connects the standard streams, `src/programs.ts` finds programs in `PATH`, and
+    `src/format-function.ts` prints a function for `type`. An input stops after 10 000 commands.
+  - Typed input (ADR 0187): with `ScriptRun.typed`, a command that needs a line from the terminal
+    ends the run with `ScriptResult.waiting`; the caller runs the input again from the same state with
+    one more entry and gets the same events with new ones after them.
 - **Commands:** registry of command implementations with declared options, a shared option
   parser and coreutils-style errors, matching Debian 13 (ADR 0004).
   The commands are in `src/commands/`, one file per command or small family, with helper files
@@ -505,7 +516,9 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   `solved`, `extra-goal`, `tip`).
   `lastCompletedStep` is the checkpoint that save games keep. For the terminal (ADR 0095),
   `levelPrompt` gives the prompt of the player's shell, `completeInput` completes an input line
-  with the simulated commands (`COMMAND_NAMES`), and `interruptLevelInput` is Ctrl+C.
+  with the simulated commands (`COMMAND_NAMES`), and `interruptLevelInput` is Ctrl+C. With `typed`
+  in its options, `runInput` returns `waiting` while a command waits for the player to type, and
+  evaluates the rules only when the input ends (ADR 0187).
 - Handbook (`src/handbook.ts`, ADR 0117): `learnedCommands` gives the handbook's commands that
   the opened tickets teach, in the handbook's order. `checkHandbook` proves the handbook against
   the engine for the content test: every command is simulated and taught by a level, and every
@@ -830,7 +843,9 @@ function per key: editing, history, Tab
 with its list and question, Enter (which runs the input with `runInput`, or in the playground with
 `runPlaygroundInput` and no game events, and shows its events, or the game line `input-failed`
 when running it throws, ADR 0172),
-Ctrl+C and Ctrl+L. `src/terminal/terminal-keys.ts` maps key presses to these actions (typed
+Ctrl+C, Ctrl+D and Ctrl+L. While a command waits for typed text, `TerminalState.waiting` holds the
+input, the session before it and the lines typed so far; Enter runs it again and shows only the new
+events (ADR 0187). `src/terminal/terminal-keys.ts` maps key presses to these actions (typed
 characters come from the input field, never from key codes) and counts the columns that fit.
 `src/terminal/terminal.tsx` draws the state as a scrolling log with the page after the last
 clear at least as high as the terminal, Debian's colour prompt, a block cursor in the text colour

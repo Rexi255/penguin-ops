@@ -9,7 +9,8 @@ function expands(word: string): boolean {
   if (!parsed.ok) {
     throw new Error(`the word does not parse: ${word}`);
   }
-  const argument = parsed.script.lists[0]?.first.commands[0]?.words[1];
+  const command = parsed.script.lists[0]?.first.commands[0];
+  const argument = command?.kind === "simple" ? command.words[1] : undefined;
   if (argument === undefined) {
     throw new Error(`the input has no argument: ${word}`);
   }

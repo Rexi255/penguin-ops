@@ -6,7 +6,7 @@
 import { builtinError, defineBuiltin } from "../builtins";
 import type { RegisteredCommand } from "../command-registry";
 import type { CommandResult } from "../interpreter";
-import { type Session, setExported, setVariable } from "../session";
+import { makeLocal, type Session, setExported, setVariable } from "../session";
 import { doubleQuoted, quotedIfNeeded } from "./bash-quote";
 
 /** The exit status after a name that is not valid or not set, bash's `EXECUTION_FAILURE`. */
@@ -46,13 +46,14 @@ function exportList(session: Session): string {
 /**
  * Applies the arguments `NAME`, `NAME=VALUE` and `NAME+=VALUE` and gives each variable the export
  * attribute, takes it away or (`undefined`) leaves it. An invalid name writes a message, and the
- * arguments after it still count.
+ * arguments after it still count. With `isLocal` the variables are local to a running function.
  */
 function declareVariables(
   session: Session,
   operands: readonly string[],
   isExported: boolean | undefined,
   invalid: (operand: string) => void,
+  isLocal = false,
 ): CommandResult {
   let current = session;
   let exitStatus = 0;
@@ -63,6 +64,7 @@ function declareVariables(
       exitStatus = FAILURE;
       continue;
     }
+    current = isLocal ? makeLocal(current, name) : current;
     if (value !== undefined) {
       const before = append === "" ? "" : (current.variables.get(name) ?? "");
       current = setVariable(current, name, before + value);
@@ -132,9 +134,11 @@ function defineDeclare(name: string): RegisteredCommand {
         }
         return { exitStatus: 0 };
       }
-      return declareVariables(session, operands, isExported, (operand) => {
+      const invalid = (operand: string): void => {
         stderr(builtinError(name, `\`${operand}': not a valid identifier`));
-      });
+      };
+      // In a function `declare` makes local variables, like `local`.
+      return declareVariables(session, operands, isExported, invalid, true);
     },
   });
 }

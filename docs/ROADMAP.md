@@ -403,7 +403,7 @@ Sandbox mode, and the owner has played them once.
         `/dev/null`.
   - [ ] M5.10c `sudo`, `su`, `useradd`, `usermod`, `passwd` and their like, after the owner decided
         who may use `sudo`.
-  - [ ] M5.10d Shell: aliases, `read`, `$(...)`, `2>&1`, and control structures with scripts.
+  - [x] M5.10d Shell: aliases, `read`, `$(...)`, `2>&1`, and control structures with scripts.
   - [x] M5.10e The options of `ls` that people use every day: `-d`, `-h`, `-R`, `-t`, `-S`, `-r`.
 
 **Done when:** the installer from the GitHub Release installs and runs on Windows, the
@@ -422,6 +422,11 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 ## Ideas (not planned)
 
+- A quiet line below the terminal while a command waits for typed text, such as "Ctrl+D ends the
+  input, Ctrl+C cancels": a beginner who types `cat` alone sees no prompt (ADR 0187).
+- The rest of bash for scripts: `[[ … ]]`, `${name:-default}`, arrays, `set -e`, `trap`, `getopts`,
+  `select` and brace expansion (ADR 0187).
+- Typed answers in reference solutions, so that a level can require `read` or `rm -i` (ADR 0187).
 - `npm run playtest` with several play files at once: one build and two pages at a time played
   a whole chapter in under a minute (found in M5.6a).
 - A CI job for the browser version (ADR 0168): `npm run build:web` and a Playwright test that

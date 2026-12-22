@@ -3,9 +3,11 @@
 // ROADMAP M1.8 to M1.10 add to it.
 
 import type { RegisteredCommand } from "../command-registry";
+import { alias, unalias } from "./alias";
 import { awk, mawk } from "./awk";
 import { base32, base64 } from "./base-encoding";
 import { basename } from "./basename";
+import { bash, dash, sh } from "./bash";
 import { bc } from "./bc";
 import { cal, ncal } from "./cal";
 import { cat } from "./cat";
@@ -31,6 +33,7 @@ import { du } from "./du";
 import { echo } from "./echo";
 import { egrep, fgrep } from "./egrep-fgrep";
 import { env } from "./env";
+import { builtin, dot, evalCommand, source } from "./eval-source";
 import { expand } from "./expand";
 import { declare, exportCommand, typeset } from "./export";
 import { expr } from "./expr";
@@ -53,6 +56,7 @@ import { install } from "./install";
 import { ip } from "./ip";
 import { join } from "./join";
 import { journalctl } from "./journalctl";
+import { breakCommand, continueCommand, exitCommand, logout, returnCommand } from "./jump";
 import { kill } from "./kill";
 import { less } from "./less";
 import { link, ln } from "./ln";
@@ -72,6 +76,7 @@ import { printenv } from "./printenv";
 import { printf } from "./printf";
 import { ps } from "./ps";
 import { pwd } from "./pwd";
+import { read } from "./read";
 import { readlink } from "./readlink";
 import { realpath } from "./realpath";
 import { rev } from "./rev";
@@ -80,6 +85,7 @@ import { rmdir } from "./rmdir";
 import { sed } from "./sed";
 import { seq } from "./seq";
 import { set } from "./set";
+import { local, shift } from "./shift-local";
 import { shuf } from "./shuf";
 import { sleep } from "./sleep";
 import { sort } from "./sort";
@@ -141,14 +147,19 @@ const help = createHelp((name) => COMMANDS.some((command) => command.name === na
 
 /** All simulated commands and the game commands, sorted by name. */
 export const COMMANDS: readonly RegisteredCommand[] = [
+  dot,
   colon,
   testBracket,
+  alias,
   arch,
   awk,
   base32,
   base64,
   basename,
+  bash,
   bc,
+  breakCommand,
+  builtin,
   cal,
   cat,
   cd,
@@ -161,8 +172,10 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   column,
   comm,
   command,
+  continueCommand,
   cp,
   cut,
+  dash,
   date,
   declare,
   df,
@@ -175,6 +188,8 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   echo,
   egrep,
   env,
+  evalCommand,
+  exitCommand,
   expand,
   exportCommand,
   expr,
@@ -205,7 +220,9 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   letCommand,
   link,
   ln,
+  local,
   logname,
+  logout,
   ls,
   lsblk,
   lscpu,
@@ -230,22 +247,27 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   ps,
   pushd,
   pwd,
+  read,
   readlink,
   realpath,
+  returnCommand,
   rev,
   rm,
   rmdir,
   sed,
   seq,
   set,
+  sh,
   sha1sum,
   sha224sum,
   sha256sum,
   sha384sum,
   sha512sum,
+  shift,
   shuf,
   sleep,
   sort,
+  source,
   split,
   ss,
   stat,
@@ -265,6 +287,7 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   type,
   typeset,
   umask,
+  unalias,
   uname,
   unexpand,
   uniq,

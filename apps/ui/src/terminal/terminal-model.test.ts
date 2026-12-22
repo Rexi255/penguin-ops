@@ -12,6 +12,7 @@ import {
   createTerminal,
   deleteBackward,
   deleteForward,
+  endInput,
   historyDown,
   historyUp,
   insertText,
@@ -271,13 +272,108 @@ describe("Enter", () => {
 
   test("shows a notice for unsupported syntax and for a command's notice", () => {
     expect(screenText(run(terminal(), "ls &")).at(-1)).toBe("[syntax-unsupported]");
-    expect(screenText(run(terminal(), "cat")).at(-1)).toBe("[notice]");
+    expect(screenText(run(terminal(), "nano")).at(-1)).toBe("[notice]");
   });
 
   test("finishes a partial line before a notice", () => {
-    const state = run(terminal(), "echo -n x; cat");
-    expect(screenText(state)).toEqual(["alice@desk:~$ echo -n x; cat", "x", "[notice]"]);
+    const state = run(terminal(), "echo -n x; nano");
+    expect(screenText(state)).toEqual(["alice@desk:~$ echo -n x; nano", "x", "[notice]"]);
     expect(state.screen.partial).toEqual([]);
+  });
+});
+
+describe("typing into a running command (ADR 0187)", () => {
+  /** Presses Ctrl+D. */
+  const end = (state: TerminalState): TerminalState => endInput(state, COLUMNS);
+
+  test("cat repeats each line, without a prompt, until Ctrl+D", () => {
+    let state = run(terminal(), "cat");
+    expect(shownLine(state)).toBe("| ");
+    expect(shownLine(insertText(state, "hel", COLUMNS))).toBe("hel| ");
+    state = run(run(state, "hello"), "again");
+    expect(screenText(state)).toEqual(["alice@desk:~$ cat", "hello", "hello", "again", "again"]);
+    state = end(state);
+    expect(state.waiting).toBeUndefined();
+    expect(shownLine(state)).toBe("alice@desk:~$ | ");
+    expect(state.session.shell.exitStatus).toBe(0);
+    expect(state.time).toBe(START_TIME + TIME_PER_INPUT);
+  });
+
+  test("the answer follows the question on the same line and stays out of the history", () => {
+    let state = run(terminal(), 'read -p "Name: " name; echo "Hi $name"');
+    expect(shownLine(state)).toBe("Name: | ");
+    state = run(state, "Tux");
+    expect(screenText(state).slice(1)).toEqual(["Name: Tux", "Hi Tux"]);
+    expect(historyUp(state).line).toBe('read -p "Name: " name; echo "Hi $name"');
+  });
+
+  test("a password does not show", () => {
+    let state = run(terminal(), 'read -s -p "Password: " word; echo; echo $word');
+    state = insertText(state, "secret", COLUMNS);
+    expect(shownLine(state)).toBe("Password: | ");
+    state = submit(state, COLUMNS);
+    expect(screenText(state).slice(1)).toEqual(["Password: ", "secret"]);
+  });
+
+  test("Ctrl+C ends the command and keeps what the input did before", () => {
+    const waiting = insertText(run(terminal(), "cd /var; cat"), "abc", COLUMNS);
+    const state = interrupt(waiting);
+    expect(screenText(state)).toEqual(["alice@desk:~$ cd /var; cat", "abc^C"]);
+    expect(shownLine(state)).toBe("alice@desk:/var$ | ");
+    expect(state.session.shell.exitStatus).toBe(130);
+    expect(state.waiting).toBeUndefined();
+  });
+
+  test("the keys of readline do nothing, and Tab is a character", () => {
+    const state = insertText(run(terminal(), "cat"), "ab", COLUMNS);
+    for (const key of [moveLeft, moveToStart, historyUp, historyDown, clearScreen, end]) {
+      expect(key(state)).toBe(state);
+    }
+    expect(pressTab(state, COLUMNS).line).toBe("ab\t");
+    expect(deleteBackward(state, COLUMNS).line).toBe("a");
+  });
+
+  test("a pasted text goes to the command line by line, the rest to the shell", () => {
+    const state = run(run(terminal(), "read a; read b"), "1\n2\necho $a$b");
+    expect(state.waiting).toBeUndefined();
+    expect(state.line).toBe("echo $a$b");
+    expect(screenText(submit(state, COLUMNS)).slice(-2)).toEqual(["alice@desk:~$ echo $a$b", "12"]);
+  });
+
+  test("the rules see the input once it ends", () => {
+    const waiting = run(terminal(), "cd /var/log; read x");
+    expect(waiting.gameEvents).toEqual([]);
+    expect(run(waiting, "").gameEvents).toEqual([{ kind: "solved" }]);
+  });
+
+  test("counts the hints shown before the command waited", () => {
+    const state = run(run(terminal(), "hint; read x; hint"), "");
+    expect(screenText(state).filter((line) => line.startsWith("["))).toEqual([
+      "[hint 1]",
+      "[hint 2]",
+    ]);
+  });
+
+  test("works in the playground", () => {
+    const state = run(run(playgroundTerminal(), "rm -i practice/notes.txt"), "y");
+    expect(screenText(state).at(-1)).toBe("rm: remove regular file 'practice/notes.txt'? y");
+    expect(screenText(run(state, "ls practice")).at(-1)).toBe("alice@desk:~$ ls practice");
+  });
+});
+
+describe("Ctrl+D at the prompt (ADR 0187)", () => {
+  test("deletes the character under the cursor of a line", () => {
+    const state = moveToStart(insertText(terminal(), "ls", COLUMNS));
+    expect(endInput(state, COLUMNS).line).toBe("s");
+  });
+
+  test("leaves a shell that another shell started, but not the first one", () => {
+    const first = terminal();
+    expect(endInput(first, COLUMNS)).toBe(first);
+    const inner = run(first, "bash");
+    const state = endInput(inner, COLUMNS);
+    expect(screenText(state)).toEqual(["alice@desk:~$ bash", "alice@desk:~$ exit"]);
+    expect(endInput(state, COLUMNS)).toBe(state);
   });
 });
 

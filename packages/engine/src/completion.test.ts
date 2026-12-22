@@ -72,6 +72,9 @@ const world = buildWorld(
 const alice = createSession(world, "ws01", "alice");
 const commandNames = COMMANDS.map((command) => command.name);
 
+/** The command names as the list shows them: the builtin `.` is also the name of a directory. */
+const shownCommandNames = commandNames.map((name) => (name === "." ? "./" : name));
+
 /** The cursor in test lines. */
 const CURSOR = "▮";
 
@@ -265,7 +268,7 @@ describe("complete: the cursor inside the line", () => {
 
   test("a cursor before the word completes the empty word", () => {
     expect(press(`cat ${CURSOR}rep`).line).toBe(`cat ${CURSOR}rep`);
-    expect(press(`${CURSOR}cat`).matches).toEqual(commandNames);
+    expect(press(`${CURSOR}cat`).matches).toEqual(shownCommandNames);
   });
 });
 
@@ -589,7 +592,7 @@ describe("complete: command names", () => {
   });
 
   test("an empty line lists the commands", () => {
-    expect(press("").matches).toEqual(commandNames);
+    expect(press("").matches).toEqual(shownCommandNames);
   });
 });
 

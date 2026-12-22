@@ -48,6 +48,7 @@ export {
   type IncompleteInput,
   type InputOptions,
   type InputResult,
+  type InteractiveOptions,
   interruptLevelInput,
   lastCompletedStep,
   levelPrompt,
@@ -60,6 +61,7 @@ export {
   startLevel,
   startShell,
   type TerminalEvent,
+  type WaitingInput,
 } from "./level-session";
 export {
   type PlaygroundInputResult,

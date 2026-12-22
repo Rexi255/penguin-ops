@@ -17,6 +17,7 @@ export type TerminalKeyAction =
   | "complete"
   | "interrupt"
   | "clear-screen"
+  | "end-input"
   | "scroll-up"
   | "scroll-down"
   /**
@@ -62,6 +63,7 @@ const CTRL_KEYS: Readonly<Record<string, TerminalKeyAction>> = {
   a: "move-to-start",
   e: "move-to-end",
   c: "interrupt",
+  d: "end-input",
   l: "clear-screen",
 };
 

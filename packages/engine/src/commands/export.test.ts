@@ -110,7 +110,11 @@ describe("unset", () => {
       err: "bash: unset: `1x': not a valid identifier\n",
       status: 1,
     });
-    expect(run("unset -f x").notice).toEqual({ key: "option-not-simulated", option: "-f" });
+    expect(run("unset -fv x")).toMatchObject({
+      err: "bash: unset: cannot simultaneously unset a function and a variable\n",
+      status: 1,
+    });
+    expect(run("unset -n x").notice).toEqual({ key: "option-not-simulated", option: "-n" });
   });
 });
 
@@ -124,7 +128,6 @@ describe("set", () => {
   test.each([
     ["set -e", { key: "option-not-simulated", option: "-e" }],
     ["set +x", { key: "option-not-simulated", option: "+x" }],
-    ["set a b", { key: "command-not-simulated" }],
   ])("%s is not simulated", (input, notice) => {
     expect(run(input).notice).toEqual(notice);
   });

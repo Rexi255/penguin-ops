@@ -32,14 +32,13 @@ const NAMES: Readonly<
   en: {
     output: "Terminal output",
     input: "Command line",
-    notice:
-      "cat would now wait for you to type something. PenguinOps does not simulate typing into a running command yet, so the input stopped here.",
+    notice: "PenguinOps does not simulate the command nano yet, so the input stopped here.",
   },
   de: {
     output: "Terminalausgabe",
     input: "Befehlszeile",
     notice:
-      "cat würde jetzt warten, bis du etwas eintippst. Eingaben in einen laufenden Befehl simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.",
+      "Den Befehl nano simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.",
   },
 };
 
@@ -293,11 +292,17 @@ describe("Terminal", () => {
 
   test.each(MANDATORY_LANGUAGES)("shows a game notice in %s", async (language) => {
     const { log } = renderTerminal(language);
-    await userEvent.keyboard("cat{Enter}");
+    await userEvent.keyboard("nano{Enter}");
     const notice = log.querySelector(".terminal__notice");
     expect(notice?.textContent).toBe(NAMES[language].notice);
     expect(notice?.querySelector("svg.icon")).not.toBeNull();
-    expect(notice?.querySelector("code")?.textContent).toBe("cat");
+    expect(notice?.querySelector("code")?.textContent).toBe("nano");
+  });
+
+  test("types into a running command, which Ctrl+D ends", async () => {
+    const { log } = renderTerminal();
+    await userEvent.keyboard("cat{Enter}hello{Enter}{Control>}d{/Control}");
+    expect(log.textContent).toMatch(/\$ cathellohello.*\$ /u);
   });
 
   test("puts the focus back into the input line on a click", async () => {
