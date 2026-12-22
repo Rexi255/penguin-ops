@@ -10,7 +10,8 @@ _Last updated: 2026-12-22_
   way or were missing (steps done too early, right name in the wrong place, renamed or deleted
   files), and `less`, which swallowed the key after a message such as "Pattern not found". The
   content tests now run every example and 31 typical mistakes (`tests/content/tips.test.ts`),
-  and an end-to-end test no longer races the fullscreen start on a fast computer.
+  an end-to-end test no longer races the fullscreen start on a fast computer, and the slowest
+  `grep` test has enough time on a laptop.
 - M5.9c The findings of the mutation test run, measured against GNU grep 3.11 and glibc 2.39 in
   the cloud container: `grep` refuses a class or an equivalence class as a range bound
   (`[[:alpha:]-z]`, `[[=a=]-z]`) with "Invalid range end"; `ls` and globs sort `ß` and `ẞ` as

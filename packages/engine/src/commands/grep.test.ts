@@ -422,13 +422,19 @@ describe("grep: the game's matcher (ADR 0171)", () => {
     expect(result.session.exitStatus).toBe(1);
   });
 
-  test("a search that needs too many steps stops after the lines it printed", () => {
-    const result = run("grep '\\(a*\\)*\\(a*\\)*\\1b\\|ERROR' many-a.txt; echo after");
-    expect(result.events).toEqual([
-      stdout("ERROR first\n"),
-      { kind: "notice", command: "grep", notice: { key: "complex-pattern-not-simulated" } },
-    ]);
-  });
+  // The search uses up the matcher's whole step budget. With coverage and all other tests running
+  // that takes more than Vitest's 5 seconds on a laptop, so the test has more time.
+  test(
+    "a search that needs too many steps stops after the lines it printed",
+    { timeout: 30_000 },
+    () => {
+      const result = run("grep '\\(a*\\)*\\(a*\\)*\\1b\\|ERROR' many-a.txt; echo after");
+      expect(result.events).toEqual([
+        stdout("ERROR first\n"),
+        { kind: "notice", command: "grep", notice: { key: "complex-pattern-not-simulated" } },
+      ]);
+    },
+  );
 });
 
 describe("grep: usage", () => {
