@@ -213,12 +213,8 @@ describe("Terminal", () => {
 
   test("lists the matches on a second Tab", async () => {
     const { log } = renderTerminal();
-    await userEvent.keyboard("c{Tab}{Tab}");
-    expect(lines(log)).toEqual([
-      "max@it-pc03:~$ c",
-      "cat    cd     clear  cp     ",
-      "max@it-pc03:~$ c ",
-    ]);
+    await userEvent.keyboard("mk{Tab}{Tab}");
+    expect(lines(log)).toEqual(["max@it-pc03:~$ mk", "mkdir   mktemp  ", "max@it-pc03:~$ mk "]);
   });
 
   test("interrupts the line with Ctrl+C", async () => {

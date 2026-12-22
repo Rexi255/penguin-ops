@@ -8,6 +8,9 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- More than 100 new commands in the terminal, for example `find`, `sort`, `sed`, `awk`, `chmod`,
+  `ps`, `kill`, `df`, `systemctl`, `journalctl`, `ip` and `ping`. `help` lists them all, and
+  `help NAME` explains each one.
 - Mails and achievements carry the time of your working day, the same as the clock in the top bar.
 - "Start again" next to "Back to the inbox" starts the open ticket again when a file is gone: the
   files and the terminal go back to your last completed step, and everything you reached stays.

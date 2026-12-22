@@ -79,7 +79,8 @@ interface Context {
 }
 
 /**
- * Expands `words` into fields like bash, for the shell `session` in `world`:
+ * Expands `words`, a command name and its arguments, into fields like bash, for the shell
+ * `session` in `world`:
  *
  * - `~` expands to `HOME` (or the home of the session's user if `HOME` is unset), `~name` to
  *   the home of the user `name`, `~+` to `PWD` and `~-` to `OLDPWD`; an unknown user or an
@@ -92,6 +93,8 @@ interface Context {
  *   and `"$x"` stay as an empty field, and `"$@"` gives no field.
  * - Each field with an unquoted `*`, `?` or bracket expression becomes the sorted list of
  *   matching paths, or stays as it is if nothing matches (see `expandPathname`).
+ * - The arguments of the form `name=value` of a declaration builtin such as `export` expand like
+ *   assignments: they are neither split nor globbed, so `export x=$y` keeps the blanks of `$y`.
  *
  * `$$` and `$-` give an "unsupported" error, and so does a word that bash would brace-expand
  * (`brace-expansion`, see `wouldBraceExpand`), and `large-text`: fields that together are
@@ -105,12 +108,17 @@ export function expandWords(
 ): WordsExpansion {
   const context: Context = { host: hostOf(world, session), session, remaining: MAX_TEXT_LENGTH };
   const fields: string[] = [];
+  const declares = isDeclaration(words);
   for (const word of words) {
     try {
       if (wouldBraceExpand(word.parts)) {
         throw new ExpansionFailure("brace-expansion");
       }
-      fields.push(...expandWord(context, word.parts));
+      fields.push(
+        ...(declares && isAssignmentWord(word)
+          ? [expandWithoutSplitting(context, word.parts)]
+          : expandWord(context, word.parts)),
+      );
     } catch (failure) {
       if (failure instanceof ExpansionFailure) {
         return {
@@ -136,9 +144,7 @@ export function expandAssignment(
 ): AssignmentExpansion {
   const context: Context = { host: hostOf(world, session), session, remaining: MAX_TEXT_LENGTH };
   try {
-    const pieces = assignment.value.flatMap((part) => expandPart(context, part));
-    take(context, textLength(pieces));
-    return { ok: true, value: pieces.map((piece) => piece.text).join("") };
+    return { ok: true, value: expandWithoutSplitting(context, assignment.value) };
   } catch (failure) {
     if (failure instanceof ExpansionFailure) {
       return {
@@ -148,6 +154,44 @@ export function expandAssignment(
     }
     throw failure;
   }
+}
+
+/** The builtins whose `name=value` arguments bash expands like assignments. */
+const DECLARATION_BUILTINS: ReadonlySet<string> = new Set([
+  "alias",
+  "declare",
+  "export",
+  "local",
+  "readonly",
+  "typeset",
+]);
+
+/** The text of `word` if it is one piece of unquoted text. */
+function plainText(word: Word | undefined): string | undefined {
+  const [first, ...more] = word?.parts ?? [];
+  return first?.kind === "text" && !first.quoted && more.length === 0 ? first.text : undefined;
+}
+
+/**
+ * Whether the command name in `words`, as written, is a declaration builtin, also after the word
+ * `command`, like bash's `fix_assignment_words`.
+ */
+function isDeclaration(words: readonly Word[]): boolean {
+  const name = words.map(plainText).find((text) => text !== "command");
+  return name !== undefined && DECLARATION_BUILTINS.has(name);
+}
+
+/** Whether `word` starts with an unquoted `name=` or `name+=`. */
+function isAssignmentWord(word: Word): boolean {
+  const [first] = word.parts;
+  return first?.kind === "text" && !first.quoted && /^[A-Za-z_][A-Za-z0-9_]*\+?=/u.test(first.text);
+}
+
+/** Expands `parts` to one text that is neither split nor used as a pattern. */
+function expandWithoutSplitting(context: Context, parts: readonly WordPart[]): string {
+  const pieces = parts.flatMap((part) => expandPart(context, part));
+  take(context, textLength(pieces));
+  return pieces.map((piece) => piece.text).join("");
 }
 
 function expandWord(context: Context, parts: readonly WordPart[]): readonly string[] {

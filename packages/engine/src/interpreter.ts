@@ -15,7 +15,7 @@ import { writeFile, type WriteError, writeToOpenFile } from "./fs-write";
 import { KNOWN_COMMANDS } from "./known-commands";
 import { MAX_TEXT_LENGTH } from "./limits";
 import type { AndOrList, Assignment, Pipeline, Redirection, Script, SimpleCommand } from "./parser";
-import { type Session, setVariable } from "./session";
+import { type Session, setExported, setVariable } from "./session";
 import type { World } from "./world";
 
 /** The output streams of a command. */
@@ -132,7 +132,12 @@ export interface CommandContext {
    * Runs another command like execvp(3) in a child process, for commands such as `xargs`,
    * `find -exec` and `env` (ADR 0185). Its output goes where this command's output goes.
    */
-  readonly runCommand: (child: ChildCommand) => ChildResult;
+  readonly runCommand: (child: ChildCommand, options?: ChildOptions) => ChildResult;
+  /**
+   * Whether the shell knows a command called `name`: the game simulates it, or it is a real
+   * command that gives a notice. `type`, `which` and `command -v` ask it.
+   */
+  readonly isCommand: (name: string) => boolean;
 }
 
 /** The command that `CommandContext.runCommand` runs, with the state it starts in. */
@@ -145,13 +150,29 @@ export interface ChildCommand {
   readonly stdin: StandardInput;
 }
 
+/** How `CommandContext.runCommand` runs a command. */
+export interface ChildOptions {
+  /**
+   * Runs the command in the shell itself instead of a child process, as the builtin `command`
+   * does: builtins that exist only inside bash are found too, and `ChildResult.session` holds
+   * the changed session.
+   */
+  readonly inShell: boolean;
+}
+
 /**
  * How a child command ended: it ran, or no program has its name (the caller writes its own
  * message, such as `env: ‘foo’: No such file or directory`), or it met something the game does
  * not simulate. The caller must return the `stop` of the last case as its own result.
  */
 export type ChildResult =
-  | { readonly kind: "exit"; readonly exitStatus: number; readonly world: World }
+  | {
+      readonly kind: "exit";
+      readonly exitStatus: number;
+      readonly world: World;
+      /** The session after the command; the same as before unless `inShell` was set. */
+      readonly session: Session;
+    }
   | { readonly kind: "not-found" }
   | { readonly kind: "stop"; readonly stop: CommandStop };
 
@@ -188,6 +209,14 @@ export interface InvalidUtf8NotSimulated {
  */
 export interface TerminalInputNotSimulated {
   readonly key: "terminal-input-not-simulated";
+}
+
+/**
+ * The command would run until the player presses Ctrl+C (`ping` without `-c`, `top`). The game
+ * does not simulate commands that keep running (ADR 0185).
+ */
+export interface EndlessCommandNotSimulated {
+  readonly key: "endless-command-not-simulated";
 }
 
 /**
@@ -230,6 +259,7 @@ export interface ComplexPatternNotSimulated {
 export type CommandNotice =
   | CommandNotSimulated
   | ComplexPatternNotSimulated
+  | EndlessCommandNotSimulated
   | LargeOutputNotSimulated
   | OptionNotSimulated
   | VariableNotSimulated
@@ -412,24 +442,61 @@ type SharedContext = Omit<CommandContext, keyof ChildCommand>;
  * Builtins that exist only inside bash, so execvp(3) finds no program with their name. The
  * others, such as `echo`, `pwd` and `test`, are programs of coreutils too.
  */
-const SHELL_ONLY_BUILTINS: ReadonlySet<string> = new Set([
+export const SHELL_ONLY_BUILTINS: ReadonlySet<string> = new Set([
+  ".",
   ":",
   "alias",
+  "bg",
+  "bind",
+  "break",
+  "builtin",
+  "caller",
   "cd",
   "command",
+  "compgen",
+  "complete",
+  "compopt",
+  "continue",
   "declare",
+  "dirs",
+  "disown",
+  "enable",
+  "eval",
+  "exec",
   "exit",
   "export",
+  "fc",
+  "fg",
+  "getopts",
+  "hash",
   "help",
   "hint",
   "history",
+  "jobs",
+  "let",
   "local",
+  "logout",
+  "mapfile",
+  "popd",
+  "pushd",
   "read",
+  "readarray",
+  "readonly",
+  "return",
   "set",
+  "shift",
+  "shopt",
   "source",
+  "suspend",
+  "times",
+  "trap",
   "type",
+  "typeset",
+  "ulimit",
+  "umask",
   "unalias",
   "unset",
+  "wait",
 ]);
 
 /** The exit status of a subshell whose builtin discarded the input (`subshell_exit`). */
@@ -790,7 +857,9 @@ class Runner {
     if (name?.includes("/") === true) {
       throw unsupported("command-path", command.words[0]?.start ?? command.start);
     }
-    const commandSession = this.assign(state.world, state.session, command.assignments);
+    const assigned = this.assign(state.world, state.session, command.assignments);
+    // The command finds the variables assigned before its name in its environment.
+    const commandSession = name === undefined ? assigned : exportAll(assigned, command.assignments);
     const streams = new CommandStreams(stdin, output);
     const redirected = this.redirect(state.world, commandSession, command.redirections, streams);
     const opened = redirected.world;
@@ -841,7 +910,10 @@ class Runner {
       stderr: (text: string) => {
         write("stderr", text);
       },
-      runCommand: (child: ChildCommand): ChildResult => this.runChild(shared, child),
+      runCommand: (child: ChildCommand, options?: ChildOptions): ChildResult =>
+        this.runChild(shared, child, options?.inShell === true),
+      isCommand: (candidate: string) =>
+        this.commands(candidate) !== undefined || KNOWN_COMMANDS.has(candidate),
     };
     let result: CommandResult;
     try {
@@ -887,9 +959,9 @@ class Runner {
   }
 
   /** Runs a child of the command with the streams `shared` (`CommandContext.runCommand`). */
-  private runChild(shared: SharedContext, child: ChildCommand): ChildResult {
-    const { name } = child;
-    if (SHELL_ONLY_BUILTINS.has(name)) {
+  private runChild(shared: SharedContext, child: ChildCommand, inShell: boolean): ChildResult {
+    const { name, session } = child;
+    if (!inShell && SHELL_ONLY_BUILTINS.has(name)) {
       return { kind: "not-found" };
     }
     const implementation = this.commands(name);
@@ -907,10 +979,17 @@ class Runner {
       return { kind: "stop", stop: { ...result, command, world: result.world ?? child.world } };
     }
     if ("discard" in result) {
-      return { kind: "exit", exitStatus: DISCARD_STATUS, world: child.world };
+      const changed = inShell ? (result.session ?? session) : session;
+      return { kind: "exit", exitStatus: DISCARD_STATUS, world: child.world, session: changed };
     }
-    checkExitStatus(name, result.exitStatus);
-    return { kind: "exit", exitStatus: result.exitStatus, world: result.world ?? child.world };
+    const { exitStatus } = result;
+    checkExitStatus(name, exitStatus);
+    return {
+      kind: "exit",
+      exitStatus,
+      world: result.world ?? child.world,
+      session: inShell ? (result.session ?? session) : session,
+    };
   }
 
   /** Applies `assignments` from left to right; each one sees the variables set before it. */
@@ -997,7 +1076,15 @@ class Runner {
   }
 }
 
-/** Gives the variables that the assignments before a command set back their earlier values. */
+/** Gives the variables that `assignments` set the export attribute. */
+function exportAll(session: Session, assignments: readonly Assignment[]): Session {
+  return assignments.reduce((current, { name }) => setExported(current, name, true), session);
+}
+
+/**
+ * Gives the variables that the assignments before a command set back their earlier values and
+ * export attributes.
+ */
 function restoreVariables(
   session: Session,
   before: Session,
@@ -1006,6 +1093,7 @@ function restoreVariables(
   let current = session;
   for (const name of new Set(assignments.map((assignment) => assignment.name))) {
     current = setVariable(current, name, before.variables.get(name));
+    current = setExported(current, name, before.exported.has(name));
   }
   return current;
 }

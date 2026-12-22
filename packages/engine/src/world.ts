@@ -3,6 +3,7 @@
 // is immutable; a change produces a new world.
 
 import { type DirectoryNode, type FsNode, isValidEntryName, isValidMode } from "./fs-node";
+import type { HostSystem } from "./host-system";
 import type { Gid, Uid } from "./ids";
 
 /** An account, like a line of `/etc/passwd`. */
@@ -25,7 +26,7 @@ export interface Group {
   readonly members: readonly string[];
 }
 
-/** One computer of the world. Services, processes and network settings follow later. */
+/** One computer of the world. */
 export interface Host {
   /** The host name shown in the prompt, for example `ws01`. */
   readonly name: string;
@@ -35,6 +36,11 @@ export interface Host {
   readonly users: readonly User[];
   /** All groups, in the order of `/etc/group`. */
   readonly groups: readonly Group[];
+  /**
+   * The processes, services, disks and network of the running host. Without it the host runs
+   * the default system that `systemOf` gives.
+   */
+  readonly system?: HostSystem;
 }
 
 /** The whole simulated world. */

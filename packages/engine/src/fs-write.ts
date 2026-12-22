@@ -7,6 +7,7 @@
 import type { Clock } from "./clock";
 import type { Credentials } from "./credentials";
 import { type DirectoryNode, type FileNode, type FsNode, isValidMode } from "./fs-node";
+import type { Gid, Uid } from "./ids";
 import { lookup, type LookupError, nodeAtCanonicalPath } from "./lookup";
 import { joinAbsolute, splitPath } from "./path";
 import { hasPermission } from "./permissions";
@@ -45,6 +46,12 @@ export type WriteResult =
 
 /** The mode that `open(2)` asks for when bash creates a file; the umask removes bits from it. */
 const NEW_FILE_MODE = 0o666;
+
+/** The setuid bit, which chown(2) takes away from files. */
+const SETUID = 0o4000;
+
+/** The execute bit of the group. */
+const GROUP_EXECUTE = 0o010;
 
 /** The setgid bit. On a directory, new entries get the directory's group instead of the creator's. */
 const SETGID = 0o2000;
@@ -254,8 +261,8 @@ export type ChangeModeResult =
 /**
  * Sets the mode of the node at `path` on the session's host to `mode` (0 to 0o7777) like
  * chmod(2), as the session's user with its working directory: the path resolves like `lookup`,
- * and only root and the owner may change the mode (else EPERM). The mtime stays. The kernel's
- * clearing of the setgid bit for files of a group the user is not in is not simulated yet.
+ * and only root and the owner may change the mode (else EPERM). Like the kernel, it drops the setgid
+ * bit without an error if a user other than root is not in the node's group. The mtime stays.
  *
  * Throws a RangeError for an invalid mode and an Error if the session's host is not part of
  * `world`.
@@ -278,7 +285,72 @@ export function changeMode(
   if (uid !== 0 && uid !== found.node.owner) {
     return { ok: false, error: "EPERM" };
   }
-  const changed: FsNode = { ...found.node, mode };
+  const keepsSetgid = uid === 0 || isInGroup(session.credentials, found.node.group);
+  const changed: FsNode = { ...found.node, mode: keepsSetgid ? mode : mode & ~SETGID };
+  const root = replaceNode(host.root, splitPath(found.path).components, changed);
+  return { ok: true, world: replaceHostRoot(world, host.name, root) };
+}
+
+function isInGroup(credentials: Credentials, group: Gid): boolean {
+  return credentials.gid === group || credentials.groups.includes(group);
+}
+
+/** The new owner and group of `changeOwner`; a missing one stays as it is. */
+export interface Ownership {
+  readonly owner?: Uid | undefined;
+  readonly group?: Gid | undefined;
+}
+
+/**
+ * Sets the owner and the group of the node at `path` on the session's host like chown(2), as the
+ * session's user with its working directory. The path resolves like `lookup`. Then, for users
+ * other than root:
+ *
+ * - Only the owner of the node may call it, and may not give the node to somebody else (EPERM).
+ * - The new group must be one the user is in, or the group the node already has (EPERM).
+ *
+ * As in the kernel, a file loses its setuid bit, and its setgid bit if its group may execute it (or
+ * if a user other than root is not in its group), also when root changes it. The mtime stays.
+ * Without an owner and a group, nothing changes and nothing is checked but the path. Throws an
+ * Error if the session's host is not part of `world`.
+ */
+export function changeOwner(
+  world: World,
+  session: Session,
+  path: string,
+  { owner, group }: Ownership,
+): ChangeModeResult {
+  const host = hostOf(world, session);
+  const found = lookup(host.root, session.credentials, session.cwd, path);
+  if (!found.ok) {
+    return found;
+  }
+  if (owner === undefined && group === undefined) {
+    return { ok: true, world };
+  }
+  const { node } = found;
+  const { credentials } = session;
+  if (credentials.uid !== 0) {
+    const keepsOwner = owner === undefined || owner === node.owner;
+    const mayUseGroup =
+      group === undefined || group === node.group || isInGroup(credentials, group);
+    if (credentials.uid !== node.owner || !keepsOwner || !mayUseGroup) {
+      return { ok: false, error: "EPERM" };
+    }
+  }
+  let { mode } = node;
+  if (node.kind === "file") {
+    const dropsSetgid =
+      (mode & GROUP_EXECUTE) !== 0 ||
+      (credentials.uid !== 0 && !isInGroup(credentials, node.group));
+    mode &= ~(SETUID | (dropsSetgid ? SETGID : 0));
+  }
+  const changed: FsNode = {
+    ...node,
+    owner: owner ?? node.owner,
+    group: group ?? node.group,
+    mode,
+  };
   const root = replaceNode(host.root, splitPath(found.path).components, changed);
   return { ok: true, world: replaceHostRoot(world, host.name, root) };
 }

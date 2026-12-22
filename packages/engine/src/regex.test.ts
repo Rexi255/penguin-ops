@@ -2,7 +2,9 @@ import { describe, expect, test } from "vitest";
 
 import { translatePattern } from "./grep-pattern";
 import {
+  compilePosixRegex,
   compileRegex,
+  type GroupMatch,
   MATCH_STEP_LIMIT,
   type MatchBudget,
   matchBudget,
@@ -325,5 +327,68 @@ describe("time", () => {
 describe("errors", () => {
   test("a character class JavaScript rejects is an error, not a pattern that is too complex", () => {
     expect(() => compileRegex({ kind: "character", source: "[" }, false)).toThrow(SyntaxError);
+  });
+});
+
+describe("the matcher of sed and awk", () => {
+  function posix(
+    pattern: string,
+    line: string,
+    options: { from?: number; ignoreCase?: boolean; groups?: boolean; budget?: MatchBudget } = {},
+  ): GroupMatch | "none" | "too-complex" {
+    const translated = translatePattern(pattern, "extended", { multiline: true });
+    if (!translated.ok) {
+      throw new Error(`the pattern ${pattern} failed: ${translated.error}`);
+    }
+    const matcher = compilePosixRegex(translated.regex, options.ignoreCase === true);
+    if (matcher === "too-complex") {
+      return matcher;
+    }
+    const { from = 0, budget = matchBudget(), groups = true } = options;
+    return matcher.search(Array.from(line), from, budget, groups);
+  }
+
+  test.each([
+    ["foo|foobar", "a foobar", 2, 8],
+    ["a|ab|abc", "xabcd", 1, 4],
+    ["(a|ab)(c|bcd)", "abcd", 0, 4],
+    ["x*", "ab", 0, 0],
+    ["^b", "a\nb", 2, 3],
+    ["a$", "a\nb", 0, 1],
+  ])("%s takes the longest match in %j", (pattern, line, start, end) => {
+    expect(posix(pattern, line)).toMatchObject({ start, end });
+  });
+
+  test("groups hold what they matched last", () => {
+    expect(posix("(a)(x)?(b*)", "zabb")).toEqual({
+      start: 1,
+      end: 4,
+      groups: [{ start: 1, end: 2 }, undefined, { start: 2, end: 4 }],
+    });
+    expect(posix("(a)", "a", { groups: false })).toEqual({ start: 0, end: 1, groups: [] });
+    expect(posix("a", "a")).toEqual({ start: 0, end: 1, groups: [] });
+  });
+
+  test("a back-reference repeats its group", () => {
+    expect(posix("(a+)b\\1", "xaabaa")).toEqual({
+      start: 1,
+      end: 6,
+      groups: [{ start: 1, end: 3 }],
+    });
+  });
+
+  test("the search starts at an index and can ignore case", () => {
+    expect(posix("A", "aba", { from: 1, ignoreCase: true })).toMatchObject({ start: 2, end: 3 });
+    expect(posix("a", "ab", { from: 1 })).toBe("none");
+  });
+
+  test("too large patterns and too long searches are too complex", () => {
+    expect(posix("(a{1,1000}){1,1000}", "a")).toBe("too-complex");
+    expect(posix("a*b", "aaaa", { budget: { steps: 3 } })).toBe("too-complex");
+    // The match itself is found, but finding its groups takes more steps than are left.
+    const budget = matchBudget();
+    posix("(a)*b", "aaab", { budget, groups: false });
+    const steps = MATCH_STEP_LIMIT - budget.steps;
+    expect(posix("(a)*b", "aaab", { budget: { steps } })).toBe("too-complex");
   });
 });

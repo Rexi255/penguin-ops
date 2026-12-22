@@ -15,6 +15,11 @@
 //   more steps, or a pattern whose program is longer than `MAX_PROGRAM_SIZE`, is `too-complex`:
 //   the caller stops with a game notice instead of freezing the game.
 //
+// `sed` and `awk` need more than `grep`: the longest of the leftmost matches, as POSIX asks for,
+// and what the groups matched. `compilePosixRegex` builds a matcher for that on the same VM. It
+// finds the longest match first and then follows the captures of the path with the highest
+// priority that ends there.
+//
 // Single characters are tested with JavaScript regular expressions of one character, so classes
 // such as `\p{L}` and case folding under `-i` behave as JavaScript's `u` and `i` flags define them.
 
@@ -22,12 +27,15 @@
 export const WORD_CHARACTER = "[\\p{L}\\p{N}_]";
 
 /**
- * A position test between two characters: the start or end of the line, the edges of words
+ * A position test between two characters: the start or end of the text, the edges of words
  * (`\<`, `\>`, `\b`, `\B`), and the edges `grep -w` needs (no word character before or after).
  */
 export type AssertionKind =
   | "line-start"
   | "line-end"
+  /** After or before a newline inside the text too (`^` and `$` with sed's flag `M`). */
+  | "newline-start"
+  | "newline-end"
   | "word-start"
   | "word-end"
   | "word-boundary"
@@ -106,14 +114,102 @@ export interface Matcher {
   ) => SearchResult;
 }
 
+/** A match with what its groups matched: `groups[0]` belongs to group 1. */
+export interface GroupMatch extends RegexMatch {
+  readonly groups: readonly (RegexMatch | undefined)[];
+}
+
+/**
+ * A compiled pattern of `sed` or `awk`. `search` finds the longest of the leftmost matches that
+ * start at `from` or later (with back-references, the leftmost match with the highest
+ * priority). `groups` of the result is empty unless `withGroups` is true.
+ */
+export interface PosixMatcher {
+  readonly search: (
+    characters: readonly string[],
+    from: number,
+    budget: MatchBudget,
+    withGroups?: boolean,
+  ) => GroupMatch | "none" | "too-complex";
+}
+
+/** Compiles `node` like `compileRegex`, into a matcher with POSIX's rules for `sed` and `awk`. */
+export function compilePosixRegex(
+  node: RegexNode,
+  ignoreCase: boolean,
+): PosixMatcher | "too-complex" {
+  const compiled = compileProgram(node, ignoreCase, containsBackreference(node));
+  if (compiled === "too-complex") {
+    return compiled;
+  }
+  if (compiled.backtracking) {
+    return backtrackingMatcher(compiled.program, compiled.options);
+  }
+  const { program, options } = compiled;
+  const longest = pikeMatcher(program, true);
+  // Most searches need no groups, so the program with captures is compiled when one does.
+  let capturing: readonly Instruction[] | undefined;
+  return {
+    search: (characters, from, budget, withGroups = false) => {
+      const found = longest.search(characters, from, budget);
+      if (found === "none" || found === "too-complex") {
+        return found;
+      }
+      if (!withGroups || options.slots === 2) {
+        return { ...found, groups: [] };
+      }
+      if (capturing === undefined) {
+        const again = compileProgram(node, ignoreCase, false, true);
+        if (again === "too-complex") {
+          return again;
+        }
+        capturing = again.program;
+      }
+      const captures = captureGroups(capturing, options.slots, characters, found, budget);
+      return captures === "too-complex"
+        ? captures
+        : { ...found, groups: groupsOf(captures, options.slots) };
+    },
+  };
+}
+
 /**
  * Compiles `node` into a matcher; with `ignoreCase`, characters and back-references match
  * without regard to case, like JavaScript's flag `i`. Returns `too-complex` if the program would
  * be longer than `MAX_PROGRAM_SIZE`.
  */
 export function compileRegex(node: RegexNode, ignoreCase: boolean): Matcher | "too-complex" {
-  const backtracking = containsBackreference(node);
-  const compiler = new Compiler(ignoreCase, backtracking);
+  const compiled = compileProgram(node, ignoreCase, containsBackreference(node));
+  if (compiled === "too-complex") {
+    return compiled;
+  }
+  if (!compiled.backtracking) {
+    return pikeMatcher(compiled.program);
+  }
+  const matcher = backtrackingMatcher(compiled.program, compiled.options);
+  return {
+    search: (characters, from, budget) => {
+      const found = matcher.search(characters, from, budget);
+      return typeof found === "string" ? found : { start: found.start, end: found.end };
+    },
+  };
+}
+
+/** A program and what its matcher needs to know. */
+interface CompiledProgram {
+  readonly program: readonly Instruction[];
+  readonly backtracking: boolean;
+  readonly options: BacktrackingOptions;
+}
+
+/** Compiles `node`; `saves` stores the captures of groups, also without `backtracking`. */
+function compileProgram(
+  node: RegexNode,
+  ignoreCase: boolean,
+  backtracking: boolean,
+  saves = backtracking,
+): CompiledProgram | "too-complex" {
+  const compiler = new Compiler(ignoreCase, backtracking, saves);
   try {
     compiler.node(node);
     compiler.emit({ op: "match" });
@@ -123,15 +219,15 @@ export function compileRegex(node: RegexNode, ignoreCase: boolean): Matcher | "t
     }
     throw failure;
   }
-  const program = compiler.instructions;
-  if (!backtracking) {
-    return pikeMatcher(program);
-  }
-  return backtrackingMatcher(program, {
-    slots: 2 * (compiler.groups + 1),
-    registers: compiler.registers,
-    equal: ignoreCase ? caseInsensitiveEqual() : (a, b) => a === b,
-  });
+  return {
+    program: compiler.instructions,
+    backtracking,
+    options: {
+      slots: 2 * (compiler.groups + 1),
+      registers: compiler.registers,
+      equal: ignoreCase ? caseInsensitiveEqual() : (a, b) => a === b,
+    },
+  };
 }
 
 /** One instruction of a program; `pc` counts instructions from 0. */
@@ -142,7 +238,7 @@ type Instruction =
   | { readonly op: "split"; first: number; second: number }
   | { readonly op: "jump"; to: number }
   | { readonly op: "assert"; readonly assertion: AssertionKind }
-  /** Stores the position in capture slot `slot` (backtracking only). */
+  /** Stores the position in capture slot `slot` (backtracking and `captureGroups` only). */
   | { readonly op: "save"; readonly slot: number }
   | { readonly op: "backreference"; readonly number: number }
   /** Stores the position in `register`, where an iteration of a loop starts (backtracking only). */
@@ -169,8 +265,10 @@ class Compiler {
 
   constructor(
     private readonly ignoreCase: boolean,
-    /** Whether the program runs on the backtracking matcher, which needs captures. */
+    /** Whether the program runs on the backtracking matcher, which needs loop registers. */
     private readonly backtracking: boolean,
+    /** Whether the program stores the captures of its groups. */
+    private readonly saves: boolean,
   ) {}
 
   emit(instruction: Instruction): number {
@@ -200,11 +298,11 @@ class Compiler {
         return;
       case "group":
         this.groups = Math.max(this.groups, node.number);
-        if (this.backtracking) {
+        if (this.saves) {
           this.emit({ op: "save", slot: 2 * node.number });
         }
         this.node(node.body);
-        if (this.backtracking) {
+        if (this.saves) {
           this.emit({ op: "save", slot: 2 * node.number + 1 });
         }
         return;
@@ -326,6 +424,10 @@ function holds(assertion: AssertionKind, characters: readonly string[], position
       return position === 0;
     case "line-end":
       return position === characters.length;
+    case "newline-start":
+      return position === 0 || characters[position - 1] === "\n";
+    case "newline-end":
+      return position === characters.length || characters[position] === "\n";
     case "word-start":
       return !before() && after();
     case "word-end":
@@ -377,8 +479,11 @@ class ThreadList {
   }
 }
 
-/** The matcher of programs without back-references (see the file's comment). */
-function pikeMatcher(program: readonly Instruction[]): Matcher {
+/**
+ * The matcher of programs without back-references (see the file's comment). With `longest`, it
+ * finds the longest of the leftmost matches instead of the one with the highest priority.
+ */
+function pikeMatcher(program: readonly Instruction[], longest = false): Matcher {
   let current = new ThreadList(program.length);
   let next = new ThreadList(program.length);
   const stack: number[] = [];
@@ -460,8 +565,15 @@ function pikeMatcher(program: readonly Instruction[]): Matcher {
           const pc = current.pcs[index] ?? 0;
           const start = current.starts[index] ?? 0;
           const instruction = program[pc];
+          if (longest && found !== undefined && start > found.start) {
+            // Threads stand in the order of their starts; a match that starts earlier wins.
+            break;
+          }
           if (instruction?.op === "match") {
             found = { start, end: position };
+            if (longest) {
+              continue;
+            }
             if (anyMatch) {
               return found;
             }
@@ -482,6 +594,110 @@ function pikeMatcher(program: readonly Instruction[]): Matcher {
       return found ?? "none";
     },
   };
+}
+
+/** A thread of `captureGroups`: where it goes on and the captures of its path. */
+interface CaptureThread {
+  readonly pc: number;
+  readonly captures: Int32Array;
+}
+
+/**
+ * The captures of the path through `program` with the highest priority that matches exactly
+ * `match`, which the Pike VM found before. Its threads carry their captures; an instruction
+ * takes the first thread that reaches it at a position, as in the Pike VM.
+ */
+function captureGroups(
+  program: readonly Instruction[],
+  slots: number,
+  characters: readonly string[],
+  match: RegexMatch,
+  budget: MatchBudget,
+): Int32Array | "too-complex" {
+  /** The threads that wait for a character (or the match) at `position`, from `starts` on. */
+  const follow = (
+    starts: readonly CaptureThread[],
+    position: number,
+  ): CaptureThread[] | "too-complex" => {
+    const threads: CaptureThread[] = [];
+    const seen = new Set<number>();
+    for (const start of starts) {
+      const stack = [start];
+      for (let top = stack.pop(); top !== undefined; top = stack.pop()) {
+        const { pc, captures } = top;
+        if (seen.has(pc)) {
+          continue;
+        }
+        seen.add(pc);
+        budget.steps--;
+        if (budget.steps < 0) {
+          return "too-complex";
+        }
+        const instruction = program[pc];
+        switch (instruction?.op) {
+          case "character":
+          case "match":
+            threads.push(top);
+            break;
+          case "split":
+            stack.push({ pc: instruction.second, captures }, { pc: instruction.first, captures });
+            break;
+          case "jump":
+            stack.push({ pc: instruction.to, captures });
+            break;
+          case "assert":
+            if (holds(instruction.assertion, characters, position)) {
+              stack.push({ pc: pc + 1, captures });
+            }
+            break;
+          case "save": {
+            const saved = captures.slice();
+            saved[instruction.slot] = position;
+            stack.push({ pc: pc + 1, captures: saved });
+            break;
+          }
+          case "mark":
+          case "progress":
+          case "backreference":
+          case undefined:
+            throw new Error(`the capture VM cannot run the instruction at ${String(pc)}`);
+        }
+      }
+    }
+    return threads;
+  };
+  let starts: CaptureThread[] = [{ pc: 0, captures: new Int32Array(slots).fill(-1) }];
+  for (let position = match.start; ; position++) {
+    const threads = follow(starts, position);
+    if (threads === "too-complex") {
+      return threads;
+    }
+    if (position === match.end) {
+      const matched = threads.find((thread) => program[thread.pc]?.op === "match");
+      if (matched === undefined) {
+        throw new Error("the captures end somewhere else than the match");
+      }
+      return matched.captures;
+    }
+    const character = characters[position] ?? "";
+    starts = threads.flatMap((thread) => {
+      const instruction = program[thread.pc];
+      return instruction?.op === "character" && instruction.test(character)
+        ? [{ pc: thread.pc + 1, captures: thread.captures }]
+        : [];
+    });
+  }
+}
+
+/** The groups from 1 on in the capture slots `captures`. */
+function groupsOf(captures: Int32Array, slots: number): (RegexMatch | undefined)[] {
+  const groups: (RegexMatch | undefined)[] = [];
+  for (let slot = 2; slot < slots; slot += 2) {
+    const start = captures[slot] ?? -1;
+    const end = captures[slot + 1] ?? -1;
+    groups.push(start < 0 || end < 0 ? undefined : { start, end });
+  }
+  return groups;
 }
 
 /** What the backtracking matcher needs besides its program. */
@@ -510,13 +726,13 @@ interface ChoicePoint {
 function backtrackingMatcher(
   program: readonly Instruction[],
   options: BacktrackingOptions,
-): Matcher {
-  /** The end of the first match from `start`, `undefined` if there is none, or `too-complex`. */
+): PosixMatcher {
+  /** The first match from `start`, `undefined` if there is none, or `too-complex`. */
   function matchFrom(
     characters: readonly string[],
     start: number,
     budget: MatchBudget,
-  ): number | undefined | "too-complex" {
+  ): GroupMatch | undefined | "too-complex" {
     const choices: ChoicePoint[] = [];
     let pc = 0;
     let position = start;
@@ -585,7 +801,7 @@ function backtrackingMatcher(
           break;
         }
         case "match":
-          return position;
+          return { start, end: position, groups: groupsOf(captures, options.slots) };
         case undefined:
           throw new Error(`the program has no instruction at ${String(pc)}`);
       }
@@ -626,12 +842,9 @@ function backtrackingMatcher(
   return {
     search: (characters, from, budget) => {
       for (let start = from; start <= characters.length; start++) {
-        const end = matchFrom(characters, start, budget);
-        if (end === "too-complex") {
-          return end;
-        }
-        if (end !== undefined) {
-          return { start, end };
+        const found = matchFrom(characters, start, budget);
+        if (found !== undefined) {
+          return found;
         }
       }
       return "none";

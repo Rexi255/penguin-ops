@@ -436,32 +436,32 @@ describe("runScript: command not found", () => {
 describe("runScript: real commands that the game does not simulate (ADR 0130)", () => {
   const notice = {
     kind: "notice",
-    command: "chmod",
+    command: "mount",
     notice: { key: "command-not-simulated" },
   } as const;
 
   test("stop the input with a game notice instead of command not found", () => {
-    const result = run("say a; chmod docs; say b");
+    const result = run("say a; mount docs; say b");
     expect(result.events).toEqual([stdout("a\n"), notice]);
     expect(result.session.exitStatus).toBe(1);
   });
 
   test("bash builtins count as real commands", () => {
-    expect(run("export X=1").events).toEqual([
-      { kind: "notice", command: "export", notice: { key: "command-not-simulated" } },
+    expect(run("alias x=ls").events).toEqual([
+      { kind: "notice", command: "alias", notice: { key: "command-not-simulated" } },
     ]);
   });
 
   test("assignments before the command are not kept", () => {
-    const result = run("X=1 chmod docs");
+    const result = run("X=1 mount docs");
     expect(result.session.variables.has("X")).toBe(false);
     expect(result.session.exitStatus).toBe(1);
   });
 
   test("stop the whole pipeline", () => {
-    const result = run("say a | chmod -l; say b");
+    const result = run("say a | mount -l; say b");
     expect(result.events).toEqual([
-      { kind: "notice", command: "chmod", notice: { key: "command-not-simulated" } },
+      { kind: "notice", command: "mount", notice: { key: "command-not-simulated" } },
     ]);
     expect(result.session.exitStatus).toBe(1);
   });
@@ -823,9 +823,9 @@ describe("runScript: output redirections", () => {
   });
 
   test("a real command that the game does not simulate keeps the files its redirections opened", () => {
-    const result = runFiles("chmod docs > out.txt");
+    const result = runFiles("mount docs > out.txt");
     expect(result.events).toEqual([
-      { kind: "notice", command: "chmod", notice: { key: "command-not-simulated" } },
+      { kind: "notice", command: "mount", notice: { key: "command-not-simulated" } },
     ]);
     expect(contentOf(result.world, "/home/alice/out.txt")).toBe("");
   });

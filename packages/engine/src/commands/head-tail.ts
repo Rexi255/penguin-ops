@@ -117,6 +117,9 @@ export const INVALID_UTF8: CommandStop = { stop: { key: "invalid-utf8-not-simula
 /** The stop for reading from the terminal, which the game does not simulate (ADR 0058). */
 export const TERMINAL_INPUT: CommandStop = { stop: { key: "terminal-input-not-simulated" } };
 
+/** The command would run until Ctrl+C, which the game does not simulate (ADR 0185). */
+export const ENDLESS: CommandStop = { stop: { key: "endless-command-not-simulated" } };
+
 /**
  * Writes `bytes` to standard output. Returns false without writing if they are not valid UTF-8,
  * for example because a byte count cut a character in two.

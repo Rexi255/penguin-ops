@@ -396,6 +396,15 @@ Sandbox mode, and the owner has played them once.
   - [x] M5.9e "Start again": a ticket starts again from its last completed step (ADR 0182).
   - [x] M5.9f Mails and achievements stamped with the time of the working day in the top bar
         (ADR 0150) instead of the game clock, which stays at Monday 08:00 (ADR 0184).
+- M5.10 As many Linux commands as possible, moved up by the owner on 2026-12-22 (ADR 0185):
+  - [x] M5.10a Text, files, permissions, shell, users, processes, services, logs, network, `sed`,
+        `awk` and `diff`.
+  - [ ] M5.10b Links and devices: `ln`, `ln -s`, links in `ls`, `find`, `stat`, `cp` and `rm`, and
+        `/dev/null`.
+  - [ ] M5.10c `sudo`, `su`, `useradd`, `usermod`, `passwd` and their like, after the owner decided
+        who may use `sudo`.
+  - [ ] M5.10d Shell: aliases, `read`, `$(...)`, `2>&1`, and control structures with scripts.
+  - [ ] M5.10e The options of `ls` that people use every day: `-d`, `-h`, `-R`, `-t`, `-S`, `-r`.
 
 **Done when:** the installer from the GitHub Release installs and runs on Windows, the
 AppImage runs on Linux, and chapters 0–2 are playable in both languages.
@@ -404,7 +413,7 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 
 - M6 Differential tests against the Debian 13 container (ADR 0004).
 - M7 Chapters 3–4: searching and filtering, pipes and redirection.
-- M8 `nano` and chapter 5.
+- M8 `nano` and chapter 5; other full-screen programs (`more`, `man`, `top`).
 - M9 Chapters 6–7: users, groups and permissions; processes and resources.
 - M10 Chapter 8: services and logs.
 - M11 Multi-host engine, network and SSH: chapters 9–10.
@@ -532,13 +541,15 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
   still work there (ADR 0054).
 - Aliases and Debian's `alias ls='ls --color=auto'` from `/etc/skel/.bashrc`, with colour
   output in the terminal (ADR 0054).
-- Exported variables (`export`, `env`), so that commands see only the environment and not every
-  shell variable (`TABSIZE`, `QUOTING_STYLE` for `ls`, ADR 0054).
+- Let `ls` and the other early commands read only exported variables (`TABSIZE`, `QUOTING_STYLE`,
+  ADR 0054), now that a session knows which ones are exported (ADR 0185).
+- The overview of `help` in groups (files, text, system, network) instead of one list of more than
+  130 commands (ADR 0185).
 - Locale variables (`LANG`, `LC_ALL`, `LC_COLLATE`, `LANGUAGE`): all commands ignore them; a
   game notice when they change sorting, quoting or message language.
 - `POSIXLY_CORRECT`: options stop at the first operand for all commands, and `ls -l` counts
   `total` in 512-byte blocks; the game ignores it so far (ADR 0055).
 - Hard links (`ln`) and symbolic links (`ln -s`), with their link counts and `->` targets in
   `ls -l` (ADR 0055).
-- Later chapters: firewall (`ufw`/`nftables`), nginx, Docker basics, disks (`lsblk`, `mount`,
-  `fstab`), `sed`/`awk`, `git`.
+- Later chapters: firewall (`ufw`/`nftables`), nginx, Docker basics, disks (`mount`,
+  `fstab`), `git`.

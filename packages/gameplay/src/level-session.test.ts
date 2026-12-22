@@ -378,7 +378,7 @@ describe("runInput: the commands used (ADR 0119)", () => {
     play(game, "false && ls");
     play(game, "ls )");
     play(game, "echo $(ls)");
-    expect(game.session.commandsUsed).toEqual([]);
+    expect(game.session.commandsUsed).toEqual(["false"]);
   });
 
   test("counts no command that stopped with a game notice, such as an option not simulated", () => {
@@ -475,7 +475,7 @@ describe("levelPrompt", () => {
 describe("completeInput", () => {
   test("completes the simulated commands in command position", () => {
     const game = start(CD_GOAL);
-    expect(completeInput(game.session, "who", 3)).toMatchObject({
+    expect(completeInput(game.session, "whoa", 4)).toMatchObject({
       line: "whoami ",
       cursor: 7,
       bell: false,
@@ -495,9 +495,9 @@ describe("completeInput", () => {
 
   test("rings the bell and lists the matches when several match", () => {
     const game = start(CD_GOAL);
-    const completion = completeInput(game.session, "c", 1);
+    const completion = completeInput(game.session, "mk", 2);
     expect(completion.bell).toBe(true);
-    expect(completion.matches.map((match) => match.name)).toEqual(["cat", "cd", "clear", "cp"]);
+    expect(completion.matches.map((match) => match.name)).toEqual(["mkdir", "mktemp"]);
   });
 
   test("throws for a cursor outside the line", () => {

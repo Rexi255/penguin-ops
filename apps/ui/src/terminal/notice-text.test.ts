@@ -15,11 +15,12 @@ const content = loadTestContent();
 
 /** An input that stops with each notice, by the notice's text key. */
 const INPUTS: Readonly<Record<string, string>> = {
-  "notices.command-not-simulated": "chmod docs",
+  "notices.command-not-simulated": "nano docs",
   "notices.option-not-simulated": "ls -Z",
   "notices.variable-not-simulated": "HISTTIMEFORMAT=%F history",
   "notices.invalid-utf8-not-simulated": "echo -e '\\xff'",
   "notices.terminal-input-not-simulated": "cat",
+  "notices.endless-command-not-simulated": "ping localhost",
   "notices.game-output-not-simulated": "help > out.txt",
   // 16 characters doubled 15 times are half a million; `cat` writes them three times.
   "notices.large-output-not-simulated":

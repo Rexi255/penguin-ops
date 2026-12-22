@@ -31,9 +31,15 @@ export interface Session {
   readonly cwd: string;
   /**
    * The shell variables by name (ADR 0046). A variable that is missing is unset; a variable with
-   * the empty string is set but empty. Export attributes follow with `export` and `env`.
+   * the empty string is set but empty.
    */
   readonly variables: ReadonlyMap<string, string>;
+  /**
+   * The names with bash's export attribute, whose variables the programs the shell starts find in
+   * their environment (`environmentOf`). A name may be exported while it is unset, like `OLDPWD`
+   * before the first `cd`.
+   */
+  readonly exported: ReadonlySet<string>;
   /** The exit status of the last command, which `$?` expands to. A new shell starts with 0. */
   readonly exitStatus: number;
   /**
@@ -43,7 +49,27 @@ export interface Session {
   readonly umask: number;
   /** The history list of the shell (ADR 0057), which `history` shows. */
   readonly history: History;
+  /**
+   * The directories that `pushd` saved below the working directory, the newest first; missing
+   * means none. `dirs` shows the working directory and then these.
+   */
+  readonly directoryStack?: readonly string[];
 }
+
+/**
+ * The variables a login shell exports on Debian 13. `HOSTNAME`, `IFS` and the history variables
+ * stay in the shell; bash gives `PWD` and `OLDPWD` the attribute itself.
+ */
+const LOGIN_EXPORTS: readonly string[] = [
+  "SHELL",
+  "PWD",
+  "LOGNAME",
+  "HOME",
+  "TERM",
+  "USER",
+  "PATH",
+  "OLDPWD",
+];
 
 /** Debian 13's `PATH` from `/etc/profile` for root and for all other users. */
 const ROOT_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
@@ -94,7 +120,7 @@ function loginUmask(host: Host, user: User): number {
  * The shell variables are those that `login`, `/etc/profile` and bash set on Debian 13: `HOME`
  * (the home from the user list, as written there), `USER`, `LOGNAME`, `SHELL`, `PATH`, `PWD`,
  * `HOSTNAME` and `IFS`, and `TERM` from the terminal (`TERMINAL_TYPE`). `OLDPWD` is unset until
- * the first `cd`. The umask comes from `loginUmask`.
+ * the first `cd`. The umask comes from `loginUmask`, the exported names are `LOGIN_EXPORTS`.
  *
  * The history (ADR 0057) starts empty, because the history file is not simulated. Users other
  * than root get `HISTCONTROL=ignoreboth` and `HISTSIZE=1000` from Debian's `/etc/skel/.bashrc`;
@@ -138,6 +164,7 @@ export function createSession(world: World, hostName: string, userName: string):
     credentials,
     cwd,
     variables,
+    exported: new Set(LOGIN_EXPORTS),
     exitStatus: 0,
     umask: loginUmask(host, user),
     history: applyHistorySize(EMPTY_HISTORY, variables.get("HISTSIZE")),
@@ -145,8 +172,9 @@ export function createSession(world: World, hostName: string, userName: string):
 }
 
 /**
- * Sets the shell variable `name` to `value`, or unsets it if `value` is `undefined`. Like bash's
- * special variables, a new `HISTSIZE` applies to the history at once (`applyHistorySize`).
+ * Sets the shell variable `name` to `value`, or unsets it if `value` is `undefined`, which also
+ * takes its export attribute. Like bash's special variables, a new `HISTSIZE` applies to the
+ * history at once (`applyHistorySize`).
  */
 export function setVariable(session: Session, name: string, value: string | undefined): Session {
   const variables = new Map(session.variables);
@@ -156,7 +184,37 @@ export function setVariable(session: Session, name: string, value: string | unde
     variables.set(name, value);
   }
   const history = name === "HISTSIZE" ? applyHistorySize(session.history, value) : session.history;
-  return { ...session, variables, history };
+  const changed = { ...session, variables, history };
+  return value === undefined ? setExported(changed, name, false) : changed;
+}
+
+/** Gives the shell variable `name` the export attribute or takes it away. */
+export function setExported(session: Session, name: string, isExported: boolean): Session {
+  if (session.exported.has(name) === isExported) {
+    return session;
+  }
+  const exported = new Set(session.exported);
+  if (isExported) {
+    exported.add(name);
+  } else {
+    exported.delete(name);
+  }
+  return { ...session, exported };
+}
+
+/**
+ * The environment of a program the shell `session` starts: the exported variables that are set,
+ * in the order in which they were exported.
+ */
+export function environmentOf(session: Session): ReadonlyMap<string, string> {
+  const environment = new Map<string, string>();
+  for (const name of session.exported) {
+    const value = session.variables.get(name);
+    if (value !== undefined) {
+      environment.set(name, value);
+    }
+  }
+  return environment;
 }
 
 /** What bash shows for `\u` when the session's user ID has no user, for example after `userdel`. */

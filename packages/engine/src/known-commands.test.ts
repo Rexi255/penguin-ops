@@ -5,7 +5,7 @@ import { KNOWN_COMMANDS } from "./known-commands";
 
 describe("KNOWN_COMMANDS", () => {
   test("holds bash builtins, coreutils and other Debian commands", () => {
-    for (const name of ["export", "unset", "uniq", "sort", "chmod", "find", "nano"]) {
+    for (const name of ["alias", "jobs", "ln", "mkfifo", "apt", "mount", "nano"]) {
       expect(KNOWN_COMMANDS.has(name)).toBe(true);
     }
   });

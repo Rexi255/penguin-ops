@@ -103,6 +103,7 @@ export {
   type CommandNotice,
   type CommandNotSimulated,
   type ComplexPatternNotSimulated,
+  type EndlessCommandNotSimulated,
   type CommandResult,
   type CommandStop,
   type CommandTerminal,

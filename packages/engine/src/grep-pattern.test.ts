@@ -1,6 +1,11 @@
 import { describe, expect, test } from "vitest";
 
-import { literalPattern, type PatternSyntax, translatePattern } from "./grep-pattern";
+import {
+  literalPattern,
+  type PatternOptions,
+  type PatternSyntax,
+  translatePattern,
+} from "./grep-pattern";
 import { compileRegex, matchBudget, type RegexNode } from "./regex";
 
 /** Whether `tree` matches somewhere in `line`, with case ignored if `flags` hold `i`. */
@@ -291,5 +296,48 @@ describe("literalPattern", () => {
     const tree = literalPattern("a.b*c[d](e)|f\\g^h$i{j}+k?l/m-n");
     expect(treeMatches(tree, "a.b*c[d](e)|f\\g^h$i{j}+k?l/m-n", "u")).toBe(true);
     expect(treeMatches(tree, "aXb*c[d](e)|f\\g^h$i{j}+k?l/m-n", "u")).toBe(false);
+  });
+});
+
+describe("the options for sed and awk", () => {
+  function found(pattern: string, text: string, options: PatternOptions): boolean {
+    const translated = translatePattern(pattern, "extended", options);
+    if (!translated.ok) {
+      throw new Error(`the pattern ${pattern} failed: ${translated.error}`);
+    }
+    return treeMatches(translated.regex, text, "u");
+  }
+
+  test("matchNewline lets a dot match a newline", () => {
+    expect(found("a.b", "a\nb", { matchNewline: true })).toBe(true);
+    expect(found("a.b", "a\nb", {})).toBe(false);
+  });
+
+  test("multiline anchors at every line of the text", () => {
+    expect(found("^b$", "a\nb\nc", { multiline: true })).toBe(true);
+    expect(found("^b$", "a\nb\nc", {})).toBe(false);
+  });
+
+  test.each([
+    ["[[:alpha:]]", "ä", false],
+    ["[[:alpha:]]", "a", true],
+    ["[[:punct:]]", "-", true],
+    ["[^[:print:]]", "ä", true],
+  ])("ascii: %s in %s", (pattern, text, matched) => {
+    expect(found(pattern, text, { ascii: true })).toBe(matched);
+  });
+
+  test.each([
+    ["*a", "Invalid preceding regular expression"],
+    ["a|+", "Invalid preceding regular expression"],
+    ["(?a)", "Invalid preceding regular expression"],
+    ["a{1", "Unmatched \\{"],
+    ["a{x}", "Invalid content of \\{\\}"],
+  ])("strict refuses %s", (pattern, error) => {
+    expect(translatePattern(pattern, "extended", { strict: true })).toMatchObject({
+      ok: false,
+      error,
+    });
+    expect(translatePattern(pattern, "extended").ok).toBe(true);
   });
 });

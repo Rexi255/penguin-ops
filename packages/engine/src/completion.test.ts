@@ -530,10 +530,10 @@ describe("complete: user names", () => {
 describe("complete: command names", () => {
   test("the first word completes command names", () => {
     expect(tab("whoam")).toBe(`whoami ${CURSOR}`);
-    expect(press("c")).toEqual({
-      line: `c${CURSOR}`,
+    expect(press("mk")).toEqual({
+      line: `mk${CURSOR}`,
       bell: true,
-      matches: ["cat", "cd", "clear", "cp"],
+      matches: ["mkdir", "mktemp"],
     });
   });
 

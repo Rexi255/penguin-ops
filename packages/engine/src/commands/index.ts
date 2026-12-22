@@ -3,27 +3,114 @@
 // ROADMAP M1.8 to M1.10 add to it.
 
 import type { RegisteredCommand } from "../command-registry";
+import { awk, mawk } from "./awk";
+import { base32, base64 } from "./base-encoding";
+import { basename } from "./basename";
+import { bc } from "./bc";
+import { cal, ncal } from "./cal";
 import { cat } from "./cat";
 import { cd } from "./cd";
+import { cksum, md5sum, sha1sum, sha224sum, sha256sum, sha384sum, sha512sum } from "./checksum";
+import { chgrp } from "./chgrp";
+import { chmod } from "./chmod";
+import { chown } from "./chown";
 import { clear } from "./clear";
+import { cmp } from "./cmp";
+import { column } from "./column";
+import { comm } from "./comm";
+import { command } from "./command";
 import { cp } from "./cp";
+import { cut } from "./cut";
+import { date } from "./date";
+import { df } from "./df";
+import { diff } from "./diff";
+import { dir, vdir } from "./dir";
+import { dirname } from "./dirname";
+import { dirs, popd, pushd } from "./dirs";
+import { du } from "./du";
 import { echo } from "./echo";
+import { egrep, fgrep } from "./egrep-fgrep";
+import { env } from "./env";
+import { expand } from "./expand";
+import { declare, exportCommand, typeset } from "./export";
+import { expr } from "./expr";
+import { factor } from "./factor";
+import { file } from "./file";
+import { find } from "./find";
+import { fmt } from "./fmt";
+import { fold } from "./fold";
+import { free } from "./free";
+import { getent } from "./getent";
 import { grep } from "./grep";
 import { head } from "./head";
-import { less } from "./less";
 import { createHelp } from "./help";
 import { hint } from "./hint";
 import { history } from "./history";
+import { host, nslookup } from "./host";
+import { hostname } from "./hostname";
+import { groups, id } from "./id";
+import { install } from "./install";
+import { ip } from "./ip";
+import { join } from "./join";
+import { journalctl } from "./journalctl";
+import { kill } from "./kill";
+import { less } from "./less";
+import { letCommand } from "./let";
 import { ls } from "./ls";
+import { dmesg, lsblk, lscpu } from "./lsblk";
 import { mkdir } from "./mkdir";
+import { mktemp } from "./mktemp";
 import { mv } from "./mv";
+import { nl } from "./nl";
+import { nproc } from "./nproc";
+import { numfmt } from "./numfmt";
+import { paste } from "./paste";
+import { pgrep, pidof, pkill } from "./pgrep";
+import { ping, traceroute } from "./ping";
+import { printenv } from "./printenv";
+import { printf } from "./printf";
+import { ps } from "./ps";
 import { pwd } from "./pwd";
+import { readlink } from "./readlink";
+import { realpath } from "./realpath";
+import { rev } from "./rev";
 import { rm } from "./rm";
 import { rmdir } from "./rmdir";
+import { sed } from "./sed";
+import { seq } from "./seq";
+import { set } from "./set";
+import { shuf } from "./shuf";
+import { sleep } from "./sleep";
+import { sort } from "./sort";
+import { split } from "./split";
+import { ss } from "./ss";
+import { stat } from "./stat";
+import { systemctl } from "./systemctl";
+import { tac } from "./tac";
 import { tail } from "./tail";
+import { tee } from "./tee";
+import { testBracket, testCommand } from "./test";
+import { top } from "./top";
 import { touch } from "./touch";
+import { tr } from "./tr";
+import { tree } from "./tree";
+import { colon, falseCommand, trueCommand } from "./true-false";
+import { truncate } from "./truncate";
+import { tty } from "./tty";
+import { type } from "./type";
+import { umask } from "./umask";
+import { arch, uname } from "./uname";
+import { unexpand } from "./unexpand";
+import { uniq } from "./uniq";
+import { unlink } from "./unlink";
+import { unset } from "./unset";
+import { uptime, w } from "./uptime";
 import { wc } from "./wc";
+import { which } from "./which";
+import { logname, users, who } from "./who";
 import { whoami } from "./whoami";
+import { xargs } from "./xargs";
+import { yes } from "./yes";
 
 export {
   cat,
@@ -53,25 +140,141 @@ const help = createHelp((name) => COMMANDS.some((command) => command.name === na
 
 /** All simulated commands and the game commands, sorted by name. */
 export const COMMANDS: readonly RegisteredCommand[] = [
+  colon,
+  testBracket,
+  arch,
+  awk,
+  base32,
+  base64,
+  basename,
+  bc,
+  cal,
   cat,
   cd,
+  chgrp,
+  chmod,
+  chown,
+  cksum,
   clear,
+  cmp,
+  column,
+  comm,
+  command,
   cp,
+  cut,
+  date,
+  declare,
+  df,
+  diff,
+  dir,
+  dirname,
+  dirs,
+  dmesg,
+  du,
   echo,
+  egrep,
+  env,
+  expand,
+  exportCommand,
+  expr,
+  factor,
+  falseCommand,
+  fgrep,
+  file,
+  find,
+  fmt,
+  fold,
+  free,
+  getent,
   grep,
+  groups,
   head,
   help,
   hint,
   history,
+  host,
+  hostname,
+  id,
+  install,
+  ip,
+  join,
+  journalctl,
+  kill,
   less,
+  letCommand,
+  logname,
   ls,
+  lsblk,
+  lscpu,
+  mawk,
+  md5sum,
   mkdir,
+  mktemp,
   mv,
+  ncal,
+  nl,
+  nproc,
+  nslookup,
+  numfmt,
+  paste,
+  pgrep,
+  pidof,
+  ping,
+  pkill,
+  popd,
+  printenv,
+  printf,
+  ps,
+  pushd,
   pwd,
+  readlink,
+  realpath,
+  rev,
   rm,
   rmdir,
+  sed,
+  seq,
+  set,
+  sha1sum,
+  sha224sum,
+  sha256sum,
+  sha384sum,
+  sha512sum,
+  shuf,
+  sleep,
+  sort,
+  split,
+  ss,
+  stat,
+  systemctl,
+  tac,
   tail,
+  tee,
+  testCommand,
+  top,
   touch,
+  tr,
+  traceroute,
+  tree,
+  trueCommand,
+  truncate,
+  tty,
+  type,
+  typeset,
+  umask,
+  uname,
+  unexpand,
+  uniq,
+  unlink,
+  unset,
+  uptime,
+  users,
+  vdir,
+  w,
   wc,
+  which,
+  who,
   whoami,
+  xargs,
+  yes,
 ];

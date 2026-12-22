@@ -4,6 +4,7 @@ import { createGameClock } from "./clock";
 import type { FsNode } from "./fs-node";
 import {
   changeMode,
+  changeOwner,
   type FileWrite,
   makeDirectory,
   type MakeDirectoryResult,
@@ -15,6 +16,7 @@ import {
   type WriteResult,
   writeToOpenFile,
 } from "./fs-write";
+import { toGid, toUid } from "./ids";
 import { lookup } from "./lookup";
 import { createSession, type Session } from "./session";
 import { findHost, type World } from "./world";
@@ -622,5 +624,65 @@ describe("changeMode", () => {
     expect(() => changeMode(world, session("alice"), "/home/alice/notes.txt", 0o10000)).toThrow(
       RangeError,
     );
+  });
+});
+
+describe("changeOwner", () => {
+  const path = "/home/alice/notes.txt";
+  const devs = toGid(2000);
+
+  /** `world` in which `target` has `mode`. */
+  function withMode(target: string, mode: number): World {
+    const result = changeMode(world, session("root"), target, mode);
+    if (!result.ok) {
+      throw new Error(`changeMode failed with ${result.error}`);
+    }
+    return result.world;
+  }
+
+  function after(from: World, user: string, target: string, group: number): FsNode | undefined {
+    const result = changeOwner(from, session(user), target, { group: toGid(group) });
+    return result.ok ? nodeAt(result.world, target) : undefined;
+  }
+
+  test("lets root change the owner and the group, and keeps the mtime", () => {
+    const owner = toUid(1001);
+    const result = changeOwner(world, session("root"), path, { owner, group: devs });
+    expect(result.ok && nodeAt(result.world, path)).toMatchObject({
+      owner,
+      group: devs,
+      mode: 0o644,
+      mtime: BUILT,
+    });
+  });
+
+  test("lets the owner keep the owner and choose one of their groups", () => {
+    const result = changeOwner(world, session("alice"), path, { owner: toUid(1000), group: devs });
+    expect(result.ok && nodeAt(result.world, path)?.group).toBe(devs);
+  });
+
+  test.each([
+    ["alice", { owner: toUid(1001) }, "EPERM"],
+    ["alice", { group: toGid(100) }, "EPERM"],
+    ["bob", { group: devs }, "EPERM"],
+  ])("refuses %s the change to %o", (user, ownership, error) => {
+    expect(changeOwner(world, session(user), path, ownership)).toEqual({ ok: false, error });
+  });
+
+  test("changes nothing without an owner and a group, but checks the path", () => {
+    expect(changeOwner(world, session("bob"), path, {})).toEqual({ ok: true, world });
+    expect(changeOwner(world, session("bob"), "/nope", {})).toEqual({ ok: false, error: "ENOENT" });
+  });
+
+  test("takes the setuid bit and the setgid bit of an executable file away", () => {
+    expect(after(withMode(path, 0o6755), "root", path, 2000)?.mode).toBe(0o755);
+    expect(after(withMode(path, 0o2644), "root", path, 2000)?.mode).toBe(0o2644);
+    expect(after(withMode("/srv/shared", 0o6775), "root", "/srv/shared", 100)?.mode).toBe(0o6775);
+  });
+
+  test("lets chmod drop the setgid bit for a group the owner is not in", () => {
+    const given = changeOwner(world, session("root"), path, { group: toGid(100) });
+    const changed = given.ok && changeMode(given.world, session("alice"), path, 0o2755);
+    expect(changed && changed.ok && nodeAt(changed.world, path)?.mode).toBe(0o755);
   });
 });

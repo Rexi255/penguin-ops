@@ -37,7 +37,7 @@ const LANGUAGES = [
     startedState: "In progress",
     solved: "Solved",
     mail: "Mail 1 unread mail",
-    welcomeMail: "Herbert Zwerg Mon 8:00 AM Welcome to Gnomefield! Unread",
+    welcomeMail: "Herbert Zwerg Mon 8:30 AM Welcome to Gnomefield! Unread",
     pause: "Paused",
     continue: "Continue",
     mainMenu: "Main menu",

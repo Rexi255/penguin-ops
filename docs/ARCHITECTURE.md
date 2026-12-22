@@ -266,6 +266,14 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
     the command; file descriptors from 3 on and reversed forms (`0>`, `1<`) are game notices.
 - **Commands:** registry of command implementations with declared options, a shared option
   parser and coreutils-style errors, matching Debian 13 (ADR 0004).
+  The commands are in `src/commands/`, one file per command or small family, with helper files
+  prefixed by the command's name (ADR 0185). `CommandContext.runCommand` runs another command as a
+  child (`xargs`, `find -exec`, `env`) or in the shell itself (`command`).
+  - `src/host-system.ts` (ADR 0185): `HostSystem`, the processes, units, journal, hardware and
+    network of a host as plain data; `systemOf` gives the host's own or the default of
+    `src/host-system-default*.ts`, and `src/host-system-changes.ts` applies signals and unit
+    changes.
+  - `src/commands/command-names.ts`: where `type`, `which` and `command -v` find a name.
   - `src/options.ts`: `parseOptions` splits a command's arguments into options and operands
     like glibc's `getopt_long` (ADR 0051): short option clusters, required and optional
     arguments, unambiguous abbreviations of long options, `--`, and operands between options

@@ -542,12 +542,12 @@ describe("Tab", () => {
   });
 
   test("lists the matches on a second Tab that follows a Tab without a change", () => {
-    let state = pressTab(insertText(terminal(), "c", COLUMNS), COLUMNS);
-    expect(state).toMatchObject({ line: "c", tabUnchanged: true });
+    let state = pressTab(insertText(terminal(), "mk", COLUMNS), COLUMNS);
+    expect(state).toMatchObject({ line: "mk", tabUnchanged: true });
     expect(state.screen.lines).toEqual([]);
     state = pressTab(state, COLUMNS);
-    expect(screenText(state)).toEqual(["alice@desk:~$ c", "cat    cd     clear  cp     "]);
-    expect(shownLine(state)).toBe("alice@desk:~$ c| ");
+    expect(screenText(state)).toEqual(["alice@desk:~$ mk", "mkdir   mktemp  "]);
+    expect(shownLine(state)).toBe("alice@desk:~$ mk| ");
     expect(screenText(pressTab(state, COLUMNS))).toHaveLength(4);
   });
 
@@ -567,13 +567,13 @@ describe("Tab", () => {
   });
 
   test("lays out the list for the terminal's width", () => {
-    let state = insertText(terminal(), "c", COLUMNS);
+    let state = insertText(terminal(), "mk", COLUMNS);
     state = pressTab(pressTab(state, 10), 10);
-    expect(screenText(state).slice(1)).toEqual(["cat", "cd", "clear", "cp"]);
+    expect(screenText(state).slice(1)).toEqual(["mkdir", "mktemp"]);
   });
 
   test("forgets the Tab after any other key", () => {
-    let state = pressTab(insertText(terminal(), "c", COLUMNS), COLUMNS);
+    let state = pressTab(insertText(terminal(), "mk", COLUMNS), COLUMNS);
     state = moveToEnd(state);
     expect(state.tabUnchanged).toBe(false);
     expect(pressTab(state, COLUMNS).screen.lines).toEqual([]);

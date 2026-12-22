@@ -4,6 +4,9 @@ _Last updated: 2026-12-22_
 
 ## Recently completed
 
+- M5.10a More than 100 new commands (ADR 0185), among them `find`, `sort`, `sed`, `awk`, `chmod`,
+  `ps`, `systemctl`, `journalctl`, `ip` and `ping`, with a default system of processes, services,
+  journal and network behind them. `help NAME` explains each one.
 - M5.9f Mails and achievements carry the time of the working day that the top bar shows (ADR 0184).
 - CI is paused at the owner's wish (ADR 0183): the workflow is disabled, tests run locally.
 - M5.9e "Start again" in the Tickets tab (ADR 0182): after a question, the open ticket's files and
@@ -12,28 +15,26 @@ _Last updated: 2026-12-22_
   every logo file, and a simplified signet with a larger eye and beak for icons up to 24 px.
 - M5.9d A README note for the AppImage on Ubuntu 24.04 and later (ADR 0180): an AppArmor profile
   for PenguinOps alone, with the commands to create, load and remove it.
-- M5.6a Claude's playthrough on the owner's Windows machine: all 25 tickets on the developer bench
-  and all of Story mode in Electron, both in English and German. Fixed: seven "Try it" examples
-  that failed in the solved ticket, a wrong tip in `herbert-desktop`, tips that pointed the wrong
-  way or were missing (steps done too early, right name in the wrong place, renamed or deleted
-  files), and `less`, which swallowed the key after a message such as "Pattern not found". The
-  content tests now run every example and 31 typical mistakes (`tests/content/tips.test.ts`),
-  an end-to-end test no longer races the fullscreen start on a fast computer, and the slowest
-  `grep` test has enough time on a laptop.
 
 ## In progress
 
-- As many Linux commands as possible, moved up by the owner before v0.1.
+- M5.10 As many Linux commands as possible, moved up by the owner before v0.1.
 
 ## Next 3 steps
 
-1. More Linux commands (see In progress).
+1. ROADMAP M5.10b (links and `/dev/null`), then M5.10e (options of `ls`) and M5.10d (shell).
 2. ROADMAP M5.7: the tag `v0.1.0` with `/release`, perhaps after a test tag `v0.1.0-rc.1`.
 3. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
    feel like it.
 
 ## Blockers and open questions
 
+- `sudo` and the commands that manage users (M5.10c) need the owner's decision: who may use `sudo`
+  in the story?
+- Most outputs of the new commands (ADR 0185) come from memory and were not compared with a real
+  Debian 13; their help texts were written without the owner's review.
+- The approved screenshots `game-new-mail`, `game-hint` and `game-restart-dialog` do not match since
+  M5.9e or later; they need `npm run screenshots:update` on Linux.
 - While CI is paused, nothing tests Linux, the installers or the approved screenshots. Enable it
   with `gh workflow enable ci.yml` before M5.7.
 - The new tips and examples of M5.6a were written without the owner's review.

@@ -20,6 +20,22 @@ export type PatternTranslation =
   | { readonly ok: true; readonly regex: RegexNode; readonly warnings: readonly string[] }
   | { readonly ok: false; readonly stage: "regcomp" | "dfa"; readonly error: string };
 
+/**
+ * How `sed` and `awk` read patterns differently from `grep`; every option is off by default.
+ *
+ * - `strict`: glibc's POSIX syntax of `sed -E`, where a repetition at the start of an expression
+ *   and a `{` without a valid interval are errors.
+ * - `matchNewline`: `.` matches a newline too, which only the text of sed and awk can hold.
+ * - `multiline`: `^` and `$` also match at the newlines inside the text (sed's flag `M`).
+ * - `ascii`: classes such as `[:alpha:]` hold only ASCII characters, for mawk's bytes.
+ */
+export interface PatternOptions {
+  readonly strict?: boolean;
+  readonly matchNewline?: boolean;
+  readonly multiline?: boolean;
+  readonly ascii?: boolean;
+}
+
 /** glibc's `RE_DUP_MAX`, the largest count of an interval. */
 const DUP_MAX = 0x7fff;
 
@@ -39,6 +55,22 @@ const CHARACTER_CLASSES: Readonly<Record<string, string>> = {
   cntrl: "\\p{Cc}\\u2028\\u2029",
 };
 
+/** The character classes of ASCII bytes, as `isalpha(3)` and the others see them in UTF-8. */
+const ASCII_CLASSES: Readonly<Record<string, string>> = {
+  alpha: "A-Za-z",
+  upper: "A-Z",
+  lower: "a-z",
+  digit: "0-9",
+  xdigit: "0-9A-Fa-f",
+  alnum: "A-Za-z0-9",
+  space: "\\t\\n\\v\\f\\r ",
+  blank: "\\t ",
+  punct: "!-\\/:-@\\[-`\\{-~",
+  graph: "!-~",
+  print: " -~",
+  cntrl: "\\0-\\x1f\\x7f",
+};
+
 /** The messages of glibc's regcomp. */
 const MESSAGES = {
   bracket: "Unmatched [, [^, [:, [., or [=",
@@ -52,6 +84,7 @@ const MESSAGES = {
   escape: "Trailing backslash",
   backReference: "Invalid back reference",
   tooBig: "Regular expression too big",
+  repetition: "Invalid preceding regular expression",
 } as const;
 
 /** The characters after a backslash that dfa does not call stray (see dfa.c's `lex`). */
@@ -114,9 +147,15 @@ class PatternError extends Error {
  * - Both: `\1` to `\9` refer to a group that is already closed; `\<` `\>` `\b` `\B` match at word
  *   edges; `\w` `\W` `\s` `\S` are classes; `` \` `` and `\'` anchor. A backslash before another
  *   character makes it ordinary, with the warning `stray \ before C`.
+ *
+ * `options` change that for `sed` and `awk`.
  */
-export function translatePattern(pattern: string, syntax: PatternSyntax): PatternTranslation {
-  const parser = new PatternParser(Array.from(pattern), syntax);
+export function translatePattern(
+  pattern: string,
+  syntax: PatternSyntax,
+  options: PatternOptions = {},
+): PatternTranslation {
+  const parser = new PatternParser(Array.from(pattern), syntax, options);
   try {
     return { ok: true, regex: parser.parse(), warnings: parser.warnings };
   } catch (failure) {
@@ -151,6 +190,7 @@ class PatternParser {
   constructor(
     private readonly characters: readonly string[],
     private readonly syntax: PatternSyntax,
+    private readonly options: PatternOptions,
   ) {}
 
   parse(): RegexNode {
@@ -216,6 +256,14 @@ class PatternParser {
    * Returns false if there is none (or it is an ordinary character here).
    */
   private repetition(pieces: Piece[], start: boolean): boolean {
+    if (
+      this.options.strict === true &&
+      this.extended &&
+      start &&
+      ["*", "+", "?", "{"].includes(this.peek() ?? "")
+    ) {
+      throw new PatternError("regcomp", MESSAGES.repetition);
+    }
     const operator = this.readRepetition();
     if (operator === undefined) {
       return false;
@@ -291,6 +339,10 @@ class PatternParser {
       : this.peek() === "\\" && this.peek(1) === "}";
     if ((minimum === undefined && !comma) || !close) {
       if (this.extended) {
+        if (this.options.strict === true) {
+          const closed = this.characters.slice(this.index).includes("}");
+          throw new PatternError("regcomp", closed ? MESSAGES.badInterval : MESSAGES.brace);
+        }
         return undefined;
       }
       throw new PatternError(
@@ -328,17 +380,17 @@ class PatternParser {
     this.index++;
     switch (character) {
       case ".":
-        return simple("[^\\n]");
+        return simple(this.options.matchNewline === true ? "[^]" : "[^\\n]");
       case "[":
         return simple(this.bracket());
       case "^":
         if (this.extended || first || start) {
-          return assertion("line-start");
+          return assertion(this.options.multiline === true ? "newline-start" : "line-start");
         }
         return simple(literal("^"));
       case "$":
         if (this.extended || this.atEndOfBranch()) {
-          return assertion("line-end");
+          return assertion(this.options.multiline === true ? "newline-end" : "line-end");
         }
         return simple(literal("$"));
       case "\\":
@@ -480,7 +532,8 @@ class PatternParser {
       const name = this.characters.slice(this.index + 2, end).join("");
       this.index = end + 2;
       if (kind === ":") {
-        const source = CHARACTER_CLASSES[name];
+        const classes = this.options.ascii === true ? ASCII_CLASSES : CHARACTER_CLASSES;
+        const source = classes[name];
         if (source === undefined) {
           throw new PatternError("regcomp", MESSAGES.className);
         }

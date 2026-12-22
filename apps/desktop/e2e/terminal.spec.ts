@@ -80,7 +80,7 @@ for (const language of LANGUAGES) {
     test("shows the texts of the game commands help and hint", async ({ page }) => {
       await startGame(page);
       await run(page, "help");
-      await expect(page.locator(".terminal__commands code").first()).toHaveText("cat");
+      await expect(page.locator(".terminal__commands code").first()).toHaveText(":");
       await run(page, "hint");
       await expect(page.locator(".terminal__game-label")).toHaveText(language.hint);
       await expect(page.locator(".ticket__hint-label")).toHaveText(language.hint);
@@ -95,10 +95,10 @@ test("completes with Tab, lists on a second Tab and keeps the focus", async ({ p
   await expect(inputLine(page)).toHaveText("max@it-pc03:~$ cd welcome/ ");
   await expect(page.locator(".terminal__input")).toBeFocused();
   await page.keyboard.press("Control+c");
-  await page.keyboard.type("c");
+  await page.keyboard.type("mk");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
-  await expect(page.locator(".terminal__line").nth(-2)).toHaveText("cat    cd     clear  cp     ");
+  await expect(page.locator(".terminal__line").nth(-2)).toHaveText("mkdir   mktemp  ");
 });
 
 test("edits the line and walks through the history", async ({ page }) => {
