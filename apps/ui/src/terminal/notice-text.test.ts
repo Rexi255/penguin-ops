@@ -21,6 +21,7 @@ const INPUTS: Readonly<Record<string, string>> = {
   "notices.invalid-utf8-not-simulated": "echo -e '\\xff'",
   "notices.terminal-input-not-simulated": "cat",
   "notices.last-shell-not-simulated": "exit",
+  "notices.shell-not-simulated": "su -s /bin/sh $USER",
   "notices.array-element": "echo $((a[1]))",
   "notices.input-after-new-shell": "bash; ls",
   "notices.endless-command-not-simulated": "ping localhost",

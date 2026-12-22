@@ -8,6 +8,9 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Users and groups: `useradd`, `usermod`, `passwd`, `adduser` and their like manage accounts, `su` turns
+  you into somebody else, and `/etc/passwd` and `/etc/group` list who is there.
+- `sudo` runs commands as root, once you are promoted to junior Linux admin.
 - Shell scripts: `if`, `for`, `while`, `case`, functions, `$(…)`, `$((…))`, `2>&1` and here-documents
   work, and you can run your own scripts with `./script.sh`, `bash script.sh` or `source`.
 - Commands can wait for you to type: `read` asks a question, `cat > note.txt` takes your lines until

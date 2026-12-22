@@ -9,6 +9,7 @@ import {
   completionQuestion,
   formatCompletionList,
 } from "./completion";
+import { isAdminProgram } from "./programs";
 import { createSession, type Session } from "./session";
 import { buildWorld } from "./world-builder";
 
@@ -73,7 +74,9 @@ const alice = createSession(world, "ws01", "alice");
 const commandNames = COMMANDS.map((command) => command.name);
 
 /** The command names as the list shows them: the builtin `.` is also the name of a directory. */
-const shownCommandNames = commandNames.map((name) => (name === "." ? "./" : name));
+const shownCommandNames = commandNames
+  .filter((name) => !isAdminProgram(name))
+  .map((name) => (name === "." ? "./" : name));
 
 /** The cursor in test lines. */
 const CURSOR = "▮";
@@ -589,6 +592,13 @@ describe("complete: command names", () => {
     expect(press("scripts/").matches).toEqual(["inner/", "run"]);
     expect(tab("./scripts/r")).toBe(`./scripts/run ${CURSOR}`);
     expect(press("./scripts/d").matches).toEqual([]);
+  });
+
+  test("only root sees the programs of /usr/sbin", () => {
+    const request = { world, commandNames, line: "usera", cursor: 5 };
+    const variables = new Map(alice.variables).set("PATH", "/usr/sbin:/usr/bin");
+    expect(complete({ ...request, session: alice }).line).toBe("usera");
+    expect(complete({ ...request, session: { ...alice, variables } }).line).toBe("useradd ");
   });
 
   test("an empty line lists the commands", () => {

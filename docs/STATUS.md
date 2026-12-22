@@ -4,6 +4,8 @@ _Last updated: 2026-12-22_
 
 ## Recently completed
 
+- M5.10c Users and `sudo` (ADR 0188): `useradd`, `usermod`, `passwd`, `adduser`, `su` and their like,
+  with `/etc/passwd`, `/etc/group` and `/etc/shadow`; `sudo` from the promotion to junior Linux admin on.
 - M5.10d The shell as a language (ADR 0187): `if`, loops, `case`, functions, `$(…)`, `2>&1`,
   here-documents, scripts, aliases, `bash` in `bash`, and typing into running commands (`read`,
   `cat`, `rm -i`).
@@ -13,25 +15,24 @@ _Last updated: 2026-12-22_
   `ps`, `systemctl`, `journalctl`, `ip` and `ping`, with a default system of processes, services,
   journal and network behind them. `help NAME` explains each one.
 - M5.9f Mails and achievements carry the time of the working day that the top bar shows (ADR 0184).
-- CI is paused at the owner's wish (ADR 0183): the workflow is disabled, tests run locally.
-- M5.9e "Start again" in the Tickets tab (ADR 0182): after a question, the open ticket's files and
-  terminal go back to its last completed step; everything the player reached stays.
 
 ## In progress
 
-- M5.10 As many Linux commands as possible, moved up by the owner before v0.1.
+Nothing. M5.10 (as many Linux commands as possible) is complete.
 
 ## Next 3 steps
 
-1. ROADMAP M5.10c (`sudo` and users).
-2. ROADMAP M5.7: the tag `v0.1.0` with `/release`, perhaps after a test tag `v0.1.0-rc.1`.
-3. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
+1. ROADMAP M5.7: the tag `v0.1.0` with `/release`, perhaps after a test tag `v0.1.0-rc.1`.
+2. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
    feel like it.
+3. After v0.1: ROADMAP M6, the differential tests that compare the commands with a real Debian 13.
 
 ## Blockers and open questions
 
-- `sudo` and the commands that manage users (M5.10c) need the owner's decision: who may use `sudo`
-  in the story?
+- The curriculum teaches `sudo` in chapter 6, but the player gets it only at about chapter 20 (ADR
+  0188): decide before chapter 6 is planned.
+- The messages of the account commands, `su` and `sudo` come from memory (ADR 0188), and their help texts
+  were written without the owner's review.
 - `sh` scripts run like bash with dash's messages; rare messages and the layout of `type FUNCTION`
   come from memory (ADR 0187).
 - Most outputs of the new commands (ADR 0185) come from memory and were not compared with a real

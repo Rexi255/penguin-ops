@@ -286,6 +286,11 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   The commands are in `src/commands/`, one file per command or small family, with helper files
   prefixed by the command's name (ADR 0185). `CommandContext.runCommand` runs another command as a
   child (`xargs`, `find -exec`, `env`) or in the shell itself (`command`).
+  - Accounts (ADR 0188): `src/accounts.ts` writes `/etc/passwd`, `/etc/group` and `/etc/shadow` from
+    `Host.users` and `Host.groups`, which stay the truth, and changes both together.
+    `src/commands/account-tools.ts` and `passwords.ts` hold what the account commands share;
+    `sessionAs` in `src/session.ts` and `src/commands/user-shell.ts` run programs and shells as
+    another user for `su` and `sudo`.
   - `src/host-system.ts` (ADR 0185): `HostSystem`, the processes, units, journal, hardware and
     network of a host as plain data; `systemOf` gives the host's own or the default of
     `src/host-system-default*.ts`, and `src/host-system-changes.ts` applies signals and unit
@@ -502,8 +507,8 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   game time a new game starts at (Monday, 2026-01-05, 08:00 UTC), and `startingLevelId` the
   first level of the first chapter, which a new game plays (ADR 0095).
 - Shell core (`src/level-session.ts`, ADR 0165): `ShellState` is what every terminal session
-  holds (world, shell, commands used); `startShell` builds a start's world and logs the player
-  in, and `runShellInput` runs an input without rules (history, parse, run or reject, the
+  holds (world, shell, commands used); `startShell` builds a start's world with its account files
+  and logs the player in, `mayUseSudo` (`src/sudo-rank.ts`, ADR 0188) says whether in the group `sudo`, and `runShellInput` runs an input without rules (history, parse, run or reject, the
   commands used). `levelPrompt`, `completeInput` and `interruptLevelInput` take any
   `ShellState`.
 - Level session (`src/level-session.ts`, ADR 0077): `startLevel` builds the world, logs the

@@ -181,6 +181,7 @@ terminal:
   input-failed: In PenguinOps ist etwas schiefgegangen, darum ist diese Eingabe nicht gelaufen. Dein Spielstand ist sicher; versuch die Eingabe noch einmal oder eine andere.
 notices:
   last-shell-not-simulated: "{command} würde jetzt dein Terminal schließen. Deine erste Shell lässt PenguinOps offen, darum hat die Eingabe hier angehalten. Esc öffnet das Menü, wenn du aufhören möchtest."
+  shell-not-simulated: "{shell} würde jetzt auf deine Befehle warten. Als Shell zum Eintippen kennt PenguinOps nur `bash`, und nur, wenn du sie allein in einer Zeile startest, darum hat die Eingabe hier angehalten."
   array-element: Arrays simuliert PenguinOps noch nicht, auch nicht in einer Rechnung (etwa `$((a[1]))`), darum hat die Eingabe hier angehalten.
   input-after-new-shell: Befehle, die auf das Ende einer neuen Shell warten (etwa `ls` in `bash; ls`), simuliert PenguinOps nicht, darum hat die Eingabe hier angehalten. Starte die Shell allein und tippe den Rest nach `exit`.
   command-not-simulated: Den Befehl {command} simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
@@ -225,6 +226,11 @@ help:
   commands: "Befehle, die du nutzen kannst:"
   unknown: Den Befehl {topic} kennt PenguinOps nicht. `help` listet die Befehle, die du nutzen kannst.
 help-topics:
+  "false": "`false` tut nichts und schlägt fehl: Der Exit-Status ist 1."
+  "true": "`true` tut nichts und ist erfolgreich: Der Exit-Status ist 0."
+  "yes": "`yes TEXT` schreibt immer wieder dieselbe Zeile, ohne Text ein `y`. Benutze es in einer Pipe: `yes | head`."
+  addgroup: "`addgroup NAME` legt eine neue Gruppe an, `addgroup BENUTZER GRUPPE` nimmt einen Benutzer in eine auf. Das darf nur root."
+  adduser: "`adduser NAME` legt Schritt für Schritt einen neuen Benutzer an, mit Home-Verzeichnis und Passwort. `adduser BENUTZER GRUPPE` nimmt einen Benutzer in eine Gruppe auf. Das darf nur root."
   alias: "`alias NAME='BEFEHL'` gibt einem Befehl einen Kurznamen, etwa `alias ll='ls -l'`. `alias` allein listet alle auf, `unalias NAME` entfernt einen."
   arch: "`arch` gibt die Art des Prozessors aus, zum Beispiel `x86_64`."
   awk: "`awk PROGRAMM DATEI…` zerlegt jede Zeile in Felder und führt ein kleines Programm darauf aus: `$1` ist das erste Feld, `$NF` das letzte und `NR` die Zeilennummer. `awk -F:` trennt die Felder an Doppelpunkten, mit `awk -v` setzt du eine Variable."
@@ -255,6 +261,8 @@ help-topics:
   dash: "`dash DATEI` führt ein Skript mit Debians kleiner, schneller Shell aus. Es ist dasselbe Programm wie `sh`."
   date: "`date` zeigt Datum und Uhrzeit. `date +%F` wählt ein Format, `date -d '+2 days'` berechnet einen anderen Tag, und `date -r DATEI` zeigt, wann eine Datei geändert wurde."
   declare: "`declare NAME=WERT` setzt eine Variable, `declare -x` exportiert sie auch, und `declare -p NAME` zeigt sie an."
+  delgroup: "`delgroup NAME` entfernt eine Gruppe, solange sie für niemanden die Hauptgruppe ist. Das darf nur root."
+  deluser: "`deluser NAME` entfernt einen Benutzer, behält aber sein Home-Verzeichnis; `deluser --remove-home NAME` löscht auch das. `deluser BENUTZER GRUPPE` nimmt den Benutzer nur aus einer Gruppe. Das darf nur root."
   df: "`df -h` zeigt, wie voll jedes Dateisystem ist, in lesbaren Einheiten wie `G`. `df -h /home` zeigt nur das Dateisystem, auf dem `/home` liegt."
   diff: "`diff DATEI1 DATEI2` zeigt die Zeilen, in denen sich zwei Dateien unterscheiden. `diff -u` zeigt sie mit den Zeilen drum herum, `diff -y` nebeneinander, `diff -r` vergleicht ganze Verzeichnisse und `diff -q` sagt nur, ob sich Dateien unterscheiden."
   dir: "`dir` listet die Dateien in einem Verzeichnis in Spalten auf, wie `ls`."
@@ -272,7 +280,6 @@ help-topics:
   export: "`export NAME=WERT` setzt eine Variable, die auch die Programme sehen, die du startest. `export -p` listet alle auf."
   expr: "`expr 2 + 3` rechnet mit ganzen Zahlen. Um jedes Zeichen gehören Leerzeichen, und `*` braucht Anführungszeichen."
   factor: "`factor ZAHL` zerlegt eine Zahl in ihre Primfaktoren."
-  "false": "`false` tut nichts und schlägt fehl: Der Exit-Status ist 1."
   fgrep: "`fgrep TEXT DATEI…` ist der alte Name von `grep -F`, das den Text genau so sucht, wie du ihn schreibst. Nimm besser `grep -F`."
   file: "`file DATEI` sagt, was für eine Datei es ist, nach ihrem Inhalt und nicht nach ihrem Namen. `file -i` gibt den MIME-Typ aus."
   find: "`find VERZEICHNIS -name '*.log'` durchsucht einen ganzen Verzeichnisbaum nach Dateien. Du kannst auch nach `-type`, `-size` oder `-mtime` suchen und mit `-exec` für jede Datei einen Befehl ausführen."
@@ -280,7 +287,11 @@ help-topics:
   fold: "`fold DATEI` bricht lange Zeilen nach 80 Spalten um, `fold -w 40` nach 40. `fold -s` bricht an Leerzeichen um."
   free: "`free` zeigt, wie viel Arbeitsspeicher belegt und frei ist; `free -h` zeigt es in lesbaren Einheiten wie `Gi`. Die Spalte `available` sagt dir, wie viel neue Programme noch nutzen können."
   getent: "`getent passwd BENUTZER` schlägt einen Benutzer nach, `getent group GRUPPE` eine Gruppe und `getent hosts NAME` die Adresse eines Rechners."
+  gpasswd: "`gpasswd -a BENUTZER GRUPPE` nimmt einen Benutzer in eine Gruppe auf, `gpasswd -d BENUTZER GRUPPE` nimmt ihn wieder heraus. Das darf nur root."
   grep: "`grep MUSTER DATEI…` gibt die Zeilen von Dateien aus, die das Muster enthalten. `grep -i` ignoriert Groß- und Kleinschreibung, `grep -r` durchsucht ganze Verzeichnisse."
+  groupadd: "`groupadd NAME` legt eine neue Gruppe an, `groupadd -g 2000 NAME` mit einer Nummer deiner Wahl. Das darf nur root."
+  groupdel: "`groupdel NAME` entfernt eine Gruppe, solange sie für niemanden die Hauptgruppe ist. Das darf nur root."
+  groupmod: "`groupmod -n NEU ALT` benennt eine Gruppe um, `groupmod -g 2000 NAME` gibt ihr eine andere Nummer. Das darf nur root."
   groups: "`groups` listet die Gruppen auf, zu denen du gehörst, `groups BENUTZER` die eines anderen."
   head: "`head DATEI` gibt die ersten 10 Zeilen einer Datei aus, `head -n 5` die ersten fünf."
   help: "`help` zeigt die Übersicht der Spielbefehle und Tasten, `help NAME` erklärt einen Befehl, etwa `help ls`."
@@ -311,9 +322,11 @@ help-topics:
   mv: "`mv QUELLE ZIEL` verschiebt oder benennt eine Datei oder ein Verzeichnis um."
   ncal: "`ncal` zeigt einen Kalender wie `cal`, aber mit den Wochen in Spalten."
   nl: "`nl DATEI` gibt eine Datei mit nummerierten Zeilen aus, leere Zeilen bekommen keine Nummer. `nl -b a` nummeriert auch sie."
+  nologin: "`nologin` sagt, dass ein Konto nicht verfügbar ist. Es ist die Shell von Konten, mit denen sich niemand anmelden soll."
   nproc: "`nproc` gibt aus, wie viele Prozessoren der Rechner hat."
   nslookup: "`nslookup debian.org` fragt den DNS-Server nach den Adressen eines Namens und zeigt, welcher Server geantwortet hat."
   numfmt: "`numfmt --to=iec 2048` macht aus einer Zahl eine kurze Größe wie `2.0K`, `numfmt --from=iec 2K` rechnet sie zurück."
+  passwd: "`passwd` ändert dein Passwort. Root ändert mit `passwd BENUTZER` auch die der anderen, und `passwd -l BENUTZER` sperrt eins. Während du ein Passwort eintippst, zeigt das Terminal nichts an."
   paste: "`paste DATEI1 DATEI2` stellt die Zeilen von Dateien nebeneinander, getrennt durch Tabs. `paste -d ,` trennt mit Kommas, `paste -s` macht aus allen Zeilen einer Datei eine."
   pgrep: "`pgrep cron` gibt die Prozess-IDs (PIDs) aller Prozesse aus, deren Name `cron` enthält. `-l` zeigt auch die Namen, `-a` die ganzen Befehlszeilen, und `-u alice` sucht nur in den Prozessen eines Benutzers."
   pidof: "`pidof cron` gibt die Prozess-IDs des Programms mit genau diesem Namen aus. `-s` gibt nur eine davon aus."
@@ -349,6 +362,8 @@ help-topics:
   split: "`split DATEI` zerlegt eine Datei in Teile zu je 1000 Zeilen mit den Namen `xaa`, `xab` und so weiter. `split -l 100` nimmt je 100 Zeilen, `split -n 3` macht drei Teile."
   ss: "`ss -tln` zeigt die TCP-Ports, auf denen Programme auf Verbindungen warten, `ss -tulpn` auch UDP und die Programme dahinter. Programme anderer Benutzer siehst du nur als `root`."
   stat: "`stat DATEI` zeigt alles, was das System über eine Datei weiß: Größe, Rechte, Besitzer und Zeiten. `stat -c %a DATEI` gibt nur die Rechte als Zahl aus."
+  su: "`su - BENUTZER` öffnet eine Shell als anderer Benutzer, nach dessen Passwort; ohne Namen ist das root. `su -c BEFEHL BENUTZER` führt nur einen Befehl aus. `exit` bringt dich zurück."
+  sudo: "`sudo BEFEHL` führt einen Befehl als root aus, `sudo -u BENUTZER BEFEHL` als anderer Benutzer, und `sudo -i` öffnet eine Shell als root, bis du `exit` eintippst. Du darfst es benutzen, sobald du Junior Linux-Admin bist."
   systemctl: "`systemctl status ssh` zeigt, ob ein Dienst läuft. Als `root` steuerst du Dienste mit `systemctl start`, `stop` und `restart`; `enable` und `disable` legen fest, ob sie mit dem Rechner starten."
   tac: "`tac DATEI` gibt die Zeilen einer Datei in umgekehrter Reihenfolge aus, die letzte zuerst: `cat` rückwärts."
   tail: "`tail DATEI` gibt die letzten 10 Zeilen einer Datei aus, `tail -n 5` die letzten fünf."
@@ -359,7 +374,6 @@ help-topics:
   tr: "`tr` ersetzt Zeichen im Text aus einer Pipe: `cat DATEI | tr a-z A-Z` macht Großbuchstaben daraus. `tr -d` löscht Zeichen, `tr -s` macht aus mehreren gleichen hintereinander eines."
   traceroute: "`traceroute debian.org` zeigt die Router auf dem Weg zu einem Rechner. `-n` zeigt nur Adressen; drei Sterne bedeuten, dass ein Router nicht antwortet."
   tree: "`tree` zeichnet ein Verzeichnis und alles darunter als Baum. `tree -L 2` zeigt nur zwei Ebenen, `tree -a` auch versteckte Dateien."
-  "true": "`true` tut nichts und ist erfolgreich: Der Exit-Status ist 0."
   truncate: "`truncate -s GRÖSSE DATEI` kürzt oder verlängert eine Datei auf eine Größe. `truncate -s 0 DATEI` leert sie, zum Beispiel eine zu groß gewordene Logdatei."
   tty: "`tty` gibt den Namen deines Terminals aus."
   type: "`type NAME` sagt dir, was ein Befehl ist: Teil der Shell oder ein Programm, und wo es liegt. `type -a` zeigt alle Treffer."
@@ -372,6 +386,9 @@ help-topics:
   unlink: "`unlink DATEI` löscht genau eine Datei, ohne Optionen und ohne Nachfrage. Normalerweise nimmst du `rm`."
   unset: "`unset NAME` entfernt eine Variable."
   uptime: "`uptime` zeigt die Uhrzeit, wie lange der Rechner schon läuft, wie viele Benutzer angemeldet sind und die Auslastung. `uptime -p` zeigt nur die Laufzeit in Worten."
+  useradd: "`useradd -m -s /bin/bash NAME` legt einen neuen Benutzer mit Home-Verzeichnis und bash an. Ohne `-m` gibt es kein Home-Verzeichnis. Das darf nur root; `adduser` fragt alles Schritt für Schritt ab."
+  userdel: "`userdel NAME` entfernt einen Benutzer, `userdel -r NAME` auch sein Home-Verzeichnis. Das darf nur root."
+  usermod: "`usermod -aG GRUPPE BENUTZER` nimmt einen Benutzer in eine weitere Gruppe auf; ohne `-a` verlässt er alle anderen Gruppen. `usermod -s SHELL BENUTZER` ändert die Shell, `usermod -L BENUTZER` sperrt das Passwort. Das darf nur root."
   users: "`users` gibt die Namen der angemeldeten Benutzer aus."
   vdir: "`vdir` listet die Dateien in einem Verzeichnis mit Details auf, wie `ls -l`."
   w: "`w` zeigt, wer angemeldet ist, seit wann und was die Person gerade tut. `w -h` lässt die Kopfzeilen weg."
@@ -380,7 +397,6 @@ help-topics:
   who: "`who` zeigt, wer angemeldet ist, wo und seit wann. `who -H` ergänzt Überschriften, `who -b` zeigt, wann der Rechner gestartet ist."
   whoami: "`whoami` gibt den Namen deines Benutzers aus."
   xargs: "`xargs BEFEHL` macht aus seiner Eingabe Argumente für einen Befehl: `find . -name '*.tmp' | xargs rm`. `xargs -n 1` führt den Befehl für jedes Argument einzeln aus."
-  "yes": "`yes TEXT` schreibt immer wieder dieselbe Zeile, ohne Text ein `y`. Benutze es in einer Pipe: `yes | head`."
 pause:
   title: Pause
   continue: Weiterspielen

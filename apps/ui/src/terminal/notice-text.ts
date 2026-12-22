@@ -49,6 +49,8 @@ function commandNoticeText(
         command,
         variable: { code: notice.variable },
       });
+    case "shell-not-simulated":
+      return texts.rich("notices.shell-not-simulated", { shell: { code: notice.shell } });
     case "command-not-simulated":
     case "complex-pattern-not-simulated":
     case "large-output-not-simulated":

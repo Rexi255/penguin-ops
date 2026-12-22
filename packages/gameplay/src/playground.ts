@@ -30,6 +30,8 @@ export interface PlaygroundSetup {
   readonly world: BaseWorld;
   /** The player's Linux user name (ADR 0019). */
   readonly player: string;
+  /** Whether the player may use `sudo` (`mayUseSudo`, ADR 0188). */
+  readonly usesSudo?: boolean;
 }
 
 /** The state of a visit to the playground. */
@@ -44,14 +46,18 @@ export type PlaygroundInputResult = IncompleteInput | ShellInputResult<Playgroun
 const NO_FILE_TEXTS: ReadonlyMap<string, string> = new Map();
 
 /** The setup of the content's playground for the player `player`. */
-export function playgroundSetup(content: Content, player: string): PlaygroundSetup {
+export function playgroundSetup(
+  content: Content,
+  player: string,
+  usesSudo = false,
+): PlaygroundSetup {
   const { playground } = content;
   const world = content.worlds.get(playground.world ?? DEFAULT_WORLD_ID);
   if (world === undefined) {
     // loadContent never returns a playground without its world.
     throw new Error("the content has no world for the playground");
   }
-  return { playground, world, player };
+  return { playground, world, player, usesSudo };
 }
 
 /**
@@ -60,8 +66,15 @@ export function playgroundSetup(content: Content, player: string): PlaygroundSet
  * `startLevel`. Throws what `startLevel` throws for a start that cannot be built.
  */
 export function startPlayground(setup: PlaygroundSetup, clock: GameClock): PlaygroundSession {
-  const { playground, world, player } = setup;
-  const { world: built, shell } = startShell(world, playground, player, NO_FILE_TEXTS, clock);
+  const { playground, world, player, usesSudo } = setup;
+  const { world: built, shell } = startShell(
+    world,
+    playground,
+    player,
+    NO_FILE_TEXTS,
+    clock,
+    usesSudo,
+  );
   return { playground, world: built, shell, commandsUsed: [] };
 }
 

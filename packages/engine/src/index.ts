@@ -1,4 +1,5 @@
 // Public API of the engine package.
+export { withAccountFiles } from "./accounts";
 export {
   type CharacterDeviceNode,
   type DirectoryNode,
@@ -108,6 +109,7 @@ export {
   type CommandNotSimulated,
   type ComplexPatternNotSimulated,
   type EndlessCommandNotSimulated,
+  type ShellNotSimulated,
   type CommandResult,
   type CommandStop,
   type CommandTerminal,

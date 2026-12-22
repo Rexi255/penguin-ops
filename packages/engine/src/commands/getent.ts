@@ -1,9 +1,9 @@
 // The command `getent` of glibc 2.41: looks entries up in the databases of the system. The game
 // has `passwd`, `group` and `hosts`; `hosts` reads `/etc/hosts` and then asks the DNS server.
 
+import { groupLine, passwdLine } from "../accounts";
 import { hostOf } from "../fs-tree";
 import { type NetworkHost, sessionSystem } from "../host-system";
-import type { Group, User } from "../world";
 import { hostsFile } from "./hostname";
 import { defineUsageCommand, flag, withValue } from "./system-options";
 
@@ -29,17 +29,6 @@ const OTHER_DATABASES: ReadonlySet<string> = new Set([
   "services",
   "shadow",
 ]);
-
-/** A line of `/etc/passwd`; only root has a full name. */
-function passwdLine({ name, uid, gid, home, shell }: User): string {
-  const fullName = uid === 0 ? "root" : "";
-  return `${name}:x:${String(uid)}:${String(gid)}:${fullName}:${home}:${shell}\n`;
-}
-
-/** A line of `/etc/group`. */
-function groupLine({ name, gid, members }: Group): string {
-  return `${name}:x:${String(gid)}:${members.join(",")}\n`;
-}
 
 function hostsLine(address: string, names: readonly string[]): string {
   return `${address.padEnd(15)} ${names.join(" ")}\n`;

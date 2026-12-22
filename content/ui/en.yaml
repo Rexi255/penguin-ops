@@ -181,6 +181,7 @@ terminal:
   input-failed: Something went wrong inside PenguinOps, so this input did not run. Your game is safe; try the input again or a different one.
 notices:
   last-shell-not-simulated: "{command} would now close your terminal. PenguinOps keeps your first shell open, so the input stopped here. Esc opens the menu if you want to stop playing."
+  shell-not-simulated: "{shell} would now wait for your commands. As a shell to type in, PenguinOps only has `bash`, and only if you start it alone in one line, so the input stopped here."
   array-element: PenguinOps does not simulate arrays yet, not even inside a calculation (such as `$((a[1]))`), so the input stopped here.
   input-after-new-shell: PenguinOps does not simulate commands that wait for a new shell to end (such as `ls` in `bash; ls`), so the input stopped here. Start the shell alone, and type the rest after `exit`.
   command-not-simulated: PenguinOps does not simulate the command {command} yet, so the input stopped here.
@@ -225,6 +226,11 @@ help:
   commands: "Commands you can use:"
   unknown: PenguinOps does not know the command {topic}. `help` lists the commands you can use.
 help-topics:
+  "false": "`false` does nothing and fails: its exit status is 1."
+  "true": "`true` does nothing and succeeds: its exit status is 0."
+  "yes": "`yes TEXT` writes the same line again and again, without a text `y`. Use it in a pipe: `yes | head`."
+  addgroup: "`addgroup NAME` creates a new group, `addgroup USER GROUP` puts a user into one. Only root may do that."
+  adduser: "`adduser NAME` creates a new user step by step, with a home directory and a password. `adduser USER GROUP` puts a user into a group. Only root may do that."
   alias: "`alias NAME='COMMAND'` gives a command a short name, such as `alias ll='ls -l'`. `alias` alone lists all of them, `unalias NAME` removes one."
   arch: "`arch` prints the type of the processor, for example `x86_64`."
   awk: "`awk PROGRAM FILE…` splits every line into fields and runs a small program on it: `$1` is the first field, `$NF` the last one and `NR` the line number. `awk -F:` separates the fields at colons, `awk -v` sets a variable."
@@ -255,6 +261,8 @@ help-topics:
   dash: "`dash FILE` runs a script with Debian's small, fast shell. It is the same program as `sh`."
   date: "`date` shows the date and time. `date +%F` picks a format, `date -d '+2 days'` calculates another day and `date -r FILE` shows when a file changed."
   declare: "`declare NAME=VALUE` sets a variable, `declare -x` also exports it, and `declare -p NAME` shows it."
+  delgroup: "`delgroup NAME` removes a group, as long as it is nobody's primary group. Only root may do that."
+  deluser: "`deluser NAME` removes a user but keeps their home directory; `deluser --remove-home NAME` deletes that too. `deluser USER GROUP` only takes the user out of a group. Only root may do that."
   df: "`df -h` shows how full every file system is, in readable units such as `G`. `df -h /home` shows only the file system that holds `/home`."
   diff: "`diff FILE1 FILE2` shows the lines in which two files differ. `diff -u` shows them with the lines around them, `diff -y` side by side, `diff -r` compares whole directories and `diff -q` only says whether files differ."
   dir: "`dir` lists the files in a directory in columns, like `ls`."
@@ -272,7 +280,6 @@ help-topics:
   export: "`export NAME=VALUE` sets a variable that the programs you start see too. `export -p` lists all of them."
   expr: "`expr 2 + 3` calculates with whole numbers. Blanks are needed around every sign, and `*` needs quotes."
   factor: "`factor NUMBER` splits a number into its prime factors."
-  "false": "`false` does nothing and fails: its exit status is 1."
   fgrep: "`fgrep TEXT FILE…` is the old name of `grep -F`, which searches for the text exactly as you write it. Use `grep -F` instead."
   file: "`file FILE` says what kind of file it is, from its content and not from its name. `file -i` prints the MIME type."
   find: "`find DIRECTORY -name '*.log'` searches a whole directory tree for files. You can also search by `-type`, `-size` or `-mtime`, and run a command for each file with `-exec`."
@@ -280,7 +287,11 @@ help-topics:
   fold: "`fold FILE` breaks long lines after 80 columns, `fold -w 40` after 40. `fold -s` breaks at spaces."
   free: "`free` shows how much memory is used and free; `free -h` shows it in readable units such as `Gi`. The column `available` tells you how much new programs can still use."
   getent: "`getent passwd USER` looks up a user, `getent group GROUP` a group and `getent hosts NAME` the address of a computer."
+  gpasswd: "`gpasswd -a USER GROUP` puts a user into a group, `gpasswd -d USER GROUP` takes them out again. Only root may do that."
   grep: "`grep PATTERN FILE…` prints the lines of files that contain the pattern. `grep -i` ignores upper and lower case, `grep -r` searches whole directories."
+  groupadd: "`groupadd NAME` creates a new group, `groupadd -g 2000 NAME` with a number of your choice. Only root may do that."
+  groupdel: "`groupdel NAME` removes a group, as long as it is nobody's primary group. Only root may do that."
+  groupmod: "`groupmod -n NEW OLD` renames a group, `groupmod -g 2000 NAME` gives it another number. Only root may do that."
   groups: "`groups` lists the groups you belong to, `groups USER` those of another user."
   head: "`head FILE` prints the first 10 lines of a file, `head -n 5` the first five."
   help: "`help` shows the overview of the game commands and keys, `help NAME` explains a command, such as `help ls`."
@@ -311,9 +322,11 @@ help-topics:
   mv: "`mv SOURCE TARGET` moves or renames a file or a directory."
   ncal: "`ncal` shows a calendar like `cal`, with the weeks in columns."
   nl: "`nl FILE` prints a file with numbered lines and leaves empty lines without a number. `nl -b a` numbers those too."
+  nologin: "`nologin` says that an account is not available. It is the shell of accounts that nobody should log in to."
   nproc: "`nproc` prints how many processors the computer has."
   nslookup: "`nslookup debian.org` asks the DNS server for the addresses of a name and shows which server answered."
   numfmt: "`numfmt --to=iec 2048` turns a number into a short size such as `2.0K`, `numfmt --from=iec 2K` turns it back."
+  passwd: "`passwd` changes your password. Root changes those of others with `passwd USER`, and `passwd -l USER` locks one. While you type a password, the terminal shows nothing."
   paste: "`paste FILE1 FILE2` puts the lines of files next to each other, separated by tabs. `paste -d ,` separates them with commas, `paste -s` puts all lines of a file into one."
   pgrep: "`pgrep cron` prints the process IDs (PIDs) of all processes whose name contains `cron`. `-l` adds the names, `-a` the whole command lines, and `-u alice` searches only the processes of one user."
   pidof: "`pidof cron` prints the process IDs of the program with exactly this name. `-s` prints only one of them."
@@ -349,6 +362,8 @@ help-topics:
   split: "`split FILE` cuts a file into parts of 1000 lines called `xaa`, `xab` and so on. `split -l 100` takes 100 lines each, `split -n 3` makes three parts."
   ss: "`ss -tln` shows the TCP ports on which programs wait for connections, `ss -tulpn` also UDP and the programs behind them. You see the programs of other users only as `root`."
   stat: "`stat FILE` shows everything the system knows about a file: size, permissions, owner and times. `stat -c %a FILE` prints only the permissions as a number."
+  su: "`su - USER` opens a shell as another user, after that user's password; without a name it is root. `su -c COMMAND USER` runs only one command. `exit` brings you back."
+  sudo: "`sudo COMMAND` runs a command as root, `sudo -u USER COMMAND` as another user, and `sudo -i` opens a shell as root until you type `exit`. You may use it once you are a junior Linux admin."
   systemctl: "`systemctl status ssh` shows whether a service runs. As `root` you control services with `systemctl start`, `stop` and `restart`; `enable` and `disable` decide whether they start with the computer."
   tac: "`tac FILE` prints the lines of a file in reverse order, the last one first: `cat` backwards."
   tail: "`tail FILE` prints the last 10 lines of a file, `tail -n 5` the last five."
@@ -359,7 +374,6 @@ help-topics:
   tr: "`tr` replaces characters in the text from a pipe: `cat FILE | tr a-z A-Z` makes capital letters. `tr -d` deletes characters, `tr -s` squeezes repeated ones into one."
   traceroute: "`traceroute debian.org` shows the routers on the way to a computer. `-n` shows only addresses; three stars mean that a router does not answer."
   tree: "`tree` draws a directory and everything below it as a tree. `tree -L 2` shows only two levels, `tree -a` also hidden files."
-  "true": "`true` does nothing and succeeds: its exit status is 0."
   truncate: "`truncate -s SIZE FILE` cuts or extends a file to a size. `truncate -s 0 FILE` empties it, for example a log file that grew too large."
   tty: "`tty` prints the name of your terminal."
   type: "`type NAME` tells what a command is: part of the shell or a program, and where it is. `type -a` shows all matches."
@@ -372,6 +386,9 @@ help-topics:
   unlink: "`unlink FILE` deletes exactly one file, without options and without asking. Usually you use `rm`."
   unset: "`unset NAME` removes a variable."
   uptime: "`uptime` shows the time, how long the computer has been running, how many users are logged in and the load. `uptime -p` shows only the running time in words."
+  useradd: "`useradd -m -s /bin/bash NAME` creates a new user with a home directory and bash. Without `-m` there is no home directory. Only root may do that; `adduser` asks for everything step by step."
+  userdel: "`userdel NAME` removes a user, `userdel -r NAME` their home directory too. Only root may do that."
+  usermod: "`usermod -aG GROUP USER` puts a user into one more group; without `-a` the user leaves all other groups. `usermod -s SHELL USER` changes the shell, `usermod -L USER` locks the password. Only root may do that."
   users: "`users` prints the names of the users who are logged in."
   vdir: "`vdir` lists the files in a directory with details, like `ls -l`."
   w: "`w` shows who is logged in, since when, and what they are doing. `w -h` leaves out the header."
@@ -380,7 +397,6 @@ help-topics:
   who: "`who` shows who is logged in, where and since when. `who -H` adds headings, `who -b` shows when the computer started."
   whoami: "`whoami` prints the name of your user."
   xargs: "`xargs COMMAND` turns its input into arguments for a command: `find . -name '*.tmp' | xargs rm`. `xargs -n 1` runs the command once for each argument."
-  "yes": "`yes TEXT` writes the same line again and again, without a text `y`. Use it in a pipe: `yes | head`."
 pause:
   title: Paused
   continue: Continue

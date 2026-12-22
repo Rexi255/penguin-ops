@@ -42,6 +42,8 @@ export interface UserSpec {
   readonly home?: string;
   /** Default: `/bin/bash`. */
   readonly shell?: string;
+  /** The password field of `/etc/shadow`; empty for no password. Default: `!`, locked. */
+  readonly password?: string;
 }
 
 /**
@@ -152,6 +154,7 @@ function buildUser(spec: UserSpec, groups: readonly Group[], fail: Fail): User {
     gid: group.gid,
     home: spec.home ?? (spec.uid === 0 ? "/root" : `/home/${spec.name}`),
     shell: spec.shell ?? DEFAULT_SHELL,
+    ...(spec.password === undefined ? {} : { password: spec.password }),
   };
 }
 

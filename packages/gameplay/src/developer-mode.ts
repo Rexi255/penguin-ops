@@ -39,6 +39,7 @@ export function levelSetup(
   levelId: string,
   language: string,
   player: string,
+  usesSudo = false,
 ): LevelSetup {
   const level = content.levels.get(levelId);
   if (level === undefined) {
@@ -52,7 +53,7 @@ export function levelSetup(
   }
   const texts = levelTexts(catalogs, language).texts;
   const fileTexts = new Map([...texts].map(([key, text]) => [key, text.source]));
-  return { level, world, fileTexts, player };
+  return { level, world, fileTexts, player, usesSudo };
 }
 
 /**

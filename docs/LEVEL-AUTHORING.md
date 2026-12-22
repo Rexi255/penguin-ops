@@ -426,7 +426,8 @@ The level session (ADR 0077) starts the level and evaluates its rules after ever
   (``bash: syntax error near unexpected token `;;'``) and counts as output. Syntax the game
   does not simulate yet shows a game notice and runs nothing. If a command waits for the player to
   type (`read`, `cat`, `rm -i`), the rules are evaluated when the input ends. A reference solution
-  cannot type into a command, so a level cannot require it yet (ADR 0187).
+  cannot type into a command, so a level cannot require it yet (ADR 0187). It also runs without `sudo`, which the
+  player only gets with the rank `junior-linux-admin` (ADR 0188).
 - **Order after an input:** first the goal or the next steps, then the extra goals, then the
   tips. A solved ticket stays solved.
 - **Extra goals** are reached once each, also after the ticket is solved.

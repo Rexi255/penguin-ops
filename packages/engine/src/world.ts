@@ -16,6 +16,15 @@ export interface User {
   readonly home: string;
   /** Absolute path of the login shell. */
   readonly shell: string;
+  /** The comment field of `/etc/passwd`, usually the full name. Default: `root` for root, else empty. */
+  readonly fullName?: string;
+  /**
+   * The password field of `/etc/shadow` (ADR 0188): a hash, empty if the user needs no password,
+   * or starting with `!` if no password fits. Default: `!`.
+   */
+  readonly password?: string;
+  /** The day of the last change of the password, counted from 1970-01-01. */
+  readonly passwordDay?: number;
 }
 
 /** A group, like a line of `/etc/group`. */

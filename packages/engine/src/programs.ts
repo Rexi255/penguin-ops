@@ -26,6 +26,17 @@ const ADMIN_PROGRAMS: ReadonlySet<string> = new Set(
   ).split(" "),
 );
 
+/** Whether Debian has the program `name` in `/usr/sbin`. */
+export function isAdminProgram(name: string): boolean {
+  return ADMIN_PROGRAMS.has(name);
+}
+
+/** Whether the shell finds Debian's program `name`; those of `/usr/sbin` need it in `PATH`. */
+export function isReachable({ variables }: Session, name: string): boolean {
+  const directories = (variables.get("PATH") ?? "").split(":");
+  return !isAdminProgram(name) || directories.some((path) => /^\/(?:usr\/)?sbin$/u.test(path));
+}
+
 /** The programs of `/usr/games`. */
 const GAMES: ReadonlySet<string> = new Set(["cowsay", "cowthink", "fortune", "lolcat", "sl"]);
 

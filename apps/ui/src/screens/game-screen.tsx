@@ -87,6 +87,7 @@ import {
   modeRules,
   newTicketRecord,
   playgroundSetup,
+  mayUseSudo,
   rankOf,
   resumeTicket,
   type SaveGame,
@@ -239,6 +240,11 @@ function levelOf(content: Content, levelId: string) {
   return level;
 }
 
+/** Whether a player who solved the tickets `solved` may use `sudo` (ADR 0188). */
+function usesSudo(content: Content, solved: ReadonlySet<string>): boolean {
+  return mayUseSudo(content.ranks, rankOf(content, solved));
+}
+
 export function GameScreen({
   content,
   save,
@@ -272,10 +278,17 @@ export function GameScreen({
   // The game time of the whole game (ADR 0104): the latest time of any of its terminals.
   const gameTime = useRef(save.gameTime);
   // A terminal for the ticket of `record`, resumed where the save left it at the game time.
+  // The rank that the solved tickets give decides whether the player may use `sudo` (ADR 0188).
   const resumeTerminal = useCallback(
-    (record: TicketRecord) => {
+    (record: TicketRecord, solvedTickets: ReadonlySet<string>) => {
       const clock = createGameClock(gameTime.current);
-      const setup = levelSetup(content, record.level, language, userName);
+      const setup = levelSetup(
+        content,
+        record.level,
+        language,
+        userName,
+        usesSudo(content, solvedTickets),
+      );
       const session = resumeTicket(setup, clock, record);
       gameTime.current = clock.now();
       return createTerminal(session, clock.now());
@@ -302,7 +315,7 @@ export function GameScreen({
     if (record === undefined || !isTicketOpen(chapters, mode, solvedBefore, record.level)) {
       throw new Error(`The current ticket "${save.currentTicket}" of the save is not open.`);
     }
-    return { levelId: record.level, restarts: 0, terminal: resumeTerminal(record) };
+    return { levelId: record.level, restarts: 0, terminal: resumeTerminal(record, solvedBefore) };
   });
   // The visit to the playground while the player is there, in place of the ticket (ADR 0166).
   const [visit, setVisit] = useState<PlaygroundVisit | undefined>(undefined);
@@ -612,6 +625,7 @@ export function GameScreen({
                 ticket === undefined
                   ? newTicketRecord(id)
                   : ticketRecordOf(levelOf(content, id), ticket),
+                solved,
               )
             : { ...kept, time: Math.max(kept.time, gameTime.current) };
         setOpened({ levelId: id, restarts: opened.restarts, terminal });
@@ -625,14 +639,14 @@ export function GameScreen({
       setPanelOpen(false);
       focusAfterRender("terminal", { terminal: ticketTerminalKey(id, opened.restarts) });
     },
-    [levelId, visit, opened, progress, content, resumeTerminal, focusAfterRender],
+    [levelId, visit, opened, progress, content, solved, resumeTerminal, focusAfterRender],
   );
 
   // Starting the ticket again resumes it like a loaded game does (ADR 0182): at its last completed
   // step, in a new terminal with the focus, at the game time.
   const restartTicket = useCallback(() => {
     const restarted = restartProgress(levelOf(content, levelId), ticketProgress);
-    const terminal = resumeTerminal(ticketRecordOf(levelOf(content, levelId), restarted));
+    const terminal = resumeTerminal(ticketRecordOf(levelOf(content, levelId), restarted), solved);
     const restarts = opened.restarts + 1;
     terminals.current.set(levelId, terminal);
     setOpened({ levelId, restarts, terminal });
@@ -658,7 +672,10 @@ export function GameScreen({
       terminals.current.set(levelId, opened.terminal);
     }
     const clock = createGameClock(gameTime.current);
-    const session = startPlayground(playgroundSetup(content, userName), clock);
+    const session = startPlayground(
+      playgroundSetup(content, userName, usesSudo(content, solved)),
+      clock,
+    );
     visits.current += 1;
     setVisit({ number: visits.current, terminal: createTerminal(session, clock.now()) });
     setTicketsView("ticket");
@@ -666,7 +683,7 @@ export function GameScreen({
     focusAfterRender("terminal", {
       terminal: `${PLAYGROUND_CURRENT}-${String(visits.current)}`,
     });
-  }, [levelId, opened.terminal, content, userName, focusAfterRender]);
+  }, [levelId, opened.terminal, content, userName, solved, focusAfterRender]);
 
   const showInbox = useCallback(() => {
     setTicketsView("inbox");

@@ -44,7 +44,7 @@ import {
   type UnsupportedSyntax,
   type Word,
 } from "./parser";
-import { programAt, type ProgramSearch, searchPath } from "./programs";
+import { programAt, type ProgramSearch, searchPath, isAdminProgram } from "./programs";
 import {
   DEFAULT_IFS,
   environmentOf,
@@ -263,7 +263,13 @@ export interface ChildOptions {
    * does: builtins that exist only inside bash are found too, and `ChildResult.session` holds
    * the changed session.
    */
-  readonly inShell: boolean;
+  readonly inShell?: boolean;
+  /**
+   * Lets the child put a new interactive shell in the place of the current one if the command
+   * itself may do that (`ShellAccess.canStartShell`): `su` and `sudo` start `bash` so. The new
+   * shell is `ChildResult.session` then, with a `parent`.
+   */
+  readonly startsShell?: boolean;
 }
 
 /**
@@ -315,6 +321,15 @@ export interface InvalidUtf8NotSimulated {
  */
 export interface TerminalInputNotSimulated {
   readonly key: "terminal-input-not-simulated";
+}
+
+/**
+ * The command would start an interactive shell that the game cannot start there (ADR 0188): it only
+ * has bash, and only for a command that is the whole input. `shell` is the shell's path.
+ */
+export interface ShellNotSimulated {
+  readonly key: "shell-not-simulated";
+  readonly shell: string;
 }
 
 /**
@@ -371,6 +386,7 @@ export type CommandNotice =
   | CommandNotSimulated
   | ComplexPatternNotSimulated
   | EndlessCommandNotSimulated
+  | ShellNotSimulated
   | LargeOutputNotSimulated
   | OptionNotSimulated
   | VariableNotSimulated
@@ -1658,6 +1674,10 @@ class Runner {
       if (path !== undefined && found?.kind === "file") {
         return this.resolveFile(search, path, found.node, args, 0);
       }
+      if (path === undefined && isAdminProgram(name)) {
+        // Only root has `/usr/sbin` in `PATH` (ADR 0188).
+        return { kind: "not-found" };
+      }
       if (implementation !== undefined) {
         return { kind: "command", run: implementation, name, args };
       }
@@ -1947,7 +1967,7 @@ class Runner {
       stderr: (text) => {
         write("stderr", shellMessage(text));
       },
-      runCommand: (child, options) => this.runChild(shared, name, child, options?.inShell === true),
+      runCommand: (child, options) => this.runChild(shared, name, child, options ?? {}),
       isCommand: (candidate) =>
         this.commands(candidate) !== undefined || KNOWN_COMMANDS.has(candidate),
       shell,
@@ -1960,7 +1980,7 @@ class Runner {
     shared: SharedContext,
     parent: string,
     child: ChildCommand,
-    inShell: boolean,
+    { inShell = false, startsShell = false }: ChildOptions,
   ): ChildResult {
     const { name, session, world } = child;
     if (!inShell && SHELL_ONLY_BUILTINS.has(name)) {
@@ -1989,7 +2009,10 @@ class Runner {
       ...child,
       name: resolved.name,
       args: resolved.args,
-      shell: { ...shared.shell, canStartShell: inShell && shared.shell.canStartShell },
+      shell: {
+        ...shared.shell,
+        canStartShell: (inShell || startsShell) && shared.shell.canStartShell,
+      },
     });
     if ("stop" in result) {
       const command = result.command ?? name;
@@ -2008,7 +2031,7 @@ class Runner {
       kind: "exit",
       exitStatus,
       world: result.world ?? world,
-      session: inShell ? (result.session ?? session) : session,
+      session: inShell || startsShell ? (result.session ?? session) : session,
     };
   }
 

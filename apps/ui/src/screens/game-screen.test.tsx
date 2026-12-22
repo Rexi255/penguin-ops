@@ -2304,6 +2304,25 @@ describe("GameScreen: the playground (ADR 0166)", () => {
     expect(screen.getByRole("button", { name: PLAYGROUND.en.row })).toBeDefined();
   });
 
+  test.each([
+    ["trainee", "max is not in the sudoers file."],
+    ["junior-linux-admin", "root"],
+  ])("lets a player use sudo only from the promotion on: %s (ADR 0188)", async (rank, answer) => {
+    const [first, ...others] = content.chapters;
+    if (first === undefined) {
+      throw new Error("the test content has no chapter");
+    }
+    const chapters = [{ ...first, promotion: rank }, ...others];
+    const start = newGame("first-steps", "sandbox");
+    const tickets = first.levels.map((level) => ({ ...newTicketRecord(level), solved: true }));
+    const save = { ...start, tickets };
+    renderGameScreen("en", "first-steps", "sandbox", save, false, { ...content, chapters });
+    await openPlayground();
+    await userEvent.click(commandLine());
+    await userEvent.keyboard("sudo whoami{Enter}");
+    expect(screen.getByRole("log").textContent).toContain(`$ sudo whoami${answer}`);
+  });
+
   test("marks the playground's row as current in the inbox during a visit", async () => {
     renderGameScreen("en", "first-steps", "sandbox");
     await openPlayground();

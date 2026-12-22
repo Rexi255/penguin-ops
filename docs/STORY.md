@@ -115,7 +115,8 @@ A realistic Linux career:
 Promotions are rare story moments: about one every 10 to 20 chapters. Completing chapter 2
 "Tidying up" promotes the intern to trainee, so that version 0.1 ends with a promotion; the
 promotion to junior Linux admin comes at about chapter 20, and the later ones are placed when
-their chapters are planned. Until M4.3 the prototype's `first-day` still promotes to trainee.
+their chapters are planned. With the promotion to junior Linux admin the player may use `sudo`, without
+a password; before it, `sudo` refuses like on a real system ([ADR 0188](decisions/0188-accounts-sudo-from-a-promotion-on-and-su.md)). Until M4.3 the prototype's `first-day` still promotes to trainee.
 
 ## Glossary (German ↔ English)
 

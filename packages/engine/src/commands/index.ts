@@ -2,6 +2,15 @@
 // (ADR 0103). `COMMANDS` is the list that a game session registers with `createCommandLookup`;
 // ROADMAP M1.8 to M1.10 add to it.
 
+import { addgroup, adduser, delgroup, deluser } from "./adduser";
+import { gpasswd, groupadd, groupdel, groupmod } from "./group-accounts";
+import { passwd } from "./passwd";
+import { su } from "./su";
+import { sudo } from "./sudo";
+import { useradd } from "./useradd";
+import { userdel } from "./userdel";
+import { usermod } from "./usermod";
+import { nologin } from "./user-shell";
 import type { RegisteredCommand } from "../command-registry";
 import { alias, unalias } from "./alias";
 import { awk, mawk } from "./awk";
@@ -150,6 +159,8 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   dot,
   colon,
   testBracket,
+  addgroup,
+  adduser,
   alias,
   arch,
   awk,
@@ -178,6 +189,8 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   dash,
   date,
   declare,
+  delgroup,
+  deluser,
   df,
   diff,
   dir,
@@ -202,7 +215,11 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   fold,
   free,
   getent,
+  gpasswd,
   grep,
+  groupadd,
+  groupdel,
+  groupmod,
   groups,
   head,
   help,
@@ -233,9 +250,11 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   mv,
   ncal,
   nl,
+  nologin,
   nproc,
   nslookup,
   numfmt,
+  passwd,
   paste,
   pgrep,
   pidof,
@@ -271,6 +290,8 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   split,
   ss,
   stat,
+  su,
+  sudo,
   systemctl,
   tac,
   tail,
@@ -294,6 +315,9 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   unlink,
   unset,
   uptime,
+  useradd,
+  userdel,
+  usermod,
   users,
   vdir,
   w,

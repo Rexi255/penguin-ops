@@ -11,6 +11,7 @@ import { openDirectory } from "./fs-read";
 import { expandPathname, type PatternChar } from "./glob";
 import { lookup } from "./lookup";
 import { hasPermission } from "./permissions";
+import { isReachable } from "./programs";
 import type { Session } from "./session";
 import { hostOf } from "./fs-tree";
 import { findUser, findUserByUid, type Host, type World } from "./world";
@@ -483,7 +484,8 @@ function commandCandidates(context: Context, text: string): Candidates {
     );
   }
   const { aliases, functions } = context.session;
-  const names = [...context.commandNames, ...(aliases?.keys() ?? []), ...(functions?.keys() ?? [])];
+  const programs = [...context.commandNames].filter((name) => isReachable(context.session, name));
+  const names = [...programs, ...(aliases?.keys() ?? []), ...(functions?.keys() ?? [])];
   const candidates = [...new Set(names)]
     .filter((name) => name.startsWith(text))
     .map((name): Candidate => ({ text: name, directory: isDirectory(context, name) }));

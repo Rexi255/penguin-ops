@@ -44,8 +44,8 @@ describe("type", () => {
   });
 
   test("root finds the programs of /usr/sbin", () => {
-    const { out } = run("type useradd", { user: "root" });
-    expect(out).toBe("useradd is /usr/sbin/useradd\n");
+    const { out } = run("type chroot", { user: "root" });
+    expect(out).toBe("chroot is /usr/sbin/chroot\n");
   });
 });
 

@@ -143,7 +143,7 @@ const testCommands: Record<string, ShellCommand> = {
    * Writes to both streams, then stops with a notice; with the argument `stamped` it sets the
    * root directory's mtime to the game time before it stops.
    */
-  halt: ({ args, world: current, clock, stdout: out, stderr: err }) => {
+  stall: ({ args, world: current, clock, stdout: out, stderr: err }) => {
     out("partial\n");
     err("warning\n");
     const stop = { key: "option-not-simulated", option: "-Z" } as const;
@@ -1064,30 +1064,30 @@ describe("runScript: unsupported redirections", () => {
 describe("runScript: commands that stop", () => {
   const notice: ShellEvent = {
     kind: "notice",
-    command: "halt",
+    command: "stall",
     notice: { key: "option-not-simulated", option: "-Z" },
   };
 
   test("a stop keeps the output before it, ends with the notice and stops the input", () => {
-    const result = run("say a; halt; say b");
+    const result = run("say a; stall; say b");
     expect(result.events).toEqual([stdout("a\npartial\n"), stderr("warning\n"), notice]);
     expect(result.session.exitStatus).toBe(1);
   });
 
   test("a stop ends and-or lists like an unsupported feature", () => {
-    expect(run("false || halt || say no").events.at(-1)).toEqual(notice);
-    expect(run("halt && say no").events).not.toContainEqual(stdout("no\n"));
+    expect(run("false || stall || say no").events.at(-1)).toEqual(notice);
+    expect(run("stall && say no").events).not.toContainEqual(stdout("no\n"));
   });
 
   test("a stop keeps the changes before it and loses assignments before the command name", () => {
-    const result = run("X=1; stamp; Y=2 halt");
+    const result = run("X=1; stamp; Y=2 stall");
     expect(result.session.variables.get("X")).toBe("1");
     expect(result.session.variables.has("Y")).toBe(false);
     expect(rootMtime(result.world)).toBe(START + TIME_PER_INPUT);
   });
 
   test("a stop keeps the files its redirections opened, with the output written to them", () => {
-    const result = runFiles("halt > out.txt 2> err.txt; say no");
+    const result = runFiles("stall > out.txt 2> err.txt; say no");
     expect(contentOf(result.world, "/home/alice/out.txt")).toBe("partial\n");
     expect(contentOf(result.world, "/home/alice/err.txt")).toBe("warning\n");
     expect(result.events).toEqual([notice]);
@@ -1095,25 +1095,25 @@ describe("runScript: commands that stop", () => {
   });
 
   test("a stop inside a pipeline shows its error output, then the notice", () => {
-    const result = run("stamp | halt | upper");
+    const result = run("stamp | stall | upper");
     expect(result.events).toEqual([stderr("warning\n"), notice]);
     expect(rootMtime(result.world)).toBe(START + TIME_PER_INPUT);
     expect(result.session.exitStatus).toBe(1);
   });
 
   test("a stop keeps the world changes the command made before it", () => {
-    const result = runFiles("halt stamped > out.txt");
+    const result = runFiles("stall stamped > out.txt");
     expect(rootMtime(result.world)).toBe(START + TIME_PER_INPUT);
     expect(contentOf(result.world, "/home/alice/out.txt")).toBe("partial\n");
-    expect(rootMtime(run("halt").world)).toBe(START);
+    expect(rootMtime(run("stall").world)).toBe(START);
   });
 
   test("a stop inside a pipeline keeps the world changes the command made", () => {
-    expect(rootMtime(run("halt stamped | upper").world)).toBe(START + TIME_PER_INPUT);
+    expect(rootMtime(run("stall stamped | upper").world)).toBe(START + TIME_PER_INPUT);
   });
 
   test("a stop at the end of a pipeline shows its output", () => {
-    const result = run("say a | halt");
+    const result = run("say a | stall");
     expect(result.events).toEqual([stdout("partial\n"), stderr("warning\n"), notice]);
   });
 });
@@ -1298,7 +1298,7 @@ describe("runScript: commands that run other commands (ADR 0185)", () => {
   test.each([
     ["child stopper", "stopper", { key: "option-not-simulated", option: "-z" }],
     ["child child stopper", "stopper", { key: "option-not-simulated", option: "-z" }],
-    ["child chroot /", "chroot", { key: "command-not-simulated" }],
+    ["child nano", "nano", { key: "command-not-simulated" }],
     ["child /usr/sbin/chroot", "/usr/sbin/chroot", { key: "command-not-simulated" }],
   ])("%s stops the input with a notice that names the child", (input, command, notice) => {
     expect(runChild(input).events).toEqual([{ kind: "notice", command, notice }]);

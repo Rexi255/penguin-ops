@@ -184,3 +184,4 @@ export {
   workdayTime,
   WORKDAYS,
 } from "./workday";
+export { mayUseSudo, SUDO_RANK } from "./sudo-rank";

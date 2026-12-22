@@ -10,7 +10,7 @@ import {
   type LevelStart,
   PLAYER_ID,
 } from "@penguin-ops/content";
-import type { HostSpec, NodeSpec, WorldSpec } from "@penguin-ops/engine";
+import type { GroupSpec, HostSpec, NodeSpec, WorldSpec } from "@penguin-ops/engine";
 
 import { checkUserName } from "./user-name";
 
@@ -64,7 +64,8 @@ export function startHost(world: BaseWorld, { start }: WorldStart): BaseWorldHos
  * `buildWorld`:
  *
  * - every host of the base world gets the player's account: a group and a user with the
- *   player's name, UID and GID 1000 (`PLAYER_ID`), home `/home/<player>` with mode 0700;
+ *   player's name, UID and GID 1000 (`PLAYER_ID`), home `/home/<player>` with mode 0700; with
+ *   `usesSudo` the user is in the group `sudo` (ADR 0188);
  * - the start host gets the level's start files after the world's files; a start file replaces
  *   a world file with the same path;
  * - `~/` becomes the player's home; a prose file (`{ text: <key> }`) gets `fileTexts.get(key)`.
@@ -77,6 +78,7 @@ export function levelWorldSpec(
   level: WorldStart,
   player: string,
   fileTexts: ReadonlyMap<string, string>,
+  usesSudo = false,
 ): WorldSpec {
   if (!isValidPlayerName(player)) {
     throw new LevelSetupError(
@@ -105,16 +107,40 @@ export function levelWorldSpec(
       }
       const spec: HostSpec = {
         name: host.name,
-        groups: [...host.groups, { name: player, gid: PLAYER_ID }],
+        groups: [
+          ...(usesSudo ? withSudoMember(host.groups, player) : host.groups),
+          { name: player, gid: PLAYER_ID },
+        ],
         users: [
           ...host.users,
-          { name: player, uid: PLAYER_ID, group: player, home: playerHome(player) },
+          // The player never chose a password, so the account has none (ADR 0188).
+          {
+            name: player,
+            uid: PLAYER_ID,
+            group: player,
+            home: playerHome(player),
+            password: "",
+          },
         ],
         files,
       };
       return spec;
     }),
   };
+}
+
+/** Debian's group whose members may use `sudo`, and its fixed ID. */
+const SUDO_GROUP = { name: "sudo", gid: 27 };
+
+/** `groups` with the player in the group `sudo`, which a world without it gets. */
+function withSudoMember(groups: readonly GroupSpec[], player: string): readonly GroupSpec[] {
+  return groups.some(({ name }) => name === SUDO_GROUP.name)
+    ? groups.map((group) =>
+        group.name === SUDO_GROUP.name
+          ? { ...group, members: [...(group.members ?? []), player] }
+          : group,
+      )
+    : [...groups, { ...SUDO_GROUP, members: [player] }];
 }
 
 /** The key and node spec of a file entry: directories end with "/", `~/` is the home. */

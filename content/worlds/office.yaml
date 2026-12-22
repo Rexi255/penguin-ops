@@ -7,6 +7,10 @@ hosts:
   - name: it-pc03
     groups:
       - { name: root, gid: 0 }
+      # The player joins `sudo` with the promotion to junior Linux admin (ADR 0188).
+      - { name: sudo, gid: 27 }
+      - { name: shadow, gid: 42 }
+      - { name: users, gid: 100 }
       - { name: bernd, gid: 1001 }
       - { name: kai, gid: 1002 }
       - { name: jana, gid: 1003 }

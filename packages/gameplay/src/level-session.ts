@@ -47,6 +47,7 @@ import {
   interruptInput,
   primaryPrompt,
   type PromptParts,
+  withAccountFiles,
 } from "@penguin-ops/engine";
 
 import { LevelSetupError, levelWorldSpec, startHost, type WorldStart } from "./level-world";
@@ -60,6 +61,8 @@ export interface LevelSetup {
   readonly fileTexts: ReadonlyMap<string, string>;
   /** The player's Linux user name (ADR 0019). */
   readonly player: string;
+  /** Whether the player may use `sudo` (`mayUseSudo`, ADR 0188). Default: no. */
+  readonly usesSudo?: boolean;
 }
 
 /**
@@ -217,7 +220,14 @@ export const COMMAND_NAMES: readonly string[] = COMMANDS.map((command) => comman
  */
 export function startLevel(setup: LevelSetup, clock: GameClock, checkpoint?: string): LevelSession {
   const { level, world: baseWorld, player } = setup;
-  const { world, shell } = startShell(baseWorld, level, player, setup.fileTexts, clock);
+  const { world, shell } = startShell(
+    baseWorld,
+    level,
+    player,
+    setup.fileTexts,
+    clock,
+    setup.usesSudo,
+  );
   const session: LevelSession = {
     level,
     world,
@@ -232,7 +242,8 @@ export function startLevel(setup: LevelSetup, clock: GameClock, checkpoint?: str
 }
 
 /**
- * Builds the world of a start (`levelWorldSpec`) at the clock's time and logs the player in on
+ * Builds the world of a start (`levelWorldSpec`) at the clock's time, with the files of the
+ * accounts (`/etc/passwd` and its kin, ADR 0188), and logs the player in on
  * the start host in the start directory (`start.cwd`, which must be a directory; `~` is the
  * player's home). Throws what `startLevel` throws for its start.
  */
@@ -242,8 +253,10 @@ export function startShell(
   player: string,
   fileTexts: ReadonlyMap<string, string>,
   clock: GameClock,
+  usesSudo = false,
 ): { readonly world: World; readonly shell: Session } {
-  const world = buildWorld(levelWorldSpec(baseWorld, owner, player, fileTexts), clock);
+  const spec = levelWorldSpec(baseWorld, owner, player, fileTexts, usesSudo);
+  const world = withAccountFiles(buildWorld(spec, clock), clock.now());
   const host = startHost(baseWorld, owner).name;
   const shell = inStartDirectory(world, createSession(world, host, player), owner.start.cwd);
   return { world, shell };

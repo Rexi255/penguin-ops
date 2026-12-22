@@ -101,12 +101,38 @@ describe("levelWorldSpec", () => {
         uid: 1000,
         group: "alice",
         home: "/home/alice",
+        password: "",
       });
       expect(host.files?.["/home/alice/"]).toEqual({ mode: PLAYER_HOME_MODE });
     }
     expect(spec.hosts[0]?.groups.map((group) => group.name)).toEqual(["root", "staff", "alice"]);
     expect(playerHome("alice")).toBe("/home/alice");
     expect(PLAYER_HOME_MODE).toBe(0o700);
+  });
+
+  test("puts a player who may use sudo into the group sudo of every host (ADR 0188)", () => {
+    const spec = levelWorldSpec(WORLD, level(), "alice", NO_TEXTS, true);
+    for (const host of spec.hosts) {
+      expect(host.groups).toContainEqual({ name: "sudo", gid: 27, members: ["alice"] });
+    }
+    const groups = [
+      { name: "root", gid: 0, members: [] },
+      { name: "sudo", gid: 27, members: ["bob"] },
+    ];
+    const users = [
+      { name: "root", uid: 0 },
+      { name: "bob", uid: 1001, group: "sudo" },
+    ];
+    const world = baseWorldSchema.parse({
+      format: 1,
+      id: "office",
+      hosts: [{ name: "desk", groups, users, files: {} }],
+    });
+    expect(levelWorldSpec(world, level(), "alice", NO_TEXTS, true).hosts[0]?.groups).toEqual([
+      { name: "root", gid: 0, members: [] },
+      { name: "sudo", gid: 27, members: ["bob", "alice"] },
+      { name: "alice", gid: 1000 },
+    ]);
   });
 
   test("puts the start files on the start host only, after the world's files", () => {

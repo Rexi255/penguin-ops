@@ -109,7 +109,7 @@ const LOGIN_EXPORTS: readonly string[] = [
 ];
 
 /** Debian 13's `PATH` from `/etc/profile` for root and for all other users. */
-const ROOT_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
+export const ROOT_PATH = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin";
 const USER_PATH = "/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games";
 
 /**
@@ -215,9 +215,17 @@ export function createSession(world: World, hostName: string, userName: string):
  */
 export function childShell(session: Session): Session {
   const { host, credentials, cwd, umask } = session;
+  const environment = environmentOf(session);
+  return { ...sessionWith({ host, credentials, cwd, umask }, environment), parent: session };
+}
+
+/** A new session of a process with the variables `environment` and no shell above it. */
+function sessionWith(
+  { host, credentials, cwd, umask }: Pick<Session, "host" | "credentials" | "cwd" | "umask">,
+  environment: ReadonlyMap<string, string>,
+): Session {
   const isRoot = credentials.uid === 0;
   const size = isRoot ? DEFAULT_HISTORY_SIZE : USER_HISTORY_SIZE;
-  const environment = environmentOf(session);
   const variables = new Map([
     ["HISTSIZE", size],
     ["HOSTNAME", host],
@@ -237,8 +245,29 @@ export function childShell(session: Session): Session {
     exitStatus: 0,
     umask,
     history: applyHistorySize(EMPTY_HISTORY, size),
-    parent: session,
   };
+}
+
+/**
+ * The session of a program that runs as `user`, started from `session` (ADR 0188), such as by `su`
+ * or `sudo`: it has the user's IDs and today's groups, and keeps the working directory.
+ */
+export function sessionAs(
+  world: World,
+  session: Session,
+  user: User,
+  environment: ReadonlyMap<string, string>,
+  umask?: number,
+): Session {
+  const host = hostOf(world, session);
+  const credentials = { uid: user.uid, gid: user.gid, groups: groupIdsOf(host, user) };
+  const process = {
+    host: host.name,
+    credentials,
+    cwd: session.cwd,
+    umask: umask ?? loginUmask(host, user),
+  };
+  return sessionWith(process, environment);
 }
 
 /**
