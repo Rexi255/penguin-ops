@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-22_
+_Last updated: 2026-12-23_
 
 ## Recently completed
 
@@ -18,11 +18,12 @@ _Last updated: 2026-12-22_
 
 ## In progress
 
-Nothing. M5.10 (as many Linux commands as possible) is complete.
+ROADMAP M5.7: the release of `v0.1.0`. CI is enabled again for it, as ADR 0183 asks; the approved
+screenshots, the mutation tests and the changelog come before the tag.
 
 ## Next 3 steps
 
-1. ROADMAP M5.7: the tag `v0.1.0` with `/release`, perhaps after a test tag `v0.1.0-rc.1`.
+1. ROADMAP M5.7: the tag `v0.1.0`; the owner then checks and publishes the draft release.
 2. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
    feel like it.
 3. After v0.1: ROADMAP M6, the differential tests that compare the commands with a real Debian 13.
@@ -39,8 +40,8 @@ Nothing. M5.10 (as many Linux commands as possible) is complete.
   Debian 13; their help texts were written without the owner's review.
 - The approved screenshots `game-new-mail`, `game-hint` and `game-restart-dialog` do not match since
   M5.9e or later; they need `npm run screenshots:update` on Linux.
-- While CI is paused, nothing tests Linux, the installers or the approved screenshots. Enable it
-  with `gh workflow enable ci.yml` before M5.7.
+- CI was enabled again on 2026-12-23 for M5.7. Whether it is paused again after the release (ADR
+  0183) is the owner's decision.
 - The new tips and examples of M5.6a were written without the owner's review.
 - The layout at 200 % font size and a test of the AppArmor profile on a real Ubuntu are not worth
   more work (the owner, 2026-12-22).
