@@ -1,6 +1,6 @@
 {
   "name": "@penguin-ops/gameplay",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Game logic: level sessions, chapters, progression and the save data model. Pure TypeScript.",
   "license": "MIT",
@@ -9,8 +9,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@penguin-ops/content": "0.0.0",
-    "@penguin-ops/engine": "0.0.0",
+    "@penguin-ops/content": "0.1.0",
+    "@penguin-ops/engine": "0.1.0",
     "zod": "^4.6.7"
   }
 }

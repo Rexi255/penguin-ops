@@ -4,6 +4,8 @@ _Last updated: 2026-12-23_
 
 ## Recently completed
 
+- M5.7 Version 0.1.0: the tag `v0.1.0` starts the release workflow (ADR 0170), which makes a draft
+  release. Changelog and README corrected for it, the outdated screenshots approved again.
 - M5.10c Users and `sudo` (ADR 0188): `useradd`, `usermod`, `passwd`, `adduser`, `su` and their like,
   with `/etc/passwd`, `/etc/group` and `/etc/shadow`; `sudo` from the promotion to junior Linux admin on.
 - M5.10d The shell as a language (ADR 0187): `if`, loops, `case`, functions, `$(…)`, `2>&1`,
@@ -14,16 +16,15 @@ _Last updated: 2026-12-23_
 - M5.10a More than 100 new commands (ADR 0185), among them `find`, `sort`, `sed`, `awk`, `chmod`,
   `ps`, `systemctl`, `journalctl`, `ip` and `ping`, with a default system of processes, services,
   journal and network behind them. `help NAME` explains each one.
-- M5.9f Mails and achievements carry the time of the working day that the top bar shows (ADR 0184).
 
 ## In progress
 
-ROADMAP M5.7: the release of `v0.1.0`. CI is enabled again for it, as ADR 0183 asks; the approved
-screenshots, the mutation tests and the changelog come before the tag.
+The release of `v0.1.0`: the owner checks the draft on GitHub, installs it once on Windows and
+publishes it.
 
 ## Next 3 steps
 
-1. ROADMAP M5.7: the tag `v0.1.0`; the owner then checks and publishes the draft release.
+1. Publish the draft release of `v0.1.0` (the owner).
 2. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
    feel like it.
 3. After v0.1: ROADMAP M6, the differential tests that compare the commands with a real Debian 13.
@@ -39,8 +40,10 @@ screenshots, the mutation tests and the changelog come before the tag.
 - Most outputs of the new commands (ADR 0185) come from memory and were not compared with a real
   Debian 13; their help texts were written without the owner's review.
 - A full mutation run (ADR 0176) no longer ends since M5.10: 67,000 mutants instead of 15,000, and
-  12,000 static ones among them need all 7,144 tests each, hundreds of hours in total. Runs use
-  `--ignoreStatic` until a decision record settles how the static ones are covered.
+  12,000 static ones among them need all 7,144 tests each, hundreds of hours in total. A run with
+  `--ignoreStatic` would still take about nine hours on the owner's laptop. `v0.1.0` is therefore
+  released without the run ADR 0177 asks for, an exception; how later releases handle it needs a
+  decision record.
 - CI was enabled again on 2026-12-23 for M5.7. Whether it is paused again after the release (ADR
   0183) is the owner's decision.
 - The new tips and examples of M5.6a were written without the owner's review.

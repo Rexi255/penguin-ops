@@ -1,7 +1,7 @@
 {
   "name": "@penguin-ops/desktop",
   "productName": "PenguinOps",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Electron main process, preload API and packaging configuration.",
   "author": "Rexi255",
@@ -17,7 +17,7 @@
     "e2e:packaged": "playwright test --project packaged"
   },
   "devDependencies": {
-    "@penguin-ops/ui": "0.0.0",
+    "@penguin-ops/ui": "0.1.0",
     "@playwright/test": "^1.65.1",
     "@vitejs/plugin-react": "^6.3.0",
     "axe-core": "^4.14.1",

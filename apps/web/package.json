@@ -1,6 +1,6 @@
 {
   "name": "@penguin-ops/web",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Build of the browser version of the game: the renderer of apps/ui on the browser's desktop (ADR 0168).",
   "license": "MIT",

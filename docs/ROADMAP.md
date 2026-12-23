@@ -378,7 +378,7 @@ Sandbox mode, and the owner has played them once.
         the owner, with its findings fixed.
   - [ ] M5.6b The owner's own playthrough: sounds, motion, humour and difficulty. Set aside by
         the owner on 2026-12-22.
-- [ ] M5.7 Tag `v0.1.0`.
+- [x] M5.7 Tag `v0.1.0`.
 - M5.8 Fixes from the code review of 2026-12-17, asked for by the owner:
   - [x] M5.8a `grep` and `less` search with the game's own matcher, which never backtracks
         exponentially (ADR 0171).

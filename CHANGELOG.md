@@ -6,6 +6,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
 ### Added
 
 - Users and groups: `useradd`, `usermod`, `passwd`, `adduser` and their like manage accounts, `su` turns
@@ -103,9 +105,7 @@ project uses [Semantic Versioning](https://semver.org/).
   colour scheme recolours the picture, and in a narrow window the menu stands alone.
 - A Linux career with six ranks: Intern, Trainee, Junior Linux Admin, Linux Admin, Senior Linux
   Admin and Lead Linux Engineer (Praktikant, Azubi, Junior Linux-Admin, Linux-Admin, Senior
-  Linux-Admin, Lead Linux Engineer). Promotions are rare: chapters 1 and 2 of the test content no
-  longer promote you to Admin and Senior Admin.
-
+  Linux-Admin, Lead Linux Engineer). Promotions are rare, so each one counts.
 - The game opens on a start screen with the PenguinOps logo, a main menu and the version. The
   menu has Play, Settings and Quit; Play has the keyboard focus, so Enter works at once. The game
   is in German when the system's language is German and in English otherwise, until you choose a
@@ -147,8 +147,9 @@ project uses [Semantic Versioning](https://semver.org/).
   file wherever you choose, for a backup or another PC; Import loads such a file into the slot,
   after asking if it would replace a game. Delete removes the game after you confirm it.
 - The game screen shows the workplace: a top bar, the side panel, the terminal and a footer
-  with key hints. The side panel has the tabs Tickets, Mail and Handbook: click one, or press
-  Shift+Tab in the terminal twice and switch with the arrow keys. The handbook is still empty. The footer shows "F1 Hint", "Tab Complete" and "Esc Menu".
+  with key hints. The side panel has the tabs Tickets, Mail, Handbook and Dossier: click
+  one, or press Shift+Tab in the terminal twice and switch with the arrow keys. The footer shows
+  keys such as "F1 Hint", "Tab Complete" and "Esc Menu".
 - The Tickets tab shows the ticket you are working on: its title, its text and, for a ticket
   with several steps, one tape segment per step with "Step 1 of 2". When you finish a step or
   make a typical mistake, a message or a tip appears under the ticket in "Updates". A solved
@@ -159,9 +160,8 @@ project uses [Semantic Versioning](https://semver.org/).
 - Colleagues send you mail: a welcome on your first day and a thank-you after the printer
   works again. The Mail tab lists your mails, newest first, with the sender, the time and the
   subject; unread ones say so, and the tab shows how many there are. Click a mail to read it.
-  Your mails and what you have read are saved with your game; a game saved by an earlier version
-  gets the mails of the tickets it has already played. Mail belongs to Career mode: in Sandbox
-  mode no mail arrives, and the Mail tab says so.
+  Your mails and what you have read are saved with your game. Mail belongs to Career mode:
+  in Sandbox mode no mail arrives, and the Mail tab says so.
 - A new mail pops up as a small note in the top right corner of the terminal, with a soft
   notification sound, while you keep typing. Click it to read the mail, or close it; it goes away
   by itself after a few seconds, but waits while your mouse or keyboard focus is on it.
@@ -200,27 +200,26 @@ project uses [Semantic Versioning](https://semver.org/).
   mode the next chapter opens once every ticket of the chapter is solved; in Sandbox mode every
   chapter is open. A solved ticket offers the next one and says when it opened a new chapter.
   The top bar now also shows the chapter.
-- The terminal works like bash on Debian: type commands after the prompt `you@itdesk:~$` and
+- The terminal works like bash on Debian: type commands after the prompt `you@it-pc03:~$` and
   see their output. The first ticket's files are there. Up and Down bring back earlier
   commands, Tab completes commands and file names (twice lists the choices), Ctrl+C cancels
   the line, Ctrl+L clears the screen, Ctrl+A and Ctrl+E jump to the start and the end, and
   Shift+PageUp and Shift+PageDown scroll back. An open quote continues on the next line. When
   you use something the game does not simulate yet, a note in the terminal says what it was (the
-  option, the variable or the shell feature, such as here strings `<<<`). Ctrl+V
+  option, the variable or the shell feature, such as brace expansion `{a,b}`). Ctrl+V
   pastes, and Ctrl+C copies selected text. The prompt and the block cursor have the colours of Debian's
   terminal.
 - A new game starts on the "New game" screen: type your name, and your Linux user name is
   filled in from it ("Jörg Müller" becomes `joerg-mueller`); you can change it. If a name
   cannot be used, the screen says why. Choose the mode on one of two cards, Career or Sandbox;
-  the chosen card is framed in orange. The save slot then shows your name and the mode until
-  you quit the game (saving comes later).
+  the chosen card is framed in orange. The save slot then shows your name and the mode.
 - Esc in the game, or a click on the "Esc Menu" hint, opens the pause menu: Continue (or Esc
   again) returns to the game, Settings opens the settings, Main menu returns to the start screen.
 - The game ships its own fonts and works the same on Windows and Linux: Inter for the
   interface, JetBrains Mono for the terminal and Barlow Condensed for label tape. The start
   screen uses them; their licenses are in the installed app's `resources/licenses/fonts` folder.
 - Windows installer wizard (choice of folder, desktop and Start menu shortcuts, uninstaller
-  that keeps save games) and a Linux AppImage. No release has been published yet.
+  that keeps save games) and a Linux AppImage.
 - PenguinOps logo and app icon: the installer, the app, its shortcuts and the AppImage show
   the penguin with the shell prompt instead of the default Electron icon. Its black and white
   match the game's terminal background and text colour. At 16 to 24 px the
@@ -262,7 +261,7 @@ project uses [Semantic Versioning](https://semver.org/).
 - After you remove the directory you are standing in, `cd ..` takes you to its parent directory
   as on Linux, and `ls ..` or `cat ../file` work too. Before, the terminal said "No such file or
   directory" and only `cd` or an absolute path helped.
-- A real Linux command that the game does not simulate yet, such as `rmdir`, `wc` or `export`,
+- A real Linux command that the game does not simulate yet, such as `nano`,
   no longer claims "command not found". The terminal now says that PenguinOps does not simulate
   the command yet, as it already does for options.
 - When a save slot's file is broken and its backup cannot be put back in its place, the slot is

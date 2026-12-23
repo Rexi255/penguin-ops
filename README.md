@@ -10,8 +10,9 @@ Gnomefield GmbH and solve support tickets in a simulated terminal: find a lost f
 logs, clean up a full disk, and slowly uncover what your predecessor left behind. No time
 pressure, no game over, only hints. In English and German.
 
-> **Status: v0.1 is on its way.** Chapters 0–2 are built and are being play-tested before the
-> first release. Until then there is no download yet. See [docs/ROADMAP.md](docs/ROADMAP.md).
+> **Status: v0.1 with chapters 0–2.** Download it from the
+> [Releases](https://github.com/Rexi255/penguin-ops/releases) page; more chapters follow. See
+> [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ![The start screen: the PenguinOps logo and the menu next to a penguin at a desk in a small server room at night](docs/screenshots/start-screen.png)
 
@@ -37,8 +38,8 @@ pressure, no game over, only hints. In English and German.
 ## Install
 
 PenguinOps runs on 64-bit Windows 10 and 11 and on 64-bit Linux. It needs no internet
-connection. The downloads will be on the [Releases](https://github.com/Rexi255/penguin-ops/releases)
-page with the first version.
+connection. The downloads are on the [Releases](https://github.com/Rexi255/penguin-ops/releases)
+page.
 
 ### Windows
 
