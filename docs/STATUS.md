@@ -4,8 +4,8 @@ _Last updated: 2026-12-23_
 
 ## Recently completed
 
-- M5.7 Version 0.1.0: the tag `v0.1.0` starts the release workflow (ADR 0170), which makes a draft
-  release. Changelog and README corrected for it, the outdated screenshots approved again.
+- M5.7 Version 0.1.0: the tag `v0.1.0` starts the release workflow (ADR 0170), which made the draft
+  release in its first run. Changelog and README corrected for it, the outdated screenshots approved again.
 - M5.10c Users and `sudo` (ADR 0188): `useradd`, `usermod`, `passwd`, `adduser`, `su` and their like,
   with `/etc/passwd`, `/etc/group` and `/etc/shadow`; `sudo` from the promotion to junior Linux admin on.
 - M5.10d The shell as a language (ADR 0187): `if`, loops, `case`, functions, `$(…)`, `2>&1`,
@@ -78,9 +78,6 @@ publishes it.
   it silently after chapter 0.
 - The browser version (ADR 0168) is built and published by hand; CI neither builds nor tests it,
   and it ships no third-party notices (ROADMAP ideas).
-- The release workflow (ADR 0170) has never run: its first run is the tag of M5.7 (or a test tag
-  such as `v0.1.0-rc.1`). It downloads its own files with `gh run download` while the run is
-  still going, which only a real run can prove.
 - The chapter map (ADR 0167) was built without a mockup review, against the design pass's rule,
   because the owner asked to finish M4 in one go; it needs the owner's look.
 - The ticket plans of chapters 1 and 2 (ADR 0162, ADR 0163) and the achievements (ADR 0164)
