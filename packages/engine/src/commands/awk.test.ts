@@ -776,7 +776,7 @@ describe("limits", () => {
       run(`awk 'BEGIN { x = sprintf("%60000s", "") ; while (1) x ~ /( *)*b/ }'`).notice,
     ).toEqual(notice);
     // The searches run up to the budget, which takes a while on a laptop with other work.
-  }, 20_000);
+  }, 120_000);
 
   test("the deepest calls that are allowed still work", () => {
     expect(

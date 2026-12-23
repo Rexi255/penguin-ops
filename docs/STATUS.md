@@ -38,6 +38,9 @@ screenshots, the mutation tests and the changelog come before the tag.
   come from memory (ADR 0187).
 - Most outputs of the new commands (ADR 0185) come from memory and were not compared with a real
   Debian 13; their help texts were written without the owner's review.
+- A full mutation run (ADR 0176) no longer ends since M5.10: 67,000 mutants instead of 15,000, and
+  12,000 static ones among them need all 7,144 tests each, hundreds of hours in total. Runs use
+  `--ignoreStatic` until a decision record settles how the static ones are covered.
 - CI was enabled again on 2026-12-23 for M5.7. Whether it is paused again after the release (ADR
   0183) is the owner's decision.
 - The new tips and examples of M5.6a were written without the owner's review.

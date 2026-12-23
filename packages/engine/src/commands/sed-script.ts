@@ -769,7 +769,7 @@ export class SedScriptParser {
 }
 
 function isSpace(character: string | undefined): boolean {
-  return character !== undefined && /^[ \t\n\v\f\r]$/u.test(character);
+  return character !== undefined && /^[\t-\r ]$/u.test(character);
 }
 
 /** The character of `\dNNN`, `\oNNN`, `\xHH` or `\cX` whose letter is at `at`, if it is one. */

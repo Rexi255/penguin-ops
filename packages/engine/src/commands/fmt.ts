@@ -357,7 +357,7 @@ class Formatter {
     do {
       const start = this.position;
       this.position++;
-      while (this.current !== undefined && !/[ \t\n\v\f\r]/u.test(this.current)) {
+      while (this.current !== undefined && !/[\t-\r ]/u.test(this.current)) {
         this.position++;
       }
       const text = this.input.slice(start, this.position);

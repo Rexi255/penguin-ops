@@ -34,6 +34,14 @@ const BOUNDARIES = [
   { folder: "tests/content", allowed: ["engine", "content", "gameplay"], typeOnly: [], node: true },
 ];
 
+// Stryker's regex mutator turns `\v` into the invalid escape `\V`, and the file with it then breaks
+// every test that imports it, so the mutation tests cannot start (ADR 0176).
+const NO_VERTICAL_TAB_ESCAPE = {
+  selector: "Literal[regex.pattern=/\\\\v/]",
+  message:
+    "Stryker cannot mutate \\v (ADR 0176). Use isCSpace, or the range [\\t-\\r ] for C's white space.",
+};
+
 /**
  * Builds the options of `@typescript-eslint/no-restricted-imports` for one workspace.
  *
@@ -144,6 +152,7 @@ export default defineConfig(
             selector: "ImportExpression",
             message: "Use a static import so that the package boundary rules can check it.",
           },
+          ...(boundary.folder === "packages/engine" ? [NO_VERTICAL_TAB_ESCAPE] : []),
         ],
       },
     }),

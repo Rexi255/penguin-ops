@@ -85,7 +85,7 @@ export function compareHuman(a: string, b: string): number {
 }
 
 const FLOAT =
-  /^[ \t\n\v\f\r]*([+-]?)(?:(inf(?:inity)?)|(nan)|0x([\da-f]+(?:\.[\da-f]*)?|\.[\da-f]+)(?:p([+-]?\d+))?|((?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?))/iu;
+  /^[\t-\r ]*([+-]?)(?:(inf(?:inity)?)|(nan)|0x([\da-f]+(?:\.[\da-f]*)?|\.[\da-f]+)(?:p([+-]?\d+))?|((?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?))/iu;
 
 /** The number strtold(3) reads at the start of `text`, or `undefined` without one. */
 function readFloat(text: string): number | undefined {

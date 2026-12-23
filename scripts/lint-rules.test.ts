@@ -115,6 +115,18 @@ describe("dynamic imports", () => {
   }
 });
 
+describe("regular expressions Stryker cannot mutate (ADR 0176)", () => {
+  test("\\v is an error in the engine", async () => {
+    const ids = await ruleIds("packages/engine", "export const space = /[ \\t\\v]/u;\n");
+    expect(ids).toContain("no-restricted-syntax");
+  });
+
+  test("C's white space as a range passes", async () => {
+    const ids = await ruleIds("packages/engine", "export const space = /[\\t-\\r ]/u;\n");
+    expect(ids).toEqual([]);
+  });
+});
+
 describe("exhaustive switch", () => {
   const prefix = 'type Kind = "file" | "directory";\nexport function size(kind: Kind): number {\n';
 

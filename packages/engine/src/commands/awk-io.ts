@@ -59,7 +59,7 @@ export function splitFields(
   }
   switch (separator.kind) {
     case "space":
-      return text.split(/[ \t\n\v\f\r]+/u).filter((field) => field !== "");
+      return text.split(/[\t-\r ]+/u).filter((field) => field !== "");
     case "empty":
       return text.split("");
     case "character":

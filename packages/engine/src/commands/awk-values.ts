@@ -31,9 +31,8 @@ export class InputText {
 /** A value; `undefined` is a variable without one, which is both 0 and the empty text. */
 export type AwkValue = number | string | InputText | undefined;
 
-const NUMERIC_TEXT =
-  /^[ \t\n\v\f\r]*[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?[ \t\n\v\f\r]*$/u;
-const NUMBER_PREFIX = /^[ \t\n\v\f\r]*([-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?)/u;
+const NUMERIC_TEXT = /^[\t-\r ]*[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?[\t-\r ]*$/u;
+const NUMBER_PREFIX = /^[\t-\r ]*([-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?)/u;
 
 /** Text whose characters are all bytes that stand for themselves in UTF-8. */
 // eslint-disable-next-line no-control-regex

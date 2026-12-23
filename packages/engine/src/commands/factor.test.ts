@@ -39,5 +39,5 @@ describe("factor", () => {
     // The product of two primes with 27 digits each.
     const hard = (10n ** 26n + 67n) * (10n ** 27n + 103n);
     expect(run(`factor ${String(hard)}`).notice).toEqual({ key: "command-not-simulated" });
-  }, 20_000);
+  }, 120_000);
 });

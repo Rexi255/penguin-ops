@@ -62,7 +62,7 @@ export function readLongDouble(text: string): {
   readonly length: number;
 } {
   const [all = "", sign, word, hexadecimal, decimal] =
-    /^[ \t\n\v\f\r]*([-+]?)(?:(infinity|inf|nan)|0x([0-9a-f]+\.?[0-9a-f]*(?:p[-+]?\d+)?|\.[0-9a-f]+(?:p[-+]?\d+)?)|((?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?))/iu.exec(
+    /^[\t-\r ]*([-+]?)(?:(infinity|inf|nan)|0x([0-9a-f]+\.?[0-9a-f]*(?:p[-+]?\d+)?|\.[0-9a-f]+(?:p[-+]?\d+)?)|((?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?))/iu.exec(
       text,
     ) ?? [];
   const negative = sign === "-";

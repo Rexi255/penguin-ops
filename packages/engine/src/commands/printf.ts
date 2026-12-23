@@ -425,7 +425,7 @@ class Printer {
       return code;
     }
     const [all = "", sign, digits = ""] =
-      /^[ \t\n\v\f\r]*([-+]?)(0x[0-9a-f]+|0[0-7]*|[1-9]\d*)/iu.exec(argument) ?? [];
+      /^[\t-\r ]*([-+]?)(0x[0-9a-f]+|0[0-7]*|[1-9]\d*)/iu.exec(argument) ?? [];
     if (all.length < argument.length) {
       this.invalidNumber(argument);
     }
