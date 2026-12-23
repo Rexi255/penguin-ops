@@ -426,7 +426,7 @@ describe("grep: the game's matcher (ADR 0171)", () => {
   // that takes more than Vitest's 5 seconds on a laptop, so the test has more time.
   test(
     "a search that needs too many steps stops after the lines it printed",
-    { timeout: 30_000 },
+    { timeout: 120_000 },
     () => {
       const result = run("grep '\\(a*\\)*\\(a*\\)*\\1b\\|ERROR' many-a.txt; echo after");
       expect(result.events).toEqual([

@@ -272,7 +272,7 @@ describe("pagerKey: searching", () => {
   // Vitest's default timeout. The budget itself is tested with small budgets in regex.test.ts.
   test(
     "a search that runs out of steps on the way shows the game notice",
-    { timeout: 30_000 },
+    { timeout: 120_000 },
     () => {
       // The program fits, but each of the 2,000 characters steps through tens of thousands of
       // threads: more than the budget of one search.

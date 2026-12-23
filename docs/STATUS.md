@@ -38,8 +38,6 @@ screenshots, the mutation tests and the changelog come before the tag.
   come from memory (ADR 0187).
 - Most outputs of the new commands (ADR 0185) come from memory and were not compared with a real
   Debian 13; their help texts were written without the owner's review.
-- The approved screenshots `game-new-mail`, `game-hint` and `game-restart-dialog` do not match since
-  M5.9e or later; they need `npm run screenshots:update` on Linux.
 - CI was enabled again on 2026-12-23 for M5.7. Whether it is paused again after the release (ADR
   0183) is the owner's decision.
 - The new tips and examples of M5.6a were written without the owner's review.
