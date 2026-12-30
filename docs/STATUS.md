@@ -1,9 +1,11 @@
 # Status
 
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-30_
 
 ## Recently completed
 
+- M6.1 Differential tests (ADR 0189): about 1,100 cases run in the simulation and are compared with a
+  recording of the real programs in Git Bash; more than a dozen bugs in the engine found and fixed.
 - M5.7 Version 0.1.0: the tag `v0.1.0` starts the release workflow (ADR 0170), which made the draft
   release in its first run. Changelog and README corrected for it, the outdated screenshots approved again.
 - M5.10c Users and `sudo` (ADR 0188): `useradd`, `usermod`, `passwd`, `adduser`, `su` and their like,
@@ -13,9 +15,6 @@ _Last updated: 2026-12-23_
   `cat`, `rm -i`).
 - M5.10b and M5.10e Links and `/dev/null` (ADR 0186): `ln`, symbolic and hard links in every command
   that meets them, and the everyday options of `ls` (`-d -h -R -t -S -r`).
-- M5.10a More than 100 new commands (ADR 0185), among them `find`, `sort`, `sed`, `awk`, `chmod`,
-  `ps`, `systemctl`, `journalctl`, `ip` and `ping`, with a default system of processes, services,
-  journal and network behind them. `help NAME` explains each one.
 
 ## In progress
 
@@ -27,10 +26,14 @@ publishes it.
 1. Publish the draft release of `v0.1.0` (the owner).
 2. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
    feel like it.
-3. After v0.1: ROADMAP M6, the differential tests that compare the commands with a real Debian 13.
+3. ROADMAP M6.2, the options that the comparison showed as missing, first those of `grep`; then M6.3, a
+   recording of a real Debian 13.
 
 ## Blockers and open questions
 
+- M6.3 needs the owner: `npm run differential:record -- --script differential.sh` writes a script that a
+  normal user runs on a Debian 13 machine; its output is imported with `-- --import` (ADR 0189).
+- `CLAUDE.md` does not list `npm run differential:record` yet; changes to it need the owner's OK.
 - The curriculum teaches `sudo` in chapter 6, but the player gets it only at about chapter 20 (ADR
   0188): decide before chapter 6 is planned.
 - The messages of the account commands, `su` and `sudo` come from memory (ADR 0188), and their help texts

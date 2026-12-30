@@ -21,13 +21,12 @@ import {
 import type { CommandResult } from "../interpreter";
 import { tryHelpMessage } from "../options";
 import { localeQuote, shellQuoteAlways } from "../quote";
-import type { Session } from "../session";
 import type { World } from "../world";
 import { parseGroup, parseOwner } from "./chown-spec";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
 import { lstatPath, statPath } from "./file-details";
 import { nameInDirectory } from "./file-names";
-import { ancestorsOf } from "./mkdir";
+import { type AncestorFailure, makeAncestors } from "./mkdir";
 import { adjustMode, type ModeChange, parseMode } from "./mode-spec";
 import { REMOVE_ERROR_MESSAGES } from "./unlink";
 
@@ -150,8 +149,12 @@ class Installation {
 
     const destination = targetOption ?? operands.at(-1) ?? "";
     const sources = targetOption === undefined ? operands.slice(0, -1) : operands;
-    if (targetOption !== undefined && this.has("create-leading")) {
-      this.makeParents(`${destination}/file`);
+    if (
+      targetOption !== undefined &&
+      this.has("create-leading") &&
+      !this.makeLeading(`${destination}/file`)
+    ) {
+      return this.result();
     }
     const target = statPath(this.world, session, destination);
     const isDirectory = !single && target.ok && target.node.kind === "directory";
@@ -223,7 +226,11 @@ class Installation {
 
   /** `install -d DIR`: the directory with its parents; an existing one gets the mode, too. */
   private installDirectory(directory: string): void {
-    this.makeParents(directory);
+    const failure = this.makeParents(directory);
+    if (failure !== undefined) {
+      this.failDirectory(localeQuote(failure.prefix), failure.error);
+      return;
+    }
     const { session, clock } = this.invocation;
     const made = makeDirectory(this.world, session, directory, clock);
     if (made.ok) {
@@ -232,25 +239,38 @@ class Installation {
     } else {
       const found = statPath(this.world, session, directory);
       if (made.error !== "EEXIST" || !found.ok || found.node.kind !== "directory") {
-        const reason = ERROR_MESSAGES[made.error];
-        this.fail(`cannot create directory ${shellQuoteAlways(directory)}: ${reason}`);
+        this.failDirectory(localeQuote(directory), made.error);
         return;
       }
     }
     this.setAttributes(directory, "directory");
   }
 
-  /** Creates the missing directories on the way to `path`. */
-  private makeParents(path: string): void {
-    const { clock, name, session } = this.invocation;
-    const parentSession: Session = { ...session, umask: 0o022 };
-    for (const { prefix } of ancestorsOf(path).ancestors) {
-      const made = makeDirectory(this.world, parentSession, prefix, clock);
-      if (made.ok) {
-        this.world = made.world;
-        this.announce(`${name}: creating directory ${shellQuoteAlways(prefix)}`);
-      }
+  private failDirectory(quoted: string, error: MakeDirectoryError): void {
+    this.fail(`cannot create directory ${quoted}: ${ERROR_MESSAGES[error]}`);
+  }
+
+  /** `install -D`: the directories on the way to `path`; `false` after an error message. */
+  private makeLeading(path: string): boolean {
+    const failure = this.makeParents(path);
+    if (failure !== undefined) {
+      this.failDirectory(shellQuoteAlways(failure.prefix), failure.error);
     }
+    return failure === undefined;
+  }
+
+  /** Creates the missing directories on the way to `path`. */
+  private makeParents(path: string): AncestorFailure | undefined {
+    const { world, failure } = makeAncestors(
+      this.invocation,
+      this.world,
+      { operand: path, umask: 0o022 },
+      (prefix) => {
+        this.announce(`${this.invocation.name}: creating directory ${shellQuoteAlways(prefix)}`);
+      },
+    );
+    this.world = world;
+    return failure;
   }
 
   /**
@@ -283,8 +303,12 @@ class Installation {
       this.fail(`cannot open ${from} for reading: ${LOOKUP_ERROR_MESSAGES[opened.error]}`);
       return;
     }
-    if (this.has("create-leading") && this.argument("target-directory") === undefined) {
-      this.makeParents(destination);
+    if (
+      this.has("create-leading") &&
+      this.argument("target-directory") === undefined &&
+      !this.makeLeading(destination)
+    ) {
+      return;
     }
     const existing = statPath(this.world, session, destination);
     if (existing.ok && this.isSameFile(source, destination)) {

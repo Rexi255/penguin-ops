@@ -58,9 +58,6 @@ export function syntaxErrorMessage(error: ShellSyntaxError, source: ShellSource)
   // Bash finds a missing end only at the end of the text, but reports a quote at its own line.
   const offset = isIncomplete && closing === undefined ? source.text.length : error.start;
   const prefix = messagePrefix(source, offset);
-  if (error.kind === "identifier") {
-    return `${prefix}\`${error.name}': not a valid identifier\n`;
-  }
   if (source.style === "dash") {
     const problem =
       error.kind === "syntax"

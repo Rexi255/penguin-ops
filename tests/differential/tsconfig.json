@@ -1,0 +1,14 @@
+// The differential tests (ADR 0189): they run the cases in the simulation and compare them with
+// recordings of a real system. Node.js runs `record.ts` without a build step (type stripping), so
+// only erasable TypeScript syntax is allowed and imports keep their .ts extension.
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "${configDir}",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "types": ["node"]
+  },
+  "include": ["${configDir}/*.ts"],
+  "references": [{ "path": "../../packages/engine/tsconfig.lib.json" }]
+}

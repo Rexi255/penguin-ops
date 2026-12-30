@@ -638,12 +638,19 @@ const SIZE_UNITS: Readonly<Record<string, number>> = {
 
 /** `-size n`: the size in units, rounded up. */
 function sizeTest(text: string): FindTest {
+  if (text === "") {
+    fail("invalid null argument to -size");
+  }
+  const suffix = Array.from(text).at(-1) ?? "";
+  if (!/\d/u.test(suffix) && !(suffix in SIZE_UNITS)) {
+    fail(`invalid -size type \`${suffix}'`);
+  }
   const match = /^([-+]?\d+)([^]?)$/u.exec(text);
   const test = comparison(match?.[1] ?? "");
   if (match === null || test === undefined) {
     return fail(`Invalid argument \`${text}' to -size`);
   }
-  const unit = SIZE_UNITS[match[2] ?? ""] ?? fail(`invalid -size type \`${match[2] ?? ""}'`);
+  const unit = SIZE_UNITS[match[2] ?? ""] ?? 1;
   return ({ status }) => test(Math.ceil(status.size / unit));
 }
 
@@ -696,7 +703,7 @@ class TreeBuilder {
   build(): FindExpression {
     const expression = this.list();
     if (this.index < this.tokens.length) {
-      fail("invalid expression; you have too many ')'");
+      fail("you have too many ')'");
     }
     return expression;
   }

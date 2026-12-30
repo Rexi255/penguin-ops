@@ -96,6 +96,51 @@ export function ancestorsOf(file: string): {
   return { ancestors, rest: file.slice(start) };
 }
 
+/** A directory that could not be created: the operand up to its name, and why. */
+export interface AncestorFailure {
+  readonly prefix: string;
+  readonly error: MakeDirectoryError;
+}
+
+/**
+ * Creates the missing directories on the way to `operand` with the umask of `ancestorSession`, as
+ * gnulib's `mkancesdirs` does for `mkdir -p` and `install -d`, and calls `announce` for each new one.
+ */
+export function makeAncestors(
+  { session, clock }: Pick<CommandInvocation, "session" | "clock">,
+  world: World,
+  { operand, umask }: { readonly operand: string; readonly umask: number },
+  announce: (prefix: string) => void,
+): { readonly world: World; readonly failure: AncestorFailure | undefined } {
+  const ancestorSession: Session = { ...session, umask };
+  let current = world;
+  for (const { prefix, component } of ancestorsOf(operand).ancestors) {
+    if (component === ".") {
+      continue;
+    }
+    let makeError: MakeDirectoryError | undefined;
+    // ".." exists whenever the directory before it does.
+    if (component !== "..") {
+      const made = makeDirectory(current, ancestorSession, prefix, clock);
+      if (made.ok) {
+        current = made.world;
+        announce(prefix);
+      } else {
+        makeError = made.error;
+      }
+    }
+    const entered = changeDirectory(directoryView(current, session), prefix);
+    if (!entered.ok) {
+      // A missing directory is better explained by why mkdir(2) could not create it. The message
+      // names the operand up to here, where `mkancesdirs` cut it.
+      const error =
+        makeError !== undefined && entered.error === "ENOENT" ? makeError : entered.error;
+      return { world: current, failure: { prefix, error } };
+    }
+  }
+  return { world: current, failure: undefined };
+}
+
 /** One run of `mkdir` over its operands. */
 class MakeDirectories {
   private world: World;
@@ -134,31 +179,14 @@ class MakeDirectories {
   /** `mkdir -p DIR`: the directories on the way first, then the operand itself. */
   private makeWithParents(operand: string): void {
     const { session, clock } = this.invocation;
-    const ancestorSession: Session = { ...session, umask: session.umask & ~OWNER_WRITE_SEARCH };
-    for (const { prefix, component } of ancestorsOf(operand).ancestors) {
-      if (component === ".") {
-        continue;
-      }
-      let makeError: MakeDirectoryError | undefined;
-      // ".." exists whenever the directory before it does.
-      if (component !== "..") {
-        const made = makeDirectory(this.world, ancestorSession, prefix, clock);
-        if (made.ok) {
-          this.world = made.world;
-          this.announce(prefix);
-        } else {
-          makeError = made.error;
-        }
-      }
-      const entered = changeDirectory(directoryView(this.world, session), prefix);
-      if (!entered.ok) {
-        // A missing directory is better explained by why mkdir(2) could not create it.
-        this.fail(
-          operand,
-          makeError !== undefined && entered.error === "ENOENT" ? makeError : entered.error,
-        );
-        return;
-      }
+    const umask = session.umask & ~OWNER_WRITE_SEARCH;
+    const ancestors = makeAncestors(this.invocation, this.world, { operand, umask }, (prefix) => {
+      this.announce(prefix);
+    });
+    this.world = ancestors.world;
+    if (ancestors.failure !== undefined) {
+      this.fail(ancestors.failure.prefix, ancestors.failure.error);
+      return;
     }
     const made = makeDirectory(this.world, session, operand, clock);
     if (made.ok) {

@@ -6,6 +6,17 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Many small differences from a real Linux, found by comparing about 1,100 commands with real ones:
+  - Several here-documents in one command no longer add an empty line, and a script may end inside
+    a here-document; Bash only warns about it.
+  - `!` works alone, and a `for` loop with an invalid name no longer stops the whole script.
+  - `grep -E` takes a `)` without its `(` as an ordinary character.
+  - `mkdir -p` and `install` name the part of the path that is in the way.
+  - `xargs` still runs the items before an unmatched quote.
+  - Clearer errors, like the real ones, for `find -size`, `chown` and `shift`.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added

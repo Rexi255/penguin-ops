@@ -97,7 +97,7 @@ describe("xargs", () => {
     expect(run(input)).toMatchObject({ out: "", err, status });
   });
 
-  test("stops at a quote without its end, after the full commands", () => {
+  test("stops at a quote without its end, after a command for the items before it", () => {
     expect(run("xargs -n 1 < broken")).toMatchObject({
       out: "a\n",
       err:
@@ -105,7 +105,9 @@ describe("xargs", () => {
         "the -0 option\n",
       status: 1,
     });
-    expect(run("xargs < broken").out).toBe("");
+    expect(run("xargs < broken").out).toBe("a\n");
+    expect(run("xargs -x < broken").out).toBe("");
+    expect(run('echo "\'" | xargs echo x')).toMatchObject({ out: "", status: 1 });
     expect(splitInput('"', false).error).toContain("unmatched double quote");
   });
 

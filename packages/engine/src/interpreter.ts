@@ -37,11 +37,14 @@ import {
   type CompoundCommand,
   type Expression,
   parse,
+  type ParseOptions,
+  type ParseResult,
   type Pipeline,
   type Redirection,
   type Script,
   type SimpleCommand,
   type UnsupportedSyntax,
+  VARIABLE_NAME,
   type Word,
 } from "./parser";
 import { programAt, type ProgramSearch, searchPath, isAdminProgram } from "./programs";
@@ -711,6 +714,44 @@ export const SHELL_ONLY_BUILTINS: ReadonlySet<string> = new Set([
 /** The exit status of a subshell whose builtin discarded the input (`subshell_exit`). */
 const DISCARD_STATUS = 1;
 
+/** A warning of bash about the command that contains the offset `start`. */
+interface ParseWarning {
+  readonly start: number;
+  readonly text: string;
+}
+
+/**
+ * Parses the whole text of a script. Nothing follows it, so its end also ends a here-document
+ * without its last line: bash only warns about that, and dash says nothing.
+ */
+function parseWholeText(
+  source: ShellSource,
+  options: ParseOptions,
+): { readonly parsed: ParseResult; readonly warnings: ParseWarning[] } {
+  const warnings: ParseWarning[] = [];
+  let { text } = source;
+  for (;;) {
+    const parsed = parse(text, options);
+    const error = !parsed.ok && parsed.error.kind === "incomplete" ? parsed.error : undefined;
+    // No line equals a delimiter with a line break.
+    if (error?.hereDocument === undefined || error.hereDocument.delimiter.includes("\n")) {
+      return { parsed, warnings };
+    }
+    const { delimiter, lineBreak } = error.hereDocument;
+    if (source.style !== "dash") {
+      const prefix = messagePrefix(source, source.text.replace(/\n$/u, "").length);
+      const line = String(lineAt(source, lineBreak));
+      warnings.push({
+        start: error.start,
+        text:
+          `${prefix}warning: here-document at line ${line} delimited by end-of-file ` +
+          `(wanted \`${delimiter}')\n`,
+      });
+    }
+    text += `${text.endsWith("\n") ? "" : "\n"}${delimiter}\n`;
+  }
+}
+
 /** Stops the rest of an input after an unsupported shell feature at the offset `start`. */
 function unsupported(feature: UnsupportedExecution, start: number): Abort {
   return new Abort({ kind: "unsupported", feature, start });
@@ -1264,6 +1305,11 @@ class Runner {
         });
       }
       case "for": {
+        if (!VARIABLE_NAME.test(command.name)) {
+          const prefix = messagePrefix(scope.source, command.start);
+          scope.output.write("stderr", `${prefix}\`${command.name}': not a valid identifier\n`);
+          return withExitStatus(state, 1);
+        }
         let start = state;
         let words = state.session.positional ?? [];
         if (command.words !== undefined) {
@@ -1468,7 +1514,7 @@ class Runner {
   private runText(state: ShellState, scope: Scope, syntaxName: string): ShellState {
     const { source } = scope;
     const aliases = state.session.shellName === undefined ? state.session.aliases : undefined;
-    const parsed = parse(source.text, {
+    const { parsed, warnings } = parseWholeText(source, {
       historyExpansion: false,
       ...(aliases === undefined ? {} : { aliases }),
     });
@@ -1479,6 +1525,9 @@ class Runner {
         continue;
       }
       checkSameShell(state, current, list.start);
+      while (warnings[0] !== undefined && warnings[0].start < list.end) {
+        scope.output.write("stderr", warnings.shift()?.text ?? "");
+      }
       try {
         current = this.runAndOrList(current, list, scope);
       } catch (failure) {

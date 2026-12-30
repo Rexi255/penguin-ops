@@ -584,6 +584,7 @@ export class SedScriptParser {
     const translated = translatePattern(replaceEscapes(pattern), syntax, {
       strict: true,
       matchNewline: true,
+      unmatchedClose: "error",
       multiline,
     });
     if (!translated.ok) {

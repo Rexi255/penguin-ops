@@ -183,9 +183,6 @@ export interface InteractiveOptions extends InputOptions {
 /** The exit status bash sets after a syntax error in an interactive shell (`EX_BADUSAGE`). */
 const SYNTAX_ERROR_STATUS = 2;
 
-/** The exit status after a `for` loop whose variable has no valid name. */
-const IDENTIFIER_ERROR_STATUS = 1;
-
 /** The exit status of an input that the game stops for an unsupported feature (ADR 0047). */
 const UNSUPPORTED_STATUS = 1;
 
@@ -434,10 +431,9 @@ function rejectInput(before: ScriptResult, error: ParseError, input: string): Sc
     };
   }
   const text = syntaxErrorMessage(error, { ...INTERACTIVE_SOURCE, text: input });
-  const exitStatus = error.kind === "identifier" ? IDENTIFIER_ERROR_STATUS : SYNTAX_ERROR_STATUS;
   return {
     world,
-    session: { ...session, exitStatus },
+    session: { ...session, exitStatus: SYNTAX_ERROR_STATUS },
     events: [...events, { kind: "output", stream: "stderr", text }],
   };
 }

@@ -135,7 +135,13 @@ export type UnsupportedFeature =
 
 /** Why the input could not be split into tokens. `start` is the offset where the problem begins. */
 export type LexError =
-  | { readonly kind: "incomplete"; readonly missing: MissingInput; readonly start: number }
+  | {
+      readonly kind: "incomplete";
+      readonly missing: MissingInput;
+      readonly start: number;
+      /** The missing last line of a here-document and the offset of the line break before its first. */
+      readonly hereDocument?: { readonly delimiter: string; readonly lineBreak: number };
+    }
   | { readonly kind: "unsupported"; readonly feature: UnsupportedFeature; readonly start: number };
 
 /** The result of `lex`: all tokens of the input, or the first error. */
@@ -360,8 +366,16 @@ class Lexer {
   private requireHereDocuments(): void {
     const [first] = this.hereDocuments;
     if (first !== undefined) {
-      this.fail({ kind: "incomplete", missing: "here-document", start: first.start });
+      this.failHereDocument(first);
     }
+  }
+
+  private failHereDocument(
+    { start, delimiter }: PendingHereDocument,
+    lineBreak = this.input.length,
+  ): never {
+    const hereDocument = { delimiter, lineBreak };
+    this.fail({ kind: "incomplete", missing: "here-document", start, hereDocument });
   }
 
   private char(offset = 0): string {
@@ -480,11 +494,16 @@ class Lexer {
   private readHereDocuments(): void {
     const pending = this.hereDocuments;
     this.hereDocuments = [];
-    for (const document of pending) {
+    for (const [index, document] of pending.entries()) {
+      if (index > 0 && this.char() === "\n") {
+        // The line break after the delimiter of the here-document before this one.
+        this.position += 1;
+      }
+      const lineBreak = this.position - 1;
       const lines: string[] = [];
       for (;;) {
         if (this.position >= this.input.length) {
-          this.fail({ kind: "incomplete", missing: "here-document", start: document.start });
+          this.failHereDocument(document, lineBreak);
         }
         const lineEnd = this.input.indexOf("\n", this.position);
         const end = lineEnd === -1 ? this.input.length : lineEnd;

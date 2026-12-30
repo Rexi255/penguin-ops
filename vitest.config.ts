@@ -52,6 +52,13 @@ export default defineConfig({
       },
       {
         test: {
+          name: "differential",
+          include: ["tests/differential/**/*.test.ts"],
+          environment: "node",
+        },
+      },
+      {
+        test: {
           name: "tooling",
           include: ["scripts/**/*.test.ts"],
           environment: "node",

@@ -89,6 +89,7 @@ describe("chown and chgrp as another user", () => {
     ["chown nobody a.txt", "invalid user: ‘nobody’\n"],
     ["chown alice:nope a.txt", "invalid group: ‘alice:nope’\n"],
     ["chown 1000: a.txt", "invalid spec: ‘1000:’\n"],
+    ["chown nobody: a.txt", "invalid spec: ‘nobody:’\n"],
     ["chown a.b a.txt", "invalid user: ‘a.b’\n"],
     ["chgrp nope a.txt", "invalid group: ‘nope’\n"],
     ["chown", `missing operand\n${tryHelp("chown")}`],

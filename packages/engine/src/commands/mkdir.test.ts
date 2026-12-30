@@ -232,16 +232,16 @@ describe("mkdir -p", () => {
   });
 
   test.each([
-    ["notes.txt", "File exists"],
-    ["notes.txt/a/b", "Not a directory"],
-    ["locked/a/b", "Permission denied"],
-    ["hidden/a", "Permission denied"],
-    ["/srv/closed/a/b", "Permission denied"],
-    ["/root/a", "Permission denied"],
-  ])("mkdir -p %s: %s", (operand, message) => {
+    ["notes.txt", "notes.txt", "File exists"],
+    ["notes.txt/a/b", "notes.txt", "Not a directory"],
+    ["locked/a/b", "locked/a", "Permission denied"],
+    ["hidden/a", "hidden", "Permission denied"],
+    ["/srv/closed/a/b", "/srv/closed", "Permission denied"],
+    ["/root/a", "/root", "Permission denied"],
+  ])("mkdir -p %s stops at %s: %s", (operand, failed, message) => {
     const result = run(`mkdir -p ${operand}`);
     expect(result.events).toEqual([
-      stderr(`mkdir: cannot create directory ‘${operand}’: ${message}\n`),
+      stderr(`mkdir: cannot create directory ‘${failed}’: ${message}\n`),
     ]);
     expect(result.session.exitStatus).toBe(1);
   });
@@ -249,17 +249,17 @@ describe("mkdir -p", () => {
   test("goes on with the next operand after an error", () => {
     const result = run("mkdir -p notes.txt/a b/c");
     expect(result.events).toEqual([
-      stderr("mkdir: cannot create directory ‘notes.txt/a’: Not a directory\n"),
+      stderr("mkdir: cannot create directory ‘notes.txt’: Not a directory\n"),
     ]);
     expect(result.session.exitStatus).toBe(1);
     expect(nodeAt(result.world, "/home/alice/b/c")?.kind).toBe("directory");
   });
 
-  test("names the whole operand when a directory on the way fails", () => {
+  test("names the operand up to the directory on the way that fails", () => {
     const result = run("touch a && mkdir -pv x/y a/b");
     expect(result.events).toEqual([
       stdout("mkdir: created directory 'x'\nmkdir: created directory 'x/y'\n"),
-      stderr("mkdir: cannot create directory ‘a/b’: Not a directory\n"),
+      stderr("mkdir: cannot create directory ‘a’: Not a directory\n"),
     ]);
   });
 });

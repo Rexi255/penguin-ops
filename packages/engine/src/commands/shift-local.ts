@@ -12,13 +12,17 @@ import { isVariableName, sortedNames } from "./export";
 export const shift: RegisteredCommand = {
   name: "shift",
   run: ({ name, args, session, stderr }) => {
-    const [first] = args[0] === "--" ? args.slice(1) : args;
+    const [first, ...more] = args[0] === "--" ? args.slice(1) : args;
     if (first === "--help") {
       return { stop: { key: "option-not-simulated", option: first } };
     }
     const count = first === undefined ? 1n : legalNumber(first);
     if (count === undefined) {
       stderr(builtinError(name, `${first ?? ""}: numeric argument required`));
+      return { discard: true };
+    }
+    if (more.length > 0) {
+      stderr(builtinError(name, "too many arguments"));
       return { discard: true };
     }
     if (count < 0n) {

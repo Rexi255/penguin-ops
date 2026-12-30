@@ -276,10 +276,18 @@ describe("errors", () => {
 
   test.each([
     ["(a", "Unmatched ( or \\("],
-    ["a)", "Unmatched ) or \\)"],
     ["a{2,1}", "Invalid content of \\{\\}"],
   ])("extended %j fails with %j", (pattern, error) => {
     expect(translatePattern(pattern, "extended")).toEqual({ ok: false, stage: "regcomp", error });
+  });
+
+  test("an extended ) without its ( is ordinary, but not for sed and awk", () => {
+    expect(translatePattern("a)*b", "extended")).toEqual(translatePattern("a\\)*b", "extended"));
+    expect(translatePattern("a)", "extended", { unmatchedClose: "error" })).toEqual({
+      ok: false,
+      stage: "regcomp",
+      error: "Unmatched ) or \\)",
+    });
   });
 
   test("dfa rejects a character class without its brackets", () => {

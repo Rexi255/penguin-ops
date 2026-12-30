@@ -32,6 +32,7 @@ export function compileAwkRegex(source: string): AwkRegex {
   }
   const translation = translatePattern(extendedSource(source), "extended", {
     matchNewline: true,
+    unmatchedClose: "error",
     ascii: true,
   });
   if (!translation.ok) {

@@ -63,6 +63,7 @@ penguin-ops/
   DESIGN.md      the visual world and design rules, read by impeccable (ADR 0039, 0081)
   .github/       CI workflows, Dependabot, pull request template (from M0)
   tests/content/ the content test: reads content/ and plays every reference solution (ADR 0078)
+  tests/differential/ compares the simulation with recordings of real systems (ADR 0189)
   scripts/       repository tooling in TypeScript, run directly by Node.js
                  (license-check/: the dependency license checker; docs-duty/: the
                  documentation duty check; adr/: new decision records; brand/: the plan,
@@ -1015,10 +1016,11 @@ end-to-end tests in `apps/desktop/e2e/` (`*.spec.ts`).
 
 - `npm run check` is the local quality gate: `format:check`, `typecheck`, `lint`,
   `test:coverage` and `check:licenses`, in this order; it stops at the first failing step.
+  ESLint gets 3 GB of memory: with the types of all projects it needs more than Node's default of 2 GB.
 
 - Vitest (ADR 0030): one root `vitest.config.ts` with one project per workspace that has tests
-  (`engine`, `content`, `gameplay`, `ui`, `desktop`, `content-tests`, `tooling` for
-  `scripts/`). The `ui` project processes CSS so that tests can read stylesheets with `?raw`
+  (`engine`, `content`, `gameplay`, `ui`, `desktop`, `content-tests`,
+  `differential`, `tooling` for `scripts/`). The `ui` project processes CSS so that tests can read stylesheets with `?raw`
   (ADR 0082). Component tests use Testing Library in jsdom, chosen per file with
   `// @vitest-environment jsdom` (ADR 0090). `npm test` runs them;
   `npm run test:coverage` also enforces at least 90 % coverage for `packages/engine/src`.
@@ -1026,6 +1028,12 @@ end-to-end tests in `apps/desktop/e2e/` (`*.spec.ts`).
   the real UI catalogs through `loadTestContent()`, so that changes of the game's levels do not
   break them (ADR 0159); the content tests, the screenshot tests and the end-to-end tests use
   the real content.
+- Differential tests (ADR 0189): `tests/differential/cases/*.sh` are Bash files whose paragraphs are
+  cases. `simulation.ts` runs a case in the engine the way `reference-script.ts` runs it on a real
+  system, and `differential.test.ts` compares the result with the recordings in `recordings/`.
+  `known-differences.ts` gives the reason for each case that differs. `npm run differential:record`
+  (`record.ts`) records new and changed cases, or writes a script for another machine and imports
+  its output.
 - Playwright (ADR 0033, ADR 0034): `npm run e2e` builds the app and starts it through Electron
   for each test (project `built`); no browser download is needed. In cloud containers, which run as root, `npm run e2e:cloud` runs the same tests
   as the ordinary user `e2e` under `xvfb-run` (`scripts/e2e-cloud.ts`, ADR 0160). `npm run e2e:packaged` runs

@@ -225,17 +225,21 @@ export type UnsupportedSyntax =
  * - `unsupported`: a feature of the lexer or bash syntax that the game does not simulate yet.
  * - `syntax`: bash's "syntax error near unexpected token `near'"; `near` is the token as bash
  *   names it (`newline` for a line break or the end of the input).
- * - `identifier`: bash's "`name': not a valid identifier" for the variable of a `for` loop.
  */
 export type ParseError =
-  | { readonly kind: "incomplete"; readonly missing: ParseMissingInput; readonly start: number }
+  | {
+      readonly kind: "incomplete";
+      readonly missing: ParseMissingInput;
+      readonly start: number;
+      /** The missing last line of a here-document and the offset of the line break before its first. */
+      readonly hereDocument?: { readonly delimiter: string; readonly lineBreak: number };
+    }
   | {
       readonly kind: "unsupported";
       readonly feature: UnsupportedFeature | UnsupportedSyntax;
       readonly start: number;
     }
-  | { readonly kind: "syntax"; readonly near: string; readonly start: number }
-  | { readonly kind: "identifier"; readonly name: string; readonly start: number };
+  | { readonly kind: "syntax"; readonly near: string; readonly start: number };
 
 /** The result of `parse`: the syntax tree of the input, or the first error. */
 export type ParseResult =
@@ -291,9 +295,13 @@ const COMPOUND_STARTERS: ReadonlySet<string> = new Set([
 ]);
 
 /** The name of a shell variable. */
-const VARIABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+export const VARIABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 const ASSIGNMENT_START = /^([A-Za-z_][A-Za-z0-9_]*)(\+?)=/;
+/** The start of an array assignment as an argument, such as `a=` in `declare a=(1 2)`. */
+const EMPTY_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*\+?=$/;
+/** The builtins after which bash reads `name=(…)` as an assignment. */
+const DECLARATION_BUILTINS = new Set("declare export local readonly typeset".split(" "));
 const ARRAY_ELEMENT_START = /^[A-Za-z_][A-Za-z0-9_]*\[/;
 
 /** Carries a parse error from deep inside the parser to `parse`, which returns it as a value. */
@@ -619,8 +627,11 @@ class Parser {
       negated = !negated;
       this.position += 1;
       const next = this.peek();
-      if (next === undefined) {
-        this.fail({ kind: "syntax", near: "newline", start: this.input.length });
+      if (next === undefined || next.kind === "newline" || this.isToken(next, ";")) {
+        // `!` alone is a pipeline without a command, whose exit status is the negated 0.
+        const { start, end } = startToken;
+        const empty = { ...EMPTY_COMMAND, start, end };
+        return { commands: [empty], start, end, ...(negated ? { negated } : {}) };
       }
       commandToken = next;
     }
@@ -861,9 +872,6 @@ class Parser {
     }
     if (variable.kind !== "word") {
       this.failNear(variable);
-    }
-    if (!VARIABLE_NAME.test(variable.raw)) {
-      this.fail({ kind: "identifier", name: variable.raw, start: variable.start });
     }
     const beforeNewlines = this.position;
     this.skipNewlines();
@@ -1139,6 +1147,15 @@ class Parser {
   /** `(` inside a command: `name ()` defines a function, anything else is an error. */
   private parseFunctionParentheses(command: OpenCommand, token: Token): FunctionDefinition {
     const [name, ...more] = command.words;
+    const last = more.at(-1);
+    if (
+      name !== undefined &&
+      DECLARATION_BUILTINS.has(name.raw) &&
+      last?.end === token.start &&
+      EMPTY_ASSIGNMENT.test(last.raw)
+    ) {
+      this.fail({ kind: "unsupported", feature: "array", start: last.start });
+    }
     if (
       name === undefined ||
       more.length > 0 ||

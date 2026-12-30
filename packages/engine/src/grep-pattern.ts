@@ -34,6 +34,8 @@ export interface PatternOptions {
   readonly matchNewline?: boolean;
   readonly multiline?: boolean;
   readonly ascii?: boolean;
+  /** Makes a `)` without its `(` in an extended expression an error, as `sed` and `awk` do. */
+  readonly unmatchedClose?: "error";
 }
 
 /** glibc's `RE_DUP_MAX`, the largest count of an interval. */
@@ -142,7 +144,7 @@ class PatternError extends Error {
  * - Basic: `\(` `\)` group, `\|` alternates, `*`, `\+`, `\?` and `\{m,n\}` repeat; `*` at the
  *   start of an expression is an ordinary character; `^` anchors only at the start (or after
  *   `\(` or `\|`) and `$` only at the end (or before `\)` or `\|`).
- * - Extended: `(` `)` `|` `*` `+` `?` `{m,n}`; a repetition at the start is ignored with a
+ * - Extended: a `)` without its `(` is ordinary; `(` `)` `|` `*` `+` `?` `{m,n}`; a repetition at the start is ignored with a
  *   warning (`* at start of expression`); `{` that does not start a valid interval is ordinary.
  * - Both: `\1` to `\9` refer to a group that is already closed; `\<` `\>` `\b` `\B` match at word
  *   edges; `\w` `\W` `\s` `\S` are classes; `` \` `` and `\'` anchor. A backslash before another
@@ -215,9 +217,16 @@ class PatternParser {
     return this.extended ? this.peek() === "|" : this.peek() === "\\" && this.peek(1) === "|";
   }
 
-  /** Whether the next characters close a group (`\)` or `)`). */
+  /**
+   * Whether the next characters close a group (`\)` or `)`). In an extended expression a `)`
+   * without its `(` is an ordinary character (`RE_UNMATCHED_RIGHT_PAREN_ORD`), except in `sed` and
+   * `awk`.
+   */
   private atClose(): boolean {
-    return this.extended ? this.peek() === ")" : this.peek() === "\\" && this.peek(1) === ")";
+    if (!this.extended) {
+      return this.peek() === "\\" && this.peek(1) === ")";
+    }
+    return this.peek() === ")" && (this.depth > 0 || this.options.unmatchedClose === "error");
   }
 
   private alternation(): RegexNode {

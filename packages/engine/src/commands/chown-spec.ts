@@ -39,12 +39,12 @@ function parseSpec(host: Host, text: string, separator: number): OwnerSpecResult
   if (ownerText !== "") {
     const user = ownerText.startsWith("+") ? undefined : findUser(host, ownerText);
     const id = numericId(ownerText);
+    if (user === undefined && separator !== -1 && groupText === "") {
+      // `1234:` and `nobody:` have no login group; gnulib checks that before the name.
+      return { ok: false, error: "invalid spec" };
+    }
     if (user === undefined && id === undefined) {
       return { ok: false, error: "invalid user" };
-    }
-    if (user === undefined && separator !== -1 && groupText === "") {
-      // `1234:` has no login group.
-      return { ok: false, error: "invalid spec" };
     }
     owner = user?.uid ?? toUid(id ?? 0);
     if (user !== undefined && separator !== -1 && groupText === "") {

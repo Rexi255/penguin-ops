@@ -289,7 +289,8 @@ describe("errors", () => {
     ["-type x", "Unknown argument to -type: x"],
     ["-type fd", "Must separate multiple arguments to -type using: ','"],
     ["-type f,", "Arguments to -type should contain at least one letter"],
-    ["-size x", "Invalid argument `x' to -size"],
+    ["-size x", "invalid -size type `x'"],
+    ["-size k", "Invalid argument `k' to -size"],
     ["-size 5x", "invalid -size type `x'"],
     ["-mtime x", "invalid argument `x' to `-mtime'"],
     ["-perm xyz", "invalid mode ‘xyz’"],
@@ -312,7 +313,7 @@ describe("errors", () => {
       "'(' -name a",
       "invalid expression; I was expecting to find a ')' somewhere but did not see one.",
     ],
-    ["-name a ')'", "invalid expression; you have too many ')'"],
+    ["-name a ')'", "you have too many ')'"],
     ["'(' -name a -o ')'", "expected an expression between '-o' and ')'"],
     [
       "-prune -delete",

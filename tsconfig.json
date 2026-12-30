@@ -11,6 +11,7 @@
     { "path": "apps/styleguide" },
     { "path": "apps/web" },
     { "path": "tests/content" },
+    { "path": "tests/differential" },
     { "path": "tsconfig.tooling.json" }
   ]
 }

@@ -334,7 +334,10 @@ class CommandBuilder {
     return { exitStatus: this.exitStatus, world: this.world };
   }
 
-  /** @param failed Whether the input has an error after `items`, so the last group never runs. */
+  /**
+   * Like `exec_if_possible`, a group that an error in the input (`failed`) cuts off still runs if it
+   * has items, but not with `-x`, which `-L` implies.
+   */
   private runGroups(items: readonly InputItem[], failed: boolean): void {
     const { groups } = this;
     if (groups.kind === "replace") {
@@ -373,9 +376,10 @@ class CommandBuilder {
       }
     }
     // Without any input the command still runs once, unless -r is given.
-    const runsEmpty =
-      this.runs === 0 && !this.invocation.options.some((option) => option.id === "no-run-if-empty");
-    if (!failed && (args.length > 0 || runsEmpty)) {
+    const has = (id: XargsOption) => this.invocation.options.some((option) => option.id === id);
+    const runsEmpty = this.runs === 0 && !has("no-run-if-empty");
+    const runsCutOff = groups.kind !== "lines" && !has("exit");
+    if (failed ? args.length > 0 && runsCutOff : args.length > 0 || runsEmpty) {
       flush();
     }
   }

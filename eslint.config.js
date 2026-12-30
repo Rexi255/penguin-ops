@@ -32,6 +32,8 @@ const BOUNDARIES = [
   { folder: "apps/web", allowed: [], typeOnly: [], node: true },
   // The content tests read content/ from disk and play it (ADR 0078).
   { folder: "tests/content", allowed: ["engine", "content", "gameplay"], typeOnly: [], node: true },
+  // The differential tests compare the engine with recordings of real systems (ADR 0189).
+  { folder: "tests/differential", allowed: ["engine"], typeOnly: [], node: true },
 ];
 
 // Stryker's regex mutator turns `\v` into the invalid escape `\V`, and the file with it then breaks

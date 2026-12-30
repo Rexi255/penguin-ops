@@ -137,6 +137,9 @@ describe("parse: compound commands", () => {
     ["a && (b) || { c; }", "{a} && subshell({b}) || group({c})"],
     ["a | while b; do c; done", "{a} | while({b} ? {c})"],
     ["! a | b", "! {a} | {b}"],
+    ["!", "! {}"],
+    ["! ; a", "! {}; {a}"],
+    ["! !\na", "{}; {a}"],
     ["true && ! false", "{true} && ! {false}"],
     ["for i in 1; do a; done > f 2>&1", "for(i in 1 ? {a}) >f 2>&1"],
     ["echo if then fi", "{echo if then fi}"],
@@ -259,8 +262,15 @@ describe("parse: errors of compound commands", () => {
     expect(errorOf(input)).toMatchObject({ kind: "syntax", near });
   });
 
-  test("a loop needs the name of a variable", () => {
-    expect(errorOf("for 1x in a; do b; done")).toMatchObject({ kind: "identifier", name: "1x" });
+  test("an array in a declaration is unsupported, elsewhere it is an error", () => {
+    expect(errorOf("declare -a a=(1 2)")).toEqual({
+      kind: "unsupported",
+      feature: "array",
+      start: 11,
+    });
+    expect(errorOf("export a+=(1)")).toMatchObject({ kind: "unsupported", feature: "array" });
+    expect(errorOf("echo a=(1)")).toMatchObject({ kind: "syntax", near: "(" });
+    expect(errorOf("declare a= (1)")).toMatchObject({ kind: "syntax", near: "(" });
   });
 
   test("the lists on the lines before the error come with it", () => {

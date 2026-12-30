@@ -88,7 +88,11 @@ describe("install", () => {
       "cannot create regular file '/usr/local/bin/a.sh': Permission denied\n",
     ],
     ["install -o bob a.sh x", "cannot change ownership of 'x': Operation not permitted\n"],
-    ["install -d /usr/x", "cannot create directory '/usr/x': Permission denied\n"],
+    ["install -d /usr/x", "cannot create directory ‘/usr/x’: Permission denied\n"],
+    ["install -d a.sh/x/y", "cannot create directory ‘a.sh’: Not a directory\n"],
+    ["install -d a.sh", "cannot create directory ‘a.sh’: File exists\n"],
+    ["install -D a.sh /usr/x/y", "cannot create directory '/usr/x': Permission denied\n"],
+    ["install -D -t a.sh/x a.sh", "cannot create directory 'a.sh': Not a directory\n"],
     ["install -d /tmp", "cannot change permissions of '/tmp': Operation not permitted\n"],
     ["install a.sh /home/bob/x", "cannot create regular file '/home/bob/x': Permission denied\n"],
   ])("%s fails", (input, message) => {

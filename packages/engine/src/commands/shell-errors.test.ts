@@ -89,12 +89,57 @@ exit
   expect(replay(transcript, FILES)).toBe(transcript);
 });
 
+test("a for loop with an invalid name fails without ending the input", () => {
+  const transcript = `
+$ for 1x in a b; do echo $1x; done; echo $?
+bash: \`1x': not a valid identifier
+1
+`;
+  expect(replay(transcript, FILES)).toBe(transcript);
+});
+
+test("! alone negates the exit status 0", () => {
+  const transcript = `
+$ !
+[1]
+$ ! ; echo $?
+1
+$ ! ! ; echo $?
+0
+`;
+  expect(replay(transcript, FILES)).toBe(transcript);
+});
+
+test("the end of a script ends a here-document without its last line", () => {
+  const transcript = `
+$ printf 'echo a\\ncat << E; echo c\\nb' > s.sh; bash s.sh; echo $?
+a
+s.sh: line 3: warning: here-document at line 2 delimited by end-of-file (wanted \`E')
+b
+c
+0
+$ printf 'cat << A << B\\n1\\nA\\n2\\n' > s.sh; bash s.sh
+s.sh: line 4: warning: here-document at line 3 delimited by end-of-file (wanted \`B')
+2
+$ printf 'cat << E\\nb\\n' > s.sh; sh s.sh
+b
+$ printf 'cat << E\\nb\\nE\\nif' > s.sh; bash s.sh
+b
+s.sh: line 4: syntax error: unexpected end of file
+[2]
+`;
+  expect(replay(transcript, FILES)).toBe(transcript);
+});
+
 test("@differential shift", () => {
   const transcript = `
 $ set -- a b c; shift 2; echo $@
 c
 $ shift x; echo no
 bash: shift: x: numeric argument required
+[1]
+$ shift 1 2; echo no
+bash: shift: too many arguments
 [1]
 $ shift -1
 bash: shift: -1: shift count out of range
