@@ -219,9 +219,85 @@ x
 $ ls -lh --sort=time
 <option-not-simulated --sort>
 [1]
-$ ls -lF
-<option-not-simulated -F>
+$ ls -lQ
+<option-not-simulated -Q>
 [1]
 `;
   expect(replay(transcript, FILES)).toBe(transcript);
+});
+
+// The expected output follows `get_type_indicator` and `print_long_format` in ls.c 9.7.
+test("ls -F, --file-type and -p mark the kinds of files", () => {
+  const files = {
+    "/home/alice/run.sh": { content: "", mode: 0o755 },
+    "/home/alice/plain": "",
+    "/home/alice/dir/in": "",
+    "/home/alice/to-dir": { linkTo: "dir" },
+    "/home/alice/to-run": { linkTo: "run.sh" },
+    "/home/alice/broken": { linkTo: "nowhere" },
+    "/srv/read/x": "",
+    "/srv/read/": { mode: 0o744 },
+  };
+  const transcript = String.raw`
+$ ls -F
+broken@  dir/  plain  run.sh*  to-dir@	to-run@
+$ ls --file-type
+broken@  dir/  plain  run.sh  to-dir@  to-run@
+$ ls -p
+broken	dir/  plain  run.sh  to-dir  to-run
+$ ls -1F | head -n 2
+broken@
+dir/
+$ ls -p to-dir
+in
+$ ls -F to-dir
+to-dir@
+$ ls -FH to-dir; ls -FL to-run dir
+in
+to-run*
+
+dir:
+in
+$ ls -lF | sed '/^total/d; s/.*:30 //'
+broken -> nowhere
+dir/
+plain
+run.sh*
+to-dir -> dir/
+to-run -> run.sh*
+$ ls -l --file-type to-run to-dir | sed '/^total/d; s/.*:30 //'
+to-dir -> dir/
+to-run -> run.sh
+$ ls -lp to-dir | sed '/^total/d; s/.*:30 //'
+to-dir -> dir
+$ ls -pL | cat
+ls: cannot access 'broken': No such file or directory
+broken
+dir/
+plain
+run.sh
+to-dir/
+to-run
+$ ls --classify=auto run.sh; ls --classify=auto run.sh | cat
+run.sh*
+run.sh
+$ ls -F --classify=never run.sh; ls -Fp run.sh; ls -F --indicator-style=none run.sh
+run.sh*
+run.sh
+run.sh
+$ ls -F /srv/read
+ls: cannot access '/srv/read/x': Permission denied
+x
+[1]
+$ ls --indicator-style=x
+ls: invalid argument ‘x’ for ‘--indicator-style’
+Valid arguments are:
+  - ‘none’
+  - ‘slash’
+  - ‘file-type’
+  - ‘classify’
+Try 'ls --help' for more information.
+[1]
+`;
+  expect(replay(transcript, files)).toBe(transcript);
 });

@@ -8,7 +8,8 @@
 //
 // Without `-r`, cp copies what a symbolic link points to; with it, the link itself (`-P`, `-L` and
 // `-H` choose). `-p` keeps the mode, the owner and the time, `-a` everything, also the hard links
-// between the copied files. `-l` and `-s` create links instead of copies (ADR 0186).
+// between the copied files. `-l` and `-s` create links instead of copies (ADR 0186). `-n` and `-u`
+// choose which existing files stay (`update-option.ts`).
 
 import { type CommandInvocation, defineCommand } from "../command-registry";
 import { fileStatus, modeString } from "../file-status";
@@ -28,6 +29,7 @@ import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
 import { lstatPath, quotef, statPath } from "./file-details";
 import { fileNameConcat, nameInDirectory } from "./file-names";
 import { confirm, UnansweredQuestion, unansweredStop } from "./question";
+import { checkUpdateOption, type UpdateMode, updateMode } from "./update-option";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
 const FAILURE = 1;
@@ -123,6 +125,7 @@ export const cp = defineCommand<CpOption>({
     "force",
     "interactive",
     "link",
+    "no-clobber",
     "no-dereference",
     "no-dereference-preserve-links",
     "no-target-directory",
@@ -130,13 +133,14 @@ export const cp = defineCommand<CpOption>({
     "recursive",
     "symbolic-link",
     "target-directory",
+    "update",
     "verbose",
   ],
   usageErrorStatus: FAILURE,
   checkOption: (option, before) =>
     option.id === "target-directory" && before.some((earlier) => earlier.id === option.id)
       ? { message: "multiple target directories specified", tryHelp: false }
-      : undefined,
+      : checkUpdateOption(option),
   run: (invocation) => {
     const copier = new Copier(invocation);
     try {
@@ -287,6 +291,7 @@ class Copier {
   private readonly verbose: boolean;
   /** `-i`: asks before it replaces a file. */
   private readonly asks: boolean;
+  private readonly updates: UpdateMode;
   private readonly follows: Follows;
   /** `-l` and `-s`: links instead of copies. */
   private readonly links: "hard" | "symbolic" | undefined;
@@ -319,7 +324,11 @@ class Copier {
     this.preservesLinks = has("archive") || has("no-dereference-preserve-links");
     this.force = has("force");
     this.verbose = has("verbose");
-    this.asks = has("interactive");
+    const replaces = invocation.options.findLast(
+      ({ id }) => id === "interactive" || id === "no-clobber",
+    )?.id;
+    this.asks = replaces === "interactive";
+    this.updates = updateMode(invocation.options, replaces);
   }
 
   /**
@@ -424,7 +433,8 @@ class Copier {
       if (found.ok) {
         destinationNode = found.node;
         const pair = { source, sourceFound, destination, destinationFound: found };
-        switch (this.sameFile(pair)) {
+        const isKept = this.updates === "none" || this.updates === "none-fail";
+        switch (isKept ? "ok" : this.sameFile(pair)) {
           case "same":
             return this.fail(`${q(source)} and ${q(destination)} are the same file`);
           case "done":
@@ -437,6 +447,14 @@ class Copier {
       }
     }
     if (destinationNode !== undefined) {
+      if (!sourceIsDirectory && this.updates !== "all") {
+        if (this.updates === "none-fail") {
+          return this.fail(`not replacing ${q(destination)}`);
+        }
+        if (this.updates === "none" || destinationNode.mtime >= sourceNode.mtime) {
+          return SUCCESS;
+        }
+      }
       if (this.asks && !sourceIsDirectory && !this.mayReplace(destination, destinationNode)) {
         // Since coreutils 9.2 a declined question counts as a failure.
         return FAILED;

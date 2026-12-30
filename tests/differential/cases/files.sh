@@ -401,3 +401,39 @@ install -Dv a p/q/r
 install -D a a/x/y
 
 install a a/x
+
+mkdir m; ls -F; ls -p; ls --file-type; ls --indicator-style=slash
+
+mkdir -p m/n; ls -dF m a; ls -F m; ls -p a m; ls -F docs/c
+
+mkdir m; ls --indicator-style=foo
+
+mkdir m; ls --classify=foo
+
+mkdir m; ls --classify=never; ls --classify=no; ls --indicator-style=none -F; ls -F --indicator-style=none
+
+mkdir -p m/n; ls -RF m; ls -1p m; ls -aF m
+
+mkdir -p m/n; ls -lF m | sed '1d; s/.* //'; ls -lp m | sed '1d; s/.* //'
+
+echo 1 > x; echo 2 > y; cp -n x y; echo $?; cat y; cp -n x z; cat z
+
+echo 1 > x; echo 2 > y; mv -n x y; echo $?; cat x y; mv -n x z; ls x z
+
+echo 1 > x; echo 2 > y; cp -n -v x y; mv -nv x y; cp -nv x z
+
+echo 1 > x; cp -n x x; echo $?; cp -u x x; echo $?
+
+mkdir d1 d2; echo 1 > d1/a; echo 1 > d1/b; echo 2 > d2/a; cp -rn d1/. d2; cat d2/a d2/b
+
+echo 1 > x; mkdir d1; echo 2 > d1/x; cp -n x d1; mv -n x d1; echo $?; cat d1/x; ls x
+
+mkdir -m 700 n1; mkdir -m 755 n2; mkdir -m a=rx n3; mkdir -m go-rwx n4; stat -c '%a %n' n1 n2 n3 n4
+
+mkdir -pm 700 p1/p2; stat -c '%a %n' p1 p1/p2; mkdir -pm 755 p1/p2; stat -c %a p1/p2
+
+mkdir -m 999 new; echo $?; ls -d new
+
+mkdir --mode=u=rwx,go= -v new; stat -c %a new
+
+mkdir -m '' new

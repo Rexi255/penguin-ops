@@ -73,6 +73,8 @@ export interface CommandDefinition<Id extends string = string> {
 export interface OptionFailure {
   readonly message: string;
   readonly tryHelp: boolean;
+  /** The exit status if it is not `usageErrorStatus`. */
+  readonly exitStatus?: number;
 }
 
 /** The result of `obsoleteSyntax`: the options and the arguments left, or an error. */
@@ -143,7 +145,7 @@ export function defineCommand<Id extends string>(
       const fail = (failure: OptionFailure): CommandResult => {
         const tryHelp = failure.tryHelp ? tryHelpMessage(context.name) : "";
         context.stderr(`${context.name}: ${failure.message}\n${tryHelp}`);
-        return { exitStatus: usageErrorStatus };
+        return { exitStatus: failure.exitStatus ?? usageErrorStatus };
       };
       const obsolete = obsoleteSyntax?.(context.args);
       if (obsolete?.ok === false) {

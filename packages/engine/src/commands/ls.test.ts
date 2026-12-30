@@ -384,7 +384,7 @@ describe("ls errors", () => {
 describe("ls options", () => {
   test("stops with a notice for an option it does not simulate yet", () => {
     for (const [input, option] of [
-      ["ls -lF", "-F"],
+      ["ls -lm", "-m"],
       ["ls -aS --group-directories-first docs", "--group-directories-first"],
       ["ls --color=auto", "--color"],
       ["ls --help", "--help"],

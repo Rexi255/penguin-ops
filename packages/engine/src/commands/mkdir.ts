@@ -3,10 +3,15 @@
 // mode `0777 & ~umask`. With `-p` it first creates the missing directories on the way (each one
 // also writable and searchable for its owner, whatever the umask says) and enters them like
 // chdir(2), and an operand that already is a directory is no error. `-v` writes a line for every
-// directory it creates.
+// directory it creates, and `-m` sets the mode of the operands.
 
 import { type CommandInvocation, defineCommand } from "../command-registry";
-import { makeDirectory, type MakeDirectoryError } from "../fs-write";
+import {
+  changeMode,
+  makeDirectory,
+  type MakeDirectoryError,
+  type MakeDirectoryResult,
+} from "../fs-write";
 import type { CommandResult } from "../interpreter";
 import { lookup } from "../lookup";
 import { localeQuote, shellQuoteAlways } from "../quote";
@@ -14,12 +19,18 @@ import type { Session } from "../session";
 import { hostOf } from "../fs-tree";
 import { type World } from "../world";
 import { changeDirectory, directoryView, LOOKUP_ERROR_MESSAGES } from "./directory-names";
+import { adjustMode, type ModeChange, parseMode } from "./mode-spec";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
 const FAILURE = 1;
 
 /** The owner's write and search bits, which `mkdir -p` keeps for the directories on the way. */
 const OWNER_WRITE_SEARCH = 0o300;
+
+/** The mode that symbolic changes of `-m` such as `go-w` start from. */
+const FULL_MODE = 0o777;
+
+const SETUID_SETGID = 0o6000;
 
 type MkdirOption = "context" | "mode" | "parents" | "verbose" | "help" | "version";
 
@@ -35,7 +46,7 @@ export const mkdir = defineCommand<MkdirOption>({
     { id: "help", long: "help", argument: "none" },
     { id: "version", long: "version", argument: "none" },
   ],
-  simulated: ["parents", "verbose"],
+  simulated: ["mode", "parents", "verbose"],
   usageErrorStatus: FAILURE,
   run: (invocation) => {
     if (invocation.operands.length === 0) {
@@ -45,7 +56,13 @@ export const mkdir = defineCommand<MkdirOption>({
       );
       return { exitStatus: FAILURE };
     }
-    return new MakeDirectories(invocation).run();
+    const modeText = invocation.options.findLast(({ id }) => id === "mode")?.argument;
+    const changes = modeText === undefined ? undefined : parseMode(modeText);
+    if (modeText !== undefined && changes === undefined) {
+      invocation.stderr(`${invocation.name}: invalid mode ${localeQuote(modeText)}\n`);
+      return { exitStatus: FAILURE };
+    }
+    return new MakeDirectories(invocation, changes).run();
   },
 });
 
@@ -148,7 +165,11 @@ class MakeDirectories {
   private readonly verbose: boolean;
   private failed = false;
 
-  constructor(private readonly invocation: CommandInvocation<MkdirOption>) {
+  /** @param changes The mode of `-m`, which counts for the operands and not for their parents. */
+  constructor(
+    private readonly invocation: CommandInvocation<MkdirOption>,
+    private readonly changes: readonly ModeChange[] | undefined,
+  ) {
     this.world = invocation.world;
     this.parents = invocation.options.some((option) => option.id === "parents");
     this.verbose = invocation.options.some((option) => option.id === "verbose");
@@ -167,7 +188,7 @@ class MakeDirectories {
 
   /** `mkdir DIR`: one mkdir(2) of the whole operand. */
   private make(operand: string): void {
-    const made = makeDirectory(this.world, this.invocation.session, operand, this.invocation.clock);
+    const made = this.makeOperand(operand);
     if (!made.ok) {
       this.fail(operand, made.error);
       return;
@@ -176,9 +197,25 @@ class MakeDirectories {
     this.announce(operand);
   }
 
+  /** Creates the directory `operand` itself, with the mode of `-m` whatever the umask says. */
+  private makeOperand(operand: string): MakeDirectoryResult {
+    const { session, clock } = this.invocation;
+    if (this.changes === undefined) {
+      return makeDirectory(this.world, session, operand, clock);
+    }
+    const mode = adjustMode(FULL_MODE, true, session.umask, this.changes);
+    const made = makeDirectory(this.world, { ...session, umask: 0 }, operand, clock, mode);
+    if (!made.ok || (mode & SETUID_SETGID) === 0) {
+      return made;
+    }
+    // mkdir(2) ignores these bits, so mkdir sets them afterwards.
+    const changed = changeMode(made.world, session, made.path, mode);
+    return changed.ok ? { ...made, world: changed.world } : made;
+  }
+
   /** `mkdir -p DIR`: the directories on the way first, then the operand itself. */
   private makeWithParents(operand: string): void {
-    const { session, clock } = this.invocation;
+    const { session } = this.invocation;
     const umask = session.umask & ~OWNER_WRITE_SEARCH;
     const ancestors = makeAncestors(this.invocation, this.world, { operand, umask }, (prefix) => {
       this.announce(prefix);
@@ -188,7 +225,7 @@ class MakeDirectories {
       this.fail(ancestors.failure.prefix, ancestors.failure.error);
       return;
     }
-    const made = makeDirectory(this.world, session, operand, clock);
+    const made = this.makeOperand(operand);
     if (made.ok) {
       this.world = made.world;
       this.announce(operand);

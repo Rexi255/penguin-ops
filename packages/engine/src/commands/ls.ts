@@ -4,7 +4,8 @@
 // columns as wide as the terminal, quoted where a shell would need quotes; into a pipe or a
 // file it writes one name per line, as they are. `-l` writes one line per file in the long
 // format instead (see `long-listing.ts`). `-d` lists directories themselves, `-R` also everything
-// below them; `-t` and `-S` sort by time and size, `-r` turns every order around (ADR 0186). The game
+// below them; `-t` and `-S` sort by time and size, `-r` turns every order around (ADR 0186). `-F`,
+// `-p` and their like write a character after some names, such as `/` after a directory. The game
 // runs `ls` without Debian's `alias ls='ls --color=auto'`, so there are no colours.
 
 import { compareNames } from "../collation";
@@ -26,6 +27,7 @@ import { type Host } from "../world";
 import { type DirectoryView, directoryView, LOOKUP_ERROR_MESSAGES } from "./directory-names";
 import { fileNameConcat } from "./file-names";
 import { formatLongListing, type LongEntry, type LongStyle, totalLine } from "./long-listing";
+import { type ArgumentMatch, matchArgument } from "./text-input";
 
 /** The exit status of `ls` after a serious problem, such as an operand it cannot access. */
 const FAILURE = 2;
@@ -121,10 +123,13 @@ export const ls = defineCommand({
   simulated: [
     "all",
     "almost-all",
+    "classify",
     "dereference",
     "dereference-command-line",
     "directory",
+    "file-type",
     "human-readable",
+    "indicator-style",
     "inode",
     "recursive",
     "reverse",
@@ -136,8 +141,16 @@ export const ls = defineCommand({
     "long-without-group",
     "no-group",
     "numeric-uid-gid",
+    "slash-indicator",
   ],
   usageErrorStatus: FAILURE,
+  checkOption: (option) => {
+    const match = indicatorStyle(option, false);
+    // gnulib's `argmatch` exits with 1 here, not with the 2 of the other usage errors.
+    return match === undefined || match.ok
+      ? undefined
+      : { ...match.failure, exitStatus: MINOR_PROBLEM };
+  },
   run: (invocation) => {
     const long = longStyle(invocation.options);
     const oneColumn =
@@ -203,6 +216,68 @@ function variableNotSimulated(
   return variables.find((variable) => session.variables.has(variable));
 }
 
+/** Which files get a character after their name (`-p`, `--file-type` and `-F`); each has more. */
+type IndicatorStyle = "none" | "slash" | "file-type" | "classify";
+
+/** The meaning of `--classify=WHEN`. */
+const WHEN: readonly (readonly ["always" | "never" | "auto", ...string[]])[] = [
+  ["always", "yes", "force"],
+  ["never", "no", "none"],
+  ["auto", "tty", "if-tty"],
+];
+
+/** The style that `option` chooses; `undefined` if it does not choose one. */
+function indicatorStyle(
+  { id, argument }: ParsedOption,
+  onTerminal: boolean,
+): ArgumentMatch<IndicatorStyle> | undefined {
+  switch (id) {
+    case "slash-indicator":
+      return { ok: true, value: "slash" };
+    case "file-type":
+      return { ok: true, value: "file-type" };
+    case "indicator-style":
+      return matchArgument<IndicatorStyle>(argument ?? "", "--indicator-style", [
+        ["none"],
+        ["slash"],
+        ["file-type"],
+        ["classify"],
+      ]);
+    case "classify": {
+      const when = matchArgument(argument ?? "always", "--classify", WHEN);
+      if (!when.ok) {
+        return when;
+      }
+      return when.value === "always" || (when.value === "auto" && onTerminal)
+        ? { ok: true, value: "classify" }
+        : undefined;
+    }
+    default:
+      return undefined;
+  }
+}
+
+/** `get_type_indicator`: the character after the name of a file of this kind and mode. */
+function indicatorOf(
+  style: IndicatorStyle,
+  kind: FsNode["kind"] | undefined,
+  mode: number | undefined,
+): string {
+  if (style === "none" || kind === undefined) {
+    return "";
+  }
+  if (kind === "directory") {
+    return "/";
+  }
+  if (kind === "symlink") {
+    return style === "slash" ? "" : "@";
+  }
+  return style === "classify" && kind === "file" && ((mode ?? 0) & ANY_EXECUTE) !== 0 ? "*" : "";
+}
+
+/** The execute bits of owner, group and others. */
+const ANY_EXECUTE = 0o111;
+
 /** A name as `ls` writes it, and how many cells it takes on the terminal. */
 interface ShownName {
   readonly text: string;
@@ -245,6 +320,7 @@ class Listing {
   private readonly view: DirectoryView;
   /** `sort-by-time` or `sort-by-size`; else the names decide. */
   private readonly sortKey: string | undefined;
+  private readonly indicators: IndicatorStyle;
 
   /**
    * @param columns The width of the terminal if `ls` writes in columns; `undefined` if it
@@ -265,12 +341,18 @@ class Listing {
     // `-d` lists no directory, so there is nothing to go into.
     this.recursive = has("recursive") && !this.directoriesAsFiles;
     this.inodes = has("inode");
+    this.indicators = invocation.options.reduce<IndicatorStyle>((style, option) => {
+      const match = indicatorStyle(option, invocation.terminal !== undefined);
+      return match?.ok === true ? match.value : style;
+    }, "none");
     const follows = last("dereference", "dereference-command-line");
     if (follows !== undefined) {
       this.follows = follows === "dereference" ? "always" : "operands";
     } else {
       this.follows =
-        this.directoriesAsFiles || long !== undefined ? "never" : "operands-to-directories";
+        this.directoriesAsFiles || long !== undefined || this.indicators === "classify"
+          ? "never"
+          : "operands-to-directories";
     }
     this.sortKey = last("sort-by-time", "sort-by-size");
     const order = COMPARISONS[this.sortKey ?? "name"] ?? compareByName;
@@ -401,6 +483,7 @@ class Listing {
         files,
         files,
         files.some((file) => this.quoteName(file.name) !== file.name),
+        name,
       );
     }
     return files
@@ -421,7 +504,7 @@ class Listing {
 
   /**
    * The entry `entry` of the directory `directory`. If the output needs its status (the long
-   * format, `-i`, `-t`, `-S` or `-L`), `ls` stats it through the path of the directory; if that
+   * format, `-i`, `-t`, `-S`, `-L` or `-F`), `ls` stats it through the path of the directory; if that
    * fails, it reports the file, sets the exit status to 1 and still lists the file, with `?` for
    * what it does not know.
    */
@@ -437,8 +520,13 @@ class Listing {
     const { root, credentials, cwd } = this.view;
     const always = this.follows === "always";
     if (this.long === undefined && this.sortKey === undefined) {
-      const needsTarget = always && entry.kind === "symlink" && (this.recursive || this.inodes);
-      if (!needsTarget) {
+      const needsTarget =
+        always &&
+        entry.kind === "symlink" &&
+        (this.recursive || this.inodes || this.indicators !== "none");
+      // `-F` marks executable files, so it needs their mode.
+      const needsMode = this.indicators === "classify" && entry.kind === "file";
+      if (!needsTarget && !needsMode) {
         // readdir(3) knows the inode number, also in a directory that the user may not search.
         const known = this.inodes ? lookupLink(root, ROOT, cwd, path) : undefined;
         return known?.ok === true
@@ -460,11 +548,13 @@ class Listing {
    * columns, if any of `files` (or of the other operands) is quoted, the others get a space in
    * front, so that the names line up inside the quotes (`align_variable_outer_quotes`).
    * `measured` are the files whose statuses set the widths of the columns of the long format.
+   * `directory` holds the files, for the targets of symbolic links.
    */
   private writeFiles(
     files: readonly ListedFile[],
     measured: readonly ListedFile[],
     someQuoted: boolean,
+    directory = ".",
   ): void {
     const { long, columns, invocation } = this;
     const inodeWidth = Math.max(...measured.map((file) => inodeText(file).length));
@@ -475,7 +565,9 @@ class Listing {
         prefix: inodeColumn(file),
         text:
           this.alignedName(file.name, someQuoted) +
-          (file.target === undefined ? "" : ` -> ${this.quoteName(file.target)}`),
+          (file.target === undefined
+            ? this.indicator(file)
+            : ` -> ${this.quoteName(file.target)}${this.targetIndicator(file, directory)}`),
         kind: file.kind,
         status: file.status,
       }));
@@ -486,15 +578,34 @@ class Listing {
     }
     if (columns === undefined) {
       invocation.stdout(
-        files.map((file) => `${inodeColumn(file)}${this.quoteName(file.name)}\n`).join(""),
+        files
+          .map(
+            (file) => `${inodeColumn(file)}${this.quoteName(file.name)}${this.indicator(file)}\n`,
+          )
+          .join(""),
       );
       return;
     }
     const shown = files.map((file): ShownName => {
-      const text = inodeColumn(file) + this.alignedName(file.name, someQuoted);
+      const name = this.alignedName(file.name, someQuoted) + this.indicator(file);
+      const text = inodeColumn(file) + name;
       return { text, width: displayWidth(text) };
     });
     invocation.stdout(layOutInColumns(shown, columns));
+  }
+
+  private indicator({ kind, status }: ListedFile): string {
+    return indicatorOf(this.indicators, kind, status?.mode);
+  }
+
+  /** The character after the target of a symbolic link in the long format; `-p` shows none. */
+  private targetIndicator({ name }: ListedFile, directory: string): string {
+    if (this.indicators !== "file-type" && this.indicators !== "classify") {
+      return "";
+    }
+    const { root, credentials, cwd } = this.view;
+    const found = lookup(root, credentials, cwd, attach(directory, name));
+    return found.ok ? indicatorOf(this.indicators, found.node.kind, found.node.mode) : "";
   }
 
   /** The quoted name, with a space in front if it needs no quotes but `someQuoted` others do. */

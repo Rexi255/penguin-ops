@@ -4,7 +4,8 @@
 // under its own last component. An existing destination is replaced like rename(2) does. The
 // game has one file system per host, so mv never has to copy and remove. Without `-f`, mv asks
 // before it replaces a destination the user may not write to when standard input is the
-// terminal, and with `-i` before it replaces any (ADR 0187).
+// terminal, and with `-i` before it replaces any (ADR 0187). `-n` and `-u` choose which
+// existing files stay (`update-option.ts`).
 
 import { type CommandInvocation, defineCommand } from "../command-registry";
 import { modeString } from "../file-status";
@@ -20,6 +21,7 @@ import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
 import { lstatPath, statPath } from "./file-details";
 import { fileNameConcat, lastComponent, stripTrailingSlashes } from "./file-names";
 import { confirm, UnansweredQuestion, unansweredStop } from "./question";
+import { checkUpdateOption, type UpdateMode, updateMode } from "./update-option";
 
 /** The exit status after an error, coreutils' `EXIT_FAILURE`. */
 const FAILURE = 1;
@@ -69,17 +71,19 @@ export const mv = defineCommand<MvOption>({
   simulated: [
     "force",
     "interactive",
+    "no-clobber",
     "no-copy",
     "no-target-directory",
     "strip-trailing-slashes",
     "target-directory",
+    "update",
     "verbose",
   ],
   usageErrorStatus: FAILURE,
   checkOption: (option, before) =>
     option.id === "target-directory" && before.some((earlier) => earlier.id === option.id)
       ? { message: "multiple target directories specified", tryHelp: false }
-      : undefined,
+      : checkUpdateOption(option),
   run: (invocation) => new Move(invocation).run(),
 });
 
@@ -103,8 +107,9 @@ type RenameAttempt = "ok" | RenameError | undefined;
 /** One run of `mv`. */
 class Move {
   private world: World;
-  /** The last of `-f` and `-i`. */
-  private readonly replaces: "force" | "interactive" | undefined;
+  /** The last of `-f`, `-i` and `-n`. */
+  private readonly replaces: "force" | "interactive" | "no-clobber" | undefined;
+  private readonly updates: UpdateMode;
   private readonly verbose: boolean;
   private failed = false;
   /** The canonical paths of the destinations moved to, with two or more sources. */
@@ -116,9 +121,13 @@ class Move {
     const has = (id: MvOption): boolean => invocation.options.some((option) => option.id === id);
     this.world = invocation.world;
     const replaces = invocation.options.findLast(
-      ({ id }) => id === "force" || id === "interactive",
+      ({ id }) => id === "force" || id === "interactive" || id === "no-clobber",
     )?.id;
-    this.replaces = replaces === "force" || replaces === "interactive" ? replaces : undefined;
+    this.replaces =
+      replaces === "force" || replaces === "interactive" || replaces === "no-clobber"
+        ? replaces
+        : undefined;
+    this.updates = updateMode(invocation.options, replaces);
     this.verbose = has("verbose");
   }
 
@@ -250,6 +259,13 @@ class Move {
   ): void {
     let attempt = earlier ?? this.rename(source, destination, true);
     const renamed = attempt === "ok";
+    if (attempt === "EEXIST" && this.updates === "none") {
+      return;
+    }
+    if (attempt === "EEXIST" && this.updates === "none-fail") {
+      this.fail(`not replacing ${q(destination)}`);
+      return;
+    }
     let sourceNode: FsNode | undefined;
     if (renamed ? !lastFile : true) {
       const name = renamed ? destination : source;
@@ -315,6 +331,13 @@ class Move {
       isSameInode(sourceNode, destinationNode)
     ) {
       this.fail(`${q(source)} and ${q(destination)} are the same file`);
+      return false;
+    }
+    if (
+      this.updates === "older" &&
+      sourceNode.kind !== "directory" &&
+      destinationNode.mtime >= sourceNode.mtime
+    ) {
       return false;
     }
     const { session, stdin } = this.invocation;

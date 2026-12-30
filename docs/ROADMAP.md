@@ -419,8 +419,9 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
   - [x] M6.2b Shell expansions that the comparison showed as missing: brace expansion, `$'…'` and the
         operators of `${…}` such as `${name:-default}` (ADR 0191).
   - [ ] M6.2c Colours in the terminal for `grep --color` and `ls --color` (visual, needs the owner).
-  - [ ] M6.2d The other options that the comparison showed as missing: `readonly`, `ls -F`, `cp -n`,
-        `mv -n`, `mkdir -m`.
+  - [x] M6.2d The other options of the file commands that the comparison showed as missing: `ls -F` and
+        `ls -p`, `cp` and `mv` with `-n` and `-u`, `mkdir -m`.
+  - [ ] M6.2e `readonly` and `declare -r`.
   - [ ] M6.3 A recording of a real Debian 13 (needs the owner and a Debian 13 machine), and the
         `@differential` tests checked against it.
 - M7 Chapters 3–4: searching and filtering, pipes and redirection.

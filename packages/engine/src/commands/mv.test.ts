@@ -274,8 +274,6 @@ describe("mv: questions on the terminal", () => {
 
 describe("mv: options that give a notice", () => {
   test.each([
-    ["mv -n a.txt b.txt", "-n"],
-    ["mv -u a.txt b.txt", "-u"],
     ["mv -b a.txt b.txt", "-b"],
     ["mv --exchange a.txt b.txt", "--exchange"],
     ["mv --help", "--help"],

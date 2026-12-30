@@ -11,6 +11,7 @@ import { findHost, type World } from "../world";
 import { buildWorld } from "../world-builder";
 import { COMMANDS } from ".";
 import { ancestorsOf } from "./mkdir";
+import { replay } from "./transcript-testing";
 
 const BUILT = 1_700_000_000_000;
 /** The time of the input: the clock moves one second per input. */
@@ -152,8 +153,6 @@ describe("mkdir", () => {
   });
 
   test.each([
-    ["mkdir -m 700 x", "-m"],
-    ["mkdir --mode=700 x", "--mode"],
     ["mkdir -Z x", "-Z"],
     ["mkdir --context x", "--context"],
     ["mkdir --help", "--help"],
@@ -295,4 +294,30 @@ describe("ancestorsOf", () => {
       rest,
     });
   });
+});
+
+test("mkdir -m sets the mode of the new directory whatever the umask says", () => {
+  const transcript = String.raw`
+$ umask 077; mkdir -m 755 a; mkdir -m go=rx b; mkdir -m +t c; mkdir -m 2775 d; mkdir plain
+$ stat -c '%a %n' a b c d plain
+755 a
+755 b
+1777 c
+2775 d
+700 plain
+$ umask 022; mkdir -pm 700 deep/er; stat -c '%a %n' deep deep/er
+755 deep
+700 deep/er
+$ mkdir -pm 755 deep/er; stat -c %a deep/er
+700
+$ mkdir -m 700 -m 750 last; stat -c %a last
+750
+$ mkdir -m u+q new
+mkdir: invalid mode ‘u+q’
+[1]
+$ mkdir -m 700 a
+mkdir: cannot create directory ‘a’: File exists
+[1]
+`;
+  expect(replay(transcript, {})).toBe(transcript);
 });

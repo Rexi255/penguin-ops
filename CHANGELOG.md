@@ -15,6 +15,8 @@ project uses [Semantic Versioning](https://semver.org/).
 - Variables can do more: `${name:-default}` and its relatives, `${#name}` for the length, `${file%.txt}` and
   `${path##*/}` to cut off a part, `${text/old/new}` to replace, `${text:0:3}` and `${name^^}`.
 - `$'…'` with escapes such as `\n` and `\t`.
+- `ls -F` and `ls -p` mark folders with `/`, and `-F` also programs and links; `cp` and `mv` keep existing
+  files with `-n` and replace only older ones with `-u`; `mkdir -m` sets the permissions of a new folder.
 
 ### Fixed
 

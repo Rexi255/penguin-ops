@@ -4,6 +4,8 @@ _Last updated: 2026-12-30_
 
 ## Recently completed
 
+- M6.2d Options of the file commands: `ls -F`, `-p` and their long forms, `cp` and `mv` with `-n` and `-u`
+  (`--update=…`), `mkdir -m`; checked against the sources of coreutils 9.7 in Debian.
 - M6.2b Shell expansions (ADR 0191): `{a,b}`, `{1..5}`, `$'…'`, and the operators of `${…}` such as
   `${name:-default}` and `${file%.txt}`.
 - M6.2a The remaining options of `grep` (ADR 0190): context lines, `-o`, `-m`, `-f`, `--include`,
@@ -12,8 +14,6 @@ _Last updated: 2026-12-30_
   recording of the real programs in Git Bash; more than a dozen bugs in the engine found and fixed.
 - M5.7 Version 0.1.0: the tag `v0.1.0` starts the release workflow (ADR 0170), which made the draft
   release in its first run. Changelog and README corrected for it, the outdated screenshots approved again.
-- M5.10c Users and `sudo` (ADR 0188): `useradd`, `usermod`, `passwd`, `adduser`, `su` and their like,
-  with `/etc/passwd`, `/etc/group` and `/etc/shadow`; `sudo` from the promotion to junior Linux admin on.
 
 ## In progress
 
@@ -25,7 +25,7 @@ publishes it.
 1. Publish the draft release of `v0.1.0` (the owner).
 2. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
    feel like it.
-3. ROADMAP M6.2d, the other options that the comparison showed as missing; then M6.3, a recording of a
+3. ROADMAP M6.2e, `readonly` and `declare -r`; then M6.3, a recording of a
    real Debian 13.
 
 ## Blockers and open questions
