@@ -49,8 +49,11 @@ import {
 } from "./parser";
 import { programAt, type ProgramSearch, searchPath, isAdminProgram } from "./programs";
 import {
+  assignVariable,
   DEFAULT_IFS,
   environmentOf,
+  readonlyMessage,
+  restoreLocals,
   type Session,
   setExported,
   setVariable,
@@ -622,10 +625,13 @@ class Abort extends Error {
 
 /**
  * Discards the rest of an input after a `CommandDiscard`. `state` is the state after the command,
- * with the exit status the shell had before it.
+ * with the exit status the shell had before it; a script goes on with `scriptStatus`.
  */
 class Discard extends Error {
-  constructor(readonly state: ShellState) {
+  constructor(
+    readonly state: ShellState,
+    readonly scriptStatus = DISCARD_STATUS,
+  ) {
     super("discarded");
   }
 }
@@ -1318,16 +1324,24 @@ class Runner {
           words = expanded.fields;
         }
         let index = 0;
-        return this.runLoop(start, scope, "for", ({ world, session }) => {
+        let isReadonly = false;
+        // A function, because the compiler does not see that the loop changes `isReadonly`.
+        const hasFailed = (): boolean => isReadonly;
+        const result = this.runLoop(start, scope, "for", ({ world, session }) => {
           const word = words[index];
           index += 1;
-          return word === undefined
-            ? { state: { world, session } }
-            : {
-                state: { world, session: setVariable(session, command.name, word) },
-                body: command.body,
-              };
+          if (word === undefined) {
+            return { state: { world, session } };
+          }
+          const changed = assignVariable(session, command.name, word);
+          if (changed === undefined) {
+            this.reportReadonly(command.name, command.start, scope);
+            isReadonly = true;
+            return { state: { world, session } };
+          }
+          return { state: { world, session: changed }, body: command.body };
         });
+        return hasFailed() ? withExitStatus(result, ABORT_STATUS) : result;
       }
       case "arithmetic-for":
         return this.runArithmeticFor(state, command, scope);
@@ -1444,7 +1458,8 @@ class Runner {
       throw unsupported(result.error.feature, start);
     }
     const prefix = messagePrefix(scope.source, start);
-    scope.output.write("stderr", `${prefix}((: ${result.error.message}\n`);
+    const about = result.error.isReadonly === true ? "" : "((: ";
+    scope.output.write("stderr", `${prefix}${about}${result.error.message}\n`);
     return undefined;
   }
 
@@ -1535,7 +1550,7 @@ class Runner {
           throw failure;
         }
         // Only the rest of the line is lost in a script.
-        current = withExitStatus(failure.state, DISCARD_STATUS);
+        current = withExitStatus(failure.state, failure.scriptStatus);
         const lineEnd = source.text.indexOf("\n", list.end);
         discardedUntil = lineEnd === -1 ? source.text.length + 1 : lineEnd;
       }
@@ -1609,7 +1624,8 @@ class Runner {
       case "failed": {
         const prefix = messagePrefix(scope.source, error.start);
         scope.output.write("stderr", `${prefix}${error.message}\n`);
-        return new Discard(withExitStatus(state, DISCARD_STATUS));
+        const exitStatus = error.exitStatus ?? DISCARD_STATUS;
+        return new Discard(withExitStatus(state, exitStatus), exitStatus);
       }
     }
   }
@@ -1621,10 +1637,16 @@ class Runner {
     const before: ShellState = { world: expanded.world, session: expanded.session };
     const [name, ...args] = expanded.fields;
     this.step(name ?? "=");
-    const assigned = this.assign(before, command.assignments, scope);
+    // Before a command, bash leaves out an assignment to a readonly variable and runs the command.
+    const { state: assigned, made } = this.assign(
+      before,
+      command.assignments,
+      scope,
+      name !== undefined,
+    );
     // The command finds the variables assigned before its name in its environment.
     const commandSession =
-      name === undefined ? assigned.session : exportAll(assigned.session, command.assignments);
+      name === undefined ? assigned.session : exportAll(assigned.session, made);
     const streams = new CommandStreams(scope.input, scope.output, this.clock);
     const redirected = this.redirect(
       { world: assigned.world, session: commandSession },
@@ -1646,8 +1668,7 @@ class Runner {
         redirected.kind === "opened" ? this.lastSubstitutionStatus() : REDIRECTION_FAILED;
       return withExitStatus({ world: streams.flush(opened), session: commandSession }, exitStatus);
     }
-    const leave = (session: Session): Session =>
-      restoreVariables(session, before.session, command.assignments);
+    const leave = (session: Session): Session => restoreVariables(session, before.session, made);
     const finish = (world: World, exitStatus: number): ShellState =>
       withExitStatus({ world: streams.flush(world), session: before.session }, exitStatus);
     if (redirected.kind === "failed") {
@@ -1806,13 +1827,7 @@ class Runner {
   ): ShellState {
     const { positional, locals } = state.session;
     const session: Session = { ...state.session, positional: args, locals: new Map() };
-    const leave = (after: Session): Session => {
-      let current = after;
-      for (const [variable, { value, isExported }] of after.locals ?? []) {
-        current = setExported(setVariable(current, variable, value), variable, isExported);
-      }
-      return { ...current, positional, locals };
-    };
+    const leave = (after: Session): Session => ({ ...restoreLocals(after), positional, locals });
     const inner: Scope = {
       ...scope,
       input: streams.innerInput(state.world),
@@ -2084,8 +2099,24 @@ class Runner {
     };
   }
 
-  /** Applies `assignments` from left to right; each one sees the variables set before it. */
-  private assign(state: ShellState, assignments: readonly Assignment[], scope: Scope): ShellState {
+  /** Writes bash's or dash's message for an assignment to the readonly variable `name`. */
+  private reportReadonly(name: string, start: number, scope: Scope): void {
+    const message = scope.source.style === "dash" ? `${name}: is read only` : readonlyMessage(name);
+    scope.output.write("stderr", `${messagePrefix(scope.source, start)}${message}\n`);
+  }
+
+  /**
+   * Applies `assignments` from left to right; each one sees the variables set before it. Returns
+   * those it `made`: a readonly variable is skipped if `skipsReadonly` is true, and else ends the
+   * line.
+   */
+  private assign(
+    state: ShellState,
+    assignments: readonly Assignment[],
+    scope: Scope,
+    skipsReadonly: boolean,
+  ): { readonly state: ShellState; readonly made: readonly Assignment[] } {
+    const made: Assignment[] = [];
     let current = state;
     for (const assignment of assignments) {
       const substitute = this.substitution(scope, assignment.start);
@@ -2101,10 +2132,19 @@ class Runner {
       if (previous.length + value.length > MAX_TEXT_LENGTH) {
         throw unsupported("large-text", assignment.start);
       }
-      const changed = setVariable(expanded.session, assignment.name, previous + value);
-      current = { world: expanded.world, session: changed };
+      current = { world: expanded.world, session: expanded.session };
+      const changed = assignVariable(expanded.session, assignment.name, previous + value);
+      if (changed !== undefined) {
+        current = { world: expanded.world, session: changed };
+        made.push(assignment);
+        continue;
+      }
+      this.reportReadonly(assignment.name, assignment.start, scope);
+      if (!skipsReadonly) {
+        throw new Discard(withExitStatus(current, DISCARD_STATUS));
+      }
     }
-    return current;
+    return { state: current, made };
   }
 
   /**

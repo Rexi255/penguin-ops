@@ -5,7 +5,7 @@
 import { legalNumber } from "../bash-number";
 import { builtinError, defineBuiltin } from "../builtins";
 import type { StandardInput } from "../interpreter";
-import { DEFAULT_IFS, type Session, setVariable } from "../session";
+import { assignVariable, DEFAULT_IFS, readonlyMessage, type Session } from "../session";
 import { isVariableName } from "./export";
 
 /** One character of the line, and whether a backslash keeps it from ending a field. */
@@ -58,11 +58,23 @@ export const read = defineBuiltin({
       raw: options.includes("r"),
       hidden: options.includes("s"),
     });
-    const changed =
+    const names = operands.length === 0 ? ["REPLY"] : operands;
+    const values =
       exact === "N"
-        ? assignWhole(session, operands[0] ?? "REPLY", operands.slice(1), line.chars)
-        : assignFields(session, operands, line.chars);
-    return { exitStatus: line.isComplete ? 0 : 1, session: changed };
+        ? names.map((_, index) => (index === 0 ? textOf(line.chars) : ""))
+        : operands.length === 0
+          ? [textOf(line.chars)]
+          : fieldsOf(session, operands.length, line.chars);
+    let current = session;
+    for (const [index, variable] of names.entries()) {
+      const changed = assignVariable(current, variable, values[index] ?? "");
+      if (changed === undefined) {
+        stderr(`bash: ${readonlyMessage(variable)}\n`);
+        return { exitStatus: 1, session: current };
+      }
+      current = changed;
+    }
+    return { exitStatus: line.isComplete ? 0 : 1, session: current };
   },
 });
 
@@ -139,32 +151,11 @@ function characterReader(stdin: StandardInput, hidden: boolean): () => string | 
   }
 }
 
-/** `-N` puts all characters into the first variable and empties the others. */
-function assignWhole(
-  session: Session,
-  first: string,
-  others: readonly string[],
-  chars: readonly ReadChar[],
-): Session {
-  return others.reduce(
-    (current, name) => setVariable(current, name, ""),
-    setVariable(session, first, textOf(chars)),
-  );
-}
-
 /**
- * Splits the line like bash: each variable gets one field, the last one the rest of the line.
- * Without variables the whole line goes to `REPLY`, with the blanks around it.
+ * Splits the line like bash into `count` texts: each variable gets one field, the last one the rest
+ * of the line.
  */
-function assignFields(
-  session: Session,
-  names: readonly string[],
-  chars: readonly ReadChar[],
-): Session {
-  const last = names.at(-1);
-  if (last === undefined) {
-    return setVariable(session, "REPLY", textOf(chars));
-  }
+function fieldsOf(session: Session, count: number, chars: readonly ReadChar[]): readonly string[] {
   const ifs = session.variables.get("IFS") ?? DEFAULT_IFS;
   const isSeparator = (char: ReadChar | undefined): boolean =>
     char !== undefined && !char.escaped && ifs.includes(char.c);
@@ -190,10 +181,7 @@ function assignFields(
     return field;
   };
   skipBlanks();
-  let current = session;
-  for (const name of names.slice(0, -1)) {
-    current = setVariable(current, name, textOf(takeField()));
-  }
+  const fields = Array.from({ length: count - 1 }, () => textOf(takeField()));
   const restStart = position;
   const field = takeField();
   let end = chars.length;
@@ -201,7 +189,7 @@ function assignFields(
     end -= 1;
   }
   const rest = position >= chars.length ? field : chars.slice(restStart, end);
-  return setVariable(current, last, textOf(rest));
+  return [...fields, textOf(rest)];
 }
 
 function textOf(chars: readonly ReadChar[]): string {

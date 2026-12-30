@@ -26,7 +26,6 @@ const BASH_BUILTINS = [
   "jobs",
   "mapfile",
   "readarray",
-  "readonly",
   "shopt",
   "suspend",
   "times",

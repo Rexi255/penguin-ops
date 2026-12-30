@@ -7,6 +7,7 @@
 
 import { builtinError, defineBuiltin } from "../builtins";
 import type { CommandResult } from "../interpreter";
+import { assignVariable, readonlyMessage, type Session } from "../session";
 import {
   canonicalPath,
   changeDirectory,
@@ -77,13 +78,20 @@ export const cd = defineBuiltin({
     }
     // Bash names the directory in `PWD` once more; with `-P` this can fail (`-e` reports it).
     const pwd = physical ? physicalPath(view, changed.path) : changed.path;
-    const variables = new Map(session.variables);
-    variables.set("OLDPWD", session.variables.get("PWD") ?? "");
-    variables.set("PWD", pwd ?? changed.path);
-    return {
-      exitStatus: exitOnUnknownName && pwd === undefined ? FAILURE : 0,
-      session: { ...session, cwd: changed.path, variables },
-    };
+    let current: Session = { ...session, cwd: changed.path };
+    let exitStatus = exitOnUnknownName && pwd === undefined ? FAILURE : 0;
+    for (const [variable, value] of [
+      ["OLDPWD", session.variables.get("PWD") ?? ""],
+      ["PWD", pwd ?? changed.path],
+    ] as const) {
+      const assigned = assignVariable(current, variable, value);
+      if (assigned === undefined) {
+        stderr(`bash: ${readonlyMessage(variable)}\n`);
+        exitStatus = FAILURE;
+      }
+      current = assigned ?? current;
+    }
+    return { exitStatus, session: current };
   },
 });
 

@@ -17,6 +17,7 @@ project uses [Semantic Versioning](https://semver.org/).
 - `$'…'` with escapes such as `\n` and `\t`.
 - `ls -F` and `ls -p` mark folders with `/`, and `-F` also programs and links; `cp` and `mv` keep existing
   files with `-n` and replace only older ones with `-u`; `mkdir -m` sets the permissions of a new folder.
+- `readonly` and `declare -r` protect a variable from changes.
 
 ### Fixed
 
@@ -27,6 +28,7 @@ project uses [Semantic Versioning](https://semver.org/).
   - `grep -E` takes a `)` without its `(` as an ordinary character.
   - `mkdir -p` and `install` name the part of the path that is in the way.
   - `xargs` still runs the items before an unmatched quote.
+  - `local` without a name lists the variables of a function like the real one.
   - Clearer errors, like the real ones, for `find -size`, `chown` and `shift`.
 
 ## [0.1.0] - 2026-12-23

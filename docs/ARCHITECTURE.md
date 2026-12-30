@@ -155,7 +155,8 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
     the login variables such as `HOME` and `PATH`, ADR 0046, `TERM=xterm-256color`, ADR 0056,
     the history variables of Debian's `.bashrc`, ADR 0057, and the umask of Debian 13's
     `pam_umask`, ADR 0048), `setVariable` (sets a shell variable; a new `HISTSIZE` applies to
-    the history at once) and `userAtHost` (the `\u@\h` part of the prompt).
+    the history at once), `assignVariable` (the same for commands, which may not change a readonly
+    variable, ADR 0192) and `userAtHost` (the `\u@\h` part of the prompt).
   - `src/history.ts` (ADR 0057, ADR 0066): the history list as readline 8.2 keeps it (entries
     with the player's unsaved edits, the numbering base, the limit from `HISTSIZE`).
     `recordHistory` saves an input with the rules of `HISTCONTROL`; the game calls it before it

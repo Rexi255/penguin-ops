@@ -7,13 +7,16 @@ import { isCSpace } from "./c-space";
 /** Access to the shell variables for `evaluateArithmetic`. */
 export interface ArithmeticVariables {
   readonly get: (name: string) => string | undefined;
-  readonly set: (name: string, value: string) => void;
+  /** Sets a variable; returns whether it could, which is not so for a readonly one. */
+  readonly set: (name: string, value: string) => boolean;
 }
 
 export type ArithmeticResult =
   | { readonly kind: "value"; readonly value: bigint }
   /** Bash's message, such as `1/0: division by 0 (error token is "0")`. */
   | { readonly kind: "error"; readonly message: string }
+  /** An assignment to the readonly variable `name`. */
+  | { readonly kind: "readonly"; readonly name: string }
   /** An array element, which the game does not simulate. */
   | { readonly kind: "array" };
 
@@ -232,8 +235,8 @@ class Evaluation {
   }
 
   private store(name: string, value: bigint): void {
-    if (this.skipping === 0) {
-      this.variables.set(name, String(value));
+    if (this.skipping === 0 && !this.variables.set(name, String(value))) {
+      throw new ArithmeticFailure({ kind: "readonly", name });
     }
   }
 

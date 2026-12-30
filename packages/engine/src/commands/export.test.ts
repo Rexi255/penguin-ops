@@ -5,6 +5,7 @@ import { declare, exportCommand, typeset } from "./export";
 import { printenv } from "./printenv";
 import { set } from "./set";
 import { testShell } from "./test-shell";
+import { replay } from "./transcript-testing";
 import { unset } from "./unset";
 
 const run = testShell([exportCommand, declare, typeset, unset, set, printenv, echo]);
@@ -130,5 +131,141 @@ describe("set", () => {
     ["set +x", { key: "option-not-simulated", option: "+x" }],
   ])("%s is not simulated", (input, notice) => {
     expect(run(input).notice).toEqual(notice);
+  });
+});
+
+// Bash's messages and exit statuses, measured in bash 5.3 and checked against the source of 5.2.37.
+describe("readonly", () => {
+  test("protects a variable from every kind of change", () => {
+    const transcript = `
+$ readonly x=5 e; x=6; echo same line
+bash: x: readonly variable
+[1]
+$ echo $? $x; x+=1
+1 5
+bash: x: readonly variable
+[1]
+$ y=2 x=6 z=3
+bash: x: readonly variable
+[1]
+$ echo "$y [$z]"; x=7 y=8 env | grep '^[xy]='
+2 []
+bash: x: readonly variable
+y=8
+$ for x in a b; do echo $x; done
+bash: x: readonly variable
+[1]
+$ echo $((x=3)); echo same line
+bash: x: readonly variable
+[1]
+$ ((x++)); echo $?; for ((x=1; x<3; x++)); do echo no; done
+bash: x: readonly variable
+1
+bash: x: readonly variable
+[1]
+$ echo \${e:=3}; echo same line
+bash: e: readonly variable
+[2]
+$ let a=2 x=3 b=4; echo $? $a [$b]; let '0 && (x=1)'
+bash: x: readonly variable
+1 2 []
+[1]
+$ read a x b <<< '1 2 3'; echo $? $a [$b]; read -N 2 x <<< foo
+bash: x: readonly variable
+1 1 []
+bash: x: readonly variable
+[1]
+$ printf -v x hi; echo $?; unset x; echo $?; unset e
+bash: x: readonly variable
+1
+bash: unset: x: cannot unset: readonly variable
+1
+bash: unset: e: cannot unset: readonly variable
+[1]
+$ readonly x=7; export x=8; declare x=9; declare +r x; declare +rx x
+bash: x: readonly variable
+bash: x: readonly variable
+bash: declare: x: readonly variable
+bash: declare: x: readonly variable
+bash: declare: x: readonly variable
+[1]
+$ declare -p x; bash -c 'x=2; echo $x'; echo $x
+declare -rx x="5"
+2
+5
+$ readonly PWD; cd /; pwd; echo $PWD
+bash: PWD: readonly variable
+/
+/home/alice
+`;
+    expect(replay(transcript, {})).toBe(transcript);
+  });
+
+  test("lists the readonly variables", () => {
+    const transcript = `
+$ readonly; readonly b=1 a; declare -rx c=2; readonly
+declare -r a
+declare -r b="1"
+declare -rx c="2"
+$ readonly -p; declare -r; declare +x c; declare -p c
+declare -r a
+declare -r b="1"
+declare -rx c="2"
+declare -r a
+declare -r b="1"
+declare -rx c="2"
+declare -r c="2"
+$ readonly 1x d=1 -q; echo $? $d; readonly -q
+bash: readonly: \`1x': not a valid identifier
+bash: readonly: \`-q': not a valid identifier
+1 1
+bash: readonly: -q: invalid option
+readonly: usage: readonly [-aAf] [name[=value] ...] or readonly -p
+[2]
+$ readonly -f f
+<option-not-simulated -f>
+[1]
+`;
+    expect(replay(transcript, {})).toBe(transcript);
+  });
+
+  test("in functions: a local copy is allowed only of a caller's local variable", () => {
+    const transcript = `
+$ readonly x=5; f() { local x=3; echo $? $x; local x; declare x=1; }; f
+bash: local: x: readonly variable
+1 5
+bash: local: x: readonly variable
+bash: declare: x: readonly variable
+[1]
+$ f() { local -r y=1; local y=2; g; echo $y; }; g() { local y=3; echo $y; }; f; y=4; echo $y
+bash: local: y: readonly variable
+3
+1
+4
+$ f() { readonly z=1; }; f; z=2
+bash: z: readonly variable
+[1]
+$ f() { local a=1; readonly a; a=2; echo no; }; f; echo same line
+bash: a: readonly variable
+[1]
+$ a=3; echo $a
+3
+$ f() { local -x d=4; local c; local -r; local -p c nope; }; f
+declare -- c
+declare -x d="4"
+declare -- c
+bash: local: nope: not found
+[1]
+`;
+    expect(replay(transcript, {})).toBe(transcript);
+  });
+
+  test("sh writes dash's message", () => {
+    const transcript = `
+$ sh -c 'readonly x=1; x=2'
+sh: 1: x: is read only
+[1]
+`;
+    expect(replay(transcript, {})).toBe(transcript);
   });
 });

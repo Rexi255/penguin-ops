@@ -339,6 +339,7 @@ help-topics:
   pwd: "`pwd` gibt das Arbeitsverzeichnis aus: wo du gerade bist."
   read: "`read NAME` liest eine Zeile, die du tippst, in eine Variable. `read -p 'Name: ' NAME` stellt vorher eine Frage, `read -s` verbirgt deine Eingabe, und `read -r` lässt Backslashes stehen."
   readlink: "`readlink LINK` gibt aus, wohin ein symbolischer Link zeigt. `readlink -f DATEI` gibt den vollständigen Pfad jeder Datei aus."
+  readonly: "`readonly NAME=WERT` setzt eine Variable, die sich nicht mehr ändern oder entfernen lässt, bis die Shell endet. `readonly -p` listet alle auf."
   realpath: "`realpath DATEI` gibt den vollständigen Pfad einer Datei aus, ohne `.` und `..`. `realpath --relative-to=VERZEICHNIS DATEI` gibt den Weg dorthin von einem Verzeichnis aus."
   return: "`return` beendet eine Funktion. `return 1` meldet dabei den Exit-Status 1."
   rev: "`rev DATEI` gibt jede Zeile einer Datei rückwärts aus, Zeichen für Zeichen."

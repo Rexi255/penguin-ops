@@ -42,6 +42,12 @@ export interface Session {
    * before the first `cd`.
    */
   readonly exported: ReadonlySet<string>;
+  /**
+   * The names with bash's readonly attribute (ADR 0192), whose variables cannot be changed or unset;
+   * missing means none. A name may be readonly while it is unset. `local` marks a variable that is
+   * local to a function: a function that this one calls may have its own.
+   */
+  readonly readonlyNames?: ReadonlyMap<string, ReadonlyScope>;
   /** The exit status of the last command, which `$?` expands to. A new shell starts with 0. */
   readonly exitStatus: number;
   /**
@@ -87,10 +93,14 @@ export interface ShellFunction {
   readonly source: ShellSource;
 }
 
-/** The value of a variable and whether it was exported. */
+/** Whether a readonly variable is one of the shell or local to a function. */
+export type ReadonlyScope = "global" | "local";
+
+/** The value of a variable and its attributes. */
 export interface SavedVariable {
   readonly value: string | undefined;
   readonly isExported: boolean;
+  readonly readonlyScope: ReadonlyScope | undefined;
 }
 
 /**
@@ -273,7 +283,8 @@ export function sessionAs(
 /**
  * Sets the shell variable `name` to `value`, or unsets it if `value` is `undefined`, which also
  * takes its export attribute. Like bash's special variables, a new `HISTSIZE` applies to the
- * history at once (`applyHistorySize`).
+ * history at once (`applyHistorySize`). It does not look at the readonly attribute: commands use
+ * `assignVariable`.
  */
 export function setVariable(session: Session, name: string, value: string | undefined): Session {
   const variables = new Map(session.variables);
@@ -287,17 +298,73 @@ export function setVariable(session: Session, name: string, value: string | unde
   return value === undefined ? setExported(changed, name, false) : changed;
 }
 
-/** Makes the variable `name` local to the running function: it is unset until it gets a value. */
-export function makeLocal(session: Session, name: string): Session {
+/** `setVariable` for a command: `undefined` if the variable is readonly. */
+export function assignVariable(
+  session: Session,
+  name: string,
+  value: string | undefined,
+): Session | undefined {
+  return session.readonlyNames?.has(name) === true ? undefined : setVariable(session, name, value);
+}
+
+/** Bash's message for a change of the readonly variable `name`, without the shell's name. */
+export function readonlyMessage(name: string): string {
+  return `${name}: readonly variable`;
+}
+
+/** Gives the shell variable `name` the readonly attribute, or takes it away without a `scope`. */
+function setReadonlyScope(
+  session: Session,
+  name: string,
+  scope: ReadonlyScope | undefined,
+): Session {
+  if (session.readonlyNames?.get(name) === scope) {
+    return session;
+  }
+  const readonlyNames = new Map(session.readonlyNames);
+  if (scope === undefined) {
+    readonlyNames.delete(name);
+  } else {
+    readonlyNames.set(name, scope);
+  }
+  return { ...session, readonlyNames };
+}
+
+/** Makes the shell variable `name` readonly; nothing takes this attribute away again. */
+export function makeReadonly(session: Session, name: string): Session {
+  return setReadonlyScope(session, name, session.locals?.has(name) === true ? "local" : "global");
+}
+
+/**
+ * Makes the variable `name` local to the running function: it is unset until it gets a value.
+ * Returns `undefined` if it is a readonly variable of the shell, which bash protects.
+ */
+export function makeLocal(session: Session, name: string): Session | undefined {
   if (session.locals === undefined || session.locals.has(name)) {
     return session;
+  }
+  const readonlyScope = session.readonlyNames?.get(name);
+  if (readonlyScope === "global") {
+    return undefined;
   }
   const locals = new Map(session.locals);
   locals.set(name, {
     value: session.variables.get(name),
     isExported: session.exported.has(name),
+    readonlyScope,
   });
-  return { ...setExported(setVariable(session, name, undefined), name, false), locals };
+  const unset = setVariable(session, name, undefined);
+  return { ...setReadonlyScope(unset, name, undefined), locals };
+}
+
+/** Gives the variables that `makeLocal` saved back their values and attributes. */
+export function restoreLocals(session: Session): Session {
+  let current = session;
+  for (const [name, { value, isExported, readonlyScope }] of session.locals ?? []) {
+    current = setExported(setVariable(current, name, value), name, isExported);
+    current = setReadonlyScope(current, name, readonlyScope);
+  }
+  return current;
 }
 
 /** Gives the shell variable `name` the export attribute or takes it away. */

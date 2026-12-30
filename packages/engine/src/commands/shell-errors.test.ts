@@ -158,8 +158,8 @@ $ shift --help
 test("@differential local and declare in functions", () => {
   const transcript = `
 $ f() { local a=1 b; local; }; f
-a=1
-b
+declare -- a="1"
+declare -- b
 $ f() { local 1x=2; echo $?; }; f
 bash: local: \`1x=2': not a valid identifier
 1
@@ -177,10 +177,10 @@ $ f() { local v; echo "[$v]"; }; v=out; f
 $ f() { export e=1; local e=2; }; f; env | grep ^e=
 e=1
 $ local -r x=1
-<option-not-simulated -r>
+bash: local: can only be used in a function
 [1]
-$ f() { local -r x=1; }; f
-<option-not-simulated -r>
+$ f() { local -i x=1; }; f
+<option-not-simulated -i>
 [1]
 `;
   expect(replay(transcript, FILES)).toBe(transcript);

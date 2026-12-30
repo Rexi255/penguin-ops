@@ -339,6 +339,7 @@ help-topics:
   pwd: "`pwd` prints the working directory: where you are."
   read: "`read NAME` reads a line that you type into a variable. `read -p 'Name: ' NAME` asks a question first, `read -s` hides what you type, and `read -r` keeps backslashes."
   readlink: "`readlink LINK` prints where a symbolic link points to. `readlink -f FILE` prints the full path of any file."
+  readonly: "`readonly NAME=VALUE` sets a variable that nobody can change or remove until the shell ends. `readonly -p` lists all of them."
   realpath: "`realpath FILE` prints the full path of a file, without `.` and `..`. `realpath --relative-to=DIRECTORY FILE` prints the way to it from a directory."
   return: "`return` ends a function. `return 1` also reports the exit status 1."
   rev: "`rev FILE` prints every line of a file backwards, character by character."

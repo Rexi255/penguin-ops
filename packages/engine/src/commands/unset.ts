@@ -3,7 +3,7 @@
 // and array elements do not exist in the game's shell.
 
 import { builtinError, defineBuiltin } from "../builtins";
-import { setVariable } from "../session";
+import { assignVariable } from "../session";
 import { isVariableName } from "./export";
 
 export const unset = defineBuiltin({
@@ -19,7 +19,10 @@ export const unset = defineBuiltin({
     let current = session;
     let exitStatus = 0;
     for (const operand of operands) {
-      const isVariable = current.variables.has(operand) || current.exported.has(operand);
+      const isVariable =
+        current.variables.has(operand) ||
+        current.exported.has(operand) ||
+        current.readonlyNames?.has(operand) === true;
       // Without an option, a name that is no variable may be a function.
       const unsetsFunction = options.length === 0 && !isVariable;
       if (options.includes("f") || (unsetsFunction && current.functions?.has(operand) === true)) {
@@ -27,7 +30,12 @@ export const unset = defineBuiltin({
         functions.delete(operand);
         current = { ...current, functions };
       } else if (isVariableName(operand)) {
-        current = setVariable(current, operand, undefined);
+        const changed = assignVariable(current, operand, undefined);
+        if (changed === undefined) {
+          stderr(builtinError(name, `${operand}: cannot unset: readonly variable`));
+          exitStatus = 1;
+        }
+        current = changed ?? current;
       } else {
         stderr(builtinError(name, `\`${operand}': not a valid identifier`));
         exitStatus = 1;

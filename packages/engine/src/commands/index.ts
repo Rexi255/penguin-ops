@@ -44,7 +44,7 @@ import { egrep, fgrep } from "./egrep-fgrep";
 import { env } from "./env";
 import { builtin, dot, evalCommand, source } from "./eval-source";
 import { expand } from "./expand";
-import { declare, exportCommand, typeset } from "./export";
+import { declare, exportCommand, local, readonlyCommand, typeset } from "./export";
 import { expr } from "./expr";
 import { factor } from "./factor";
 import { file } from "./file";
@@ -94,7 +94,7 @@ import { rmdir } from "./rmdir";
 import { sed } from "./sed";
 import { seq } from "./seq";
 import { set } from "./set";
-import { local, shift } from "./shift-local";
+import { shift } from "./shift";
 import { shuf } from "./shuf";
 import { sleep } from "./sleep";
 import { sort } from "./sort";
@@ -268,6 +268,7 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   pwd,
   read,
   readlink,
+  readonlyCommand,
   realpath,
   returnCommand,
   rev,

@@ -526,6 +526,7 @@ export const UI_TEXT_PLACEHOLDERS = {
   "help-topics.pwd": [],
   "help-topics.read": [],
   "help-topics.readlink": [],
+  "help-topics.readonly": [],
   "help-topics.realpath": [],
   "help-topics.return": [],
   "help-topics.rev": [],

@@ -683,3 +683,66 @@ one
 echo 'a
 b' ; cat << E
 one
+
+readonly x=5; x=6; echo same line
+
+readonly x=5
+y=2 x=6 z=3
+echo "$? $x $y [$z]"
+
+readonly x=5; readonly x=6 y=1 1c z=2; echo $? $x $y $z
+
+readonly x=5 e; unset x; echo $?; unset -v e; echo $? $x
+
+readonly x=5; export x=7; declare -p x; declare +x x; declare -p x
+
+readonly x=5; x=7 y=2 env | grep '^[xy]='; x=7 true; echo $?
+
+readonly x=5; for x in a b; do echo $x; done; echo $?; for x in; do :; done; echo $?
+
+readonly x=5; read x <<< foo; echo $? $x; read -N 2 a x <<< foo; echo $? $a
+
+readonly x=5; printf -v x hi; echo $? $x
+
+readonly x=5; let y=2 x=3 z=4; echo $? $y [$z]; let "0 && (x=1)"; echo $?
+
+readonly x=5; echo $((x=3)); echo same line
+
+readonly x=5; ((x++)); echo $?; for ((x=1;x<3;x++)); do echo no; done; echo $?
+
+readonly x; echo "[$x] ${x-unset}"; echo ${x:=3}; echo same line
+echo "$? [$x]"
+
+readonly x=5 y; declare -p x y; readonly | grep ' [xy]'; readonly -p | grep ' [xy]'
+
+readonly 1x; echo $?; readonly -p x=3; echo $x; x=4
+
+declare -r c=1; declare -rx d=2; declare -p c d; declare -r | grep ' [cd]='; declare -x | grep ' [cd]='
+
+declare -r c=1; declare c=2; echo $?; declare +r c; echo $?; declare -r c; echo $?; declare +rx c; echo $?
+
+declare +r b=1; echo $? $b; declare -r +x b; declare -p b
+
+readonly x=5; f() { local x=3; echo $? $x; local x; echo $?; declare x=1; echo $?; }; f
+
+f() { local -r x=1; local x=2; echo $? $x; local x; echo $?; g; echo $x; }; g() { local x=2; echo $? $x; }; f; x=3; echo $x
+
+f() { readonly q=1; local r=1; readonly r; r=2; }; f; echo same line
+
+f() { readonly q=1; }; f; echo $q; q=2
+
+f() { local a=1 b; local -r c=3; local -x d=4; local; echo; local -r; echo; local -p a b HOME; echo $?; }; f
+
+readonly x=5; bash -c 'x=2; echo $x'; (x=6; echo in); echo $?
+
+readonly x=5; b=$(x=2; echo in); echo $? "[$b]"; eval 'x=2; echo in'; echo $?
+
+readonly x=5; f() { x=2; echo in; }; f || echo no; echo same line
+
+readonly x=5; if x=2; then echo yes; fi; echo same line
+
+readonly PWD; cd /; echo $? $(pwd); cd /; echo $?
+
+readonly x=5; f() { echo $x; }; x=2 f; x=2 eval 'echo $x'
+
+type readonly; readonly -z; echo $?

@@ -4,7 +4,7 @@
 
 import { builtinError, defineBuiltin } from "../builtins";
 import type { CommandNotice } from "../interpreter";
-import { setVariable } from "../session";
+import { assignVariable, readonlyMessage } from "../session";
 import { decodeUtf8, encodeCodePoint, encodeUtf8, isScalarValue } from "../utf8";
 import { backslashQuoted } from "./bash-quote";
 import { formatDate } from "./date-format";
@@ -124,7 +124,12 @@ export const printf = defineBuiltin({
       return { stop: { key: "invalid-utf8-not-simulated" } };
     }
     if (variable !== undefined) {
-      return { exitStatus, session: setVariable(session, variable, text) };
+      const changed = assignVariable(session, variable, text);
+      if (changed === undefined) {
+        stderr(`bash: ${readonlyMessage(variable)}\n`);
+        return { exitStatus: 1 };
+      }
+      return { exitStatus, session: changed };
     }
     stdout(text);
     return { exitStatus };

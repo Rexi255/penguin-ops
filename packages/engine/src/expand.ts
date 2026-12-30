@@ -19,7 +19,7 @@ import {
 } from "./parameter-operations";
 import { parameterAt } from "./parameter-syntax";
 import type { Assignment, Word } from "./parser";
-import { DEFAULT_IFS, type Session, setVariable } from "./session";
+import { assignVariable, DEFAULT_IFS, readonlyMessage, type Session } from "./session";
 import { hostOf } from "./fs-tree";
 import { findUser, findUserByUid, type World } from "./world";
 
@@ -45,7 +45,15 @@ export type ExpansionFeature =
  */
 export type ExpansionError =
   | { readonly kind: "unsupported"; readonly feature: ExpansionFeature; readonly start: number }
-  | { readonly kind: "failed"; readonly message: string; readonly start: number };
+  | {
+      readonly kind: "failed";
+      readonly message: string;
+      readonly start: number;
+      /** Whether the message is about a readonly variable and not about the expression. */
+      readonly isReadonly?: true;
+      /** The exit status if it is not 1. */
+      readonly exitStatus?: number;
+    };
 
 /**
  * What an expansion may change (ADR 0187): the commands of `$(…)` change files, and assignments in
@@ -112,6 +120,21 @@ class ExpansionFailure extends Error {
 class ExpansionMessage extends Error {
   at(start: number): ExpansionError {
     return { kind: "failed", message: this.message, start };
+  }
+}
+
+/** The assignment to a readonly variable. */
+class ReadonlyMessage extends ExpansionMessage {
+  constructor(
+    name: string,
+    private readonly exitStatus: number,
+  ) {
+    super(readonlyMessage(name));
+  }
+
+  override at(start: number): ExpansionError {
+    const { message, exitStatus } = this;
+    return { kind: "failed", message, start, isReadonly: true, exitStatus };
   }
 }
 
@@ -521,7 +544,12 @@ function assignDefault(context: Context, name: string, word: readonly WordPart[]
     throw new ExpansionMessage(`$${name}: cannot assign in this way`);
   }
   const value = expandWithoutSplitting(context, word);
-  context.session = setVariable(context.session, name, value);
+  const changed = assignVariable(context.session, name, value);
+  if (changed === undefined) {
+    // Bash's `EX_BADUSAGE`, unlike in arithmetic.
+    throw new ReadonlyMessage(name, 2);
+  }
+  context.session = changed;
   return value;
 }
 
@@ -592,7 +620,9 @@ function arithmeticValue(context: Context, parts: readonly WordPart[]): bigint {
   const result = evaluateArithmetic(expression, {
     get: (name) => context.session.variables.get(name),
     set: (name, value) => {
-      context.session = setVariable(context.session, name, value);
+      const changed = assignVariable(context.session, name, value);
+      context.session = changed ?? context.session;
+      return changed !== undefined;
     },
   });
   switch (result.kind) {
@@ -600,6 +630,8 @@ function arithmeticValue(context: Context, parts: readonly WordPart[]): bigint {
       return result.value;
     case "error":
       throw new ExpansionMessage(result.message);
+    case "readonly":
+      throw new ReadonlyMessage(result.name, 1);
     case "array":
       throw new ExpansionFailure("array-element");
   }

@@ -4,7 +4,7 @@
 import { evaluateArithmetic } from "../arithmetic";
 import { builtinError } from "../builtins";
 import type { RegisteredCommand } from "../command-registry";
-import { setVariable } from "../session";
+import { assignVariable, readonlyMessage } from "../session";
 
 export const letCommand: RegisteredCommand = {
   name: "let",
@@ -23,7 +23,9 @@ export const letCommand: RegisteredCommand = {
       const result = evaluateArithmetic(expression, {
         get: (variable) => current.variables.get(variable),
         set: (variable, value) => {
-          current = setVariable(current, variable, value);
+          const changed = assignVariable(current, variable, value);
+          current = changed ?? current;
+          return changed !== undefined;
         },
       });
       switch (result.kind) {
@@ -32,6 +34,9 @@ export const letCommand: RegisteredCommand = {
           break;
         case "error":
           stderr(builtinError(name, result.message));
+          return { exitStatus: 1, session: current };
+        case "readonly":
+          stderr(`bash: ${readonlyMessage(result.name)}\n`);
           return { exitStatus: 1, session: current };
         case "array":
           return { stop: { key: "command-not-simulated" } };

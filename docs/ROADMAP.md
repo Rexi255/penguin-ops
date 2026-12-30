@@ -421,7 +421,7 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
   - [ ] M6.2c Colours in the terminal for `grep --color` and `ls --color` (visual, needs the owner).
   - [x] M6.2d The other options of the file commands that the comparison showed as missing: `ls -F` and
         `ls -p`, `cp` and `mv` with `-n` and `-u`, `mkdir -m`.
-  - [ ] M6.2e `readonly` and `declare -r`.
+  - [x] M6.2e Readonly variables: `readonly`, `declare -r` and `local -r` (ADR 0192).
   - [ ] M6.3 A recording of a real Debian 13 (needs the owner and a Debian 13 machine), and the
         `@differential` tests checked against it.
 - M7 Chapters 3–4: searching and filtering, pipes and redirection.
