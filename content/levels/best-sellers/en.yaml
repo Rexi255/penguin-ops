@@ -1,0 +1,31 @@
+title: The gnome charts
+ticket: |
+  Hello! I read in a magazine that a modern company has "charts". I want some!
+
+  In `/srv/company/sales/gnomes-2025.txt` you find how many of each gnome we sold last year. Sadly, the list is in no order at all.
+
+  Please show it to me **sorted by the numbers, the best seller at the top**. I am rooting for the tax advisor.
+
+  Jana would like the list sorted by the **names** as well. She likes everything sorted.
+hints:
+  - "There is a command that puts lines in order. It needs to know that you mean numbers and that the largest one comes first."
+  - "`sort` sorts lines like words, and then 9 comes after 42. `-n` sorts by numbers, `-r` turns the order around."
+  - "Type `sort -nr /srv/company/sales/gnomes-2025.txt`."
+explanation:
+  text: |
+    `sort` puts the lines of a file in order and prints them; the file itself stays as it is. Without options it compares letter by letter, so `1240` comes before `9`. `-n` (numeric) compares the numbers, and `-r` (reverse) starts with the largest.
+
+    The night watch wins with 1,240 gnomes. Nine people bought the tax advisor, and one of them was Herbert.
+  options:
+    - ["sort -n file", "Sort by numbers."]
+    - ["sort -r file", "Turn the order around."]
+    - ["sort -k 2 file", "Sort by the second column."]
+  example: sort -n /srv/company/sales/gnomes-2025.txt
+tip-numeric: |
+  This order goes letter by letter, as in a dictionary. With `-n`, `sort` understands the numbers as numbers.
+tip-reverse: |
+  Almost: now the tax advisor is at the top. That would please Herbert, but `-r` turns the order around.
+tip-spelling: |
+  The shell is picky about spelling. `ls /srv/company/sales` shows the exact names.
+extra_goals:
+  by-name: Show the list sorted by the names, the second column.

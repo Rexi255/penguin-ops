@@ -1,0 +1,47 @@
+# Chapter 3, ticket 3 (ADR 0193): something pings the coffee machine; grep -r finds the file of
+# Bernd's that says so.
+format: 1
+id: coffee-monitoring
+kind: main
+sender: kai
+teaches: [grep]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/it/bernd/notes.txt: |
+      print01 again. of course.
+      web01: change the year on the intranet (later)
+    /srv/it/bernd/monitoring/hosts.conf: |
+      # what gets checked, and how often
+      check 10.0.2.21 every 10m    # print01
+      check 10.0.2.31 every 1h     # web01
+      check 10.0.4.2 every 10s     # most important server in the building
+    /srv/it/bernd/monitoring/readme.txt: |
+      only things that matter get checked
+    /srv/it/bernd/network/plan.txt: |
+      10.0.1.0/24  it
+      10.0.2.0/24  servers and printers
+      10.0.3.0/24  offices
+      10.0.4.0/24  2nd floor, with the coffee
+    /srv/it/bernd/network/old/plan-2019.txt: |
+      10.0.0.0/16  everything
+    /srv/it/bernd/switches/known-good/sw-floor02.conf: |
+      hostname sw-floor02
+      vlan 40 name floor02
+goal:
+  any:
+    - output_contains: "check 10.0.4.2 every 10s"
+    - all:
+        - output_matches: "hosts\\.conf$"
+        - not: { output_contains: readme.txt }
+        - not: { output_contains: notes.txt }
+tips:
+  - when: { output_contains: "Is a directory" }
+    say: tip-recursive
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+solutions:
+  - [grep -r 10.0.4.2 /srv/it/bernd]
+  - [grep -rl 10.0.4.2 /srv/it]
+  - [cd /srv/it/bernd, grep -rn 10.0.4.2]
+  - [cd /srv/it/bernd/monitoring, "grep 10.0.4.2 *"]

@@ -113,6 +113,27 @@ completing it promotes the intern to trainee.
 | 7 | `herbert-desktop` | review | Herbert | `mkdir`, `mv`, `rm` and globs |
 | 8 | `disk-full` | incident | – | `rm` with a glob |
 
+### Chapter 3 "Search and find": ticket plan
+
+Written in M7.1 without a workshop, for the owner's review
+([ADR 0193](decisions/0193-the-ticket-plan-of-chapter-3.md)). The fourth working day, Thursday.
+Pipes come in chapter 4, so every ticket needs one command at a time.
+
+| # | Level ID | Kind | Sender | Content |
+|---|---|---|---|---|
+| 1 | `room-list` | main | Kai | `grep` |
+| 2 | `scanner-errors` | main | Jana | `grep -i`, `-c`, `-n` |
+| 3 | `coffee-monitoring` | main | Kai | `grep -r` |
+| 4 | `label-printer` | main | Kai | `find -name`, `-type` |
+| 5 | `best-sellers` | main | Herbert | `sort -n`, `-r`, `-k` |
+| 6 | `server-room-door` | main | Jana | `uniq -c`, `-u` |
+| 7 | `device-labels` | main | Jana | `cut -d`, `-f` |
+| 8 | `bernds-comments` | side | Kai | `grep -v` |
+| 9 | `gnome-of-the-year` | review | Herbert | `grep -c`, `find` |
+| 10 | `lost-presentation` | incident | Jana | `find`, `grep`, `mv` |
+
+Mails: Kai's "Today we search" when ticket 1 opens, Herbert's confession after the incident.
+
 ## Later (ideas, not planned)
 
 Firewall (`ufw`, `nftables`), web server configuration (nginx), Docker basics, disks (`lsblk`,

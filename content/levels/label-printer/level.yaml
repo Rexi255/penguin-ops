@@ -1,0 +1,56 @@
+# Chapter 3, ticket 4 (ADR 0193): a file of Kai's somewhere below /tmp/kai/, like the checklist of
+# chapter 0, but this time find looks for it.
+format: 1
+id: label-printer
+kind: main
+sender: kai
+teaches: [find]
+start:
+  files:
+    ~/tickets/: {}
+    /tmp/kai/stuff/cables/patch-cable-3m.txt: |
+      patch cable, 3 m, blue, 11 pieces
+    /tmp/kai/stuff/labels/label-printer-old.conf: |
+      tape = 9mm
+      font = comic
+    /tmp/kai/stuff-old/new/final/label-printer.conf: |
+      tape = 12mm
+      font = sans
+      border = jana
+    /tmp/kai/stuff-old/backup-2023/: {}
+    /tmp/kai/misc/coffee/descaling.txt: |
+      descale every 4 weeks
+    /tmp/kai/misc/really-misc/: {}
+    /tmp/kai/todo/tidy-up.txt: |
+      tidy up /tmp/kai
+goal:
+  file_contains: [~/label-printer.conf, "tape = 12mm"]
+tips:
+  - when:
+      any:
+        - file_contains: [~/label-printer.conf, "tape = 9mm"]
+        - exists: ~/label-printer-old.conf
+    say: tip-old
+  - when: { output_contains: "paths must precede expression" }
+    say: tip-quotes
+extra_goals:
+  - id: folders
+    when:
+      all:
+        - output_matches: "stuff-old/backup-2023$"
+        - output_matches: "misc/really-misc$"
+        - not: { output_contains: .txt }
+    xp: 20
+solutions:
+  - [find /tmp/kai -name label-printer.conf, cp /tmp/kai/stuff-old/new/final/label-printer.conf ~]
+  - [
+      cd /tmp/kai,
+      "find . -name 'label*'",
+      cp stuff-old/new/final/label-printer.conf ~/label-printer.conf,
+    ]
+  - [
+      find /tmp/kai -type d,
+      find /tmp/kai -type f,
+      cd /tmp/kai/stuff-old/new/final,
+      cp label-printer.conf ~/,
+    ]

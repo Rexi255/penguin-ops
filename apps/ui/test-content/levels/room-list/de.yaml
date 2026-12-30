@@ -1,0 +1,40 @@
+title: Olgas schwarzer Bildschirm
+ticket: |
+  Morgen! Olga hat gerade angerufen: Ihr Bildschirm ist schwarz. Dann hat sie aufgelegt, und ich habe vergessen zu fragen, wo sie sitzt.
+
+  Die Mitarbeiterliste liegt in `/srv/company/staff.txt`. Sie ist lang, und wir brauchen nur **ihre Zeile**. Kannst du mir genau die zeigen?
+
+  Und wenn du schon dabei bist: Wer mit ihr im Raum sitzt, könnte nachsehen, ob der Monitor eingesteckt ist.
+hints:
+  - "`cat` zeigt die ganze Liste. Es gibt einen Befehl, der nur die Zeilen zeigt, die du suchst."
+  - "`grep wort datei` gibt jede Zeile der Datei aus, in der das Wort vorkommt. Die Namen in der Liste sind kleingeschrieben."
+  - "Tippe `grep olga /srv/company/staff.txt`."
+explanation:
+  text: |
+    `grep` durchsucht einen Text und gibt die Zeilen aus, in denen das Gesuchte vorkommt. Ob die Datei dreißig Zeilen hat oder drei Millionen, ist ihm egal.
+
+    Bei Groß- und Kleinschreibung ist es genau: `grep Olga` hätte hier nichts gefunden.
+  options:
+    - ["grep word file", "Gibt die Zeilen aus, in denen das Wort vorkommt."]
+    - ['grep "two words" file', "Sucht einen Text mit Leerzeichen."]
+  example: grep accounting /srv/company/staff.txt
+tip-whole-list: |
+  Sie steht drin, zusammen mit der halben Firma. `grep olga` und der Name der Datei zeigen nur ihre Zeile.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/company` zeigt die genauen Namen.
+extra_goals:
+  neighbour: Finde heraus, wer mit Olga im Raum sitzt.
+mails:
+  thursday:
+    from: Kai Brenner
+    subject: Heute wird gesucht
+    body: |
+      Guten Morgen,
+
+      gestern hat Jana aufgeräumt. Das heißt, heute findet niemand mehr etwas, am wenigsten ich.
+
+      Also geht es heute ums Suchen. Das wird dir gefallen: Ab jetzt liest der Computer die langen Dateien, und du trinkst den Kaffee.
+
+      Kai
+
+      PS: Falls du meinen Schlüssel findest, sag Bescheid. Er ist keine Datei. Das habe ich geprüft.

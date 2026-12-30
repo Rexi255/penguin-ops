@@ -1,0 +1,24 @@
+title: Who calls the coffee machine?
+ticket: |
+  This is odd. Every ten seconds, something on our network asks the coffee machine whether it is still there. Day and night.
+
+  The machine has the address `10.0.4.2`. I bet it is one of Bernd's files, but he has folders inside folders in `/srv/it/bernd`, and I am not opening every one of them.
+
+  Find the **file that mentions the address**.
+hints:
+  - "`grep` can search not only one file, but a whole folder with everything in it."
+  - "`grep -r text folder` searches every file in the folder and in the folders below it. In front of each line it writes the name of the file."
+  - "Type `grep -r 10.0.4.2 /srv/it/bernd`."
+explanation:
+  text: |
+    `grep -r` (recursive) searches a folder with everything below it and names the file in front of each line. When you know what is in a file but not where the file is, this is the command.
+
+    Bernd checked the web server once an hour and the coffee machine every ten seconds. Kai says that the priorities are right and leaves it that way.
+  options:
+    - ["grep -r text folder", "Search a folder and all folders below it."]
+    - ["grep -rl text folder", "Print only the names of the files."]
+  example: grep -r print01 /srv/it/bernd
+tip-recursive: |
+  That is a folder, and `grep` reads files. With `-r` it goes through the folder and everything below it.
+tip-spelling: |
+  The shell is picky about spelling. `ls /srv/it/bernd` shows the exact names.

@@ -1,0 +1,72 @@
+# Chapter 3, ticket 9 (ADR 0193): the review of the chapter. Herbert needs the votes for the winner
+# and the photo of it; grep -c and find.
+format: 1
+id: gnome-of-the-year
+kind: review
+sender: herbert
+teaches: [grep, find]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/company/gnome-of-the-year/votes.txt: |
+      anna: night-watch
+      aylin: ballerina
+      carl: night-watch
+      dora: angler
+      emil: night-watch
+      fatma: ballerina
+      frida: night-watch
+      greta: astronaut
+      gustav: night-watch
+      hannes: angler
+      herbert: tax-advisor
+      ida: night-watch
+      jana: night-watch
+      jonas: ballerina
+      kai: astronaut
+      lena: night-watch
+      mira: angler
+      olga: ballerina
+      piet: tax-advisor
+      tomas: night-watch
+    /srv/company/photos/summer-party-2024/buffet.jpg: "photo\n"
+    /srv/company/photos/summer-party-2024/herbert-sings.jpg: "photo\n"
+    /srv/company/photos/summer-party-2025/angler-by-the-pond.jpg: "photo\n"
+    /srv/company/photos/summer-party-2025/best-of/winner-night-watch.jpg: "photo\n"
+    /srv/company/photos/christmas-party-2025/herbert-sings-again.jpg: "photo\n"
+    /srv/company/newsletter/2026-01.txt: |
+      Gnomefield News 2026-01
+steps:
+  - id: votes
+    goal: { output_matches: "^9$" }
+    say: step-votes
+  - id: photo
+    goal: { output_contains: "winner-night-watch.jpg" }
+tips:
+  - when: { output_contains: "winner-night-watch.jpg" }
+    say: tip-votes-first
+  - when:
+      all:
+        - output_contains: "tomas: night-watch"
+        - output_contains: "anna: night-watch"
+    say: tip-count
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+extra_goals:
+  - id: tax-advisor
+    when:
+      all:
+        - output_contains: "piet: tax-advisor"
+        - not: { output_contains: night-watch }
+    xp: 20
+solutions:
+  - [
+      grep -c night-watch /srv/company/gnome-of-the-year/votes.txt,
+      "find /srv/company -name 'winner*'",
+    ]
+  - [
+      cd /srv/company,
+      grep -c night-watch gnome-of-the-year/votes.txt,
+      grep tax-advisor gnome-of-the-year/votes.txt,
+      "find . -name '*night-watch*'",
+    ]

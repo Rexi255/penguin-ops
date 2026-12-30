@@ -39,6 +39,9 @@ export interface HandbookProblem {
 /** A path that no level has, as the operand of an option that the check tries. */
 const MISSING_PATH = "/handbook-check";
 
+/** An empty input for the options that the check tries: `grep -i TEXT` reads it without a file. */
+const NO_INPUT = "< /dev/null";
+
 /** The terminal width of the handbook check. */
 const CHECK_COLUMNS = 80;
 
@@ -49,8 +52,8 @@ const CHECK_COLUMNS = 80;
  * - no level teaches the command, so the player never learns it;
  * - an option or an example line uses something the game does not simulate, or is incomplete.
  *
- * Each option runs with a path that does not exist (`ls -a /handbook-check`), so that no command
- * waits for input, and each example as it is written, every one in a fresh start of the first
+ * Each option runs with a path that does not exist and an empty input (`ls -a /handbook-check <
+ * /dev/null`), so that no command waits for input, and each example as it is written, every one in a fresh start of the first
  * level that teaches the command, as the first reference player. A line may name files that this
  * level lacks: errors such as "No such file or directory" are real output, not problems.
  */
@@ -72,7 +75,7 @@ export function checkHandbook(content: Content): HandbookProblem[] {
       continue;
     }
     const lines = [
-      ...entry.options.map((option) => `${command} ${option} ${MISSING_PATH}`),
+      ...entry.options.map((option) => `${command} ${option} ${MISSING_PATH} ${NO_INPUT}`),
       ...entry.examples,
     ];
     for (const line of lines) {

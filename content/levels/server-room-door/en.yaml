@@ -1,0 +1,29 @@
+title: Who was in the server room?
+ticket: |
+  Hello,
+
+  the door of the server room writes down a name every time it opens. Yesterday's list is in `/srv/it/doors/server-room.txt`, and I have already sorted it by name. Of course I have.
+
+  I need to know **how often each person** went in. Please do not count by hand. I did, twice, and got two results.
+
+  Also interesting: who was there **only once**?
+hints:
+  - "The same name is on several lines in a row. One command turns such lines into a single one, and it can count them as well."
+  - "`uniq` keeps one of several equal lines in a row. With `-c` it writes in front how many there were."
+  - "Type `uniq -c /srv/it/doors/server-room.txt`."
+explanation:
+  text: |
+    `uniq` (unique) turns equal lines that follow each other into one, and `-c` (count) says how many there were. It compares only neighbouring lines, so the list has to be sorted first. Tomorrow you will learn how to do both in one line.
+
+    Herbert was in the server room nine times. When asked, he said that it is the only quiet place in the building, and so nicely cool.
+  options:
+    - ["uniq -c file", "Write the number in front of each line."]
+    - ["uniq -d file", "Print only the lines that occur several times."]
+    - ["uniq -u file", "Print only the lines that occur once."]
+  example: uniq -d /srv/it/doors/server-room.txt
+tip-count: |
+  Everybody is on the list once now. With `-c`, `uniq` also writes how often each name was there.
+tip-spelling: |
+  The shell is picky about spelling. `ls /srv/it/doors` shows the exact names.
+extra_goals:
+  only-once: Show only the names of those who went in once.

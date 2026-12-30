@@ -183,7 +183,7 @@ describe("loadContent: the handbook", () => {
       }),
     ).toEqual([
       "content/handbook/commands.yaml:1:1: format: the handbook format version must be 1",
-      "content/handbook/commands.yaml:4:21: commands[0].options[1]: an option is -x or --long-name, for example -a or --all",
+      "content/handbook/commands.yaml:4:21: commands[0].options[1]: an option is -x, -word or --long-name, for example -a, -name or --all",
       'content/handbook/commands.yaml:4:26: commands[0].options[2]: the option "-a" is repeated',
       "content/handbook/commands.yaml:5:5: commands[0].examples: an entry has at least one example",
       'content/handbook/commands.yaml:6:5: commands[1].command: the command "ls" is repeated',

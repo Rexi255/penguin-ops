@@ -1,0 +1,27 @@
+title: Kai's settings are somewhere
+ticket: |
+  Jana wants to put labels on the server room. All of it. For that she needs the settings of the label printer, and I have them: the file is called `label-printer.conf` and is somewhere below `/tmp/kai`.
+
+  On your first day you went through my folders one by one. I am sorry about that. Today you get `find`.
+
+  Find the file and **copy it into your home directory**. Not the old one, please: Jana still has nightmares about the font.
+hints:
+  - "`grep` looks inside files. To look for a file by its name, there is another command."
+  - "`find folder -name name` searches the folder and everything below it, and prints the path of each hit. `cp` then copies the file to `~`."
+  - "Type `find /tmp/kai -name label-printer.conf`, then `cp /tmp/kai/stuff-old/new/final/label-printer.conf ~`."
+explanation:
+  text: |
+    `find` walks through a folder and everything below it. `-name` picks the files by their name, and the name may be a pattern such as `'*.conf'`. Put patterns in quotes: otherwise the shell replaces the `*` before `find` even starts.
+
+    Remember it like this: `find` looks for files, `grep` looks inside them.
+  options:
+    - ["find folder -name 'x*'", "Search by name, with a pattern in quotes."]
+    - ["find folder -iname name", "Ignore upper and lower case."]
+    - ["find folder -type d", "Print only folders; `-type f` prints only files."]
+  example: "find /tmp/kai -name '*.txt'"
+tip-old: |
+  That is the old one, with the font Jana dreams about. The right file is called exactly `label-printer.conf` and says `tape = 12mm`.
+tip-quotes: |
+  The shell replaced the `*` with the names of the files in this folder before `find` started. With quotes, as in `-name '*.conf'`, `find` gets the pattern itself.
+extra_goals:
+  folders: Print only the folders below `/tmp/kai`.

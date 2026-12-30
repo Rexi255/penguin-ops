@@ -1,0 +1,52 @@
+title: The presentation is gone!
+ticket: |
+  **Incident:** The company presentation has disappeared! Three customers are sitting in the meeting room, Herbert is telling them about his garden, and that will not last forever.
+
+  The file is called `gnomefield-2026.odp` and belongs in `/srv/company/presentations`. Yesterday it was still there. I saved it three times.
+
+  1. **Find** the file. It must be somewhere in `/srv/company`.
+  2. Find out **who moved it**. `/var/log/share.log` records everything, and a move is called `action=move` there.
+  3. **Bring it back** to `/srv/company/presentations`.
+
+  If you can give me the **line number** in the log, it goes into my report.
+hints:
+  - "First look for a file by its name, then for a word in a file. After that, only a step from chapter 2 is missing."
+  - "`find /srv/company -name` finds the file, `grep move` finds the line in the log, and `mv` brings the file back."
+  - "Type `find /srv/company -name gnomefield-2026.odp`, then `grep move /var/log/share.log`, then `mv /srv/company/photos/summer-party-2019/safe-place/gnomefield-2026.odp /srv/company/presentations`."
+explanation:
+  text: |
+    That is how admins work through most incidents: `find` shows where something is, `grep` shows in the log how it got there, and only then do you change anything.
+
+    When you search the whole system with `find /`, you also see `Permission denied` for folders that are none of your business. That is normal, and the search goes on.
+  options:
+    - ["find folder -name name", "Search for a file by its name."]
+    - ["grep -n word file", "Print the lines with the word and their numbers."]
+    - ["mv file folder", "Move the file into the folder."]
+  example: grep herbert /var/log/share.log
+step-found: |
+  Among the party photos of 2019, in a folder called `safe-place`. Nobody would have looked there. Now for the log: who was it?
+step-who: |
+  Herbert. The managing director. "Accidentally", for sure. Now bring the presentation back, quickly.
+tip-whole-log: |
+  The answer is in there, among everybody else's lines. `grep move` shows only the line that matters.
+tip-permission: |
+  Found! `Permission denied` only means that `find` may not look into some folders, such as the homes of your colleagues. In `/srv/company` you would have had some peace.
+tip-gone: |
+  Now the presentation is in neither of the two folders. `find / -name gnomefield-2026.odp` shows whether it is somewhere else. If you deleted it, restart the ticket and pretend that nothing happened.
+extra_goals:
+  line-number: Find the line number of the move in the log.
+mails:
+  confession:
+    from: Herbert Zwerg
+    subject: A small confession
+    body: |
+      Hello,
+
+      I have to admit something. I read that important files belong in a safe place. So I made a folder called `safe-place` and put the presentation there. Then I forgot where the folder was. It was very safe.
+
+      The customers bought 400 night watches. They said they had never heard so much about compost.
+
+      Jana has asked me not to move anything anymore. I may still look.
+
+      Herbert Zwerg
+      Managing director

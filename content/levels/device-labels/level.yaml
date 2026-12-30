@@ -1,0 +1,70 @@
+# Chapter 3, ticket 7 (ADR 0193): two columns of the inventory from chapter 1; cut -d and -f.
+format: 1
+id: device-labels
+kind: main
+sender: jana
+teaches: [cut]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/it/inventory.csv: |
+      device,type,location,owner
+      it-pc01,workstation,1st floor,it
+      it-pc02,workstation,1st floor,it
+      it-pc03,workstation,1st floor,it
+      it-pc04,workstation,1st floor,it
+      it-pc05,workstation,1st floor,it
+      it-pc06,workstation,1st floor,it
+      it-pc07,workstation,1st floor,it
+      it-pc08,workstation,1st floor,it
+      it-pc09,workstation,1st floor,it
+      it-pc10,workstation,1st floor,it
+      it-pc11,workstation,1st floor,it
+      it-pc12,workstation,1st floor,it
+      it-pc13,workstation,1st floor,it
+      it-pc14,workstation,1st floor,it
+      office-pc01,workstation,2nd floor,office
+      office-pc02,workstation,2nd floor,office
+      office-pc03,workstation,2nd floor,office
+      office-pc04,workstation,2nd floor,office
+      office-pc05,workstation,2nd floor,office
+      office-pc06,workstation,2nd floor,office
+      office-pc07,workstation,2nd floor,office
+      office-pc08,workstation,2nd floor,office
+      office-pc09,workstation,2nd floor,office
+      office-pc10,workstation,2nd floor,office
+      office-pc11,workstation,2nd floor,office
+      office-pc12,workstation,2nd floor,office
+      print01,printer,various,office
+      print02,printer,various,office
+      print03,printer,various,office
+      print04,printer,various,office
+      sw-floor01,switch,server room,it
+      sw-floor02,switch,server room,it
+      sw-floor03,switch,server room,it
+      ap-floor01,access point,various,it
+      ap-floor02,access point,various,it
+      ap-floor03,access point,various,it
+      ap-floor04,access point,various,it
+      srv01,server,server room,it
+      srv02,server,server room,it
+      srv03,server,server room,it
+      coffee01,coffee machine,2nd floor,everyone
+goal:
+  all:
+    - output_contains: "it-pc03,1st floor"
+    - output_contains: "office-pc12,2nd floor"
+    - output_contains: "sw-floor01,server room"
+    - not: { output_contains: workstation }
+tips:
+  - when: { output_contains: "it-pc03,workstation,1st floor,it" }
+    say: tip-delimiter
+  - when: { output_contains: "it-pc03,workstation\n" }
+    say: tip-third
+  - when: { output_contains: "the delimiter must be a single character" }
+    say: tip-one-character
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+solutions:
+  - ["cut -d , -f 1,3 /srv/it/inventory.csv"]
+  - [cd /srv/it, head -n 3 inventory.csv, "cut -d',' -f1,3 inventory.csv"]

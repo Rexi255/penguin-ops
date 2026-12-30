@@ -4,6 +4,8 @@ _Last updated: 2026-12-30_
 
 ## Recently completed
 
+- M7.1 Chapter 3 "Search and find" (ADR 0193): ten tickets on `grep`, `find`, `sort`, `uniq` and `cut`,
+  their handbook entries, and tests of their tips; play-tested on the bench in both languages.
 - M6.2e Readonly variables (ADR 0192): `readonly`, `declare -r`, `local -r`, and bash's errors wherever a
   command would change one.
 - M6.2d Options of the file commands: `ls -F`, `-p` and their long forms, `cp` and `mv` with `-n` and `-u`
@@ -12,8 +14,6 @@ _Last updated: 2026-12-30_
   `${name:-default}` and `${file%.txt}`.
 - M6.2a The remaining options of `grep` (ADR 0190): context lines, `-o`, `-m`, `-f`, `--include`,
   `--exclude` and more.
-- M6.1 Differential tests (ADR 0189): about 1,250 cases run in the simulation and are compared with a
-  recording of the real programs in Git Bash; more than a dozen bugs in the engine found and fixed.
 
 ## In progress
 
@@ -25,11 +25,16 @@ publishes it.
 1. Publish the draft release of `v0.1.0` (the owner).
 2. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
    feel like it.
-3. ROADMAP M6.2c, colours in the terminal (a visual decision of the owner), and M6.3, a recording of a
-   real Debian 13.
+3. ROADMAP M7.2, chapter 4 "Pipes and redirection". M6.2c, colours in the terminal, and M6.3, a
+   recording of a real Debian 13, wait for the owner.
 
 ## Blockers and open questions
 
+- The ticket plan and the texts of chapter 3 (ADR 0193) and its handbook entries were written without a
+  workshop and need the owner's review.
+- Chapter 3 adds a floor to the chapter map and a chapter to the inbox: the approved images of the
+  screenshot tests that show them are out of date. Update them with `npm run screenshots:update` in the
+  next cloud session (Linux only), after the owner has seen the before/after images.
 - M6.3 needs the owner: `npm run differential:record -- --script differential.sh` writes a script that a
   normal user runs on a Debian 13 machine; its output is imported with `-- --import` (ADR 0189).
 - `grep --color` gives a notice, because the terminal shows no colours (ADR 0190). Whether it should, and

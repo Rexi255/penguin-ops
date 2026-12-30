@@ -1,0 +1,28 @@
+title: Weniger Bernd, bitte
+ticket: |
+  Das hier eilt nicht. Ich wollte sehen, wie `print01` eingestellt ist, aber Bernd hat in `/srv/it/bernd/print01.conf` einen Roman geschrieben. Jede Zeile mit einem `#` ist ein Kommentar, und der Server überspringt sie.
+
+  Ich würde sie auch gern überspringen: Zeig mir nur die Zeilen **ohne** `#`.
+
+  Obwohl, lies den letzten Kommentar. Er ist fast rührend.
+hints:
+  - "`grep` zeigt die Zeilen, die passen. Eine seiner Optionen dreht das um."
+  - "`grep -v text datei` gibt alle Zeilen aus, in denen der Text nicht vorkommt. Setze das `#` in Anführungszeichen, denn auch in der Shell beginnt damit ein Kommentar."
+  - "Tippe `grep -v '#' /srv/it/bernd/print01.conf`."
+explanation:
+  text: |
+    `grep -v` (invert, umkehren) gibt die Zeilen aus, die **nicht** passen. So siehst du am schnellsten, was in einer langen Konfigurationsdatei zählt.
+
+    Die Anführungszeichen um `'#'` sind wichtig: Auch für die Shell beginnt mit `#` ein Kommentar, und `grep` bekäme es nie zu sehen. Mit `'^#'` findest du nur die Zeilen, die damit beginnen, denn `^` steht für den Anfang der Zeile.
+  options:
+    - ["grep -v text file", "Gibt die Zeilen ohne den Text aus."]
+    - ["grep '^#' file", "Gibt die Zeilen aus, die mit `#` beginnen."]
+  example: "grep -c '#' /srv/it/bernd/print01.conf"
+tip-everything: |
+  Die Einstellungen stehen drin, zwischen Bernds Gedanken. `grep -v '#'` lässt jede Zeile mit einem `#` weg.
+tip-other-way: |
+  Das sind genau die Kommentare. Mit `-v` zeigt `grep` stattdessen die anderen Zeilen.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/it/bernd` zeigt die genauen Namen.
+extra_goals:
+  last-comment: Lies Bernds letzten Kommentar.

@@ -257,6 +257,7 @@ describe("mailTexts", () => {
     expect([...mailTexts(content, "en").keys()].sort()).toEqual([
       "first-steps/welcome",
       "printer-floor2/printer-thanks",
+      "room-list/thursday",
     ]);
   });
 });

@@ -1,0 +1,32 @@
+title: Zwerg des Jahres
+ticket: |
+  Hallo! Die Belegschaft hat gewählt, und der **Nachtwächter** ist unser Zwerg des Jahres! Das soll in den Newsletter, und dafür brauche ich zweimal deine Hilfe:
+
+  1. **Wie viele Stimmen** hat `night-watch` bekommen? Die Stimmen stehen in `/srv/company/gnome-of-the-year/votes.txt`, eine pro Zeile.
+  2. **Wo ist das Foto** des Siegers? Es liegt irgendwo in `/srv/company`, und sein Name beginnt mit `winner`. Ich habe es an einen sehr guten Platz gelegt.
+
+  Und, ganz unter uns: Wer hat noch für den Steuerberater (`tax-advisor`) gestimmt? Ich dachte, ich wäre der Einzige.
+hints:
+  - "Bei der einen Frage geht es darum, was in einer Datei steht, bei der anderen darum, wo eine Datei liegt. Für beides kennst du einen Befehl."
+  - "`grep -c` zählt die Zeilen, in denen ein Wort vorkommt. `find` mit `-name 'winner*'` sucht eine Datei, deren Name mit `winner` beginnt."
+  - "Tippe `grep -c night-watch /srv/company/gnome-of-the-year/votes.txt`, dann `find /srv/company -name 'winner*'`."
+explanation:
+  text: |
+    `grep` sucht in Dateien, `find` sucht Dateien. `sort` bringt Zeilen in eine Reihenfolge, `uniq` zählt gleiche, und `cut` nimmt Spalten. Jeder von ihnen kann genau eine Sache, und keiner ändert eine Datei, also kannst du sie ohne Sorge ausprobieren.
+
+    Herberts Mitwähler ist Piet aus der Buchhaltung. Die beiden gehen jetzt zusammen Mittag essen.
+  options:
+    - ["grep -c word file", "Zählt die Zeilen mit dem Wort."]
+    - ["find folder -name 'x*'", "Sucht Dateien, deren Name mit `x` beginnt."]
+    - ["sort file", "Bringt die Zeilen in eine Reihenfolge."]
+  example: "find /srv/company -name '*herbert*'"
+step-votes: |
+  Neun Stimmen, mehr als jeder andere. Und jetzt das Foto an seinem sehr guten Platz.
+tip-votes-first: |
+  Das ist das Foto. Herbert hätte gern zuerst die Zahl der Stimmen: Zähle sie mit `grep -c` und suche das Foto danach noch einmal.
+tip-count: |
+  Das sind die Stimmen. Selbst zählen musst du sie nicht: `grep -c` gibt die Anzahl aus.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/company` zeigt die genauen Namen.
+extra_goals:
+  tax-advisor: Finde heraus, wer noch für den Steuerberater gestimmt hat.

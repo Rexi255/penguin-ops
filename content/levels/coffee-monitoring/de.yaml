@@ -1,0 +1,24 @@
+title: Wer ruft die Kaffeemaschine an?
+ticket: |
+  Seltsam: Alle zehn Sekunden fragt etwas in unserem Netz die Kaffeemaschine, ob sie noch da ist. Tag und Nacht.
+
+  Die Maschine hat die Adresse `10.0.4.2`. Ich wette, das ist eine von Bernds Dateien, aber in `/srv/it/bernd` hat er Ordner in Ordnern, und ich mache die nicht alle auf.
+
+  Finde die **Datei, in der die Adresse steht**.
+hints:
+  - "`grep` kann nicht nur eine Datei durchsuchen, sondern einen ganzen Ordner mit allem darin."
+  - "`grep -r text ordner` durchsucht jede Datei im Ordner und in den Ordnern darunter. Vor jede Zeile schreibt es den Namen der Datei."
+  - "Tippe `grep -r 10.0.4.2 /srv/it/bernd`."
+explanation:
+  text: |
+    `grep -r` (recursive) durchsucht einen Ordner mit allem darunter und nennt vor jeder Zeile die Datei. Wenn du weißt, was in einer Datei steht, aber nicht, wo sie liegt, ist das dein Befehl.
+
+    Bernd hat den Webserver einmal pro Stunde geprüft und die Kaffeemaschine alle zehn Sekunden. Kai findet, die Prioritäten stimmen, und lässt es so.
+  options:
+    - ["grep -r text folder", "Durchsucht einen Ordner und alle Ordner darunter."]
+    - ["grep -rl text folder", "Gibt nur die Namen der Dateien aus."]
+  example: grep -r print01 /srv/it/bernd
+tip-recursive: |
+  Das ist ein Ordner, und `grep` liest Dateien. Mit `-r` geht es den Ordner und alles darunter durch.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/it/bernd` zeigt die genauen Namen.

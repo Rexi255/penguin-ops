@@ -1,0 +1,93 @@
+# Chapter 3, ticket 10 (ADR 0193): the incident of the chapter. The company presentation is gone:
+# find it, see in the log who moved it, and bring it back.
+format: 1
+id: lost-presentation
+kind: incident
+sender: jana
+teaches: [find, grep]
+xp: 150
+start:
+  files:
+    ~/tickets/: {}
+    /srv/company/presentations/: { mode: rwxrwxrwx }
+    /srv/company/presentations/gnomefield-2024.odp: "presentation 2024\n"
+    /srv/company/presentations/gnomefield-2025.odp: "presentation 2025\n"
+    /srv/company/photos/summer-party-2019/buffet.jpg: "photo\n"
+    /srv/company/photos/summer-party-2019/safe-place/: { mode: rwxrwxrwx }
+    /srv/company/photos/summer-party-2019/safe-place/gnomefield-2026.odp: "presentation 2026\n"
+    /srv/company/newsletter/2026-01.txt: |
+      Gnomefield News 2026-01
+    /var/log/share.log: |
+      2026-01-07 08:12:40 user=lena action=open file=/srv/company/sales/gnomes-2025.txt
+      2026-01-07 08:47:03 user=jana action=save file=/srv/company/presentations/gnomefield-2026.odp
+      2026-01-07 09:05:51 user=aylin action=open file=/srv/company/newsletter/2026-01.txt
+      2026-01-07 09:30:18 user=jana action=save file=/srv/company/presentations/gnomefield-2026.odp
+      2026-01-07 10:02:27 user=tomas action=open file=/srv/company/sales/gnomes-2025.txt
+      2026-01-07 10:15:09 user=kai action=open file=/srv/company/photos/summer-party-2019/buffet.jpg
+      2026-01-07 10:15:44 user=kai action=open file=/srv/company/photos/summer-party-2019/buffet.jpg
+      2026-01-07 11:21:36 user=jana action=save file=/srv/company/presentations/gnomefield-2026.odp
+      2026-01-07 12:58:02 user=herbert action=open file=/srv/company/presentations/gnomefield-2024.odp
+      2026-01-07 13:01:15 user=herbert action=open file=/srv/company/presentations/gnomefield-2025.odp
+      2026-01-07 13:04:59 user=herbert action=open file=/srv/company/presentations/gnomefield-2026.odp
+      2026-01-07 13:26:30 user=lena action=save file=/srv/company/sales/gnomes-2025.txt
+      2026-01-07 14:40:12 user=mira action=open file=/srv/company/staff.txt
+      2026-01-07 16:55:48 user=herbert action=move file=/srv/company/presentations/gnomefield-2026.odp
+      2026-01-07 16:56:20 user=herbert action=logout
+      2026-01-07 17:10:05 user=jana action=logout
+steps:
+  - id: find-it
+    goal:
+      any:
+        - output_contains: "safe-place/gnomefield-2026.odp"
+        - file_exists: /srv/company/presentations/gnomefield-2026.odp
+    say: step-found
+  - id: who
+    goal:
+      all:
+        - output_contains: "user=herbert action=move"
+        - not: { output_contains: "user=lena" }
+    say: step-who
+  - id: bring-back
+    goal: { file_exists: /srv/company/presentations/gnomefield-2026.odp }
+tips:
+  - when:
+      all:
+        - output_contains: "user=herbert action=move"
+        - output_contains: "user=lena"
+    say: tip-whole-log
+  - when:
+      all:
+        - output_contains: "safe-place/gnomefield-2026.odp"
+        - output_contains: "Permission denied"
+    say: tip-permission
+  - when:
+      all:
+        - not: { exists: /srv/company/photos/summer-party-2019/safe-place/gnomefield-2026.odp }
+        - not: { exists: /srv/company/presentations/gnomefield-2026.odp }
+    say: tip-gone
+extra_goals:
+  - id: line-number
+    when: { output_matches: "^14:.*user=herbert action=move" }
+    xp: 50
+mails:
+  - id: confession
+    on: solved
+    sender: herbert
+solutions:
+  - [
+      find /srv/company -name gnomefield-2026.odp,
+      grep move /var/log/share.log,
+      mv /srv/company/photos/summer-party-2019/safe-place/gnomefield-2026.odp /srv/company/presentations,
+    ]
+  - [
+      "find /srv -name '*2026.odp'",
+      grep -n action=move /var/log/share.log,
+      cd /srv/company,
+      cp photos/summer-party-2019/safe-place/gnomefield-2026.odp presentations/,
+    ]
+  - [
+      cd /srv/company,
+      "find . -name '*.odp'",
+      mv photos/summer-party-2019/safe-place/gnomefield-2026.odp presentations/,
+      grep gnomefield-2026 /var/log/share.log,
+    ]

@@ -1,0 +1,69 @@
+# Chapter 3, ticket 1 (ADR 0193): Kai needs one line of a long list; grep instead of cat.
+format: 1
+id: room-list
+kind: main
+sender: kai
+teaches: [grep]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/company/staff.txt: |
+      name       department   room
+      anna       sales        2.03
+      aylin      marketing    2.11
+      bernd      it           1.07
+      carl       production   0.21
+      dora       shipping     0.05
+      emil       production   0.21
+      fatma      sales        2.03
+      frida      painting     0.17
+      greta      marketing    2.11
+      gustav     production   0.22
+      hannes     shipping     0.05
+      hedda      sales        2.04
+      herbert    management   3.01
+      ida        painting     0.17
+      igor       production   0.22
+      jana       it           1.07
+      jonas      marketing    2.12
+      kai        it           1.07
+      kofi       painting     0.18
+      lena       sales        2.04
+      malte      shipping     0.06
+      mira       accounting   2.15
+      nils       production   0.23
+      olga       accounting   2.14
+      otto       reception    0.01
+      paula      painting     0.18
+      piet       accounting   2.14
+      rosa       reception    0.01
+      sven       production   0.23
+      tomas      sales        2.05
+      wanda      shipping     0.06
+goal:
+  all:
+    - output_contains: "olga       accounting   2.14"
+    - not: { output_contains: herbert }
+tips:
+  - when:
+      all:
+        - output_contains: "olga       accounting   2.14"
+        - output_contains: herbert
+    say: tip-whole-list
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+extra_goals:
+  - id: neighbour
+    when:
+      all:
+        - output_contains: "piet       accounting   2.14"
+        - not: { output_contains: herbert }
+    xp: 20
+mails:
+  - id: thursday
+    on: opened
+    sender: kai
+solutions:
+  - [grep olga /srv/company/staff.txt]
+  - [cd /srv/company, ls, grep olga staff.txt, grep 2.14 staff.txt]
+  - [grep accounting /srv/company/staff.txt]

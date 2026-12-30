@@ -1,0 +1,31 @@
+title: Labels for everything
+ticket: |
+  Hello,
+
+  the label printer works, thanks to you. Now I need the text for the labels: the **name** of each device and its **location**, nothing else.
+
+  Both are in Bernd's inventory, `/srv/it/inventory.csv`. Its first line says what the columns mean, and there is a comma between them. Please show me only the **first and the third column**.
+
+  Yes, the coffee machine gets a label too. No, it does not get a server name.
+hints:
+  - "`grep` picks lines. This time you need columns, and there is a command that cuts them out."
+  - "`cut` needs two things: `-d ,` says that a comma separates the columns, and `-f` says which ones you want, for example `-f 1,3`."
+  - "Type `cut -d , -f 1,3 /srv/it/inventory.csv`."
+explanation:
+  text: |
+    `cut` cuts columns out of a text. `-d` (delimiter) names the character between the columns, and `-f` (fields) lists the columns you want. Without `-d` it expects a tab, and a line without the delimiter is printed as a whole.
+
+    `grep` for the lines, `cut` for the columns: with these two you get almost everything out of a table.
+  options:
+    - ["cut -d , -f 1 file", "The first column of a table with commas."]
+    - ["cut -d : -f 1,3 file", "The first and the third column, separated by colons."]
+    - ["cut -c 1-10 file", "The first ten characters of each line."]
+  example: "cut -d , -f 4 /srv/it/inventory.csv"
+tip-delimiter: |
+  Those are whole lines. `cut` takes them apart, but only when it knows what separates the columns: `-d ,`.
+tip-third: |
+  The names are right, but these are the types. Jana needs the location, which is the third column.
+tip-one-character: |
+  `cut` separates columns by exactly one character. Here it is the comma: `-d ,`.
+tip-spelling: |
+  The shell is picky about spelling. `ls /srv/it` shows the exact names.

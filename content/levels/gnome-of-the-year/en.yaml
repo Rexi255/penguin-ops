@@ -1,0 +1,32 @@
+title: Gnome of the year
+ticket: |
+  Hello! The staff have voted, and the **night watch** is our gnome of the year! I want to announce it in the newsletter, and I need your help with two things:
+
+  1. **How many votes** did `night-watch` get? The votes are in `/srv/company/gnome-of-the-year/votes.txt`, one per line.
+  2. **Where is the photo** of the winner? It is somewhere in `/srv/company`, and its name begins with `winner`. I put it in a very good place.
+
+  And, just between us: who else voted for the `tax-advisor`? I thought I was the only one.
+hints:
+  - "One question is about what is in a file, the other one about where a file is. You know a command for each."
+  - "`grep -c` counts the lines that contain a word. `find` with `-name 'winner*'` searches for a file whose name begins with `winner`."
+  - "Type `grep -c night-watch /srv/company/gnome-of-the-year/votes.txt`, then `find /srv/company -name 'winner*'`."
+explanation:
+  text: |
+    `grep` searches in files, `find` searches for files. `sort` puts lines in order, `uniq` counts equal ones, and `cut` takes columns. Each of them does one thing, and none of them changes a file, so you can try them without worry.
+
+    Herbert's fellow voter is Piet from accounting. The two now have lunch together.
+  options:
+    - ["grep -c word file", "Count the lines with the word."]
+    - ["find folder -name 'x*'", "Search for files whose name begins with `x`."]
+    - ["sort file", "Put the lines in order."]
+  example: "find /srv/company -name '*herbert*'"
+step-votes: |
+  Nine votes, more than all the others. Now for the photo in its very good place.
+tip-votes-first: |
+  That is the photo. Herbert would like the number of votes first: count them with `grep -c`, and then find the photo once more.
+tip-count: |
+  Those are the votes. You do not have to count them yourself: `grep -c` prints the number.
+tip-spelling: |
+  The shell is picky about spelling. `ls /srv/company` shows the exact names.
+extra_goals:
+  tax-advisor: Find out who else voted for the tax advisor.

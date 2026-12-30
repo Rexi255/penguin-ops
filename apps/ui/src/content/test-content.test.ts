@@ -10,6 +10,7 @@ describe("loadTestContent", () => {
       ["first-steps"],
       ["printer-floor2"],
       ["project-folders", "switch-backup", "disk-full"],
+      ["room-list"],
     ]);
     expect(content.uiCatalogs).toEqual(loadBundledContent().uiCatalogs);
   });

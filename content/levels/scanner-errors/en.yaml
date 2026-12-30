@@ -1,0 +1,31 @@
+title: How many errors?
+ticket: |
+  Hello,
+
+  I am writing the report about our scanners. For it I need one number: **how many errors** are in `/var/log/scanner.log`?
+
+  Careful: every firmware spells the word differently. I found `ERROR`, `Error` and `error`. All of them count.
+
+  If you can also show me the **line numbers** of the errors, I will put them in the appendix.
+hints:
+  - "`grep` finds the lines. It has one option that ignores upper and lower case, and another one that counts."
+  - "`-i` ignores upper and lower case, `-c` prints the number of lines instead of the lines. Options can be combined."
+  - "Type `grep -ic error /var/log/scanner.log`."
+explanation:
+  text: |
+    `grep -i` (ignore case) treats upper and lower case the same, and `-c` (count) prints how many lines match. `-n` (number) puts the line number in front, which helps when you want to tell others where to look.
+
+    Seven errors in one day, and four of them are the same paper jam.
+  options:
+    - ["grep -i word file", "Ignore upper and lower case."]
+    - ["grep -c word file", "Print only the number of lines."]
+    - ["grep -n word file", "Print the line numbers, too."]
+  example: grep -in jam /var/log/scanner.log
+tip-one-spelling: |
+  That is the number for only one of the spellings. `-i` makes `grep` ignore upper and lower case.
+tip-count: |
+  Those are the right lines. Jana wants only their number: add `-c`, and `grep` counts them for you.
+tip-spelling: |
+  The shell is picky about spelling. `ls /var/log` shows the exact names.
+extra_goals:
+  line-numbers: Show all errors with their line numbers.

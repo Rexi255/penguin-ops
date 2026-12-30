@@ -1,0 +1,31 @@
+title: Etiketten für alles
+ticket: |
+  Hallo,
+
+  der Etikettendrucker läuft, dank dir. Jetzt brauche ich den Text für die Etiketten: den **Namen** jedes Geräts und seinen **Standort**, sonst nichts.
+
+  Beides steht in Bernds Inventar, `/srv/it/inventory.csv`. Die erste Zeile sagt, was die Spalten bedeuten, und zwischen ihnen steht ein Komma. Zeig mir bitte nur die **erste und die dritte Spalte**.
+
+  Ja, die Kaffeemaschine bekommt auch ein Etikett. Nein, sie bekommt keinen Servernamen.
+hints:
+  - "`grep` wählt Zeilen aus. Diesmal brauchst du Spalten, und es gibt einen Befehl, der sie ausschneidet."
+  - "`cut` braucht zwei Angaben: `-d ,` sagt, dass ein Komma die Spalten trennt, und `-f` sagt, welche du willst, zum Beispiel `-f 1,3`."
+  - "Tippe `cut -d , -f 1,3 /srv/it/inventory.csv`."
+explanation:
+  text: |
+    `cut` schneidet Spalten aus einem Text. `-d` (delimiter) nennt das Zeichen zwischen den Spalten, und `-f` (fields) zählt die Spalten auf, die du willst. Ohne `-d` erwartet es einen Tabulator, und eine Zeile ohne Trennzeichen gibt es ganz aus.
+
+    `grep` für die Zeilen, `cut` für die Spalten: Mit den beiden bekommst du fast alles aus einer Tabelle heraus.
+  options:
+    - ["cut -d , -f 1 file", "Die erste Spalte einer Tabelle mit Kommas."]
+    - ["cut -d : -f 1,3 file", "Die erste und die dritte Spalte, getrennt durch Doppelpunkte."]
+    - ["cut -c 1-10 file", "Die ersten zehn Zeichen jeder Zeile."]
+  example: "cut -d , -f 4 /srv/it/inventory.csv"
+tip-delimiter: |
+  Das sind ganze Zeilen. `cut` zerlegt sie, aber nur, wenn es weiß, was die Spalten trennt: `-d ,`.
+tip-third: |
+  Die Namen stimmen, aber das hier sind die Gerätetypen. Jana braucht den Standort, und der ist die dritte Spalte.
+tip-one-character: |
+  `cut` trennt Spalten an genau einem Zeichen. Hier ist es das Komma: `-d ,`.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/it` zeigt die genauen Namen.

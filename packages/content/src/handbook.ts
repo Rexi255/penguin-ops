@@ -31,8 +31,11 @@ export const HANDBOOK_FORMAT_VERSION = 1;
 /** A command as level.yaml's `teaches` names it. */
 export const COMMAND_PATTERN = /^[a-z][a-z0-9._+-]*$/u;
 
-/** An option as the player types it: `-a`, `-R` or `--all`. */
-const OPTION_PATTERN = /^(?:-[A-Za-z0-9]|--[a-z0-9][a-z0-9-]*)$/u;
+/**
+ * An option as the player types it: `-a`, `-R` or `--all`, or a word behind one dash such as `-name`
+ * of `find` (ADR 0193).
+ */
+const OPTION_PATTERN = /^(?:-[A-Za-z0-9]|--?[a-z0-9][a-z0-9-]*)$/u;
 
 /** A command of the handbook with what is the same in every language. */
 export interface HandbookEntry {
@@ -94,7 +97,7 @@ const entrySchema = z.strictObject({
   options: z
     .array(
       z.string({ error: "an option is a text, for example -a or --all" }).regex(OPTION_PATTERN, {
-        error: "an option is -x or --long-name, for example -a or --all",
+        error: "an option is -x, -word or --long-name, for example -a, -name or --all",
       }),
     )
     .superRefine((options, context) => {

@@ -1,0 +1,27 @@
+title: Kais Einstellungen sind irgendwo
+ticket: |
+  Jana will den Serverraum beschriften. Den ganzen. Dafür braucht sie die Einstellungen des Etikettendruckers, und die habe ich: Die Datei heißt `label-printer.conf` und liegt irgendwo unter `/tmp/kai`.
+
+  An deinem ersten Tag bist du meine Ordner einzeln durchgegangen. Das tut mir leid. Heute bekommst du `find`.
+
+  Finde die Datei und **kopiere sie in dein Home-Verzeichnis**. Bitte nicht die alte: Jana hat von der Schrift immer noch Albträume.
+hints:
+  - "`grep` sieht in Dateien hinein. Um eine Datei nach ihrem Namen zu suchen, gibt es einen anderen Befehl."
+  - "`find ordner -name name` durchsucht den Ordner mit allem darunter und gibt den Pfad jedes Treffers aus. `cp` kopiert die Datei dann nach `~`."
+  - "Tippe `find /tmp/kai -name label-printer.conf`, dann `cp /tmp/kai/stuff-old/new/final/label-printer.conf ~`."
+explanation:
+  text: |
+    `find` geht einen Ordner mit allem darunter durch. `-name` wählt die Dateien nach ihrem Namen aus, und der Name darf ein Muster wie `'*.conf'` sein. Setze Muster in Anführungszeichen: Sonst ersetzt die Shell den `*`, bevor `find` überhaupt startet.
+
+    Merk es dir so: `find` sucht Dateien, `grep` sucht in ihnen.
+  options:
+    - ["find folder -name 'x*'", "Sucht nach dem Namen, mit einem Muster in Anführungszeichen."]
+    - ["find folder -iname name", "Ignoriert Groß- und Kleinschreibung."]
+    - ["find folder -type d", "Gibt nur Ordner aus; `-type f` gibt nur Dateien aus."]
+  example: "find /tmp/kai -name '*.txt'"
+tip-old: |
+  Das ist die alte, mit der Schrift, von der Jana träumt. Die richtige Datei heißt genau `label-printer.conf`, und in ihr steht `tape = 12mm`.
+tip-quotes: |
+  Die Shell hat den `*` durch die Namen der Dateien in diesem Ordner ersetzt, bevor `find` gestartet ist. In Anführungszeichen, wie bei `-name '*.conf'`, bekommt `find` das Muster selbst.
+extra_goals:
+  folders: Gib nur die Ordner unter `/tmp/kai` aus.

@@ -1,0 +1,53 @@
+# Chapter 3, ticket 6 (ADR 0193): how often each person opened the server room; uniq -c on a list
+# that is sorted already, because pipes come in chapter 4.
+format: 1
+id: server-room-door
+kind: main
+sender: jana
+teaches: [uniq]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/it/doors/server-room.txt: |
+      aylin
+      hannes
+      herbert
+      herbert
+      herbert
+      herbert
+      herbert
+      herbert
+      herbert
+      herbert
+      herbert
+      jana
+      jana
+      jana
+      jana
+      kai
+      kai
+      kai
+      kai
+      kai
+      kai
+goal:
+  all:
+    - output_matches: "^ *9 herbert$"
+    - output_matches: "^ *4 jana$"
+    - output_matches: "^ *1 hannes$"
+tips:
+  - when: { output_matches: "^aylin\\nhannes\\nherbert\\njana\\nkai$" }
+    say: tip-count
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+extra_goals:
+  - id: only-once
+    when:
+      all:
+        - output_matches: "^aylin\\nhannes$"
+        - not: { output_contains: herbert }
+    xp: 20
+solutions:
+  - [uniq -c /srv/it/doors/server-room.txt]
+  - [cd /srv/it/doors, cat server-room.txt, uniq -c server-room.txt]
+  - [uniq -u /srv/it/doors/server-room.txt, uniq --count /srv/it/doors/server-room.txt]

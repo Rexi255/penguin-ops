@@ -1,0 +1,57 @@
+# Chapter 3, ticket 8 (side, ADR 0193): a config file that is mostly Bernd's comments; grep -v.
+format: 1
+id: bernds-comments
+kind: side
+sender: kai
+teaches: [grep]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/it/bernd/print01.conf: |
+      # print01 - the only printer server we will ever need
+      # (there is now also print02. do not ask.)
+      #
+      # address of the server. it used to be .20, but .20 is cursed
+      listen = 10.0.2.21
+      #
+      # the printer on the 2nd floor. yes, it is broken.
+      # no, a new cable does not help. i tried four.
+      queue = 2nd-floor
+      #
+      # how often to try again before giving up
+      # 3 is the default. 3 is for optimists.
+      retries = 99
+      #
+      # on mondays it forgets who it is
+      # restart it before herbert prints his horoscope
+      restart = monday 06:00
+      #
+      # end of file. well done, nobody ever reads this far
+goal:
+  all:
+    - output_contains: "listen = 10.0.2.21"
+    - output_contains: "queue = 2nd-floor"
+    - output_contains: "retries = 99"
+    - output_contains: "restart = monday 06:00"
+    - not: { output_contains: "#" }
+tips:
+  - when:
+      all:
+        - output_contains: "retries = 99"
+        - output_contains: "#"
+    say: tip-everything
+  - when:
+      all:
+        - output_contains: "nobody ever reads this far"
+        - not: { output_contains: "retries = 99" }
+    say: tip-other-way
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+extra_goals:
+  - id: last-comment
+    when: { output_contains: "nobody ever reads this far" }
+    xp: 20
+solutions:
+  - ["grep -v '#' /srv/it/bernd/print01.conf"]
+  - [cd /srv/it/bernd, "grep -v '^#' print01.conf"]
+  - ["grep = /srv/it/bernd/print01.conf"]

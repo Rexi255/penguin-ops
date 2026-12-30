@@ -1,0 +1,56 @@
+# Chapter 3, ticket 2 (ADR 0193): the scanner writes "error" in three ways; grep -i and -c, and -n
+# as the extra goal.
+format: 1
+id: scanner-errors
+kind: main
+sender: jana
+teaches: [grep]
+start:
+  files:
+    ~/tickets/: {}
+    /var/log/scanner.log: |
+      2026-01-07 08:02:11 INFO  scan-01 ready
+      2026-01-07 08:15:40 INFO  scan-01 12 pages sent
+      2026-01-07 08:31:05 ERROR scan-02 paper jam in tray 1
+      2026-01-07 08:33:52 INFO  scan-02 ready
+      2026-01-07 09:04:18 ERROR scan-02 paper jam in tray 1
+      2026-01-07 09:10:27 INFO  scan-02 ready
+      2026-01-07 09:41:00 INFO  scan-03 firmware updated to 2.0
+      2026-01-07 09:58:33 Error scan-03 lid open
+      2026-01-07 10:01:09 INFO  scan-03 ready
+      2026-01-07 10:22:47 INFO  scan-01 3 pages sent
+      2026-01-07 11:05:16 ERROR scan-02 paper jam in tray 1
+      2026-01-07 11:12:30 INFO  scan-02 ready
+      2026-01-07 11:47:02 Error scan-03 gnome on the glass
+      2026-01-07 11:49:55 INFO  scan-03 ready
+      2026-01-07 13:10:00 INFO  scan-04 firmware updated to 3.0
+      2026-01-07 13:26:14 error scan-04 cannot find itself
+      2026-01-07 13:30:41 INFO  scan-04 ready
+      2026-01-07 14:18:08 INFO  scan-04 27 pages sent
+      2026-01-07 15:02:36 ERROR scan-02 paper jam in tray 1
+      2026-01-07 15:20:19 INFO  scan-02 switched off by jana
+goal:
+  output_matches: "^7$"
+tips:
+  - when: { output_matches: "^[124]$" }
+    say: tip-one-spelling
+  - when:
+      all:
+        - output_contains: "scan-04 cannot find itself"
+        - output_contains: "scan-03 gnome on the glass"
+        - not: { output_contains: INFO }
+        - not: { output_matches: "^16:" }
+    say: tip-count
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+extra_goals:
+  - id: line-numbers
+    when:
+      all:
+        - output_matches: "^3:.*ERROR scan-02"
+        - output_matches: "^16:.*error scan-04"
+    xp: 20
+solutions:
+  - [grep -ic error /var/log/scanner.log]
+  - [cd /var/log, grep -i -c error scanner.log]
+  - [grep -in error /var/log/scanner.log, grep -ci ERROR /var/log/scanner.log]

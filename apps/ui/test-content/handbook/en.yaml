@@ -95,3 +95,21 @@ rm:
   examples:
     - Deletes the file `old.txt`.
     - Deletes the folder `old-projects` with everything in it.
+grep:
+  summary: Prints the lines that contain a text.
+  text: |
+    `grep` searches files for a text and prints every line that contains it. It distinguishes between upper and lower case unless you say otherwise.
+
+    The text is a pattern: `^` stands for the start of a line, `$` for its end and `.` for any character. Put a text with blanks or special characters in quotes, for example `'^#'`.
+  options:
+    "-i": Ignores upper and lower case.
+    "-n": Prints the number of each line in front of it.
+    "-c": Prints only how many lines match.
+    "-v": Prints the lines that do not match.
+    "-r": Searches a directory with everything below it.
+    "-l": Prints only the names of the files with a match.
+  examples:
+    - Prints the lines of `app.log` that contain `error`.
+    - Finds `error`, `Error` and `ERROR` and prints the line numbers, too.
+    - Prints `app.conf` without the lines that begin with `#`.
+    - Searches every file below `/srv/it` for the address `10.0.4.2`.

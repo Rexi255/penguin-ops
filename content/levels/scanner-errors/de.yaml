@@ -1,0 +1,31 @@
+title: Wie viele Fehler?
+ticket: |
+  Hallo,
+
+  ich schreibe den Bericht über unsere Scanner. Dafür brauche ich eine Zahl: **Wie viele Fehler** stehen in `/var/log/scanner.log`?
+
+  Vorsicht: Jede Firmware schreibt das Wort anders. Ich habe `ERROR`, `Error` und `error` gefunden. Sie zählen alle.
+
+  Wenn du mir auch noch die **Zeilennummern** der Fehler zeigst, kommen sie in den Anhang.
+hints:
+  - "`grep` findet die Zeilen. Eine seiner Optionen ignoriert Groß- und Kleinschreibung, eine andere zählt."
+  - "`-i` ignoriert Groß- und Kleinschreibung, `-c` gibt statt der Zeilen ihre Anzahl aus. Optionen lassen sich kombinieren."
+  - "Tippe `grep -ic error /var/log/scanner.log`."
+explanation:
+  text: |
+    `grep -i` (ignore case) behandelt Groß- und Kleinschreibung gleich, und `-c` (count) gibt aus, wie viele Zeilen passen. `-n` (number) schreibt die Zeilennummer davor. Das hilft, wenn du anderen sagen willst, wo sie nachsehen sollen.
+
+    Sieben Fehler an einem Tag, und vier davon sind derselbe Papierstau.
+  options:
+    - ["grep -i word file", "Ignoriert Groß- und Kleinschreibung."]
+    - ["grep -c word file", "Gibt nur die Anzahl der Zeilen aus."]
+    - ["grep -n word file", "Gibt auch die Zeilennummern aus."]
+  example: grep -in jam /var/log/scanner.log
+tip-one-spelling: |
+  Das ist die Zahl für nur eine der Schreibweisen. Mit `-i` ignoriert `grep` Groß- und Kleinschreibung.
+tip-count: |
+  Das sind die richtigen Zeilen. Jana will nur ihre Anzahl: Mit `-c` zählt `grep` sie für dich.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /var/log` zeigt die genauen Namen.
+extra_goals:
+  line-numbers: Zeige alle Fehler mit ihren Zeilennummern.

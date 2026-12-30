@@ -1,0 +1,28 @@
+title: Less Bernd, please
+ticket: |
+  No hurry with this one. I wanted to see how `print01` is set up, but Bernd wrote a novel into `/srv/it/bernd/print01.conf`. Every line with a `#` is a comment, and the server skips it.
+
+  I would like to skip them as well: show me only the lines **without** a `#`.
+
+  Although, read the last comment. It is almost sweet.
+hints:
+  - "`grep` shows the lines that match. One of its options turns that around."
+  - "`grep -v text file` prints all lines that do not contain the text. Put the `#` in quotes, because it starts a comment in the shell as well."
+  - "Type `grep -v '#' /srv/it/bernd/print01.conf`."
+explanation:
+  text: |
+    `grep -v` (invert) prints the lines that do **not** match. It is the quickest way to see what counts in a long config file.
+
+    The quotes around `'#'` matter: for the shell, a `#` starts a comment too, and `grep` would never get to see it. With `'^#'` you find only the lines that begin with it, because `^` stands for the start of a line.
+  options:
+    - ["grep -v text file", "Print the lines without the text."]
+    - ["grep '^#' file", "Print the lines that begin with `#`."]
+  example: "grep -c '#' /srv/it/bernd/print01.conf"
+tip-everything: |
+  The settings are in there, between Bernd's thoughts. `grep -v '#'` leaves out every line with a `#`.
+tip-other-way: |
+  Those are exactly the comments. With `-v`, `grep` shows the other lines instead.
+tip-spelling: |
+  The shell is picky about spelling. `ls /srv/it/bernd` shows the exact names.
+extra_goals:
+  last-comment: Read Bernd's last comment.

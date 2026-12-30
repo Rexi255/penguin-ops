@@ -1,0 +1,40 @@
+title: Olga's black screen
+ticket: |
+  Morning! Olga just called: her screen is black. Then she hung up, and I forgot to ask where she sits.
+
+  The staff list is in `/srv/company/staff.txt`. It is long, and all we need is **her line**. Can you show me just that one?
+
+  While you are at it: whoever shares her room could check whether the monitor is plugged in.
+hints:
+  - "`cat` shows the whole list. There is a command that shows only the lines you are looking for."
+  - "`grep word file` prints every line of the file that contains the word. The names in the list are in lower case."
+  - "Type `grep olga /srv/company/staff.txt`."
+explanation:
+  text: |
+    `grep` searches a text and prints the lines that contain what you are looking for. It does not matter whether the file has thirty lines or three million.
+
+    It is picky about upper and lower case: `grep Olga` would have found nothing here.
+  options:
+    - ["grep word file", "Print the lines that contain the word."]
+    - ['grep "two words" file', "Search for a text with a blank in it."]
+  example: grep accounting /srv/company/staff.txt
+tip-whole-list: |
+  She is in there, along with half the company. `grep olga` and the name of the file show only her line.
+tip-spelling: |
+  The shell is picky about spelling. `ls /srv/company` shows the exact names.
+extra_goals:
+  neighbour: Find out who shares Olga's room.
+mails:
+  thursday:
+    from: Kai Brenner
+    subject: Today we search
+    body: |
+      Good morning,
+
+      yesterday Jana tidied up. That means nobody can find anything today, least of all me.
+
+      So today is about searching. You will like it: from now on, the computer reads the long files and you drink the coffee.
+
+      Kai
+
+      PS: If you find my keys, tell me. They are not a file. I checked.

@@ -95,3 +95,21 @@ rm:
   examples:
     - Löscht die Datei `old.txt`.
     - Löscht den Ordner `old-projects` mit allem, was darin liegt.
+grep:
+  summary: Gibt die Zeilen aus, in denen ein Text vorkommt.
+  text: |
+    `grep` durchsucht Dateien nach einem Text und gibt jede Zeile aus, in der er vorkommt. Es unterscheidet Groß- und Kleinschreibung, solange du nichts anderes sagst.
+
+    Der Text ist ein Muster: `^` steht für den Anfang einer Zeile, `$` für ihr Ende und `.` für ein beliebiges Zeichen. Setze einen Text mit Leerzeichen oder Sonderzeichen in Anführungszeichen, zum Beispiel `'^#'`.
+  options:
+    "-i": Ignoriert Groß- und Kleinschreibung.
+    "-n": Schreibt vor jede Zeile ihre Nummer.
+    "-c": Gibt nur aus, wie viele Zeilen passen.
+    "-v": Gibt die Zeilen aus, die nicht passen.
+    "-r": Durchsucht ein Verzeichnis mit allem darunter.
+    "-l": Gibt nur die Namen der Dateien mit einem Treffer aus.
+  examples:
+    - Gibt die Zeilen von `app.log` aus, in denen `error` vorkommt.
+    - Findet `error`, `Error` und `ERROR` und gibt auch die Zeilennummern aus.
+    - Gibt `app.conf` ohne die Zeilen aus, die mit `#` beginnen.
+    - Durchsucht jede Datei unter `/srv/it` nach der Adresse `10.0.4.2`.

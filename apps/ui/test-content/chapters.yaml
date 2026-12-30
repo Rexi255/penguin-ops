@@ -7,3 +7,5 @@ chapters:
     levels: [printer-floor2]
   - id: tidying-up
     levels: [project-folders, switch-backup, disk-full]
+  - id: search-and-find
+    levels: [room-list]

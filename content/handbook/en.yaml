@@ -175,3 +175,76 @@ rmdir:
   examples:
     - Removes the empty folder `old-website`.
     - Removes `archive/2018` and then `archive`, if both are empty.
+grep:
+  summary: Prints the lines that contain a text.
+  text: |
+    `grep` searches files for a text and prints every line that contains it. It distinguishes between upper and lower case unless you say otherwise.
+
+    The text is a pattern: `^` stands for the start of a line, `$` for its end and `.` for any character. Put a text with blanks or special characters in quotes, for example `'^#'`.
+  options:
+    "-i": Ignores upper and lower case.
+    "-n": Prints the number of each line in front of it.
+    "-c": Prints only how many lines match.
+    "-v": Prints the lines that do not match.
+    "-r": Searches a directory with everything below it.
+    "-l": Prints only the names of the files with a match.
+  examples:
+    - Prints the lines of `app.log` that contain `error`.
+    - Finds `error`, `Error` and `ERROR` and prints the line numbers, too.
+    - Prints `app.conf` without the lines that begin with `#`.
+    - Searches every file below `/srv/it` for the address `10.0.4.2`.
+find:
+  summary: Searches for files and directories.
+  text: |
+    `find` walks through a directory with everything below it and prints the path of each file that fits. Without a condition it prints all of them.
+
+    A pattern such as `'*.pdf'` needs quotes: otherwise the shell replaces it before `find` starts. "Permission denied" only means that `find` may not look into a directory; it searches on.
+  options:
+    "-name": Finds files by their name; `*` and `?` work as in the shell.
+    "-iname": Like `-name`, but ignores upper and lower case.
+    "-type": Finds only files (`f`) or only directories (`d`).
+  examples:
+    - Searches for `notes.txt` in this directory and everything below it.
+    - Searches for every PDF in `/srv/company`.
+    - Prints every directory below `/srv/it`.
+sort:
+  summary: Puts lines in order.
+  text: |
+    `sort` prints the lines of a file in alphabetical order. The file itself does not change.
+
+    Numbers need `-n`: without it, `sort` compares them character by character, and `10` comes before `9`.
+  options:
+    "-n": Sorts by numbers.
+    "-r": Turns the order around.
+    "-k": Sorts by a column, for example `-k 2` by the second one.
+    "-u": Prints equal lines only once.
+  examples:
+    - Prints `names.txt` in alphabetical order.
+    - Prints `sales.txt` with the largest number first.
+    - Prints `sales.txt` sorted by the second column.
+uniq:
+  summary: Turns equal lines in a row into one.
+  text: |
+    `uniq` (unique) prints lines that follow each other and are equal only once.
+
+    It compares only neighbouring lines, so sort the text first.
+  options:
+    "-c": Writes in front of each line how often it occurred.
+    "-d": Prints only lines that occur several times.
+    "-u": Prints only lines that occur once.
+  examples:
+    - Prints every line of `sorted.txt` once.
+    - Counts how often each line of `sorted.txt` occurs.
+cut:
+  summary: Cuts columns out of lines.
+  text: |
+    `cut` prints only some columns of each line. For a table, name the character between the columns with `-d` and the columns with `-f`.
+
+    Without `-d`, a tab separates the columns. A line without the separator is printed as a whole.
+  options:
+    "-d": Names the character between the columns.
+    "-f": Names the columns, for example `1`, `1,3` or `2-4`.
+    "-c": Picks characters by their position instead of columns.
+  examples:
+    - Prints the first and the third column of a table with commas.
+    - Prints the first ten characters of each line, such as a date.

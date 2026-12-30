@@ -1,0 +1,40 @@
+# Chapter 3, ticket 5 (ADR 0193): Herbert wants the gnomes by their sales; sort -n and -r.
+format: 1
+id: best-sellers
+kind: main
+sender: herbert
+teaches: [sort]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/company/sales/gnomes-2025.txt: |
+      87 ballerina
+      1240 night-watch
+      9 tax-advisor
+      415 lantern
+      980 angler
+      42 yoga
+      640 accordion
+      205 sleeper
+      96 astronaut
+      310 wheelbarrow
+goal:
+  output_matches: "^1240 night-watch\\n980 angler\\n640 accordion\\n415 lantern\\n310 "
+tips:
+  - when:
+      {
+        output_matches: "^310 wheelbarrow\\n205 sleeper\\n1240 |^1240 night-watch\\n205 sleeper\\n310 ",
+      }
+    say: tip-numeric
+  - when: { output_matches: "^9 tax-advisor\\n42 yoga\\n87 " }
+    say: tip-reverse
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+extra_goals:
+  - id: by-name
+    when: { output_matches: "^640 accordion\\n980 angler\\n96 astronaut\\n87 ballerina\\n" }
+    xp: 20
+solutions:
+  - [sort -nr /srv/company/sales/gnomes-2025.txt]
+  - [cd /srv/company/sales, sort -n -r gnomes-2025.txt]
+  - [sort -k 2 /srv/company/sales/gnomes-2025.txt, sort -rn /srv/company/sales/gnomes-2025.txt]

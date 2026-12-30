@@ -652,7 +652,8 @@ player's handbook once a ticket that teaches it has been opened. Every command i
 
 `commands.yaml` holds what is the same in every language, in the order of the curriculum: the
 format version and, per command, its options and example lines, literal English. Options are
-short (`-a`) or long (`--all`); a command needs at least one example; nothing may repeat.
+short (`-a`), long (`--all`) or a word behind one dash (`-name` of `find`); a command needs at
+least one example; nothing may repeat.
 
 ```yaml
 format: 1
@@ -684,7 +685,7 @@ ls:
 ```
 
 The content test proves the handbook against the engine: every command must be simulated and
-taught by a level, every option runs as `<command> <option> /handbook-check`, and every example
+taught by a level, every option runs as `<command> <option> /handbook-check < /dev/null`, and every example
 runs at the start of the first level that teaches the command. None of them may be incomplete or
 use something the game does not simulate, so the handbook never shows an option the terminal
 rejects.

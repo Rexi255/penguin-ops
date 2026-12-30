@@ -425,6 +425,9 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
   - [ ] M6.3 A recording of a real Debian 13 (needs the owner and a Debian 13 machine), and the
         `@differential` tests checked against it.
 - M7 Chapters 3–4: searching and filtering, pipes and redirection.
+  - [x] M7.1 Chapter 3 "Search and find": its ticket plan (ADR 0193), ten tickets and the handbook
+        entries of `grep`, `find`, `sort`, `uniq` and `cut`.
+  - [ ] M7.2 The ticket plan of chapter 4 "Pipes and redirection", its tickets and handbook entries.
 - M8 `nano` and chapter 5; other full-screen programs (`more`, `man`, `top`).
 - M9 Chapters 6–7: users, groups and permissions; processes and resources.
 - M10 Chapter 8: services and logs.

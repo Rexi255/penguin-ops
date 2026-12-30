@@ -251,6 +251,145 @@ const MISTAKES: readonly Mistake[] = [
       "mv gnome-catalog-2026.pdf catalog",
     ],
   },
+  {
+    level: "room-list",
+    mistake: ["cat /srv/company/staff.txt"],
+    tips: ["tip-whole-list"],
+    rest: ["grep olga /srv/company/staff.txt"],
+  },
+  {
+    level: "room-list",
+    mistake: ["grep olga /srv/company/stuff.txt"],
+    tips: ["tip-spelling"],
+    rest: ["grep Olga /srv/company/staff.txt", "grep -i Olga /srv/company/staff.txt"],
+  },
+  {
+    level: "scanner-errors",
+    mistake: ["cd /var/log", "cat scanner.log", "grep -c ERROR scanner.log"],
+    tips: ["tip-one-spelling"],
+    rest: ["grep -ic error scanner.log"],
+  },
+  {
+    level: "scanner-errors",
+    mistake: ["grep -i error /var/log/scanner.log"],
+    tips: ["tip-count"],
+    rest: ["grep -in error /var/log/scanner.log", "grep -ic error /var/log/scanner.log"],
+  },
+  {
+    level: "coffee-monitoring",
+    mistake: ["cd /srv/it/bernd", "ls", "cat monitoring/readme.txt", "grep 10.0.4.2 monitoring"],
+    tips: ["tip-recursive"],
+    rest: ["grep -r 10.0.4.2"],
+  },
+  {
+    level: "label-printer",
+    mistake: ["cd /tmp/kai", "find . -name *"],
+    tips: ["tip-quotes"],
+    rest: ["find . -name '*.conf'", "cp stuff-old/new/final/label-printer.conf ~"],
+  },
+  {
+    level: "label-printer",
+    mistake: ["cp /tmp/kai/stuff/labels/label-printer-old.conf ~/label-printer.conf"],
+    tips: ["tip-old"],
+    rest: ["cp /tmp/kai/stuff-old/new/final/label-printer.conf ~"],
+  },
+  {
+    level: "best-sellers",
+    mistake: ["cd /srv/company/sales", "sort -r gnomes-2025.txt"],
+    tips: ["tip-numeric"],
+    rest: ["sort -nr gnomes-2025.txt"],
+  },
+  {
+    level: "best-sellers",
+    mistake: ["cd /srv/company/sales", "sort gnomes-2025.txt"],
+    tips: ["tip-numeric"],
+    rest: ["sort -k 2 gnomes-2025.txt", "sort -nr gnomes-2025.txt"],
+  },
+  {
+    level: "best-sellers",
+    mistake: ["cd /srv/company/sales", "sort -n gnomes-2025.txt"],
+    tips: ["tip-reverse"],
+    rest: ["sort -k 2 gnomes-2025.txt", "sort -nr gnomes-2025.txt"],
+  },
+  {
+    level: "server-room-door",
+    mistake: ["uniq /srv/it/doors/server-room.txt"],
+    tips: ["tip-count"],
+    rest: ["uniq -c /srv/it/doors/server-room.txt"],
+  },
+  {
+    level: "device-labels",
+    mistake: ["cut -f 1,3 /srv/it/inventory.csv"],
+    tips: ["tip-delimiter"],
+    rest: ["cut -d , -f 1,3 /srv/it/inventory.csv"],
+  },
+  {
+    level: "device-labels",
+    mistake: ["cut -d , -f 1,2 /srv/it/inventory.csv"],
+    tips: ["tip-third"],
+    rest: ["cut -d , -f 1,3 /srv/it/inventory.csv"],
+  },
+  {
+    level: "device-labels",
+    mistake: ["cut -d ', ' -f 1,3 /srv/it/inventory.csv"],
+    tips: ["tip-one-character"],
+    rest: ["cut -d , -f 1,3 /srv/it/inventory.csv"],
+  },
+  {
+    level: "bernds-comments",
+    mistake: ["cat /srv/it/bernd/print01.conf"],
+    tips: ["tip-everything"],
+    rest: ["grep -v '#' /srv/it/bernd/print01.conf"],
+  },
+  {
+    level: "bernds-comments",
+    mistake: ["grep '#' /srv/it/bernd/print01.conf"],
+    tips: ["tip-other-way"],
+    rest: ["grep -v '#' /srv/it/bernd/print01.conf"],
+  },
+  {
+    level: "gnome-of-the-year",
+    mistake: ["find /srv/company -name 'winner*'"],
+    tips: ["tip-votes-first"],
+    rest: [
+      "grep -c night-watch /srv/company/gnome-of-the-year/votes.txt",
+      "find /srv/company -name 'winner*'",
+    ],
+  },
+  {
+    level: "gnome-of-the-year",
+    mistake: ["cd /srv/company", "grep night-watch gnome-of-the-year/votes.txt"],
+    tips: ["tip-count"],
+    rest: ["grep -c night-watch gnome-of-the-year/votes.txt", "find . -name 'winner*'"],
+  },
+  {
+    level: "lost-presentation",
+    mistake: ["find / -name gnomefield-2026.odp"],
+    tips: ["tip-permission"],
+    rest: [
+      "grep move /var/log/share.log",
+      "mv /srv/company/photos/summer-party-2019/safe-place/gnomefield-2026.odp /srv/company/presentations",
+    ],
+  },
+  {
+    level: "lost-presentation",
+    mistake: ["find /srv/company -name '*.odp'", "cat /var/log/share.log"],
+    tips: ["tip-whole-log"],
+    rest: [
+      "grep herbert /var/log/share.log",
+      "cp /srv/company/photos/summer-party-2019/safe-place/gnomefield-2026.odp /srv/company/presentations",
+    ],
+  },
+  {
+    level: "lost-presentation",
+    mistake: ["cd /srv/company/photos/summer-party-2019/safe-place", "mv gnomefield-2026.odp ~"],
+    tips: ["tip-gone"],
+    rest: [
+      "find / -name gnomefield-2026.odp 2> /dev/null",
+      "mv ~/gnomefield-2026.odp /srv/company/presentations",
+      "grep move /var/log/share.log",
+    ],
+  },
 ];
 
 const loaded = loadContent(readContentFiles(join(import.meta.dirname, "..", "..")).files);

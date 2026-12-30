@@ -48,3 +48,10 @@ commands:
     examples:
       - rm old.txt
       - rm -r old-projects
+  - command: grep
+    options: ["-i", "-n", "-c", "-v", "-r", "-l"]
+    examples:
+      - grep error app.log
+      - grep -in error app.log
+      - grep -v '^#' app.conf
+      - grep -r 10.0.4.2 /srv/it

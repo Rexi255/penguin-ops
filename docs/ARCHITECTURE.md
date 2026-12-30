@@ -530,7 +530,7 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
 - Handbook (`src/handbook.ts`, ADR 0117): `learnedCommands` gives the handbook's commands that
   the opened tickets teach, in the handbook's order. `checkHandbook` proves the handbook against
   the engine for the content test: every command is simulated and taught by a level, and every
-  option (as `<command> <option> /handbook-check`) and example line runs at the start of the first
+  option (as `<command> <option> /handbook-check < /dev/null`) and example line runs at the start of the first
   level that teaches the command without being incomplete or unsimulated.
 - Reference solutions (`src/reference-solutions.ts`, ADR 0078): `checkReferenceSolutions`
   plays every level of the content in every language and with two player names and reports

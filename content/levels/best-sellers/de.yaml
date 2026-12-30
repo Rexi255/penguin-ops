@@ -1,0 +1,31 @@
+title: Die Zwergen-Charts
+ticket: |
+  Hallo! Ich habe in einer Zeitschrift gelesen, dass ein modernes Unternehmen „Charts“ hat. Ich will auch welche!
+
+  In `/srv/company/sales/gnomes-2025.txt` steht, wie viele wir letztes Jahr von jedem Gartenzwerg verkauft haben. Leider ist die Liste völlig durcheinander.
+
+  Zeig sie mir bitte **nach den Zahlen sortiert, den Bestseller ganz oben**. Ich drücke dem Steuerberater die Daumen.
+
+  Jana hätte die Liste auch gern nach den **Namen** sortiert. Sie hat alles gern sortiert.
+hints:
+  - "Es gibt einen Befehl, der Zeilen in eine Reihenfolge bringt. Er muss wissen, dass du Zahlen meinst und dass die größte zuerst kommt."
+  - "`sort` sortiert Zeilen wie Wörter, und dann kommt 9 nach 42. `-n` sortiert nach Zahlen, `-r` dreht die Reihenfolge um."
+  - "Tippe `sort -nr /srv/company/sales/gnomes-2025.txt`."
+explanation:
+  text: |
+    `sort` bringt die Zeilen einer Datei in eine Reihenfolge und gibt sie aus; die Datei selbst bleibt, wie sie ist. Ohne Optionen vergleicht es Zeichen für Zeichen, also kommt `1240` vor `9`. `-n` (numeric) vergleicht die Zahlen, und `-r` (reverse) beginnt mit der größten.
+
+    Der Nachtwächter gewinnt mit 1240 Zwergen. Den Steuerberater haben neun Leute gekauft, und einer davon war Herbert.
+  options:
+    - ["sort -n file", "Sortiert nach Zahlen."]
+    - ["sort -r file", "Dreht die Reihenfolge um."]
+    - ["sort -k 2 file", "Sortiert nach der zweiten Spalte."]
+  example: sort -n /srv/company/sales/gnomes-2025.txt
+tip-numeric: |
+  Diese Reihenfolge geht Zeichen für Zeichen, wie im Wörterbuch. Mit `-n` versteht `sort` die Zahlen als Zahlen.
+tip-reverse: |
+  Fast: Jetzt steht der Steuerberater ganz oben. Herbert würde das freuen, aber `-r` dreht die Reihenfolge um.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/company/sales` zeigt die genauen Namen.
+extra_goals:
+  by-name: Zeige die Liste nach den Namen sortiert, also nach der zweiten Spalte.

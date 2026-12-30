@@ -1,0 +1,52 @@
+title: Die Präsentation ist weg!
+ticket: |
+  **Störfall:** Die Firmenpräsentation ist verschwunden! Im Besprechungsraum sitzen drei Kunden, Herbert erzählt ihnen von seinem Garten, und das geht nicht ewig gut.
+
+  Die Datei heißt `gnomefield-2026.odp` und gehört nach `/srv/company/presentations`. Gestern war sie noch da. Ich habe sie dreimal gespeichert.
+
+  1. **Finde** die Datei. Sie muss irgendwo in `/srv/company` sein.
+  2. Finde heraus, **wer sie verschoben hat**. `/var/log/share.log` schreibt alles mit, und Verschieben heißt dort `action=move`.
+  3. **Bring sie zurück** nach `/srv/company/presentations`.
+
+  Wenn du mir auch die **Zeilennummer** im Log nennst, kommt sie in meinen Bericht.
+hints:
+  - "Suche zuerst eine Datei nach ihrem Namen, dann ein Wort in einer Datei. Danach fehlt nur noch ein Schritt aus Kapitel 2."
+  - "`find /srv/company -name` findet die Datei, `grep move` findet die Zeile im Log, und `mv` bringt die Datei zurück."
+  - "Tippe `find /srv/company -name gnomefield-2026.odp`, dann `grep move /var/log/share.log`, dann `mv /srv/company/photos/summer-party-2019/safe-place/gnomefield-2026.odp /srv/company/presentations`."
+explanation:
+  text: |
+    So arbeiten Admins die meisten Störfälle ab: `find` zeigt, wo etwas ist, `grep` zeigt im Log, wie es dorthin kam, und erst dann änderst du etwas.
+
+    Wenn du mit `find /` das ganze System durchsuchst, siehst du auch `Permission denied` für Ordner, die dich nichts angehen. Das ist normal, und die Suche geht weiter.
+  options:
+    - ["find folder -name name", "Sucht eine Datei nach ihrem Namen."]
+    - ["grep -n word file", "Gibt die Zeilen mit dem Wort und ihre Nummern aus."]
+    - ["mv file folder", "Verschiebt die Datei in den Ordner."]
+  example: grep herbert /var/log/share.log
+step-found: |
+  Zwischen den Partyfotos von 2019, in einem Ordner namens `safe-place`. Da hätte niemand nachgesehen. Und jetzt das Log: Wer war es?
+step-who: |
+  Herbert. Der Geschäftsführer. Ganz sicher „aus Versehen“. Jetzt bring die Präsentation zurück, schnell.
+tip-whole-log: |
+  Die Antwort steht drin, zwischen den Zeilen aller anderen. `grep move` zeigt nur die Zeile, auf die es ankommt.
+tip-permission: |
+  Gefunden! `Permission denied` heißt nur, dass `find` in manche Ordner nicht hineinsehen darf, zum Beispiel in die Home-Verzeichnisse der anderen. In `/srv/company` hättest du deine Ruhe gehabt.
+tip-gone: |
+  Jetzt ist die Präsentation in keinem der beiden Ordner. `find / -name gnomefield-2026.odp` zeigt, ob sie woanders liegt. Falls du sie gelöscht hast, starte das Ticket neu und tu so, als wäre nichts gewesen.
+extra_goals:
+  line-number: Finde die Zeilennummer der Verschiebung im Log.
+mails:
+  confession:
+    from: Herbert Zwerg
+    subject: Ein kleines Geständnis
+    body: |
+      Hallo,
+
+      ich muss etwas zugeben. Ich habe gelesen, dass wichtige Dateien an einen sicheren Ort gehören. Also habe ich einen Ordner namens `safe-place` angelegt und die Präsentation hineingetan. Dann habe ich vergessen, wo der Ordner war. Er war sehr sicher.
+
+      Die Kunden haben 400 Nachtwächter gekauft. Sie sagen, sie hätten noch nie so viel über Kompost gehört.
+
+      Jana hat mich gebeten, nichts mehr zu verschieben. Ansehen darf ich noch.
+
+      Herbert Zwerg
+      Geschäftsführer

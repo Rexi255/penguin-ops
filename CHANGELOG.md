@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Chapter 3 "Search and find" with ten tickets: `grep`, `find`, `sort`, `uniq` and `cut`, each with its
+  entry in the handbook, and an incident about a presentation that has disappeared.
 - `grep` can do more: `-A`, `-B` and `-C` show the lines around a match, `-o` shows only the match, `-m`
   stops after some lines, `-f` reads patterns from a file, and `--include`, `--exclude` and
   `--exclude-dir` choose the files for `-r`.

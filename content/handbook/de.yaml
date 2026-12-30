@@ -175,3 +175,76 @@ rmdir:
   examples:
     - Entfernt den leeren Ordner `old-website`.
     - Entfernt `archive/2018` und dann `archive`, wenn beide leer sind.
+grep:
+  summary: Gibt die Zeilen aus, in denen ein Text vorkommt.
+  text: |
+    `grep` durchsucht Dateien nach einem Text und gibt jede Zeile aus, in der er vorkommt. Es unterscheidet Groß- und Kleinschreibung, solange du nichts anderes sagst.
+
+    Der Text ist ein Muster: `^` steht für den Anfang einer Zeile, `$` für ihr Ende und `.` für ein beliebiges Zeichen. Setze einen Text mit Leerzeichen oder Sonderzeichen in Anführungszeichen, zum Beispiel `'^#'`.
+  options:
+    "-i": Ignoriert Groß- und Kleinschreibung.
+    "-n": Schreibt vor jede Zeile ihre Nummer.
+    "-c": Gibt nur aus, wie viele Zeilen passen.
+    "-v": Gibt die Zeilen aus, die nicht passen.
+    "-r": Durchsucht ein Verzeichnis mit allem darunter.
+    "-l": Gibt nur die Namen der Dateien mit einem Treffer aus.
+  examples:
+    - Gibt die Zeilen von `app.log` aus, in denen `error` vorkommt.
+    - Findet `error`, `Error` und `ERROR` und gibt auch die Zeilennummern aus.
+    - Gibt `app.conf` ohne die Zeilen aus, die mit `#` beginnen.
+    - Durchsucht jede Datei unter `/srv/it` nach der Adresse `10.0.4.2`.
+find:
+  summary: Sucht Dateien und Verzeichnisse.
+  text: |
+    `find` geht ein Verzeichnis mit allem darunter durch und gibt den Pfad jeder Datei aus, die passt. Ohne Bedingung gibt es alle aus.
+
+    Ein Muster wie `'*.pdf'` braucht Anführungszeichen: Sonst ersetzt es die Shell, bevor `find` startet. „Permission denied“ heißt nur, dass `find` in ein Verzeichnis nicht hineinsehen darf; es sucht weiter.
+  options:
+    "-name": Findet Dateien nach ihrem Namen; `*` und `?` funktionieren wie in der Shell.
+    "-iname": Wie `-name`, ignoriert aber Groß- und Kleinschreibung.
+    "-type": Findet nur Dateien (`f`) oder nur Verzeichnisse (`d`).
+  examples:
+    - Sucht `notes.txt` in diesem Verzeichnis und allem darunter.
+    - Sucht jedes PDF in `/srv/company`.
+    - Gibt jedes Verzeichnis unter `/srv/it` aus.
+sort:
+  summary: Bringt Zeilen in eine Reihenfolge.
+  text: |
+    `sort` gibt die Zeilen einer Datei in alphabetischer Reihenfolge aus. Die Datei selbst ändert sich nicht.
+
+    Zahlen brauchen `-n`: Ohne diese Option vergleicht `sort` sie Zeichen für Zeichen, und `10` kommt vor `9`.
+  options:
+    "-n": Sortiert nach Zahlen.
+    "-r": Dreht die Reihenfolge um.
+    "-k": Sortiert nach einer Spalte, zum Beispiel `-k 2` nach der zweiten.
+    "-u": Gibt gleiche Zeilen nur einmal aus.
+  examples:
+    - Gibt `names.txt` in alphabetischer Reihenfolge aus.
+    - Gibt `sales.txt` mit der größten Zahl zuerst aus.
+    - Gibt `sales.txt` nach der zweiten Spalte sortiert aus.
+uniq:
+  summary: Macht aus gleichen Zeilen hintereinander eine.
+  text: |
+    `uniq` (unique, einmalig) gibt gleiche Zeilen, die aufeinander folgen, nur einmal aus.
+
+    Es vergleicht nur benachbarte Zeilen, also sortiere den Text vorher.
+  options:
+    "-c": Schreibt vor jede Zeile, wie oft sie vorkam.
+    "-d": Gibt nur Zeilen aus, die mehrmals vorkommen.
+    "-u": Gibt nur Zeilen aus, die einmal vorkommen.
+  examples:
+    - Gibt jede Zeile von `sorted.txt` einmal aus.
+    - Zählt, wie oft jede Zeile von `sorted.txt` vorkommt.
+cut:
+  summary: Schneidet Spalten aus Zeilen.
+  text: |
+    `cut` gibt nur einige Spalten jeder Zeile aus. Bei einer Tabelle nennst du mit `-d` das Zeichen zwischen den Spalten und mit `-f` die Spalten.
+
+    Ohne `-d` trennt ein Tabulator die Spalten. Eine Zeile ohne das Trennzeichen wird ganz ausgegeben.
+  options:
+    "-d": Nennt das Zeichen zwischen den Spalten.
+    "-f": Nennt die Spalten, zum Beispiel `1`, `1,3` oder `2-4`.
+    "-c": Wählt statt Spalten Zeichen nach ihrer Position aus.
+  examples:
+    - Gibt die erste und die dritte Spalte einer Tabelle mit Kommas aus.
+    - Gibt die ersten zehn Zeichen jeder Zeile aus, zum Beispiel ein Datum.

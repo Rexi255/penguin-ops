@@ -1,0 +1,29 @@
+title: Wer war im Serverraum?
+ticket: |
+  Hallo,
+
+  die Tür zum Serverraum schreibt jedes Mal einen Namen auf, wenn sie aufgeht. Die Liste von gestern liegt in `/srv/it/doors/server-room.txt`, und ich habe sie schon nach Namen sortiert. Natürlich habe ich das.
+
+  Ich muss wissen, **wie oft jede Person** hineingegangen ist. Bitte zähle nicht von Hand. Das habe ich getan, zweimal, mit zwei Ergebnissen.
+
+  Auch interessant: Wer war **nur einmal** dort?
+hints:
+  - "Derselbe Name steht mehrmals hintereinander. Ein Befehl macht aus solchen Zeilen eine einzige, und er kann sie auch zählen."
+  - "`uniq` behält von mehreren gleichen Zeilen hintereinander eine. Mit `-c` schreibt es davor, wie viele es waren."
+  - "Tippe `uniq -c /srv/it/doors/server-room.txt`."
+explanation:
+  text: |
+    `uniq` (unique, einmalig) macht aus gleichen Zeilen, die aufeinander folgen, eine einzige, und `-c` (count) sagt, wie viele es waren. Es vergleicht nur benachbarte Zeilen, also muss die Liste vorher sortiert sein. Morgen lernst du, wie beides in einer Zeile geht.
+
+    Herbert war neunmal im Serverraum. Auf Nachfrage sagt er, das sei der einzige ruhige Ort im Gebäude, und so schön kühl.
+  options:
+    - ["uniq -c file", "Schreibt die Anzahl vor jede Zeile."]
+    - ["uniq -d file", "Gibt nur die Zeilen aus, die mehrmals vorkommen."]
+    - ["uniq -u file", "Gibt nur die Zeilen aus, die einmal vorkommen."]
+  example: uniq -d /srv/it/doors/server-room.txt
+tip-count: |
+  Jetzt steht jeder einmal auf der Liste. Mit `-c` schreibt `uniq` auch dazu, wie oft jeder Name vorkam.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/it/doors` zeigt die genauen Namen.
+extra_goals:
+  only-once: Zeige nur die Namen derer, die einmal hineingegangen sind.

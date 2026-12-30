@@ -1,7 +1,7 @@
 # The handbook's commands (ADR 0117): what is the same in every language. Commands, options and
 # examples are literal English; their texts are in en.yaml, de.yaml and further catalogs. The
 # entries follow the order of the curriculum (docs/CURRICULUM.md): the commands of chapters 0 to 2
-# (ROADMAP M4.7).
+# (ROADMAP M4.7) and of chapter 3 (M7.1).
 format: 1
 commands:
   - command: pwd
@@ -88,3 +88,32 @@ commands:
     examples:
       - rmdir old-website
       - rmdir -p archive/2018
+  - command: grep
+    options: ["-i", "-n", "-c", "-v", "-r", "-l"]
+    examples:
+      - grep error app.log
+      - grep -in error app.log
+      - grep -v '^#' app.conf
+      - grep -r 10.0.4.2 /srv/it
+  - command: find
+    options: ["-name", "-iname", "-type"]
+    examples:
+      - find . -name notes.txt
+      - find /srv/company -name '*.pdf'
+      - find /srv/it -type d
+  - command: sort
+    options: ["-n", "-r", "-k", "-u"]
+    examples:
+      - sort names.txt
+      - sort -nr sales.txt
+      - sort -k 2 sales.txt
+  - command: uniq
+    options: ["-c", "-d", "-u"]
+    examples:
+      - uniq sorted.txt
+      - uniq -c sorted.txt
+  - command: cut
+    options: ["-d", "-f", "-c"]
+    examples:
+      - cut -d , -f 1,3 inventory.csv
+      - cut -c 1-10 app.log

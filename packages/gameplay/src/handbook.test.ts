@@ -166,7 +166,7 @@ describe("checkHandbook", () => {
       ]),
     );
     expect(problems.map(formatHandbookProblem)).toEqual([
-      'handbook "ls": the line `ls -Q /handbook-check` uses something "ls" does not simulate (option-not-simulated)',
+      'handbook "ls": the line `ls -Q /handbook-check < /dev/null` uses something "ls" does not simulate (option-not-simulated)',
       'handbook "ls": the line `ls \'open` is incomplete (single-quote missing)',
       'handbook "ls": the line `ls &` uses syntax the game does not simulate (background-job)',
       'handbook "cat": the line `cat` uses something "cat" does not simulate (terminal-input-not-simulated)',
