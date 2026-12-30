@@ -414,8 +414,11 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 - M6 Differential tests against real systems (ADR 0004, ADR 0189).
   - [x] M6.1 Case files, recordings and their comparison; about 1,100 cases recorded in Git Bash, and
         the bugs they found fixed.
-  - [ ] M6.2 The options that the comparison showed as missing, first those of `grep` for chapter 3:
-        `-o`, `-A`, `-B`, `-C`, `-m`, `--include`, `--exclude` and `--color`.
+  - [x] M6.2a The missing options of `grep` for chapter 3: `-o`, `-A`, `-B`, `-C`, `-m`, `-f`,
+        `--include`, `--exclude` and more (ADR 0190).
+  - [ ] M6.2b The other options and shell features that the comparison showed as missing: brace expansion,
+        `${name:-default}`, `$'…'`, `readonly`, `ls -F`, `cp -n`, `mv -n`, `mkdir -m`.
+  - [ ] M6.2c Colours in the terminal for `grep --color` and `ls --color` (visual, needs the owner).
   - [ ] M6.3 A recording of a real Debian 13 (needs the owner and a Debian 13 machine), and the
         `@differential` tests checked against it.
 - M7 Chapters 3–4: searching and filtering, pipes and redirection.

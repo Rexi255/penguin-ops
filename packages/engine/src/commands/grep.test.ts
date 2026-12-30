@@ -464,18 +464,140 @@ describe("grep: usage", () => {
   });
 
   test.each([
-    ["grep -o dog notes.txt", "-o"],
     ["grep --color=always dog notes.txt", "--color"],
-    ["grep -A 1 dog notes.txt", "-A"],
-    ["grep -2 dog notes.txt", "-2"],
-    ["grep -m 1 dog notes.txt", "-m"],
+    ["grep --color dog notes.txt", "--color"],
     ["grep -P dog notes.txt", "-P"],
-    ["grep -f pats notes.txt", "-f"],
-    ["grep --include='*.log' -r dog .", "--include"],
+    ["grep -z dog notes.txt", "-z"],
     ["grep --help", "--help"],
   ])("%s gives a notice", (input, option) => {
     expect(run(input).events).toEqual([
       { kind: "notice", command: "grep", notice: { key: "option-not-simulated", option } },
     ]);
+  });
+});
+
+/** What `input` writes to standard output, and its exit status. */
+function outcome(input: string): { readonly text: string; readonly status: number } {
+  const { events, session } = run(input);
+  const text = events.map((event) => (event.kind === "output" ? event.text : `<${event.kind}>`));
+  return { text: text.join(""), status: session.exitStatus };
+}
+
+describe("grep: context", () => {
+  test.each([
+    ["grep -A1 ERROR app.log", "ERROR disk full\ninfo retry\n"],
+    ["grep -B1 -n ERROR app.log", "1-INFO start\n2:ERROR disk full\n"],
+    ["grep -C1 -e WARN app.log", "info retry\nWARN slow\nerror: again\n"],
+    ["grep -1 -B0 WARN app.log", "WARN slow\nerror: again\n"],
+    ["grep -A0 -i error app.log", "ERROR disk full\n--\nerror: again\n"],
+    ["grep -A0 --group-separator='#' -i error app.log", "ERROR disk full\n#\nerror: again\n"],
+    ["grep -A0 --no-group-separator -i error app.log", "ERROR disk full\nerror: again\n"],
+    // Groups that touch have no separator between them.
+    ["grep -A1 -e INFO -e ERROR app.log", "INFO start\nERROR disk full\ninfo retry\n"],
+    ["grep -HB1 cat notes.txt", "notes.txt:cat\nnotes.txt:concat\n"],
+    [
+      "grep -A9 ERROR logs/a.log logs/sub/b.log",
+      "logs/a.log:ERROR in a\n--\nlogs/sub/b.log:ERROR in b\n",
+    ],
+  ])("%s", (input, text) => {
+    expect(outcome(input)).toEqual({ text, status: 0 });
+  });
+
+  test.each([
+    ["grep -A x dog notes.txt", "grep: x: invalid context length argument\n"],
+    ["grep -C -1 dog notes.txt", "grep: -1: invalid context length argument\n"],
+    ["grep -m x dog notes.txt", "grep: invalid max count\n"],
+    ["grep --binary-files=x dog notes.txt", "grep: unknown binary-files type\n"],
+  ])("%s fails", (input, text) => {
+    expect(outcome(input)).toEqual({ text, status: 2 });
+  });
+});
+
+describe("grep: parts of lines", () => {
+  test.each([
+    ["grep -o cat notes.txt", "cat\ncat\n"],
+    ["grep -on '[a-z]*o' app.log", "3:info\n4:slo\n5:erro\n"],
+    // The longest match counts, whichever pattern finds it.
+    ["grep -o -e con -e conc notes.txt", "conc\n"],
+    ["grep -oE 'con|conca' notes.txt", "conca\n"],
+    // Offsets count bytes.
+    ["echo 'größe größe' | grep -ob größe", "0:größe\n8:größe\n"],
+    // Empty matches are not written.
+    ["grep -o 'x*' notes.txt", ""],
+    ["grep -oA1 cat notes.txt", "cat\ncat\n"],
+    ["grep -b dog notes.txt", "11:dog\n"],
+    ["grep -Tn dog notes.txt", " 3:\tdog\n"],
+    ["echo dog | grep -Tb dog", "                  0:\tdog\n"],
+    ["grep -Tn dog < notes.txt", " 3:\tdog\n"],
+  ])("%s", (input, text) => {
+    expect(outcome(input)).toEqual({ text, status: 0 });
+  });
+
+  test("-m stops after some lines, but still writes the context", () => {
+    expect(outcome("grep -m1 -A1 cat notes.txt")).toEqual({ text: "cat\nconcat\n", status: 0 });
+    expect(outcome("grep -m1 -c cat notes.txt")).toEqual({ text: "1\n", status: 0 });
+    expect(outcome("grep -m0 cat notes.txt")).toEqual({ text: "", status: 1 });
+    expect(outcome("grep -m-1 cat notes.txt")).toEqual({ text: "cat\nconcat\n", status: 0 });
+  });
+
+  test("a pattern that is too large for -o gives a notice", () => {
+    const nested = "\\(".repeat(3) + "a" + "\\{200\\}\\)".repeat(3);
+    expect(run(`grep -o '${nested}' notes.txt`).events).toEqual([
+      { kind: "notice", command: "grep", notice: { key: "complex-pattern-not-simulated" } },
+    ]);
+  });
+});
+
+describe("grep: choice of files and patterns", () => {
+  test.each([
+    ["grep -r --include='a*' ERROR logs", "logs/a.log:ERROR in a\n"],
+    ["grep -r --exclude='a*' ERROR logs", "logs/sub/b.log:ERROR in b\n"],
+    ["grep -r --exclude-dir=sub/ ERROR logs", "logs/a.log:ERROR in a\n"],
+    // The last option that matches decides.
+    ["grep -r --include='*.log' --exclude='b*' ERROR logs", "logs/a.log:ERROR in a\n"],
+    ["grep --include='*.log' cat notes.txt app.log; echo $?", "1\n"],
+    ["grep --exclude=notes.txt cat ./notes.txt; echo $?", "1\n"],
+    ["grep -r --exclude-dir=logs ERROR logs; echo $?", "1\n"],
+    ["printf 'dog\\ncon\\n' > pats; grep -f pats notes.txt", "concat\ndog\n"],
+    ["echo dog | grep -f - notes.txt", "dog\n"],
+    ["echo dog | grep -f - - notes.txt", "notes.txt:dog\n"],
+    ["grep -f empty.txt notes.txt; echo $?", "1\n"],
+    ["grep -vf empty.txt notes.txt", "cat\nconcat\ndog\n"],
+    ["grep -cZ dog notes.txt app.log", "notes.txt\u00001\napp.log\u00000\n"],
+    ["grep -lZ dog notes.txt", "notes.txt\u0000"],
+    ["echo dog | grep -H --label=input dog", "input:dog\n"],
+    ["grep --color=never --line-buffered dog notes.txt", "dog\n"],
+  ])("%s", (input, text) => {
+    expect(outcome(input)).toEqual({ text, status: 0 });
+  });
+
+  test("a file of -f that cannot be read ends grep", () => {
+    expect(outcome("grep -f nosuch notes.txt")).toEqual({
+      text: "grep: nosuch: No such file or directory\n",
+      status: 2,
+    });
+    expect(outcome("grep -f logs notes.txt")).toEqual({
+      text: "grep: logs: Is a directory\n",
+      status: 2,
+    });
+  });
+
+  test("-f - at the terminal gives a notice", () => {
+    expect(run("grep -f - notes.txt").events).toEqual([
+      { kind: "notice", command: "grep", notice: { key: "terminal-input-not-simulated" } },
+    ]);
+  });
+});
+
+describe("grep: binary files", () => {
+  test.each([
+    ["grep -a ERROR data.bin", "head\u0000ERROR inside\n", 0],
+    ["grep --binary-files=text -c '' data.bin", "1\n", 0],
+    // A NUL byte ends a line in a binary file.
+    ["grep -c '' data.bin", "2\n", 0],
+    ["grep -I ERROR data.bin", "", 1],
+    ["grep --binary-files=binary ERROR data.bin", "grep: data.bin: binary file matches\n", 0],
+  ])("%s", (input, text, status) => {
+    expect(outcome(input)).toEqual({ text, status });
   });
 });

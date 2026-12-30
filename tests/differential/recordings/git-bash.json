@@ -2810,6 +2810,852 @@
           "stdout": "",
           "stderr": "",
           "status": 0
+        },
+        {
+          "script": "grep -o 'o*' app.log\n",
+          "stdout": "o\no\no\no\no\no\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -ob ok app.log\n",
+          "stdout": "24:ok\n72:ok\n75:ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -oi 'e[a-z]*' app.log\n",
+          "stdout": "error\ne\ned\nERROR\net\ned\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -o -e error -e 'err' -e 'disk full' app.log\n",
+          "stdout": "error\ndisk full\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -ow 'ok' app.log\n",
+          "stdout": "ok\nok\nok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -ov ok app.log; echo $?\n",
+          "stdout": "0\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -oc ok app.log\n",
+          "stdout": "2\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -o '^.' app.log\n",
+          "stdout": "M\nT\nW\nT\nF\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -oE '[0-9]+%|[a-z]+$' app.log\n",
+          "stdout": "full\nok\ndown\n90%\nused\nok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -oH ok app.log\n",
+          "stdout": "app.log:ok\napp.log:ok\napp.log:ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -ro error logs | sort\n",
+          "stdout": "logs/a.log:error\nlogs/old/c.log:error\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo 'größe ok größe' | grep -ob größe\n",
+          "stdout": "0:größe\n11:größe\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo aaa | grep -o ^a\n",
+          "stdout": "a\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -on -A1 error app.log\n",
+          "stdout": "1:error\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -o -C1 -e Mon -e Fri app.log\n",
+          "stdout": "Mon\n--\nFri\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -A1 ok app.log\n",
+          "stdout": "Tue ok\nWed ERROR net down\n--\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -A 0 ok app.log\n",
+          "stdout": "Tue ok\n--\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -B 0 -n ok app.log\n",
+          "stdout": "2:Tue ok\n--\n5:Fri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -B1 ok app.log\n",
+          "stdout": "Mon error disk full\nTue ok\n--\nThu warning: 90% used\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -1 Wed app.log\n",
+          "stdout": "Tue ok\nWed ERROR net down\nThu warning: 90% used\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -12 Wed app.log\n",
+          "stdout": "Mon error disk full\nTue ok\nWed ERROR net down\nThu warning: 90% used\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -1 -2 Fri app.log\n",
+          "stdout": "Wed ERROR net down\nThu warning: 90% used\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -1 -B0 Wed app.log\n",
+          "stdout": "Wed ERROR net down\nThu warning: 90% used\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -B0 -C1 Wed app.log\n",
+          "stdout": "Wed ERROR net down\nThu warning: 90% used\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -C1 -C0 Wed app.log\n",
+          "stdout": "Wed ERROR net down\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -n -C1 -v ok app.log\n",
+          "stdout": "1:Mon error disk full\n2-Tue ok\n3:Wed ERROR net down\n4:Thu warning: 90% used\n5-Fri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -A1 -H Mon app.log\n",
+          "stdout": "app.log:Mon error disk full\napp.log-Tue ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -A1 error app.log logs/a.log\n",
+          "stdout": "app.log:Mon error disk full\napp.log-Tue ok\n--\nlogs/a.log:error one\nlogs/a.log-fine\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -hA1 error app.log logs/a.log\n",
+          "stdout": "Mon error disk full\nTue ok\n--\nerror one\nfine\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -c -A1 ok app.log\n",
+          "stdout": "2\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -l -A1 ok app.log\n",
+          "stdout": "app.log\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -q -A1 ok app.log; echo $?\n",
+          "stdout": "0\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -A1 --group-separator='##' -e Mon -e Fri app.log\n",
+          "stdout": "Mon error disk full\nTue ok\n##\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -A1 --no-group-separator -e Mon -e Fri app.log\n",
+          "stdout": "Mon error disk full\nTue ok\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -A1 -e Mon -e Fri app.log\n",
+          "stdout": "Mon error disk full\nTue ok\n--\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -A -1 ok app.log\n",
+          "stdout": "",
+          "stderr": "grep: -1: invalid context length argument\n",
+          "status": 2
+        },
+        {
+          "script": "grep -C '' ok app.log\n",
+          "stdout": "",
+          "stderr": "grep: : invalid context length argument\n",
+          "status": 2
+        },
+        {
+          "script": "grep -A 1k ok app.log\n",
+          "stdout": "",
+          "stderr": "grep: 1k: invalid context length argument\n",
+          "status": 2
+        },
+        {
+          "script": "grep -A 99999999999999999999 Fri app.log\n",
+          "stdout": "Fri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -A\n",
+          "stdout": "",
+          "stderr": "grep: option requires an argument -- 'A'\nUsage: grep [OPTION]... PATTERNS [FILE]...\nTry 'grep --help' for more information.\n",
+          "status": 2
+        },
+        {
+          "script": "grep -m 2 '' app.log\n",
+          "stdout": "Mon error disk full\nTue ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -m1 -c ok app.log\n",
+          "stdout": "1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -m0 ok app.log; echo $?\n",
+          "stdout": "1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -m0 -L ok app.log; echo $?\n",
+          "stdout": "app.log\n1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -m0 -c ok app.log; echo $?\n",
+          "stdout": "1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -m-1 ok app.log\n",
+          "stdout": "Tue ok\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -m1 -A1 ok app.log\n",
+          "stdout": "Tue ok\nWed ERROR net down\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -m1 -A3 ok app.log\n",
+          "stdout": "Tue ok\nWed ERROR net down\nThu warning: 90% used\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -m1 -B1 -n ok app.log\n",
+          "stdout": "1-Mon error disk full\n2:Tue ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -m1 -v ok app.log\n",
+          "stdout": "Mon error disk full\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -m1 -A2 -v ok app.log\n",
+          "stdout": "Mon error disk full\nTue ok\nWed ERROR net down\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -m1 error app.log logs/a.log\n",
+          "stdout": "app.log:Mon error disk full\nlogs/a.log:error one\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -m 1k ok app.log\n",
+          "stdout": "",
+          "stderr": "grep: invalid max count\n",
+          "status": 2
+        },
+        {
+          "script": "grep -m '' ok app.log\n",
+          "stdout": "",
+          "stderr": "grep: invalid max count\n",
+          "status": 2
+        },
+        {
+          "script": "grep -m1 -m3 ok app.log\n",
+          "stdout": "Tue ok\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -m2 -m1 ok app.log\n",
+          "stdout": "Tue ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -c '' blob\n",
+          "stdout": "2\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -ac '' blob\n",
+          "stdout": "1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -I error blob; echo $?\n",
+          "stdout": "1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -l error blob\n",
+          "stdout": "blob\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -vc text blob\n",
+          "stdout": "1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -v text blob\n",
+          "stdout": "",
+          "stderr": "grep: blob: binary file matches\n",
+          "status": 0
+        },
+        {
+          "script": "grep -o error blob\n",
+          "stdout": "",
+          "stderr": "grep: blob: binary file matches\n",
+          "status": 0
+        },
+        {
+          "script": "grep -A1 text blob\n",
+          "stdout": "",
+          "stderr": "grep: blob: binary file matches\n",
+          "status": 0
+        },
+        {
+          "script": "grep --binary-files=text error blob | tr '\\0' '@'\n",
+          "stdout": "text@binary error\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep --binary-files=without-match error blob; echo $?\n",
+          "stdout": "1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep --binary-files=binary error blob\n",
+          "stdout": "",
+          "stderr": "grep: blob: binary file matches\n",
+          "status": 0
+        },
+        {
+          "script": "grep --binary-files=foo error blob\n",
+          "stdout": "",
+          "stderr": "grep: unknown binary-files type\n",
+          "status": 2
+        },
+        {
+          "script": "grep -L -I error blob; echo $?\n",
+          "stdout": "blob\n1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -r --include='*.log' error . | sort\n",
+          "stdout": "./app.log:Mon error disk full\n./logs/a.log:error one\n./logs/old/c.log:old error\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -r --include='a*' --include='c*' error . | sort\n",
+          "stdout": "./app.log:Mon error disk full\n./logs/a.log:error one\n./logs/old/c.log:old error\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -r --exclude='a*' error logs | sort\n",
+          "stdout": "logs/old/c.log:old error\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -r --exclude='*.log' error . | sort\n",
+          "stdout": "",
+          "stderr": "grep: ./blob: binary file matches\n",
+          "status": 0
+        },
+        {
+          "script": "grep -r --include='*.log' --exclude='a.log' error . | sort\n",
+          "stdout": "./app.log:Mon error disk full\n./logs/old/c.log:old error\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -r --exclude='a.log' --include='*.log' error . | sort\n",
+          "stdout": "./app.log:Mon error disk full\n./logs/a.log:error one\n./logs/old/c.log:old error\n",
+          "stderr": "grep: ./blob: binary file matches\n",
+          "status": 0
+        },
+        {
+          "script": "grep -r --include=a.log error logs | sort\n",
+          "stdout": "logs/a.log:error one\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -r --include='logs/*' error logs | sort\n",
+          "stdout": "",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -r --exclude-dir=logs error . | sort\n",
+          "stdout": "./app.log:Mon error disk full\n",
+          "stderr": "grep: ./blob: binary file matches\n",
+          "status": 0
+        },
+        {
+          "script": "grep -r --exclude-dir=old/ error logs | sort\n",
+          "stdout": "logs/a.log:error one\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -r --exclude-dir='o*' error logs | sort\n",
+          "stdout": "logs/a.log:error one\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -r --exclude-dir=logs error logs | sort\n",
+          "stdout": "",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -r --exclude-dir=logs/old error logs | sort\n",
+          "stdout": "logs/a.log:error one\nlogs/old/c.log:old error\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -r --exclude-dir=. error . | sort\n",
+          "stdout": "",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -r --exclude-dir=. error | sort\n",
+          "stdout": "app.log:Mon error disk full\nlogs/a.log:error one\nlogs/old/c.log:old error\n",
+          "stderr": "grep: blob: binary file matches\n",
+          "status": 0
+        },
+        {
+          "script": "grep -r --exclude-dir=old error | sort\n",
+          "stdout": "app.log:Mon error disk full\nlogs/a.log:error one\n",
+          "stderr": "grep: blob: binary file matches\n",
+          "status": 0
+        },
+        {
+          "script": "grep --include='*.txt' ok app.log; echo $?\n",
+          "stdout": "1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep --exclude='*.log' ok app.log; echo $?\n",
+          "stdout": "1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep --exclude=app.log ok ./app.log; echo $?\n",
+          "stdout": "1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep --exclude='x*' ok app.log; echo $?\n",
+          "stdout": "Tue ok\nFri ok ok\n0\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep --exclude=nofile ok nofile\n",
+          "stdout": "",
+          "stderr": "grep: nofile: No such file or directory\n",
+          "status": 2
+        },
+        {
+          "script": "grep --exclude='*.txt' ok < app.log\n",
+          "stdout": "Tue ok\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "printf 'error\\nwarn\\n' > pats; grep -f pats app.log\n",
+          "stdout": "Mon error disk full\nThu warning: 90% used\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "printf 'error\\n\\n' > pats; grep -c -f pats app.log\n",
+          "stdout": "5\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "printf 'error' > pats; grep -f pats -e Tue app.log\n",
+          "stdout": "Mon error disk full\nTue ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -f nofile app.log\n",
+          "stdout": "",
+          "stderr": "grep: nofile: No such file or directory\n",
+          "status": 2
+        },
+        {
+          "script": "grep -f logs app.log\n",
+          "stdout": "",
+          "stderr": "grep: logs: Is a directory\n",
+          "status": 2
+        },
+        {
+          "script": "printf 'Mon\\n' | grep -f - app.log\n",
+          "stdout": "Mon error disk full\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -vf /dev/null app.log\n",
+          "stdout": "Mon error disk full\nTue ok\nWed ERROR net down\nThu warning: 90% used\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -xvf /dev/null app.log\n",
+          "stdout": "Mon error disk full\nTue ok\nWed ERROR net down\nThu warning: 90% used\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -c -f /dev/null app.log\n",
+          "stdout": "",
+          "stderr": "",
+          "status": 1
+        },
+        {
+          "script": "printf 'b\\n' > one; printf 'a\\nb\\nc\\n' > two; grep -vxFf one two\n",
+          "stdout": "a\nc\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -lZ ok app.log | tr '\\0' '@'\n",
+          "stdout": "app.log@",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -cZH ok app.log | tr '\\0' '@'\n",
+          "stdout": "app.log@2\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -LZ nothing app.log | tr '\\0' '@'\n",
+          "stdout": "app.log@",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -Z -A1 -H Mon app.log | tr '\\0' '@'\n",
+          "stdout": "app.log@Mon error disk full\napp.log@Tue ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -b '' app.log\n",
+          "stdout": "0:Mon error disk full\n20:Tue ok\n27:Wed ERROR net down\n46:Thu warning: 90% used\n68:Fri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -nb ok app.log\n",
+          "stdout": "2:20:Tue ok\n5:68:Fri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -bB1 ok app.log\n",
+          "stdout": "0-Mon error disk full\n20:Tue ok\n--\n46-Thu warning: 90% used\n68:Fri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -Tn ok app.log\n",
+          "stdout": " 2:\tTue ok\n 5:\tFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -TH ok app.log\n",
+          "stdout": "app.log:\tTue ok\napp.log:\tFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -THnb ok app.log\n",
+          "stdout": "app.log: 2:20:\tTue ok\napp.log: 5:68:\tFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -TA1 -n Mon app.log\n",
+          "stdout": " 1:\tMon error disk full\n 2-\tTue ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -Tc ok app.log\n",
+          "stdout": "2\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -oT ok app.log\n",
+          "stdout": "ok\nok\nok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ok | grep -H --label=input ok\n",
+          "stdout": "input:ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ok | grep -c --label=input -H ok\n",
+          "stdout": "input:1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ok | grep --label=input ok\n",
+          "stdout": "ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep --line-buffered ok app.log\n",
+          "stdout": "Tue ok\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -U ok app.log\n",
+          "stdout": "Tue ok\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -u ok app.log\n",
+          "stdout": "Tue ok\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep --color=never ok app.log\n",
+          "stdout": "Tue ok\nFri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep --color=foo ok app.log\n",
+          "stdout": "Usage: grep [OPTION]... PATTERNS [FILE]...\nSearch for PATTERNS in each FILE.\nExample: grep -i 'hello world' menu.h main.c\nPATTERNS can contain multiple patterns separated by newlines.\n\nPattern selection and interpretation:\n  -E, --extended-regexp     PATTERNS are extended regular expressions\n  -F, --fixed-strings       PATTERNS are strings\n  -G, --basic-regexp        PATTERNS are basic regular expressions\n  -P, --perl-regexp         PATTERNS are Perl regular expressions\n  -e, --regexp=PATTERNS     use PATTERNS for matching\n  -f, --file=FILE           take PATTERNS from FILE\n  -i, --ignore-case         ignore case distinctions in patterns and data\n      --no-ignore-case      do not ignore case distinctions (default)\n  -w, --word-regexp         match only whole words\n  -x, --line-regexp         match only whole lines\n  -z, --null-data           a data line ends in 0 byte, not newline\n\nMiscellaneous:\n  -s, --no-messages         suppress error messages\n  -v, --invert-match        select non-matching lines\n  -V, --version             display version information and exit\n      --help                display this help text and exit\n\nOutput control:\n  -m, --max-count=NUM       stop after NUM selected lines\n  -b, --byte-offset         print the byte offset with output lines\n  -n, --line-number         print line number with output lines\n      --line-buffered       flush output on every line\n  -H, --with-filename       print file name with output lines\n  -h, --no-filename         suppress the file name prefix on output\n      --label=LABEL         use LABEL as the standard input file name prefix\n  -o, --only-matching       show only nonempty parts of lines that match\n  -q, --quiet, --silent     suppress all normal output\n      --binary-files=TYPE   assume that binary files are TYPE;\n                            TYPE is 'binary', 'text', or 'without-match'\n  -a, --text                equivalent to --binary-files=text\n  -I                        equivalent to --binary-files=without-match\n  -d, --directories=ACTION  how to handle directories;\n                            ACTION is 'read', 'recurse', or 'skip'\n  -D, --devices=ACTION      how to handle devices, FIFOs and sockets;\n                            ACTION is 'read' or 'skip'\n  -r, --recursive           like --directories=recurse\n  -R, --dereference-recursive  likewise, but follow all symlinks\n      --include=GLOB        search only files that match GLOB (a file pattern)\n      --exclude=GLOB        skip files that match GLOB\n      --exclude-from=FILE   skip files that match any file pattern from FILE\n      --exclude-dir=GLOB    skip directories that match GLOB\n  -L, --files-without-match  print only names of FILEs with no selected lines\n  -l, --files-with-matches  print only names of FILEs with selected lines\n  -c, --count               print only a count of selected lines per FILE\n  -T, --initial-tab         make tabs line up (if needed)\n  -Z, --null                print 0 byte after FILE name\n\nContext control:\n  -B, --before-context=NUM  print NUM lines of leading context\n  -A, --after-context=NUM   print NUM lines of trailing context\n  -C, --context=NUM         print NUM lines of output context\n  -NUM                      same as --context=NUM\n      --group-separator=SEP  print SEP on line between matches with context\n      --no-group-separator  do not print separator for matches with context\n      --color[=WHEN],\n      --colour[=WHEN]       use markers to highlight the matching strings;\n                            WHEN is 'always', 'never', or 'auto'\n  -U, --binary              do not strip CR characters at EOL (MSDOS/Windows)\n  -u, --unix-byte-offsets   report offsets as if CRs were not there\n                            (MSDOS/Windows)\n\nWhen FILE is '-', read standard input.  If no FILE is given, read standard\ninput, but with -r, recursively search the working directory instead.  With\nfewer than two FILEs, assume -h.  Exit status is 0 if any line is selected,\n1 otherwise; if any error occurs and -q is not given, the exit status is 2.\n\nReport bugs to: bug-grep@gnu.org\nGNU grep home page: <https://www.gnu.org/software/grep/>\nGeneral help using GNU software: <https://www.gnu.org/gethelp/>\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep --context=1 Wed app.log\n",
+          "stdout": "Tue ok\nWed ERROR net down\nThu warning: 90% used\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep --after-context=1 --max-count=1 ok app.log\n",
+          "stdout": "Tue ok\nWed ERROR net down\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep --only-matching ok app.log\n",
+          "stdout": "ok\nok\nok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo '192.168.2.10 host' | grep -oE '([0-9]{1,3}\\.){3}[0-9]{1,3}'\n",
+          "stdout": "192.168.2.10\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo 'foo=bar baz=qux' | grep -o '[a-z]*=[a-z]*'\n",
+          "stdout": "foo=bar\nbaz=qux\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo 'abcabc' | grep -o 'abc\\|abcab'\n",
+          "stdout": "abcab\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo 'a.b.c' | grep -oF .\n",
+          "stdout": ".\n.\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -Tb Mon app.log\n",
+          "stdout": " 0:\tMon error disk full\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "seq 12 | grep -Tn 1\n",
+          "stdout": "                  1:\t1\n                 10:\t10\n                 11:\t11\n                 12:\t12\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -r --exclude-dir=logs error logs/ | sort\n",
+          "stdout": "logs/a.log:error one\nlogs/old/c.log:old error\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep --exclude-dir=logs error logs\n",
+          "stdout": "",
+          "stderr": "",
+          "status": 1
+        },
+        {
+          "script": "grep -m1 -r error . | sort\n",
+          "stdout": "./app.log:Mon error disk full\n./logs/a.log:error one\n./logs/old/c.log:old error\n",
+          "stderr": "grep: ./blob: binary file matches\n",
+          "status": 0
+        },
+        {
+          "script": "grep -f - ok app.log < /dev/null\n",
+          "stdout": "",
+          "stderr": "",
+          "status": 1
+        },
+        {
+          "script": "echo ok | grep -f - - app.log\n",
+          "stdout": "app.log:Tue ok\napp.log:Fri ok ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -e ok -f nofile -m x app.log\n",
+          "stdout": "",
+          "stderr": "grep: nofile: No such file or directory\n",
+          "status": 2
+        },
+        {
+          "script": "grep -A x -e ok -f nofile app.log\n",
+          "stdout": "",
+          "stderr": "grep: x: invalid context length argument\n",
+          "status": 2
+        },
+        {
+          "script": "grep -nA1 -m1 -e Mon -e Tue app.log\n",
+          "stdout": "1:Mon error disk full\n2-Tue ok\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -C1 -c ok app.log logs/a.log\n",
+          "stdout": "app.log:2\nlogs/a.log:0\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "grep -A1 -L ok app.log logs/a.log\n",
+          "stdout": "logs/a.log\n",
+          "stderr": "",
+          "status": 0
         }
       ]
     },
@@ -5262,12 +6108,6 @@
           "stdout": "",
           "stderr": "chown: invalid group: ‘:nosuch’\n",
           "status": 1
-        },
-        {
-          "script": "cat << 'x\ny'\none\n",
-          "stdout": "one\n",
-          "stderr": "../case.sh: line 3: warning: here-document at line 2 delimited by end-of-file (wanted `x\ny')\n",
-          "status": 0
         },
         {
           "script": "echo first\ncat << E\none\n",

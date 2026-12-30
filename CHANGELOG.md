@@ -6,6 +6,12 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `grep` can do more: `-A`, `-B` and `-C` show the lines around a match, `-o` shows only the match, `-m`
+  stops after some lines, `-f` reads patterns from a file, and `--include`, `--exclude` and
+  `--exclude-dir` choose the files for `-r`.
+
 ### Fixed
 
 - Many small differences from a real Linux, found by comparing about 1,100 commands with real ones:

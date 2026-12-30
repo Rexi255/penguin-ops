@@ -4,7 +4,9 @@ _Last updated: 2026-12-30_
 
 ## Recently completed
 
-- M6.1 Differential tests (ADR 0189): about 1,100 cases run in the simulation and are compared with a
+- M6.2a The remaining options of `grep` (ADR 0190): context lines, `-o`, `-m`, `-f`, `--include`,
+  `--exclude` and more.
+- M6.1 Differential tests (ADR 0189): about 1,250 cases run in the simulation and are compared with a
   recording of the real programs in Git Bash; more than a dozen bugs in the engine found and fixed.
 - M5.7 Version 0.1.0: the tag `v0.1.0` starts the release workflow (ADR 0170), which made the draft
   release in its first run. Changelog and README corrected for it, the outdated screenshots approved again.
@@ -13,8 +15,6 @@ _Last updated: 2026-12-30_
 - M5.10d The shell as a language (ADR 0187): `if`, loops, `case`, functions, `$(…)`, `2>&1`,
   here-documents, scripts, aliases, `bash` in `bash`, and typing into running commands (`read`,
   `cat`, `rm -i`).
-- M5.10b and M5.10e Links and `/dev/null` (ADR 0186): `ln`, symbolic and hard links in every command
-  that meets them, and the everyday options of `ls` (`-d -h -R -t -S -r`).
 
 ## In progress
 
@@ -26,13 +26,15 @@ publishes it.
 1. Publish the draft release of `v0.1.0` (the owner).
 2. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
    feel like it.
-3. ROADMAP M6.2, the options that the comparison showed as missing, first those of `grep`; then M6.3, a
-   recording of a real Debian 13.
+3. ROADMAP M6.2b, the other options and shell features that the comparison showed as missing; then M6.3,
+   a recording of a real Debian 13.
 
 ## Blockers and open questions
 
 - M6.3 needs the owner: `npm run differential:record -- --script differential.sh` writes a script that a
   normal user runs on a Debian 13 machine; its output is imported with `-- --import` (ADR 0189).
+- `grep --color` gives a notice, because the terminal shows no colours (ADR 0190). Whether it should, and
+  how, is a visual decision of the owner (M6.2c).
 - `CLAUDE.md` does not list `npm run differential:record` yet; changes to it need the owner's OK.
 - The curriculum teaches `sudo` in chapter 6, but the player gets it only at about chapter 20 (ADR
   0188): decide before chapter 6 is planned.

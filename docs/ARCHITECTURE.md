@@ -356,7 +356,8 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
     directories named on the way like rmdir.c's `remove_parents` (ADR 0147). `cp` follows `copy_internal` of copy.c, with the names of copies in a
     target directory from `file-names.ts` and copies of a directory into itself found by canonical
     paths (ADR 0062). `mv` tries rename(2) first and follows the move mode of `copy_internal` (ADR
-    0063). `grep` follows grep.c with patterns from `grep-pattern.ts` (ADR 0064). `wc` counts like wc.c's
+    0063). `grep` follows grep.c with patterns from `grep-pattern.ts` (ADR 0064); `grep-output.ts`
+    writes its lines and `grep-files.ts` chooses its files (ADR 0190). `wc` counts like wc.c's
     multibyte loop and pads its numbers like `compute_number_width` (ADR 0148).
     `directory-names.ts` works out working directory names like bash (by text, keeping a leading
     `//`) and checks them like chdir(2) and getcwd(3); the session's `cwd` is the name bash

@@ -4,7 +4,10 @@
 // `-i` ignores case, `-v` selects the lines that do not match, `-w` and `-x` match whole words or
 // lines, `-n` numbers the lines, `-c` counts them, `-l` and `-L` list files, `-q` only sets the
 // exit status, `-s` hides messages about files, `-H` and `-h` decide about file names in front
-// of the lines, and `-r` searches directories. The exit status is 0 if a line was selected, 1 if
+// of the lines, and `-r` searches directories, of which `--include` and `--exclude` choose the files
+// (`grep-files.ts`). `-o` writes only what matches, `-A`, `-B` and `-C` add lines of context
+// (`grep-output.ts`), `-m` stops after some lines, and `-f` reads patterns from a file (ADR 0190).
+// The exit status is 0 if a line was selected, 1 if
 // none was, and 2 after an error. The game's matcher (`regex.ts`, ADR 0171) never takes
 // exponential time; a pattern too large for it, or a search that needs more steps than its
 // budget, stops the input with a game notice.
@@ -16,16 +19,21 @@ import type { CommandContext, CommandResult } from "../interpreter";
 import { lookup } from "../lookup";
 import type { ParsedOption } from "../options";
 import {
+  compilePosixRegex,
   compileRegex,
   type MatchBudget,
   matchBudget,
   type Matcher,
+  type PosixMatcher,
   type RegexNode,
 } from "../regex";
 import { hostOf } from "../fs-tree";
+import { encodeUtf8 } from "../utf8";
 import { LOOKUP_ERROR_MESSAGES } from "./directory-names";
 import { statPath } from "./file-details";
 import { fileNameConcat } from "./file-names";
+import { FileSelection } from "./grep-files";
+import { FileOutput, GrepOutput, type LineFormat, type MatchedPart } from "./grep-output";
 
 /** The assertions around a pattern for `-x` and `-w`. */
 const LINE_START: RegexNode = { kind: "assertion", assertion: "line-start" };
@@ -97,6 +105,26 @@ const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 
 /** The options that go into directories; the last one says whether grep follows symbolic links. */
 const RECURSION: ReadonlySet<GrepOption> = new Set(["recursive", "dereference-recursive"]);
+
+/** The options with a number of context lines. */
+const CONTEXT_LENGTHS: ReadonlySet<GrepOption> = new Set([
+  "after-context",
+  "before-context",
+  "context",
+]);
+
+/** How grep treats a file with a NUL byte, by the argument of `--binary-files`. */
+type BinaryFiles = "binary" | "text" | "without-match";
+const BINARY_FILES: Readonly<Record<string, BinaryFiles>> = {
+  binary: "binary",
+  text: "text",
+  "without-match": "without-match",
+};
+
+/** The arguments of `--color` that turn colours off. */
+const WITHOUT_COLOR: ReadonlySet<string> = new Set(["never", "no", "none"]);
+
+const DEFAULT_GROUP_SEPARATOR = "--";
 
 /** The options that choose how patterns are read. */
 const MATCHERS: ReadonlySet<GrepOption> = new Set([
@@ -171,6 +199,28 @@ export const grep = defineCommand<GrepOption>({
     })),
   ],
   simulated: [
+    "after-context",
+    "before-context",
+    "binary",
+    "binary-files",
+    "byte-offset",
+    "color",
+    "context",
+    "context-digit",
+    "exclude",
+    "exclude-dir",
+    "file",
+    "group-separator",
+    "include",
+    "initial-tab",
+    "label",
+    "line-buffered",
+    "max-count",
+    "no-group-separator",
+    "null",
+    "only-matching",
+    "text",
+    "without-match",
     "basic-regexp",
     "extended-regexp",
     "fixed-strings",
@@ -193,14 +243,37 @@ export const grep = defineCommand<GrepOption>({
   ],
   usageErrorStatus: TROUBLE,
   checkOption: (option, before) => {
-    const earlier = before.findLast((other) => MATCHERS.has(other.id));
-    return MATCHERS.has(option.id) && earlier !== undefined && earlier.id !== option.id
-      ? { message: "conflicting matchers specified", tryHelp: false }
-      : undefined;
+    const message = optionError(option, before);
+    return message === undefined ? undefined : { message, tryHelp: false };
   },
   usageErrorNote: (context) => usageLine(context),
   run: (invocation) => new Grep(invocation).run(),
 });
+
+/** The message for an option that grep refuses. */
+function optionError(
+  { id, argument = "" }: ParsedOption<GrepOption>,
+  before: readonly ParsedOption<GrepOption>[],
+): string | undefined {
+  if (MATCHERS.has(id)) {
+    const earlier = before.findLast((other) => MATCHERS.has(other.id));
+    return earlier === undefined || earlier.id === id
+      ? undefined
+      : "conflicting matchers specified";
+  }
+  if (CONTEXT_LENGTHS.has(id)) {
+    return /^\s*(?:\+?\d+|-0+)$/u.test(argument)
+      ? undefined
+      : `${argument}: invalid context length argument`;
+  }
+  if (id === "max-count") {
+    return /^\s*[-+]?\d+$/u.test(argument) ? undefined : "invalid max count";
+  }
+  if (id === "binary-files") {
+    return Object.hasOwn(BINARY_FILES, argument) ? undefined : "unknown binary-files type";
+  }
+  return undefined;
+}
 
 function usageLine(context: CommandContext): string {
   return `Usage: ${context.name} [OPTION]... PATTERNS [FILE]...\n`;
@@ -211,6 +284,8 @@ interface GrepInput {
   readonly name: string;
   readonly text: string;
   readonly path?: string;
+  /** The size in bytes, if grep can know it. */
+  readonly size: number | undefined;
 }
 
 /** grep found a selected line with `-q` and exits at once. */
@@ -219,6 +294,9 @@ class QuietMatch extends Error {
     super("grep -q found a line");
   }
 }
+
+/** The file of `-f` cannot be read. */
+class PatternFileError extends Error {}
 
 /** A pattern is too large for the game's matcher, or a search ran out of its budget. */
 class PatternTooComplex extends Error {
@@ -237,13 +315,15 @@ class TerminalInput extends Error {
 /** The settings of one run, from the options. */
 interface GrepSettings {
   readonly syntax: PatternSyntax | "fixed";
-  readonly patterns: readonly string[] | undefined;
   readonly ignoreCase: boolean;
   readonly invert: boolean;
   readonly words: boolean;
   readonly lines: boolean;
-  readonly lineNumbers: boolean;
+  readonly format: LineFormat;
   readonly count: boolean;
+  /** `-m`: the most lines to select in each file. */
+  readonly maxCount: number;
+  readonly binaryFiles: BinaryFiles;
   readonly list: "none" | "matching" | "nonmatching";
   readonly quiet: boolean;
   readonly suppressErrors: boolean;
@@ -255,7 +335,6 @@ interface GrepSettings {
 
 function grepSettings(options: readonly ParsedOption<GrepOption>[]): GrepSettings {
   let syntax: GrepSettings["syntax"] = "basic";
-  let patterns: string[] | undefined;
   let ignoreCase = false;
   let list: GrepSettings["list"] = "none";
   let filenames: GrepSettings["filenames"] = "default";
@@ -266,8 +345,6 @@ function grepSettings(options: readonly ParsedOption<GrepOption>[]): GrepSetting
       syntax = id === "basic-regexp" ? "basic" : "extended";
     } else if (id === "fixed-strings") {
       syntax = "fixed";
-    } else if (id === "regexp") {
-      patterns = [...(patterns ?? []), ...(option.argument ?? "").split("\n")];
     } else if (id === "ignore-case" || id === "no-ignore-case") {
       ignoreCase = id === "ignore-case";
     } else if (id === "files-with-matches" || id === "files-without-match") {
@@ -276,15 +353,18 @@ function grepSettings(options: readonly ParsedOption<GrepOption>[]): GrepSetting
       filenames = id === "with-filename" ? "always" : "never";
     }
   }
+  const maxCount = options.findLast(({ id }) => id === "max-count")?.argument;
   const quiet = has("quiet");
   return {
     syntax,
-    patterns,
     ignoreCase,
     invert: has("invert-match"),
     words: has("word-regexp"),
     lines: has("line-regexp"),
-    lineNumbers: has("line-number"),
+    format: lineFormat(options),
+    // A negative number is no limit.
+    maxCount: maxCount === undefined || Number(maxCount) < 0 ? Infinity : Number(maxCount),
+    binaryFiles: binaryFiles(options),
     // -q overrides -l and -L, which in turn override -c.
     count: has("count") && !quiet && list === "none",
     list: quiet ? "none" : list,
@@ -296,10 +376,78 @@ function grepSettings(options: readonly ParsedOption<GrepOption>[]): GrepSetting
   };
 }
 
+/** The lines of `text`; a line break at the end starts no further one. */
+function linesOf(text: string): readonly string[] {
+  const lines = text.split("\n");
+  if (lines.at(-1) === "") {
+    lines.pop();
+  }
+  return lines;
+}
+
+function binaryFiles(options: readonly ParsedOption<GrepOption>[]): BinaryFiles {
+  let type: BinaryFiles = "binary";
+  for (const { id, argument } of options) {
+    if (id === "text") {
+      type = "text";
+    } else if (id === "without-match") {
+      type = "without-match";
+    } else if (id === "binary-files") {
+      type = BINARY_FILES[argument ?? ""] ?? type;
+    }
+  }
+  return type;
+}
+
+function lineFormat(options: readonly ParsedOption<GrepOption>[]): LineFormat {
+  const has = (id: GrepOption): boolean => options.some((option) => option.id === id);
+  let digits = "";
+  let context: number | undefined;
+  let before: number | undefined;
+  let after: number | undefined;
+  let groupSeparator: string | undefined = DEFAULT_GROUP_SEPARATOR;
+  for (const { id, name, argument } of options) {
+    // `-12` is two options of one digit each.
+    digits = id === "context-digit" ? digits + name.slice(1) : "";
+    if (id === "context-digit") {
+      context = Number(digits);
+    } else if (id === "context") {
+      context = Number(argument);
+    } else if (id === "before-context") {
+      before = Number(argument);
+    } else if (id === "after-context") {
+      after = Number(argument);
+    } else if (id === "group-separator") {
+      groupSeparator = argument;
+    } else if (id === "no-group-separator") {
+      groupSeparator = undefined;
+    }
+  }
+  return {
+    lineNumbers: has("line-number"),
+    byteOffsets: has("byte-offset"),
+    initialTab: has("initial-tab"),
+    nullAfterName: has("null"),
+    onlyMatching: has("only-matching"),
+    // `-C` only counts for the side that has no option of its own.
+    before: before ?? context,
+    after: after ?? context,
+    groupSeparator,
+  };
+}
+
 /** One run of grep. */
 class Grep {
   private readonly settings: GrepSettings;
+  private readonly selection: FileSelection;
+  private readonly output: GrepOutput;
+  /** The name of standard input in the output. */
+  private readonly stdinName: string;
+  /** Whether `-f -` has read standard input. */
+  private stdinIsRead = false;
   private matchers: readonly Matcher[] = [];
+  /** For `-o`: matchers that find the longest match, which "does the line match" does not need. */
+  private longestMatchers: readonly PosixMatcher[] = [];
   /** The steps left for matching, shared by every line grep searches. */
   private readonly budget: MatchBudget = matchBudget();
   /** Whether an error happened, which makes the exit status 2. */
@@ -311,13 +459,77 @@ class Grep {
   private omitDotSlash = false;
 
   constructor(private readonly invocation: CommandInvocation<GrepOption>) {
-    this.settings = grepSettings(invocation.options);
+    const { options, stdout } = invocation;
+    this.settings = grepSettings(options);
+    this.selection = new FileSelection(options);
+    this.output = new GrepOutput(this.settings.format, stdout, (line) => this.matchedParts(line));
+    this.stdinName = options.findLast(({ id }) => id === "label")?.argument ?? STDIN_NAME;
   }
 
   run(): CommandResult {
+    const { options } = this.invocation;
+    const color = options.find(
+      ({ id, argument }) => id === "color" && !WITHOUT_COLOR.has(argument ?? ""),
+    );
+    if (color !== undefined) {
+      return { stop: { key: "option-not-simulated", option: color.name } };
+    }
+    try {
+      return this.search(this.patternsFromOptions());
+    } catch (failure) {
+      if (failure instanceof PatternFileError) {
+        this.message(failure.message);
+        return { exitStatus: TROUBLE };
+      }
+      if (failure instanceof QuietMatch) {
+        return { exitStatus: SELECTED };
+      }
+      if (failure instanceof TerminalInput) {
+        return { stop: { key: "terminal-input-not-simulated" } };
+      }
+      if (failure instanceof PatternTooComplex) {
+        return { stop: { key: "complex-pattern-not-simulated" } };
+      }
+      throw failure;
+    }
+  }
+
+  /** The patterns of `-e` and `-f` in their order; `undefined` without these options. */
+  private patternsFromOptions(): readonly string[] | undefined {
+    const options = this.invocation.options.filter(({ id }) => id === "regexp" || id === "file");
+    return options.length === 0
+      ? undefined
+      : options.flatMap(({ id, argument = "" }) =>
+          id === "regexp" ? argument.split("\n") : linesOf(this.patternFile(argument)),
+        );
+  }
+
+  /** The text of the file of `-f`, or of standard input for `-`. */
+  private patternFile(path: string): string {
+    const { world, session, stdin } = this.invocation;
+    if (path === "-") {
+      if (stdin.kind === "terminal") {
+        throw new TerminalInput();
+      }
+      const text = stdin.kind === "text" && !this.stdinIsRead ? stdin.text : "";
+      this.stdinIsRead = true;
+      return text;
+    }
+    const opened = openForReading(world, session, path);
+    if (!opened.ok) {
+      throw new PatternFileError(`${path}: ${LOOKUP_ERROR_MESSAGES[opened.error]}`);
+    }
+    if (opened.opened.kind === "directory") {
+      throw new PatternFileError(`${path}: Is a directory`);
+    }
+    return opened.opened.content;
+  }
+
+  /** Searches the operands, of which the first is the pattern if no option gives one. */
+  private search(optionPatterns: readonly string[] | undefined): CommandResult {
     const { name } = this.invocation;
     let operands = [...this.invocation.operands];
-    let patterns = this.settings.patterns;
+    let patterns = optionPatterns;
     if (patterns === undefined) {
       const first = operands.shift();
       if (first === undefined) {
@@ -335,10 +547,15 @@ class Grep {
     if (!compiled) {
       return { exitStatus: TROUBLE };
     }
-    const { invert, lines, words, list } = this.settings;
+    const { invert, lines, words, list, maxCount } = this.settings;
     // "If it is easy to see that matching cannot succeed", grep reads nothing.
-    const empty = patterns.every((pattern) => pattern === "");
-    if (empty && invert && !lines && !words && list !== "nonmatching") {
+    // Without a pattern, from an empty file, no line matches; an empty pattern matches every line.
+    const selectsNothing =
+      patterns.length === 0
+        ? !invert
+        : invert && !lines && !words && patterns.every((pattern) => pattern === "");
+    const isHopeless = maxCount === 0 || selectsNothing;
+    if (isHopeless && list !== "nonmatching") {
       return { exitStatus: NONE_SELECTED };
     }
     const explicitNames = this.settings.filenames;
@@ -352,7 +569,7 @@ class Grep {
       }
     }
     if (explicitNames === "default") {
-      if (this.invocation.operands.length - (this.settings.patterns === undefined ? 1 : 0) <= 1) {
+      if (this.invocation.operands.length - (optionPatterns === undefined ? 1 : 0) <= 1) {
         recursiveDefault = this.settings.recursive;
         this.showNames = false;
       } else {
@@ -361,21 +578,8 @@ class Grep {
     } else {
       this.showNames = explicitNames === "always";
     }
-    try {
-      for (const operand of operands) {
-        this.searchOperand(operand, recursiveDefault);
-      }
-    } catch (failure) {
-      if (failure instanceof QuietMatch) {
-        return { exitStatus: SELECTED };
-      }
-      if (failure instanceof TerminalInput) {
-        return { stop: { key: "terminal-input-not-simulated" } };
-      }
-      if (failure instanceof PatternTooComplex) {
-        return { stop: { key: "complex-pattern-not-simulated" } };
-      }
-      throw failure;
+    for (const operand of operands) {
+      this.searchOperand(operand, recursiveDefault);
     }
     if (this.errorSeen) {
       return { exitStatus: TROUBLE };
@@ -431,14 +635,23 @@ class Grep {
       return tree;
     };
     const matchers: Matcher[] = [];
-    for (const tree of trees) {
-      const matcher = compileRegex(wrap(tree), ignoreCase);
+    const longestMatchers: PosixMatcher[] = [];
+    for (const tree of trees.map(wrap)) {
+      const matcher = compileRegex(tree, ignoreCase);
       if (matcher === "too-complex") {
         return matcher;
       }
       matchers.push(matcher);
+      if (this.settings.format.onlyMatching) {
+        const longest = compilePosixRegex(tree, ignoreCase);
+        if (longest === "too-complex") {
+          return longest;
+        }
+        longestMatchers.push(longest);
+      }
     }
     this.matchers = matchers;
+    this.longestMatchers = longestMatchers;
     return true;
   }
 
@@ -452,6 +665,38 @@ class Grep {
       }
       return found !== "none";
     });
+  }
+
+  /** The parts of a line that match, from left to right; at each place the longest one. */
+  private matchedParts(characters: readonly string[]): readonly MatchedPart[] {
+    const parts: MatchedPart[] = [];
+    let from = 0;
+    while (from < characters.length) {
+      let best: MatchedPart | undefined;
+      for (const matcher of this.longestMatchers) {
+        const found = matcher.search(characters, from, this.budget);
+        if (found === "too-complex") {
+          throw new PatternTooComplex();
+        }
+        if (
+          found !== "none" &&
+          (best === undefined ||
+            found.start < best.start ||
+            (found.start === best.start && found.end > best.end))
+        ) {
+          best = found;
+        }
+      }
+      if (best === undefined) {
+        break;
+      }
+      // An empty match is not written, but later ones may have characters.
+      if (best.end > best.start) {
+        parts.push(best);
+      }
+      from = Math.max(best.end, best.start + 1);
+    }
+    return parts;
   }
 
   /** grep_command_line_arg: standard input for `-`, else a file or directory. */
@@ -471,7 +716,9 @@ class Grep {
       this.showNames = found.ok && found.node.kind === "directory";
     }
     if (found.ok && found.node.kind === "directory" && this.settings.recursive) {
-      this.searchDirectory(operand);
+      if (this.omitDotSlash || !this.selection.excludesOperand(operand, "directory")) {
+        this.searchDirectory(operand);
+      }
       return;
     }
     this.searchFile(operand);
@@ -483,19 +730,27 @@ class Grep {
       case "terminal":
         throw new TerminalInput();
       case "directory":
-        this.fileError(STDIN_NAME, "Is a directory");
+        this.fileError(this.stdinName, "Is a directory");
         return;
       case "text":
-        this.search({ name: STDIN_NAME, text: stdin.text });
+        this.searchText({
+          name: this.stdinName,
+          text: this.stdinIsRead ? "" : stdin.text,
+          size: stdin.file === undefined ? undefined : encodeUtf8(stdin.text).length,
+        });
         return;
     }
   }
 
-  /** Opens and searches the file at `path`, shown as `name`. */
-  private searchFile(path: string, name = path): void {
+  /** Opens and searches the file at `path`, shown as `name`; without `name`, it is an operand. */
+  private searchFile(path: string, entryName?: string): void {
+    const name = entryName ?? path;
     const opened = openForReading(this.invocation.world, this.invocation.session, path);
     if (!opened.ok) {
       this.fileError(name, LOOKUP_ERROR_MESSAGES[opened.error]);
+      return;
+    }
+    if (entryName === undefined && this.selection.excludesOperand(path, opened.opened.kind)) {
       return;
     }
     switch (opened.opened.kind) {
@@ -504,7 +759,12 @@ class Grep {
         this.fileError(name, "Is a directory");
         return;
       case "file":
-        this.search({ name, text: opened.opened.content, path: opened.opened.path });
+        this.searchText({
+          name,
+          text: opened.opened.content,
+          path: opened.opened.path,
+          size: encodeUtf8(opened.opened.content).length,
+        });
         return;
     }
   }
@@ -537,6 +797,12 @@ class Grep {
         kind = target.ok ? target.node.kind : "file";
       }
       // `-r` passes over symbolic links below its operands, and both options over devices.
+      if (
+        (kind === "directory" || kind === "file") &&
+        this.selection.excludesEntry(entry.name, kind)
+      ) {
+        continue;
+      }
       if (kind === "directory") {
         this.searchDirectory(child, inside);
       } else if (kind === "file") {
@@ -551,8 +817,8 @@ class Grep {
   }
 
   /** grep and grepdesc for one input with lines. */
-  private search(input: GrepInput): void {
-    const { count, list, quiet, invert, lineNumbers } = this.settings;
+  private searchText(input: GrepInput): void {
+    const { count, list, quiet, invert, maxCount, binaryFiles } = this.settings;
     const outQuiet = count || list !== "none" || quiet;
     const output = this.invocation.stdoutFile;
     if (
@@ -565,15 +831,17 @@ class Grep {
       this.errorSeen = true;
       return;
     }
-    const lines = input.text.split("\n");
-    if (lines.at(-1) === "") {
-      lines.pop();
-    }
-    const binary = input.text.includes("\0");
+    const binary = binaryFiles !== "text" && input.text.includes("\0");
+    // In a binary file, a NUL byte ends a line, too.
+    const lines = linesOf(binary ? input.text.replaceAll("\0", "\n") : input.text);
+    const shownName = this.showNames ? input.name : undefined;
+    const file = new FileOutput(this.output, shownName, lines, input.size);
     let selected = 0;
     for (const [index, line] of lines.entries()) {
-      const matches = this.matches(line);
-      if (matches === invert) {
+      if (selected >= maxCount || (binary && binaryFiles === "without-match")) {
+        break;
+      }
+      if (this.matches(line) === invert) {
         continue;
       }
       selected++;
@@ -586,19 +854,20 @@ class Grep {
         break;
       }
       if (!count) {
-        const prefix =
-          (this.showNames ? `${input.name}:` : "") + (lineNumbers ? `${String(index + 1)}:` : "");
-        this.invocation.stdout(`${prefix}${line}\n`);
+        file.selected(index);
       }
     }
+    file.contextUntil(lines.length);
     if (binary && selected > 0 && !outQuiet) {
       this.message(`${input.name}: binary file matches`);
     }
+    const { stdout } = this.invocation;
     if (count) {
-      this.invocation.stdout(`${this.showNames ? `${input.name}:` : ""}${String(selected)}\n`);
+      const head = shownName === undefined ? "" : this.output.nameHead(shownName, ":");
+      stdout(`${head}${String(selected)}\n`);
     }
     if ((list === "matching" && selected > 0) || (list === "nonmatching" && selected === 0)) {
-      this.invocation.stdout(`${input.name}\n`);
+      stdout(this.output.nameHead(input.name, "\n"));
     }
   }
 
