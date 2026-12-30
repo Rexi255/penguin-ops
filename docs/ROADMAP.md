@@ -416,9 +416,11 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
         the bugs they found fixed.
   - [x] M6.2a The missing options of `grep` for chapter 3: `-o`, `-A`, `-B`, `-C`, `-m`, `-f`,
         `--include`, `--exclude` and more (ADR 0190).
-  - [ ] M6.2b The other options and shell features that the comparison showed as missing: brace expansion,
-        `${name:-default}`, `$'…'`, `readonly`, `ls -F`, `cp -n`, `mv -n`, `mkdir -m`.
+  - [x] M6.2b Shell expansions that the comparison showed as missing: brace expansion, `$'…'` and the
+        operators of `${…}` such as `${name:-default}` (ADR 0191).
   - [ ] M6.2c Colours in the terminal for `grep --color` and `ls --color` (visual, needs the owner).
+  - [ ] M6.2d The other options that the comparison showed as missing: `readonly`, `ls -F`, `cp -n`,
+        `mv -n`, `mkdir -m`.
   - [ ] M6.3 A recording of a real Debian 13 (needs the owner and a Debian 13 machine), and the
         `@differential` tests checked against it.
 - M7 Chapters 3–4: searching and filtering, pipes and redirection.
@@ -436,8 +438,8 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 - An interactive `sh` with its own prompt, for accounts whose shell is `/bin/sh` (ADR 0188).
 - A quiet line below the terminal while a command waits for typed text, such as "Ctrl+D ends the
   input, Ctrl+C cancels": a beginner who types `cat` alone sees no prompt (ADR 0187).
-- The rest of bash for scripts: `[[ … ]]`, `${name:-default}`, arrays, `set -e`, `trap`, `getopts`,
-  `select` and brace expansion (ADR 0187).
+- The rest of bash for scripts: `[[ … ]]`, arrays, `set -e`, `trap`, `getopts` and `select`
+  (ADR 0187).
 - Typed answers in reference solutions, so that a level can require `read` or `rm -i` (ADR 0187).
 - `npm run playtest` with several play files at once: one build and two pages at a time played
   a whole chapter in under a minute (found in M5.6a).
@@ -522,7 +524,7 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
   readable without overflowing the panel (ADR 0097).
 - `vim` side chapter; Rocky Linux side chapter ("the new customer runs Rocky Linux").
 - Shell features that are not simulated yet (ADR 0044, ADR 0045, ADR 0046): history expansion
-  (`!!`, `!$`), command substitution, brace expansion, here-documents, file descriptor
+  (`!!`, `!$`), command substitution, here-documents, file descriptor
   duplication (`2>&1`, common in tutorials), `&>`, pipeline negation (`!`), the `time` keyword,
   the special parameters `$$` and `$-`.
 - Command lookup through `PATH` and executable files (`./run.sh`, `/bin/ls`), so that

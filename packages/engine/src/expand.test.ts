@@ -5,7 +5,7 @@ import { type ExpansionError, expandAssignment, expandWords } from "./expand";
 import { toUid } from "./ids";
 import { MAX_TEXT_LENGTH } from "./limits";
 import { parse, type SimpleCommand } from "./parser";
-import { createSession, type Session } from "./session";
+import { createSession, type Session, setVariable } from "./session";
 import { buildWorld } from "./world-builder";
 
 const world = buildWorld(
@@ -86,8 +86,8 @@ function expand(input: string, session: Session = alice): readonly string[] {
   return result.fields;
 }
 
-function expansionError(input: string): ExpansionError | undefined {
-  const result = expandWords(world, alice, command(input).words);
+function expansionError(input: string, session = alice): ExpansionError | undefined {
+  const result = expandWords(world, session, command(input).words);
   return result.ok ? undefined : result.error;
 }
 
@@ -114,13 +114,23 @@ describe("expandWords: quote removal", () => {
     ]);
   });
 
-  test("reports a word that bash would brace-expand as unsupported (ADR 0174)", () => {
-    expect(expansionError("echo ok file{1..3}")).toEqual({
+  test("expands braces before everything else (ADR 0191)", () => {
+    expect(expand("echo ~/{a,b} {$USER,x}", alice)).toEqual([
+      "echo",
+      "/home/alice/a",
+      "/home/alice/b",
+      "alice",
+      "x",
+    ]);
+    expect(expand("mkdir {1..3}")).toEqual(["mkdir", "1", "2", "3"]);
+  });
+
+  test("braces that make too much text stop the input", () => {
+    expect(expansionError("echo {1..99999999}")).toEqual({
       kind: "unsupported",
-      feature: "brace-expansion",
-      start: 8,
+      feature: "large-text",
+      start: 5,
     });
-    expect(expansionError("mkdir {a,b}")).toMatchObject({ feature: "brace-expansion" });
   });
 });
 
@@ -479,6 +489,73 @@ describe("expandAssignment", () => {
     expect(expandAssignment(world, alice, assignment)).toEqual({
       ok: false,
       error: { kind: "unsupported", feature: "process-id", start: 4 },
+    });
+  });
+});
+
+describe("expandWords: operators of ${…} (ADR 0191)", () => {
+  /** The fields of `echo WORDS` after `x=hello` and `set -- a bb ccc`, without `echo`. */
+  function operate(words: string): readonly string[] {
+    const session: Session = {
+      ...setVariable(alice, "x", "hello"),
+      positional: ["a", "bb", "ccc"],
+    };
+    return expand(`echo ${words}`, session).slice(1);
+  }
+
+  test.each([
+    ["${#x} ${#@} ${#3} ${#}", ["5", "3", "3", "3"]],
+    ["${x:-no} ${no:-yes} ${no-yes}", ["hello", "yes", "yes"]],
+    ["${x:+set} [${no+set}]", ["set", "[]"]],
+    ['${no:-a "b c"}', ["a", "b c"]],
+    ["\"${no:-a 'b'}\"", ["a 'b'"]],
+    ['"${no:-}" ${no:-}', [""]],
+    ["${no:-${also:-deep}}", ["deep"]],
+    ["${no:=new} $no", ["new", "new"]],
+    ["${x#h} ${x%l*} ${x%%l*}", ["ello", "hel", "he"]],
+    ["${x/l/L} ${x//l/L} ${x/#h/J} ${x/%o/a}", ["heLlo", "heLLo", "Jello", "hella"]],
+    ["${x//l} ${x//?/&&}", ["heo", "hheelllloo"]],
+    ["${x:1} ${x:1:2} ${x: -2} ${x:0:-1}", ["ello", "el", "lo", "hell"]],
+    ["${x^} ${x^^} ${x^^[el]}", ["Hello", "HELLO", "hELLo"]],
+    ["${@:2} - ${*:1:1}", ["bb", "ccc", "-", "a"]],
+    ['"${@/#/-}"', ["-a", "-bb", "-ccc"]],
+    ['"${*^^}"', ["A BB CCC"]],
+    ["${!#}", ["ccc"]],
+  ])("%s", (words, fields) => {
+    expect(operate(words)).toEqual(fields);
+  });
+
+  test.each([
+    ["echo ${no:?}", "no: parameter null or not set"],
+    ["echo ${no?}", "no: parameter not set"],
+    ["echo ${no:?tell me $USER}", "no: tell me alice"],
+    ["echo ${1:=x}", "$1: cannot assign in this way"],
+    ["echo ${}", "${}: bad substitution"],
+    ['echo "Hi ${first name}!"x', "Hi ${first name}!: bad substitution"],
+    ["echo a${x.}b", "a${x.}b: bad substitution"],
+    ["echo ${USER:1:-9}", "-9: substring expression < 0"],
+    ["echo ${!no}", "no: invalid indirect expansion"],
+    ["echo ${!HOME}", "/home/alice: invalid variable name"],
+  ])("%s fails like bash", (input, message) => {
+    expect(expansionError(input, alice)).toMatchObject({ kind: "failed", message });
+  });
+
+  test("an array element behind ${!name} is not simulated", () => {
+    const session = setVariable(alice, "ref", "list[0]");
+    expect(expansionError("echo ${!ref}", session)).toMatchObject({ feature: "array-element" });
+  });
+
+  test("a replacement that would grow too long stops the input", () => {
+    const session = setVariable(alice, "x", "a".repeat(2000));
+    expect(expansionError("echo ${x//?/$x}", session)).toMatchObject({ feature: "large-text" });
+  });
+
+  test("a pattern that would take too long stops the input", () => {
+    const session = setVariable(alice, "x", "a".repeat(50_000));
+    expect(expansionError("echo ${x//*a*b/}", session)).toEqual({
+      kind: "unsupported",
+      feature: "complex-pattern",
+      start: 5,
     });
   });
 });

@@ -198,7 +198,7 @@ describe("runInput: the shell", () => {
     ]);
     expect(game.session.shell.cwd).toBe("/home/alice");
     expect(game.session.solved).toBe(false);
-    expect(play(game, "echo ${#HOME}").terminal).toEqual([
+    expect(play(game, "echo ${HOME@Q}").terminal).toEqual([
       { kind: "syntax-unsupported", feature: "parameter-expansion", start: 5 },
     ]);
     expect(game.session.shell.exitStatus).toBe(1);
@@ -427,7 +427,7 @@ describe("runInput: the commands used (ADR 0119)", () => {
     play(game, "nano notes.txt");
     play(game, "false && ls");
     play(game, "ls )");
-    play(game, "echo ${#HOME}; ls");
+    play(game, "echo ${HOME@Q}; ls");
     expect(game.session.commandsUsed).toEqual(["false"]);
     play(game, "echo $(ls)");
     expect(game.session.commandsUsed).toEqual(["false", "ls", "echo"]);

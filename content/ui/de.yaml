@@ -194,10 +194,9 @@ notices:
   complex-pattern-not-simulated: Mit einem so verschachtelten Suchmuster kann PenguinOps in {command} noch nicht suchen, darum hat die Eingabe hier angehalten.
   large-output-not-simulated: "{command} würde mehr als eine Million Zeichen auf einmal ausgeben. So viel Ausgabe simuliert PenguinOps nicht, darum hat die Eingabe hier angehalten."
   arithmetic-expansion: Die alte Form `$[…]` der arithmetischen Expansion simuliert PenguinOps nicht, darum hat die Eingabe hier angehalten. Schreib stattdessen `$((…))`.
-  parameter-expansion: Diese Form der Parameterexpansion (`${…}` mit mehr als einem Namen) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
+  parameter-expansion: Arrays (`${name[0]}`), die Umwandlungen `${name@…}` und Listen von Namen (`${!name*}`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   process-substitution: Prozesssubstitution (`<(…)` und `>(…)`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
-  ansi-c-quoting: ANSI-C-Quoting (`$'…'`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
-  locale-quoting: Locale-Quoting (`$"…"`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
+  ansi-c-quoting: Die Bytes in diesem `$'…'` sind kein gültiger UTF-8-Text. Das simuliert PenguinOps nicht, darum hat die Eingabe hier angehalten.
   history-expansion: History-Expansion mit `!` (etwa `!!`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   background-job: Hintergrundjobs (`&`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   read-write-redirection: Das Öffnen einer Datei zum Lesen und Schreiben (`<>`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
@@ -210,7 +209,7 @@ notices:
   process-id: Prozess-IDs (`$$`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   shell-options: Die Shell-Optionen (`$-`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   large-text: Wörter und Variablen mit mehr als einer Million Zeichen simuliert PenguinOps nicht, darum hat die Eingabe hier angehalten.
-  brace-expansion: Klammererweiterung (`{a,b}` und `{1..5}`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten. Schreib jedes Wort aus, etwa `mkdir a b`, oder setz die Klammern in Anführungszeichen, etwa `'{a,b}'`, wenn du sie als Text meinst.
+  complex-pattern: Einen so langen Text kann PenguinOps mit dem Muster in `${…}` nicht durchsuchen, darum hat die Eingabe hier angehalten.
   file-descriptor: Andere Dateideskriptoren als 0, 1 und 2 (etwa `3>`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
   reversed-redirection: Umleitungen in diese Richtung (etwa `0>` oder `2<`) simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.
 help:

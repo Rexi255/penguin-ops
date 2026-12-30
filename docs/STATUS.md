@@ -4,6 +4,8 @@ _Last updated: 2026-12-30_
 
 ## Recently completed
 
+- M6.2b Shell expansions (ADR 0191): `{a,b}`, `{1..5}`, `$'…'`, and the operators of `${…}` such as
+  `${name:-default}` and `${file%.txt}`.
 - M6.2a The remaining options of `grep` (ADR 0190): context lines, `-o`, `-m`, `-f`, `--include`,
   `--exclude` and more.
 - M6.1 Differential tests (ADR 0189): about 1,250 cases run in the simulation and are compared with a
@@ -12,9 +14,6 @@ _Last updated: 2026-12-30_
   release in its first run. Changelog and README corrected for it, the outdated screenshots approved again.
 - M5.10c Users and `sudo` (ADR 0188): `useradd`, `usermod`, `passwd`, `adduser`, `su` and their like,
   with `/etc/passwd`, `/etc/group` and `/etc/shadow`; `sudo` from the promotion to junior Linux admin on.
-- M5.10d The shell as a language (ADR 0187): `if`, loops, `case`, functions, `$(…)`, `2>&1`,
-  here-documents, scripts, aliases, `bash` in `bash`, and typing into running commands (`read`,
-  `cat`, `rm -i`).
 
 ## In progress
 
@@ -26,8 +25,8 @@ publishes it.
 1. Publish the draft release of `v0.1.0` (the owner).
 2. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
    feel like it.
-3. ROADMAP M6.2b, the other options and shell features that the comparison showed as missing; then M6.3,
-   a recording of a real Debian 13.
+3. ROADMAP M6.2d, the other options that the comparison showed as missing; then M6.3, a recording of a
+   real Debian 13.
 
 ## Blockers and open questions
 
@@ -35,6 +34,8 @@ publishes it.
   normal user runs on a Debian 13 machine; its output is imported with `-- --import` (ADR 0189).
 - `grep --color` gives a notice, because the terminal shows no colours (ADR 0190). Whether it should, and
   how, is a visual decision of the owner (M6.2c).
+- ADR 0191 replaces the notice of ADR 0174, whose status line does not say so yet; changes to accepted
+  records need the owner's OK.
 - `CLAUDE.md` does not list `npm run differential:record` yet; changes to it need the owner's OK.
 - The curriculum teaches `sudo` in chapter 6, but the player gets it only at about chapter 20 (ADR
   0188): decide before chapter 6 is planned.
@@ -123,5 +124,4 @@ publishes it.
   `grep` could not be checked against a real Debian 13 (tests marked `@differential`, ADR 0054
   to ADR 0064); grep 3.11's own source could not be fetched, so grep follows an earlier 3.x
   and its NEWS. Tab completion and history navigation were measured on bash 5.2.21, not on
-  Debian 13's 5.2.37 (ADR 0065, ADR 0066). Which words bash brace-expands follows `braces.c`
-  from memory (ADR 0174, some cases `@differential`). M6 verifies them.
+  Debian 13's 5.2.37 (ADR 0065, ADR 0066). M6 verifies them.

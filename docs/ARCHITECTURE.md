@@ -237,9 +237,9 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   - `src/expand.ts`: `expandWords` turns the words of a command into fields in bash's order
     (ADR 0046): tilde and parameter expansion, field splitting with `IFS`, pathname expansion,
     quote removal. `expandAssignment` expands assignment values without splitting and
-    globbing. Brace expansion is not simulated: a word that bash would brace-expand
-    (`wouldBraceExpand` in `src/braces.ts`, ADR 0174) is returned as unsupported like `$$` and
-    `$-`, and
+    globbing. `expandBraces` (`src/braces.ts`) makes several words of `{a,b}` and `{1..5}` first.
+    The operators of `${…}` (ADR 0191) are read by `src/parameter-syntax.ts` with the lexer, and
+    `src/parameter-operations.ts` changes the text. `$$` and `$-` are returned as unsupported, and
     so is `large-text`, expanded text beyond `MAX_TEXT_LENGTH` (`src/limits.ts`, ADR 0172).
   - `src/glob.ts`: `expandPathname` matches `*`, `?` and bracket expressions against the
     directories of the session's host, with bash 5.2's default options and the read and

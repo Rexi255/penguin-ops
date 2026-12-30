@@ -506,11 +506,17 @@ describe("parse: unsupported syntax", () => {
   });
 
   test("returns unsupported features of the lexer unchanged", () => {
-    expect(errorOf("echo ${#x}")).toEqual({
+    expect(errorOf("echo ${x@Q}")).toEqual({
       kind: "unsupported",
       feature: "parameter-expansion",
       start: 5,
     });
+  });
+
+  test("reports errors of substitutions inside of ${…}", () => {
+    expect(errorOf("echo ${x:-$(ls &)}")).toMatchObject({ feature: "background-job" });
+    expect(errorOf("echo ${x/a/$(fi)}")).toMatchObject({ kind: "syntax", near: "fi" });
+    expect(errorOf("echo ${x:$(fi)}")).toMatchObject({ kind: "syntax", near: "fi" });
   });
 
   test("treats a space between the = and ( as a syntax error, not an array", () => {

@@ -90,7 +90,7 @@ function partText(part: WordPart): string {
     case "text":
       return part.text;
     case "parameter":
-      return `\${${part.name}}`;
+      return part.operation?.source ?? `\${${part.name}}`;
     case "command":
       return `$(${part.source})`;
     case "arithmetic":

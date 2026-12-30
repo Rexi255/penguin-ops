@@ -5,6 +5,9 @@
 // which of them the game supports. Features the game does not simulate yet stop the lexer with
 // an "unsupported" error instead of being read wrongly.
 
+import { decodeAnsiC } from "./ansi-c";
+import { type OperandStyle, parameterAt, readOperation } from "./parameter-syntax";
+
 /** Operators that end or connect commands, and the parentheses of subshells. */
 export type ControlOperator =
   "&&" | "||" | ";;&" | ";;" | ";&" | "|&" | "&" | ";" | "|" | "(" | ")";
@@ -28,7 +31,58 @@ export interface ParameterPart {
   readonly kind: "parameter";
   readonly name: string;
   readonly quoted: boolean;
+  /** What `${name…}` does with the value; without it, the value stays as it is. */
+  readonly operation?: ParameterOperation;
 }
+
+/** The operators of `${…}` with their operands (ADR 0191). `source` is the whole `${…}`. */
+export type ParameterOperation = { readonly source: string } &
+  /** `${#name}`: the number of characters. */
+  (
+    | { readonly kind: "length" }
+    /** `${!name}`: the value of the parameter that `name` names. */
+    | { readonly kind: "indirect" }
+    /**
+     * `${name:-word}`, `:=`, `:?` and `:+`: what happens if the parameter is unset or, with the colon,
+     * empty; `alternative` (`+`) applies if it is not.
+     */
+    | {
+        readonly kind: "default" | "assign" | "error" | "alternative";
+        readonly checksEmpty: boolean;
+        readonly word: readonly WordPart[];
+      }
+    /** `${name#pattern}`, `##`, `%` and `%%`. */
+    | {
+        readonly kind: "remove";
+        readonly side: "start" | "end";
+        readonly longest: boolean;
+        readonly pattern: readonly WordPart[];
+      }
+    /** `${name/pattern/replacement}`, `//`, `/#` and `/%`. */
+    | {
+        readonly kind: "replace";
+        readonly scope: "first" | "all" | "start" | "end";
+        readonly pattern: readonly WordPart[];
+        readonly replacement: readonly WordPart[];
+      }
+    /** `${name:offset:length}`, both arithmetic expressions. */
+    | {
+        readonly kind: "substring";
+        readonly offset: readonly WordPart[];
+        readonly length: readonly WordPart[] | undefined;
+        /** The length as written, for bash's error message. */
+        readonly lengthSource: string;
+      }
+    /** `${name^pattern}`, `^^`, `,` and `,,`. */
+    | {
+        readonly kind: "case";
+        readonly to: "upper" | "lower";
+        readonly all: boolean;
+        readonly pattern: readonly WordPart[];
+      }
+    /** Anything else, a "bad substitution". */
+    | { readonly kind: "bad" }
+  );
 
 /**
  * A tilde prefix at the start of a word: `~` (empty `user`), `~name`, `~+` or `~-`. It ends before
@@ -130,7 +184,6 @@ export type UnsupportedFeature =
   | "parameter-expansion"
   | "process-substitution"
   | "ansi-c-quoting"
-  | "locale-quoting"
   | "history-expansion";
 
 /** Why the input could not be split into tokens. `start` is the offset where the problem begins. */
@@ -192,10 +245,12 @@ const HISTORY_SAFE_FOLLOWERS = new Set(["", " ", "\t", "\n", "=", "("]);
 /** Characters that cannot be part of a tilde prefix that bash expands. */
 const TILDE_PREFIX_STOPPERS = new Set(["'", '"', "\\", "$", "`", "!"]);
 
+/** Characters after a parameter that start an operator in `${…}` the game does not simulate. */
+const UNSUPPORTED_OPERATORS = new Set(["[", "@"]);
+
 const NAME_START = /^[A-Za-z_]$/;
 const NAME_CHARACTER = /^[A-Za-z0-9_]$/;
 const DIGITS = /^[0-9]+$/;
-const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 /** Reserved words after which a command starts, so that `((` begins an arithmetic command. */
 const COMMAND_STARTERS = new Set("if then elif else while until do { ! time for".split(" "));
@@ -228,7 +283,8 @@ interface OpenWord {
  *   backslash before `$`, `` ` ``, `"`, `\` and a line break;
  * - an unquoted backslash quotes the next character; a backslash before a line break removes
  *   both (line continuation);
- * - `$name`, `${name}`, positional and special parameters become parameter parts;
+ * - `$name`, `${name}`, positional and special parameters become parameter parts, also with an
+ *   operator such as `${name:-word}`; `$'…'` with its escapes becomes text, and `$"…"` is `"…"`;
  * - an unquoted `~` at the start of a word becomes a tilde part (up to the first slash) if the
  *   prefix contains no quotes or expansions;
  * - the longest bash operator wins (`>>` before `>`); digits directly before `<` or `>` become
@@ -240,9 +296,9 @@ interface OpenWord {
  *   line break.
  *
  * Unterminated quotes, substitutions and here-documents, an unterminated `${` and a backslash at
- * the end of the input give an "incomplete" error. Parameter expansion with operators (`${x:-y}`),
- * `$[…]`, process substitution, `$'…'`, `$"…"` and history expansion (`!!`) give an "unsupported"
- * error. Tildes after `=` in assignments are found by the parser.
+ * the end of the input give an "incomplete" error. Arrays and transformations (`${a[0]}`, `${x@Q}`),
+ * `$[…]`, process substitution, history expansion (`!!`) and bytes in `$'…'` that are no UTF-8 text
+ * give an "unsupported" error. Tildes after `=` in assignments are found by the parser.
  */
 export function lex(input: string, options: LexOptions = {}): LexResult {
   return attempt(() => new Lexer(input, options).run());
@@ -349,7 +405,7 @@ class Lexer {
         this.position += 1;
       }
     }
-    return this.openWord().parts;
+    return this.openWord().parts.map((part) => withBadSource(part, true, this.input));
   }
 
   /** A backslash in a here-document or an expression quotes only `$`, `` ` `` and itself. */
@@ -457,7 +513,7 @@ class Lexer {
     }
     this.tokens.push({
       kind: "word",
-      parts: word.parts,
+      parts: word.parts.map((part) => withBadSource(part, false, raw)),
       start: word.start,
       end: this.position,
       raw,
@@ -625,7 +681,8 @@ class Lexer {
   private readDoubleQuoted(): void {
     const start = this.position;
     const contentBefore = this.contentCount;
-    this.openWord();
+    const { parts } = this.openWord();
+    const partsBefore = parts.length;
     this.position += 1;
     for (;;) {
       const c = this.char();
@@ -636,6 +693,8 @@ class Lexer {
           // `""` is an empty argument, so the word needs a part even without content.
           this.appendText("", true);
         }
+        const content = this.input.slice(start + 1, this.position);
+        parts.push(...parts.splice(partsBefore).map((part) => withBadSource(part, true, content)));
         this.position += 1;
         return;
       } else if (c === "\\") {
@@ -688,9 +747,11 @@ class Lexer {
     } else if (DIGITS.test(next) || SPECIAL_PARAMETERS.has(next)) {
       this.appendParameter(next, quoted, start + 2);
     } else if (!quoted && next === "'") {
-      this.fail({ kind: "unsupported", feature: "ansi-c-quoting", start });
+      this.readAnsiC();
     } else if (!quoted && next === '"') {
-      this.fail({ kind: "unsupported", feature: "locale-quoting", start });
+      // `$"…"` is translated text, which is the text itself in the default locale.
+      this.position += 1;
+      this.readDoubleQuoted();
     } else {
       this.appendText("$", quoted);
       this.position += 1;
@@ -795,17 +856,165 @@ class Lexer {
     return "missing";
   }
 
+  /** Reads `${…}`: a parameter, alone or with an operator and its operands. */
   private readBracedParameter(quoted: boolean): void {
     const start = this.position;
-    const close = this.input.indexOf("}", start + 2);
-    if (close === -1) {
-      this.fail({ kind: "incomplete", missing: "closing-brace", start });
+    if (this.readPrefixOperator(quoted)) {
+      return;
     }
-    const name = this.input.slice(start + 2, close);
-    if (!NAME.test(name) && !DIGITS.test(name) && !SPECIAL_PARAMETERS.has(name)) {
+    const name = parameterAt(this.input, start + 2) ?? "";
+    const operatorStart = start + 2 + name.length;
+    const operator = this.input.charAt(operatorStart);
+    if (name !== "" && operator === "}") {
+      this.appendParameter(name, quoted, operatorStart + 1);
+      return;
+    }
+    if (name !== "" && UNSUPPORTED_OPERATORS.has(operator)) {
       this.fail({ kind: "unsupported", feature: "parameter-expansion", start });
     }
-    this.appendParameter(name, quoted, close + 1);
+    const { operation, end } =
+      name === ""
+        ? { operation: { kind: "bad" } as const, end: this.operand(start + 2, "}", "word").end + 1 }
+        : readOperation(this.input, operatorStart, quoted, (from, stops, style) =>
+            this.operand(from, stops, style),
+          );
+    const source = this.input.slice(start, end);
+    this.appendPart({ kind: "parameter", name, quoted, operation: { ...operation, source } }, end);
+  }
+
+  /** Reads `${#name}` or `${!name}`; false if the `${…}` is something else, such as `${#}`. */
+  private readPrefixOperator(quoted: boolean): boolean {
+    const start = this.position;
+    const prefix = this.input.charAt(start + 2);
+    if (prefix !== "#" && prefix !== "!") {
+      return false;
+    }
+    const name = parameterAt(this.input, start + 3);
+    if (name === undefined) {
+      return false;
+    }
+    const end = start + 3 + name.length;
+    if (this.input.charAt(end) !== "}") {
+      if (prefix === "!") {
+        // `${!prefix*}` and `${!name:-word}`.
+        this.fail({ kind: "unsupported", feature: "parameter-expansion", start });
+      }
+      return false;
+    }
+    const kind = prefix === "#" ? "length" : "indirect";
+    const source = this.input.slice(start, end + 1);
+    this.appendPart({ kind: "parameter", name, quoted, operation: { kind, source } }, end + 1);
+    return true;
+  }
+
+  /** Reads an operand of the `${…}` at the current position. */
+  private operand(
+    from: number,
+    stops: string,
+    style: OperandStyle,
+  ): { readonly parts: readonly WordPart[]; readonly end: number } {
+    const inner = new Lexer(this.input, { historyExpansion: false }, from);
+    if (!inner.readOperand(stops, style)) {
+      this.fail({ kind: "incomplete", missing: "closing-brace", start: this.position });
+    }
+    return { parts: inner.word?.parts ?? [], end: inner.position };
+  }
+
+  /** Reads up to an unquoted character of `stops`; false if none comes. */
+  private readOperand(stops: string, style: OperandStyle): boolean {
+    /** Open parentheses and `?` without their `:` in an arithmetic expression. */
+    let open = 0;
+    /** Where the open double quotes inside of the outer ones start. */
+    let quoteStart: number | undefined;
+    while (this.position < this.input.length) {
+      const c = this.char();
+      if (style !== "word" && c === '"') {
+        // These quotes change nothing in the text, but a `}` in them is an ordinary character.
+        quoteStart = quoteStart === undefined ? this.position : undefined;
+        this.openWord();
+        this.position += 1;
+        continue;
+      }
+      if (quoteStart !== undefined) {
+        this.readQuotedOperand(c, style);
+        continue;
+      }
+      if (style === "arithmetic" && (c === "(" || c === "?")) {
+        open += 1;
+      } else if (open > 0 && (c === ")" || c === ":")) {
+        open -= 1;
+      } else if (stops.includes(c)) {
+        return true;
+      }
+      if (style === "word") {
+        this.readOperandWord(c);
+      } else {
+        this.readQuotedOperand(c, style);
+      }
+    }
+    if (quoteStart !== undefined) {
+      this.fail({ kind: "incomplete", missing: "double-quote", start: quoteStart });
+    }
+    return false;
+  }
+
+  /** One step in an operand with quotes; blanks and operators are ordinary characters in it. */
+  private readOperandWord(c: string): void {
+    if (c === "\\") {
+      this.readBackslash();
+    } else if (c === "'") {
+      this.readSingleQuoted();
+    } else if (c === '"') {
+      this.readDoubleQuoted();
+    } else if (c === "$") {
+      this.readDollar(false);
+    } else if (c === "`") {
+      this.readBackquoted(false);
+    } else if (c === "~" && this.word === undefined) {
+      this.readTilde("}");
+    } else {
+      this.appendText(c, false);
+      this.position += 1;
+    }
+  }
+
+  /** One step in the word of `"${name:-word}"` or in an arithmetic expression. */
+  private readQuotedOperand(c: string, style: OperandStyle): void {
+    if (c === "\\" && this.char(1) === "}") {
+      this.appendText("}", true);
+      this.position += 2;
+    } else if (c === "\\" && style === "quoted") {
+      this.readBackslashInDoubleQuotes(this.position);
+    } else if (c === "\\") {
+      this.readBackslashInText();
+    } else if (c === "$" && this.char(1) === "'" && style === "quoted") {
+      this.readAnsiC();
+    } else if (c === "$") {
+      this.readDollar(true);
+    } else if (c === "`") {
+      this.readBackquoted(true);
+    } else {
+      this.appendText(c, true);
+      this.position += 1;
+    }
+  }
+
+  /** Reads `$'…'`, in which a backslash starts an escape. */
+  private readAnsiC(): void {
+    const start = this.position;
+    let end = start + 2;
+    while (end < this.input.length && this.input.charAt(end) !== "'") {
+      end += this.input.charAt(end) === "\\" ? 2 : 1;
+    }
+    if (end >= this.input.length) {
+      this.fail({ kind: "incomplete", missing: "single-quote", start });
+    }
+    const text = decodeAnsiC(this.input.slice(start + 2, end));
+    if (text === undefined) {
+      this.fail({ kind: "unsupported", feature: "ansi-c-quoting", start });
+    }
+    this.appendText(text, true);
+    this.position = end + 1;
   }
 
   private appendParameter(name: string, quoted: boolean, end: number): void {
@@ -833,11 +1042,11 @@ class Lexer {
   }
 
   /** Reads `~` at the start of a word: a tilde part if the prefix is plain text, else text. */
-  private readTilde(): void {
+  private readTilde(stop = ""): void {
     let end = this.position + 1;
     for (;;) {
       const c = this.input.charAt(end);
-      if (c === "" || c === "/" || c === " " || c === "\t" || c === "\n" || OPERATOR_START.has(c)) {
+      if (c === "" || c === stop || "/ \t\n".includes(c) || OPERATOR_START.has(c)) {
         break;
       }
       if (TILDE_PREFIX_STOPPERS.has(c)) {
@@ -852,13 +1061,20 @@ class Lexer {
   }
 }
 
+/** A bad substitution names the whole word or the whole text in double quotes around it. */
+function withBadSource(part: WordPart, quoted: boolean, source: string): WordPart {
+  return part.kind === "parameter" && part.operation?.kind === "bad" && part.quoted === quoted
+    ? { ...part, operation: { kind: "bad", source } }
+    : part;
+}
+
 /** The text of a part of a here-document's delimiter, in which nothing expands. */
 function delimiterText(part: WordPart): string {
   switch (part.kind) {
     case "text":
       return part.text;
     case "parameter":
-      return `$${part.name}`;
+      return part.operation?.source ?? `$${part.name}`;
     case "tilde":
       return `~${part.user}`;
     case "command":

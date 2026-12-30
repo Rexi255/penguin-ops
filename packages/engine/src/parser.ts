@@ -16,6 +16,7 @@ import {
   type WordPart,
   type WordToken,
 } from "./lexer";
+import { operandsOf } from "./parameter-syntax";
 
 /** A word of a command with its parts and where it was found in the input (`end` exclusive). */
 export interface Word {
@@ -1113,6 +1114,8 @@ class Parser {
     for (const part of parts) {
       if (part.kind === "arithmetic") {
         this.checkSubstitutions(part.expression);
+      } else if (part.kind === "parameter" && part.operation !== undefined) {
+        this.checkSubstitutions(operandsOf(part.operation));
       } else if (part.kind === "command") {
         const parsed = parse(part.source, this.options);
         if (!parsed.ok) {

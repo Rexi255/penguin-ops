@@ -194,10 +194,9 @@ notices:
   complex-pattern-not-simulated: PenguinOps cannot search with a pattern this complex in {command} yet, so the input stopped here.
   large-output-not-simulated: "{command} would write more than a million characters at once. PenguinOps does not simulate output that large, so the input stopped here."
   arithmetic-expansion: PenguinOps does not simulate the old form `$[…]` of arithmetic expansion, so the input stopped here. Write `$((…))` instead.
-  parameter-expansion: PenguinOps does not simulate this form of parameter expansion (`${…}` with more than a name) yet, so the input stopped here.
+  parameter-expansion: PenguinOps does not simulate arrays (`${name[0]}`), the transformations `${name@…}` and lists of names (`${!name*}`) yet, so the input stopped here.
   process-substitution: PenguinOps does not simulate process substitution (`<(…)` and `>(…)`) yet, so the input stopped here.
-  ansi-c-quoting: PenguinOps does not simulate ANSI-C quoting (`$'…'`) yet, so the input stopped here.
-  locale-quoting: PenguinOps does not simulate locale quoting (`$"…"`) yet, so the input stopped here.
+  ansi-c-quoting: The bytes in this `$'…'` are not valid UTF-8 text. PenguinOps does not simulate that, so the input stopped here.
   history-expansion: PenguinOps does not simulate history expansion with `!` (such as `!!`) yet, so the input stopped here.
   background-job: PenguinOps does not simulate background jobs (`&`) yet, so the input stopped here.
   read-write-redirection: PenguinOps does not simulate opening a file for reading and writing (`<>`) yet, so the input stopped here.
@@ -210,7 +209,7 @@ notices:
   process-id: PenguinOps does not simulate process IDs (`$$`) yet, so the input stopped here.
   shell-options: PenguinOps does not simulate the shell options (`$-`) yet, so the input stopped here.
   large-text: PenguinOps does not simulate words and variables of more than a million characters, so the input stopped here.
-  brace-expansion: PenguinOps does not simulate brace expansion (`{a,b}` and `{1..5}`) yet, so the input stopped here. Write each word out, such as `mkdir a b`, or quote the braces, such as `'{a,b}'`, if you mean them as text.
+  complex-pattern: PenguinOps cannot search this long a text with the pattern in `${…}`, so the input stopped here.
   file-descriptor: PenguinOps does not simulate file descriptors other than 0, 1 and 2 (such as `3>`) yet, so the input stopped here.
   reversed-redirection: PenguinOps does not simulate redirections in this direction (such as `0>` or `2<`) yet, so the input stopped here.
 help:

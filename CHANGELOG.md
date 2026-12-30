@@ -11,6 +11,10 @@ project uses [Semantic Versioning](https://semver.org/).
 - `grep` can do more: `-A`, `-B` and `-C` show the lines around a match, `-o` shows only the match, `-m`
   stops after some lines, `-f` reads patterns from a file, and `--include`, `--exclude` and
   `--exclude-dir` choose the files for `-r`.
+- Curly braces write several words at once: `mkdir {docs,logs}`, `cp notes.txt{,.bak}`, `echo {1..5}`.
+- Variables can do more: `${name:-default}` and its relatives, `${#name}` for the length, `${file%.txt}` and
+  `${path##*/}` to cut off a part, `${text/old/new}` to replace, `${text:0:3}` and `${name^^}`.
+- `$'…'` with escapes such as `\n` and `\t`.
 
 ### Fixed
 

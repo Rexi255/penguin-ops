@@ -386,11 +386,9 @@ describe("lex: incomplete input", () => {
       missing: "closing-brace",
       start: 5,
     });
-    expect(errorOf('echo "${HOME"')).toEqual({
-      kind: "incomplete",
-      missing: "closing-brace",
-      start: 6,
-    });
+    // The quote opens a new text in quotes, as in bash.
+    expect(errorOf('echo "${HOME"')).toMatchObject({ missing: "double-quote" });
+    expect(errorOf('echo "${HOME:-a"')).toMatchObject({ missing: "double-quote" });
   });
 
   test("reports a backslash at the end of the input", () => {
@@ -469,15 +467,10 @@ describe("lex: unsupported features", () => {
     expect(unsupported("echo $[1+2]")).toBe("arithmetic-expansion@5");
   });
 
-  test("rejects parameter expansion with operators", () => {
-    expect(unsupported("echo ${HOME:-/}")).toBe("parameter-expansion@5");
-    expect(unsupported("echo ${#HOME}")).toBe("parameter-expansion@5");
-    expect(unsupported("echo ${!x}")).toBe("parameter-expansion@5");
+  test("rejects arrays, transformations and lists of names in ${…}", () => {
     expect(unsupported('echo "${a[0]}"')).toBe("parameter-expansion@6");
-  });
-
-  test("rejects ${} as unsupported instead of reporting bash's bad substitution", () => {
-    expect(unsupported("echo ${}")).toBe("parameter-expansion@5");
+    expect(unsupported("echo ${x@Q}")).toBe("parameter-expansion@5");
+    expect(unsupported("echo ${!BASH*}")).toBe("parameter-expansion@5");
   });
 
   test("rejects process substitution", () => {
@@ -485,9 +478,8 @@ describe("lex: unsupported features", () => {
     expect(unsupported("tee >(cat)")).toBe("process-substitution@4");
   });
 
-  test("rejects $'…' and $\"…\" quoting", () => {
-    expect(unsupported("echo $'a\\n'")).toBe("ansi-c-quoting@5");
-    expect(unsupported('echo $"hello"')).toBe("locale-quoting@5");
+  test("rejects bytes in $'…' that are no UTF-8 text", () => {
+    expect(unsupported("echo $'\\xff'")).toBe("ansi-c-quoting@5");
   });
 
   test("@differential rejects history expansion with !", () => {
@@ -510,8 +502,8 @@ describe("lex: unsupported features", () => {
   });
 
   test("reports the first problem of the input", () => {
-    expect(unsupported("echo ${#a} 'b")).toBe("parameter-expansion@5");
-    expect(errorOf("echo 'b ${#a}")).toEqual({
+    expect(unsupported("echo ${a@Q} 'b")).toBe("parameter-expansion@5");
+    expect(errorOf("echo 'b ${a@Q}")).toEqual({
       kind: "incomplete",
       missing: "single-quote",
       start: 5,
@@ -545,6 +537,72 @@ describe("lex: whole command lines", () => {
     expect(assignment).toMatchObject({
       kind: "word",
       parts: [text("GREETING="), text("hi ", true), parameter("USER", true)],
+    });
+  });
+});
+
+describe("operators of ${…} (ADR 0191)", () => {
+  /** The operation of the only part of `input`. */
+  function operationOf(input: string): unknown {
+    const [part, ...more] = partsOf(input);
+    if (part?.kind !== "parameter" || more.length > 0) {
+      throw new Error(`expected one parameter in ${JSON.stringify(input)}`);
+    }
+    return part.operation;
+  }
+
+  test("keeps the operands with their quotes", () => {
+    expect(operationOf("${x:-a 'b}'}")).toEqual({
+      kind: "default",
+      checksEmpty: true,
+      word: [text("a "), text("b}", true)],
+      source: "${x:-a 'b}'}",
+    });
+    expect(operationOf("${x/a\\/b/}")).toMatchObject({
+      kind: "replace",
+      scope: "first",
+      pattern: [text("a"), text("/", true), text("b")],
+      replacement: [],
+    });
+  });
+
+  test("a length with ? and : in the offset starts after the condition", () => {
+    expect(operationOf("${x:a?1:2:3}")).toMatchObject({
+      kind: "substring",
+      offset: [text("a?1:2", true)],
+      length: [text("3", true)],
+      lengthSource: "3",
+    });
+  });
+
+  test("${#} and ${!} alone are the special parameters", () => {
+    expect(operationOf("${#}")).toBeUndefined();
+    expect(operationOf("${!}")).toBeUndefined();
+    expect(operationOf("${#:-x}")).toMatchObject({ kind: "default" });
+  });
+
+  test("a missing } is incomplete input", () => {
+    for (const input of ["echo ${x:-a", "echo ${x/a", "echo ${x:1", "echo ${x!", "echo ${"]) {
+      expect(errorOf(input)).toEqual({ kind: "incomplete", missing: "closing-brace", start: 5 });
+    }
+  });
+});
+
+describe("$'…' and $\"…\" (ADR 0191)", () => {
+  test("$'…' is quoted text with its escapes", () => {
+    expect(partsOf("a$'\\t\\'*'")).toEqual([text("a"), text("\t'*", true)]);
+    expect(partsOf("\"$'a'\"")).toEqual([text("$'a'", true)]);
+  });
+
+  test('$"…" is the same as "…"', () => {
+    expect(partsOf('$"a b"')).toEqual([text("a b", true)]);
+  });
+
+  test("an open $'…' is incomplete input", () => {
+    expect(errorOf("echo $'a\\'")).toEqual({
+      kind: "incomplete",
+      missing: "single-quote",
+      start: 5,
     });
   });
 });

@@ -150,6 +150,74 @@ export function matchesPattern(pattern: readonly PatternChar[], text: string): b
   return tokens === undefined ? literal === text : matches(tokens, Array.from(text));
 }
 
+/** A pattern compiled for `matchEnd`. */
+export type TextPattern = readonly PatternToken[];
+
+export function compileTextPattern(pattern: readonly PatternChar[]): TextPattern {
+  const { text, tokens } = compileComponent(pattern);
+  return tokens ?? Array.from(text, (c) => ({ kind: "literal", c }));
+}
+
+/** A search with patterns took more steps than it may. */
+export class PatternBudgetExceeded extends Error {}
+
+/**
+ * Where the shortest or the longest match of `pattern` that starts at `from` ends, or `undefined`
+ * without a match. It follows all ways through the pattern at once, so its time does not explode;
+ * each character costs steps of `budget`, and a `PatternBudgetExceeded` ends the search.
+ */
+export function matchEnd(
+  pattern: TextPattern,
+  characters: readonly string[],
+  from: number,
+  longest: boolean,
+  budget: { remaining: number },
+): number | undefined {
+  // The tokens that may match next, in ascending order without duplicates.
+  let states: number[] = [];
+  let next: number[] = [];
+  /** Adds the token `index`; a star may also match nothing, so the token after it comes along. */
+  const add = (list: number[], index: number) => {
+    let token = index;
+    while (token > (list.at(-1) ?? -1)) {
+      list.push(token);
+      if (pattern[token]?.kind !== "star") {
+        return;
+      }
+      token++;
+    }
+  };
+  add(states, 0);
+  let end: number | undefined;
+  for (let position = from; states.length > 0; position++) {
+    if (states.at(-1) === pattern.length) {
+      end = position;
+      if (!longest) {
+        return end;
+      }
+    }
+    const character = characters[position];
+    if (character === undefined) {
+      break;
+    }
+    budget.remaining -= states.length;
+    if (budget.remaining < 0) {
+      throw new PatternBudgetExceeded();
+    }
+    next.length = 0;
+    for (const index of states) {
+      const token = pattern[index];
+      if (token?.kind === "star") {
+        add(next, index);
+      } else if (token !== undefined && matchesChar(token, character)) {
+        add(next, index + 1);
+      }
+    }
+    [states, next] = [next, states];
+  }
+  return end;
+}
+
 function matchesName(tokens: readonly PatternToken[], name: string): boolean {
   const first = tokens[0];
   const startsWithLiteralDot = first?.kind === "literal" && first.c === ".";

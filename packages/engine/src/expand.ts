@@ -2,16 +2,22 @@
 // arguments of a command like bash. The steps run in bash's order: tilde expansion and
 // parameter expansion, then field splitting of the unquoted expansion results, then pathname
 // expansion of unquoted pattern characters, and quote removal last. Brace expansion (`{a,b}`)
-// is not simulated: a word that bash would brace-expand stops the input (ADR 0174), and braces
-// that bash keeps stay ordinary characters. Expanded text longer than `MAX_TEXT_LENGTH` stops
-// the input (ADR 0172).
+// makes several words of one before all of them (ADR 0191). Expanded text longer than
+// `MAX_TEXT_LENGTH` stops the input (ADR 0172).
 
 import { evaluateArithmetic } from "./arithmetic";
-import { wouldBraceExpand } from "./braces";
-
-import { expandPathname, type PatternChar } from "./glob";
-import type { WordPart } from "./lexer";
+import { expandBraces } from "./braces";
+import { expandPathname, type PatternChar, PatternBudgetExceeded } from "./glob";
+import type { ParameterOperation, ParameterPart, WordPart } from "./lexer";
 import { MAX_TEXT_LENGTH } from "./limits";
+import {
+  changeCase,
+  type MatchSteps,
+  removeMatch,
+  replaceMatches,
+  slice,
+} from "./parameter-operations";
+import { parameterAt } from "./parameter-syntax";
 import type { Assignment, Word } from "./parser";
 import { DEFAULT_IFS, type Session, setVariable } from "./session";
 import { hostOf } from "./fs-tree";
@@ -25,11 +31,12 @@ export type UnsupportedParameter =
   | "shell-options";
 
 /**
- * What stops an expansion: a special parameter the game does not simulate, `brace-expansion`
- * (ADR 0174), `array-element` in an arithmetic expression, or `large-text`, a text longer than `MAX_TEXT_LENGTH` (ADR 0172).
+ * What stops an expansion: a special parameter the game does not simulate, `array-element` in an
+ * arithmetic expression, `large-text`, a text longer than `MAX_TEXT_LENGTH` (ADR 0172), or
+ * `complex-pattern`, a pattern in `${…}` that takes more than `MAX_MATCH_STEPS` (ADR 0191).
  */
 export type ExpansionFeature =
-  UnsupportedParameter | "brace-expansion" | "large-text" | "array-element";
+  UnsupportedParameter | "large-text" | "array-element" | "complex-pattern";
 
 /**
  * Why a word could not be expanded: a feature the game does not simulate, or an error of bash,
@@ -64,6 +71,9 @@ export type Substitution = (
   state: ExpansionState,
   source: string,
 ) => { readonly world: World; readonly output: string };
+
+/** How many steps the patterns in the `${…}` of one command may take, well under a second. */
+const MAX_MATCH_STEPS = 5_000_000;
 
 /** What `$0` expands to in an interactive shell: the name of a login shell. */
 const SHELL_NAME = "-bash";
@@ -112,12 +122,28 @@ interface Context {
   readonly substitute: Substitution | undefined;
   /** The characters the words of this expansion may still take (`MAX_TEXT_LENGTH`). */
   remaining: number;
+  readonly matchSteps: MatchSteps;
+}
+
+function newContext(
+  { world, session }: ExpansionState,
+  substitute: Substitution | undefined,
+): Context {
+  return {
+    world,
+    session,
+    substitute,
+    remaining: MAX_TEXT_LENGTH,
+    matchSteps: { remaining: MAX_MATCH_STEPS },
+  };
 }
 
 /**
  * Expands `words`, a command name and its arguments, into fields like bash, for the shell
  * `session` in `world`:
  *
+ * - A word with a brace expression such as `{a,b}` or `{1..5}` becomes several words first (see
+ *   `expandBraces`).
  * - `~` expands to `HOME` (or the home of the session's user if `HOME` is unset), `~name` to
  *   the home of the user `name`, `~+` to `PWD` and `~-` to `OLDPWD`; an unknown user or an
  *   unset variable keeps the tilde prefix as text. The result is neither split nor globbed.
@@ -126,6 +152,8 @@ interface Context {
  *   `$@` are the positional parameters of a script or function (`Session.positional`), of which
  *   an interactive shell has none; `"$@"` gives each its own field, and `"$*"` joins them with
  *   the first character of `IFS`. `$!` is empty without background jobs.
+ * - `${name…}` with an operator gives another word for an unset parameter, its length, a part of it
+ *   or its value with a change (ADR 0191).
  * - `$(…)` runs its commands with `substitute` and gives their output without the line breaks at
  *   the end; `$((…))` gives the value of the arithmetic expression (ADR 0187).
  * - Unquoted expansion results are split at the characters of `IFS` (bash's default if unset,
@@ -136,8 +164,7 @@ interface Context {
  * - The arguments of the form `name=value` of a declaration builtin such as `export` expand like
  *   assignments: they are neither split nor globbed, so `export x=$y` keeps the blanks of `$y`.
  *
- * `$$` and `$-` give an "unsupported" error, and so does a word that bash would brace-expand
- * (`brace-expansion`, see `wouldBraceExpand`), and `large-text`: fields that together are
+ * `$$` and `$-` give an "unsupported" error, and so does `large-text`: fields that together are
  * longer than `MAX_TEXT_LENGTH`, found before the text is put together. Throws an Error if the
  * session's host is not part of `world`.
  */
@@ -147,19 +174,22 @@ export function expandWords(
   words: readonly Word[],
   substitute?: Substitution,
 ): WordsExpansion {
-  const context: Context = { world, session, substitute, remaining: MAX_TEXT_LENGTH };
+  const context = newContext({ world, session }, substitute);
   const fields: string[] = [];
   const declares = isDeclaration(words);
   for (const word of words) {
     try {
-      if (wouldBraceExpand(word.parts)) {
-        throw new ExpansionFailure("brace-expansion");
+      const expandedWords = expandBraces(word.parts, context.remaining);
+      if (expandedWords === "too-long") {
+        throw new ExpansionFailure("large-text");
       }
-      fields.push(
-        ...(declares && isAssignmentWord(word)
-          ? [expandWithoutSplitting(context, word.parts)]
-          : expandWord(context, word.parts)),
-      );
+      // The words that braces made are ordinary ones: `export a={1,$x}` splits `$x`.
+      const isAssignment = declares && isAssignmentWord(word) && expandedWords[0] === word.parts;
+      for (const parts of expandedWords) {
+        fields.push(
+          ...(isAssignment ? [expandWithoutSplitting(context, parts)] : expandWord(context, parts)),
+        );
+      }
     } catch (failure) {
       return failed(failure, word.start);
     }
@@ -174,6 +204,9 @@ function failed(
 ): { readonly ok: false; readonly error: ExpansionError } {
   if (failure instanceof ExpansionFailure || failure instanceof ExpansionMessage) {
     return { ok: false, error: failure.at(start) };
+  }
+  if (failure instanceof PatternBudgetExceeded) {
+    return { ok: false, error: { kind: "unsupported", feature: "complex-pattern", start } };
   }
   throw failure;
 }
@@ -197,12 +230,12 @@ export function expandAssignment(
  * assignments, here-documents and the word after `case`. `start` is the offset for an error.
  */
 export function expandText(
-  { world, session }: ExpansionState,
+  state: ExpansionState,
   parts: readonly WordPart[],
   start: number,
   substitute?: Substitution,
 ): AssignmentExpansion {
-  const context: Context = { world, session, substitute, remaining: MAX_TEXT_LENGTH };
+  const context = newContext(state, substitute);
   try {
     const value = expandWithoutSplitting(context, parts);
     return { ok: true, value, world: context.world, session: context.session };
@@ -218,16 +251,14 @@ export type PatternExpansion =
 
 /** Expands `parts` to a pattern of `case`, in which quoted characters stand for themselves. */
 export function expandPattern(
-  { world, session }: ExpansionState,
+  state: ExpansionState,
   parts: readonly WordPart[],
   start: number,
   substitute?: Substitution,
 ): PatternExpansion {
-  const context: Context = { world, session, substitute, remaining: MAX_TEXT_LENGTH };
+  const context = newContext(state, substitute);
   try {
-    const pattern = expandParts(context, parts).flatMap(({ text, quoted }) =>
-      Array.from(text, (c) => ({ c, quoted })),
-    );
+    const pattern = patternChars(context, parts);
     return { ok: true, pattern, world: context.world, session: context.session };
   } catch (failure) {
     return failed(failure, start);
@@ -241,12 +272,12 @@ export type ArithmeticExpansion =
 
 /** Expands `parts` and evaluates them as an arithmetic expression. */
 export function expandArithmetic(
-  { world, session }: ExpansionState,
+  state: ExpansionState,
   parts: readonly WordPart[],
   start: number,
   substitute?: Substitution,
 ): ArithmeticExpansion {
-  const context: Context = { world, session, substitute, remaining: MAX_TEXT_LENGTH };
+  const context = newContext(state, substitute);
   try {
     const value = arithmeticValue(context, parts);
     return { ok: true, value, world: context.world, session: context.session };
@@ -294,6 +325,13 @@ function expandWithoutSplitting(context: Context, parts: readonly WordPart[]): s
     .join("");
 }
 
+/** Expands `parts` to the characters of a pattern, in which quoted ones stand for themselves. */
+function patternChars(context: Context, parts: readonly WordPart[]): readonly PatternChar[] {
+  return expandParts(context, parts).flatMap(({ text, quoted }) =>
+    Array.from(text, (c) => ({ c, quoted })),
+  );
+}
+
 /** Expands `parts` one after the other and checks their length before they are put together. */
 function expandParts(context: Context, parts: readonly WordPart[]): readonly Piece[] {
   const pieces = parts.flatMap((part) => expandPart(context, part));
@@ -337,10 +375,9 @@ function expandPart(context: Context, part: WordPart): readonly Piece[] {
     case "tilde":
       return [expandTilde(context, part.user)];
     case "parameter":
-      if (part.name === "@" || (part.name === "*" && !part.quoted)) {
-        return positionalFields(context.session, part.quoted);
-      }
-      return [expanded(parameterValue(context.session, part.name), part.quoted)];
+      return part.operation === undefined
+        ? parameterPieces(context.session, part.name, part.quoted)
+        : expandOperation(context, part, part.operation);
     case "command":
       return [expanded(substitutedText(context, part.source), part.quoted)];
     case "arithmetic":
@@ -353,11 +390,190 @@ function expanded(text: string, quoted: boolean): Piece {
   return { text, quoted, split: !quoted };
 }
 
-/** The positional parameters as fields of their own: `$@` and an unquoted `$*`. */
-function positionalFields(session: Session, quoted: boolean): readonly Piece[] {
-  return (session.positional ?? []).flatMap((text, index) =>
+/** The value of the parameter `name`; `$@` and an unquoted `$*` give a field per parameter. */
+function parameterPieces(session: Session, name: string, quoted: boolean): readonly Piece[] {
+  return isList(name)
+    ? listPieces(session, name, session.positional ?? [], quoted)
+    : [expanded(parameterValue(session, name) ?? "", quoted)];
+}
+
+function isList(name: string): name is "@" | "*" {
+  return name === "@" || name === "*";
+}
+
+/** `items` as `$@` or `$*` gives them: `"$*"` joins them, the others give fields of their own. */
+function listPieces(
+  session: Session,
+  name: "@" | "*",
+  items: readonly string[],
+  quoted: boolean,
+): readonly Piece[] {
+  if (name === "*" && quoted) {
+    return [expanded(joined(session, items), true)];
+  }
+  return items.flatMap((text, index) =>
     index === 0 ? [expanded(text, quoted)] : [FIELD_END, expanded(text, quoted)],
   );
+}
+
+/** `items` with the first character of `IFS` between them. */
+function joined(session: Session, items: readonly string[]): string {
+  return items.join(Array.from(session.variables.get("IFS") ?? " ")[0] ?? "");
+}
+
+/** Expands `${name…}` with an operator (ADR 0191). */
+function expandOperation(
+  context: Context,
+  { name, quoted }: ParameterPart,
+  operation: ParameterOperation,
+): readonly Piece[] {
+  const value = operation.kind === "bad" ? undefined : parameterValue(context.session, name);
+  switch (operation.kind) {
+    case "bad":
+      throw new ExpansionMessage(`${operation.source}: bad substitution`);
+    case "length": {
+      const length = isList(name)
+        ? (context.session.positional ?? []).length
+        : Array.from(value ?? "").length;
+      return [expanded(String(length), quoted)];
+    }
+    case "indirect":
+      return parameterPieces(context.session, indirectName(name, value), quoted);
+    case "default":
+    case "assign":
+    case "error":
+    case "alternative": {
+      const isMissing = value === undefined || (operation.checksEmpty && value === "");
+      if (operation.kind === "alternative") {
+        return isMissing ? [expanded("", quoted)] : operandPieces(context, operation.word, quoted);
+      }
+      if (!isMissing) {
+        return parameterPieces(context.session, name, quoted);
+      }
+      if (operation.kind === "default") {
+        return operandPieces(context, operation.word, quoted);
+      }
+      if (operation.kind === "error") {
+        const reason = operation.checksEmpty ? "parameter null or not set" : "parameter not set";
+        const message =
+          operation.word.length === 0 ? reason : expandWithoutSplitting(context, operation.word);
+        throw new ExpansionMessage(`${name}: ${message}`);
+      }
+      return [expanded(assignDefault(context, name, operation.word), quoted)];
+    }
+    case "substring":
+      if (isList(name)) {
+        const { session } = context;
+        // `$0` comes before the first parameter.
+        const items = [session.shellName ?? SHELL_NAME, ...(session.positional ?? [])];
+        return listPieces(session, name, substring(context, items, operation, true), quoted);
+      }
+      return [
+        expanded(
+          value === undefined
+            ? ""
+            : substring(context, Array.from(value), operation, false).join(""),
+          quoted,
+        ),
+      ];
+    case "remove":
+    case "replace":
+    case "case": {
+      const change = textChange(context, operation);
+      return isList(name)
+        ? listPieces(context.session, name, (context.session.positional ?? []).map(change), quoted)
+        : [expanded(change(value ?? ""), quoted)];
+    }
+  }
+}
+
+/** The word after `:-` or `:+`; its unquoted text is split like the result of an expansion. */
+function operandPieces(
+  context: Context,
+  word: readonly WordPart[],
+  quoted: boolean,
+): readonly Piece[] {
+  const pieces = word.flatMap((part) =>
+    expandPart(context, part).map((piece) =>
+      part.kind === "text" && !part.quoted ? { ...piece, split: true } : piece,
+    ),
+  );
+  return pieces.length === 0 ? [expanded("", quoted)] : pieces;
+}
+
+/** The parameter that `${!name}` stands for, whose name is the `value` of `name`. */
+function indirectName(name: string, value: string | undefined): string {
+  if (value === undefined) {
+    throw new ExpansionMessage(`${name}: invalid indirect expansion`);
+  }
+  if (/^[A-Za-z_][A-Za-z0-9_]*\[.*\]$/su.test(value)) {
+    throw new ExpansionFailure("array-element");
+  }
+  if (value === "" || parameterAt(value, 0) !== value) {
+    throw new ExpansionMessage(`${value}: invalid variable name`);
+  }
+  return value;
+}
+
+/** `${name:=word}`: sets the variable `name` to `word` and returns its value. */
+function assignDefault(context: Context, name: string, word: readonly WordPart[]): string {
+  if (!/^[A-Za-z_]/u.test(name)) {
+    throw new ExpansionMessage(`$${name}: cannot assign in this way`);
+  }
+  const value = expandWithoutSplitting(context, word);
+  context.session = setVariable(context.session, name, value);
+  return value;
+}
+
+function substring(
+  context: Context,
+  items: readonly string[],
+  operation: Extract<ParameterOperation, { kind: "substring" }>,
+  isParameterList: boolean,
+): readonly string[] {
+  const offset = arithmeticValue(context, operation.offset);
+  const length =
+    operation.length === undefined ? undefined : arithmeticValue(context, operation.length);
+  const result =
+    isParameterList && length !== undefined && length < 0n
+      ? "negative"
+      : slice(items, offset, length);
+  if (result === "negative") {
+    throw new ExpansionMessage(`${operation.lengthSource}: substring expression < 0`);
+  }
+  return result;
+}
+
+/** The change that an operator with a pattern makes to a value. */
+function textChange(
+  context: Context,
+  operation: Extract<ParameterOperation, { kind: "remove" | "replace" | "case" }>,
+): (value: string) => string {
+  const { matchSteps } = context;
+  const pattern = patternChars(context, operation.pattern);
+  switch (operation.kind) {
+    case "remove":
+      return (value) => removeMatch(value, pattern, operation.side, operation.longest, matchSteps);
+    case "case":
+      return (value) => changeCase(value, pattern, operation.to, operation.all, matchSteps);
+    case "replace": {
+      const replacement = patternChars(context, operation.replacement);
+      return (value) => {
+        const result = replaceMatches(
+          value,
+          pattern,
+          replacement,
+          operation.scope,
+          matchSteps,
+          context.remaining,
+        );
+        if (result === undefined) {
+          throw new ExpansionFailure("large-text");
+        }
+        return result;
+      };
+    }
+  }
 }
 
 /** The output of the commands `source` without the line breaks at its end. */
@@ -408,7 +624,8 @@ function expandTilde(context: Context, user: string): Piece {
   return { text: home, quoted: true, split: false };
 }
 
-function parameterValue(session: Session, name: string): string {
+/** The value of the parameter `name`, or `undefined` if it is unset. */
+function parameterValue(session: Session, name: string): string | undefined {
   switch (name) {
     case "?":
       return String(session.exitStatus);
@@ -421,16 +638,16 @@ function parameterValue(session: Session, name: string): string {
     case "0":
       return session.shellName ?? SHELL_NAME;
     case "!":
-      return "";
+      return undefined;
     case "@":
     case "*": {
-      const separator = Array.from(session.variables.get("IFS") ?? " ")[0] ?? "";
-      return (session.positional ?? []).join(separator);
+      const { positional = [] } = session;
+      return positional.length === 0 ? undefined : joined(session, positional);
     }
     default:
       return /^[0-9]+$/.test(name)
-        ? (session.positional?.[Number(name) - 1] ?? "")
-        : (session.variables.get(name) ?? "");
+        ? session.positional?.[Number(name) - 1]
+        : session.variables.get(name);
   }
 }
 

@@ -31,10 +31,9 @@ const INPUTS: Readonly<Record<string, string>> = {
     "x=0123456789abcdef; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; echo $x > big.txt; cat big.txt big.txt big.txt",
   "notices.complex-pattern-not-simulated": "grep -E '(a{1,1000}){1,1000}' /etc/hostname",
   "notices.arithmetic-expansion": "echo $[1 + 2]",
-  "notices.parameter-expansion": "echo ${HOME:-/}",
+  "notices.parameter-expansion": "echo ${HOME@Q}",
   "notices.process-substitution": "cat <(ls)",
-  "notices.ansi-c-quoting": "echo $'a'",
-  "notices.locale-quoting": 'echo $"a"',
+  "notices.ansi-c-quoting": "echo $'\\xff'",
   "notices.history-expansion": "echo !!",
   "notices.background-job": "ls &",
   "notices.read-write-redirection": "ls <> out.txt",
@@ -46,7 +45,9 @@ const INPUTS: Readonly<Record<string, string>> = {
   "notices.array": "names=(a b)",
   "notices.process-id": "echo $$",
   "notices.shell-options": "echo $-",
-  "notices.brace-expansion": "mkdir {a,b}",
+  // 16 characters doubled 12 times: 65,536.
+  "notices.complex-pattern":
+    "x=0123456789abcdef; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; echo ${x//*a*X/}",
   // 16 characters doubled 17 times: two million.
   "notices.large-text":
     "x=0123456789abcdef; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x",

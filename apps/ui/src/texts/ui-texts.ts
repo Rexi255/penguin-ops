@@ -389,7 +389,6 @@ export const UI_TEXT_PLACEHOLDERS = {
   "notices.parameter-expansion": [],
   "notices.process-substitution": [],
   "notices.ansi-c-quoting": [],
-  "notices.locale-quoting": [],
   "notices.history-expansion": [],
   "notices.background-job": [],
   "notices.read-write-redirection": [],
@@ -402,7 +401,7 @@ export const UI_TEXT_PLACEHOLDERS = {
   "notices.process-id": [],
   "notices.shell-options": [],
   "notices.large-text": [],
-  "notices.brace-expansion": [],
+  "notices.complex-pattern": [],
   "notices.file-descriptor": [],
   "notices.reversed-redirection": [],
   /** The game command `help` without operands: the game's overview (ADR 0103). */

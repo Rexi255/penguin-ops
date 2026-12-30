@@ -650,6 +650,971 @@
         }
       ]
     },
+    "expansion": {
+      "setup": "mkdir -p docs src\ntouch a.txt b.txt docs/one.md src/main.c\n",
+      "cases": [
+        {
+          "script": "echo a{b,c}d\n",
+          "stdout": "abd acd\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {a,b}{1,2}\n",
+          "stdout": "a1 a2 b1 b2\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {1..5} {5..1} {a..e} {e..a}\n",
+          "stdout": "1 2 3 4 5 5 4 3 2 1 a b c d e e d c b a\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {1..10..3} {10..1..3} {1..10..-3} {a..k..2}\n",
+          "stdout": "1 4 7 10 10 7 4 1 1 4 7 10 a c e g i k\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {01..10} {1..010} {01..10..4} {-05..5..5} {1..3..0}\n",
+          "stdout": "01 02 03 04 05 06 07 08 09 10 001 002 003 004 005 006 007 008 009 010 01 05 09 -05 000 005 1 2 3\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {-2..2} {+1..3} {1..1}\n",
+          "stdout": "-2 -1 0 1 2 1 2 3 1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {a{b,c}} {a{b,c} {a,b}} {{a,b}\n",
+          "stdout": "{ab} {ac} {ab {ac a} b} {a {b\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {a,b{c,d},e} {a,{b,c}}\n",
+          "stdout": "a bc bd e a b c\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {} {a} a{}b {a,} x{,} {,}\n",
+          "stdout": "{} {a} a{}b a x x\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {a}b,c} {a}{b,c} {a..c}{1,2}\n",
+          "stdout": "a}b c {a}b {a}c a1 a2 b1 b2 c1 c2\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {1..a} {aa..c} {1..} {..3} {1...3} {1.5..3} {1..2..3..4}\n",
+          "stdout": "{1..a} {aa..c} {1..} {..3} {1...3} {1.5..3} {1..2..3..4}\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {99999999999999999999..1} {1..3..x}\n",
+          "stdout": "{99999999999999999999..1} {1..3..x}\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo \"{a,b}\" '{a,b}' \\{a,b} {a\\,b} {a\",\"b} {\"a,b\",c}\n",
+          "stdout": "{a,b} {a,b} {a,b} {a,b} {a,b} a,b c\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {\"\",a}x {\"a b\",c}\n",
+          "stdout": "x ax a b c\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {*.txt,docs/*}\n",
+          "stdout": "a.txt b.txt docs/one.md\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {a.txt,nofile}\n",
+          "stdout": "a.txt nofile\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=1; echo {$x,b}/c ${x}{a,b} {${x},2}\n",
+          "stdout": "1/c b/c 1a 1b 1 2\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {$(echo a b),c}\n",
+          "stdout": "a b c\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {~,/tmp} | tr ' ' '\\n' | wc -l\n",
+          "stdout": "2\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ~{nouser1,nouser2}\n",
+          "stdout": "~nouser1 ~nouser2\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "y={a,b}; echo $y\n",
+          "stdout": "{a,b}\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "export z={a,b}; echo $z\n",
+          "stdout": "b\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo n={a,b}\n",
+          "stdout": "n=a n=b\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "mkdir -p p/{x,y}/{1,2}; find p | sort\n",
+          "stdout": "p\np/x\np/x/1\np/x/2\np/y\np/y/1\np/y/2\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "cp a.txt{,.bak}; ls\n",
+          "stdout": "a.txt\na.txt.bak\nb.txt\ndocs\nsrc\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo hi > {a,b}; echo $?\n",
+          "stdout": "1\n",
+          "stderr": "../case.sh: line 1: {a,b}: ambiguous redirect\n",
+          "status": 0
+        },
+        {
+          "script": "for i in {1..3}; do echo $i; done\n",
+          "stdout": "1\n2\n3\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {a..c}.{txt,md}\n",
+          "stdout": "a.txt a.md b.txt b.md c.txt c.md\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "cat <<< {a,b}\n",
+          "stdout": "{a,b}\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {{a,b},{c,d}}\n",
+          "stdout": "a b c d\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {A..C}{x..z}\n",
+          "stdout": "Ax Ay Az Bx By Bz Cx Cy Cz\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo pre{one,two}post{3..4}\n",
+          "stdout": "preonepost3 preonepost4 pretwopost3 pretwopost4\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "case ab in a{b,c}) echo yes ;; *) echo no ;; esac\n",
+          "stdout": "no\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo $'a\\tb' $'it\\'s' $'\\x41\\102\\u0043\\U00000044' $'\\e[0m' | cat -A\n",
+          "stdout": "a^Ib it's ABCD ^[[0m$\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo $'a\\nb'\n",
+          "stdout": "a\nb\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo $'\\a\\b\\f\\v\\r\\\\\\\"\\?' | cat -A\n",
+          "stdout": "^G^H^L^K^M\\\"?$\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo $'\\q\\z\\8' $'\\cA' | cat -A\n",
+          "stdout": "\\q\\z\\8 ^A$\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo $'a\\0b' x\n",
+          "stdout": "a x\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo $'\\xc3\\xa4' $'\\u00e4'\n",
+          "stdout": "ä ä\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo \"$'a\\tb'\" a$'b'c $''x\n",
+          "stdout": "$'a\\tb' abc x\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo $'$HOME `date`'\n",
+          "stdout": "$HOME `date`\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo $\"hello $((1+1))\"\n",
+          "stdout": "hello 2\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo $'unterminated\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: unexpected EOF while looking for matching `''\n",
+          "status": 2
+        },
+        {
+          "script": "IFS=$'\\n'; for l in $(printf 'a b\\nc\\n'); do echo \"[$l]\"; done\n",
+          "stdout": "[a b]\n[c]\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=hello; echo ${#x} ${#nosuch} ${#}\n",
+          "stdout": "5 0 0\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=größe; echo ${#x}\n",
+          "stdout": "5\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "set -- a bb ccc; echo ${#3} ${#@} ${#*} ${#}\n",
+          "stdout": "3 3 3 3\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ${x:-default} ${x-default}\n",
+          "stdout": "default default\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=; echo \"[${x:-default}]\" \"[${x-default}]\"\n",
+          "stdout": "[default] []\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=1; echo ${x:-default} ${x-default} ${x:+other} ${x+other}\n",
+          "stdout": "1 1 other other\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo \"[${x:+other}]\" \"[${x+other}]\"\n",
+          "stdout": "[] []\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=; echo \"[${x:+other}]\" \"[${x+other}]\"\n",
+          "stdout": "[] [other]\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ${x:=new} $x\n",
+          "stdout": "new new\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=; echo \"[${x=new}]\" \"[$x]\"\n",
+          "stdout": "[] []\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ${x:=a b}; echo \"$x\"\n",
+          "stdout": "a b\na b\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ${1:=a}; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: $1: cannot assign in this way\n",
+          "status": 1
+        },
+        {
+          "script": "echo ${x:?}; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: x: parameter null or not set\n",
+          "status": 1
+        },
+        {
+          "script": "echo ${x?}; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: x: parameter not set\n",
+          "status": 1
+        },
+        {
+          "script": "x=; echo ${x:?is empty}; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: x: is empty\n",
+          "status": 1
+        },
+        {
+          "script": "echo ${x:?is not set}; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: x: is not set\n",
+          "status": 1
+        },
+        {
+          "script": "(echo ${x:?gone}); echo $?\n",
+          "stdout": "1\n",
+          "stderr": "../case.sh: line 1: x: gone\n",
+          "status": 0
+        },
+        {
+          "script": "x=1; echo ${x:?} ${x?}\n",
+          "stdout": "1 1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "for i in ${x:-a b c}; do echo \"[$i]\"; done\n",
+          "stdout": "[a]\n[b]\n[c]\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "for i in \"${x:-a b c}\"; do echo \"[$i]\"; done\n",
+          "stdout": "[a b c]\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "for i in ${x:-\"a b\" c}; do echo \"[$i]\"; done\n",
+          "stdout": "[a b]\n[c]\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "for i in ${x:-'a  b'} \"${x:-'a  b'}\"; do echo \"[$i]\"; done\n",
+          "stdout": "[a  b]\n['a  b']\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ${x:-$(echo sub)} ${x:-$((1+2))} ${x:-${y:-deep}} \"${x:-\"q u\"}\"\n",
+          "stdout": "sub 3 deep q u\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ${x:-~} | grep -c /\n",
+          "stdout": "1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo \"${x:-~}\" ${x:-\\}} \"${x:-\\}}\" \"${x:-a\\b\\$}\"\n",
+          "stdout": "~ } } a\\b$\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ${x:-*.txt} \"${x:-*.txt}\"\n",
+          "stdout": "a.txt b.txt *.txt\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "set --; echo \"${1:-none}\" \"${@:-none}\" \"$#\"\n",
+          "stdout": "none none 0\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "set -- a b; echo \"${1:-none}\" \"${3:-none}\" \"${@:-none}\"\n",
+          "stdout": "a none a b\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "f=archive.tar.gz; echo ${f%.gz} ${f%.*} ${f%%.*} ${f#*.} ${f##*.}\n",
+          "stdout": "archive.tar archive.tar archive tar.gz gz\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "p=/usr/local/bin/tool; echo ${p##*/} ${p%/*} ${p#/} ${p#/usr} ${p%nosuch} ${p#x}\n",
+          "stdout": "tool /usr/local/bin usr/local/bin/tool /local/bin/tool /usr/local/bin/tool /usr/local/bin/tool\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=aXbXc; echo ${x#*X} ${x##*X} ${x%X*} ${x%%X*} ${x#?} ${x%?} ${x##*} \"[${x%%*}]\"\n",
+          "stdout": "bXc c aXb a XbXc aXbX []\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x='a*b*c'; echo \"${x#*\\*}\" \"${x#*\"*\"}\" \"${x%'*'*}\"\n",
+          "stdout": "b*c b*c a*b\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=abc123; echo ${x%%[0-9]*} ${x##[a-z]} ${x##*[a-z]} ${x%[!0-9]*}\n",
+          "stdout": "abc bc123 123 ab\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=foo; p='f*'; echo \"[${x#$p}]\" \"[${x#\"$p\"}]\" \"[${x##$p}]\"\n",
+          "stdout": "[oo] [foo] []\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "set -- one.txt two.txt; echo ${@%.txt} \"${@#*o}\"\n",
+          "stdout": "one two ne.txt .txt\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x='a b c'; echo ${x% *} \"${x%% *}\"\n",
+          "stdout": "a b a\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=banana; echo ${x/a/o} ${x//a/o} ${x/#b/B} ${x/%a/A} ${x/#a/X} ${x/n*/N} ${x//an}\n",
+          "stdout": "bonana bonono Banana bananA banana baN ba\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=banana; echo ${x/a} ${x//a/} ${x//[an]/.} ${x/nosuch/y} \"[${x//*/y}]\" ${x//?/-}\n",
+          "stdout": "bnana bnn b..... banana [y] ------\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=a/b/c; echo ${x//\\//-} ${x////-} \"${x//\\//:}\" ${x/\\/b/}\n",
+          "stdout": "a-b-c a-b-c a:b:c a/c\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x='a b  c'; echo \"${x// /_}\" \"${x/ /}\" ${x// /, }\n",
+          "stdout": "a_b__c ab  c a, b, , c\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=abc; echo \"${x/b/[&]}\" \"${x/b/\\&}\" \"${x/b/\"&\"}\" ${x/b/&&}\n",
+          "stdout": "a[b]c a&c a&c abbc\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=abc; r='<&>'; echo \"${x/b/$r}\" \"${x/b/\"$r\"}\"\n",
+          "stdout": "a<b>c a<&>c\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=PATH:a:b; echo \"${x//:/$'\\n'}\"\n",
+          "stdout": "PATH\na\nb\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "set -- aa ba; echo \"${@/a/X}\" ${*//a/X}\n",
+          "stdout": "Xa bX XX bX\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=hello; echo ${x:1} ${x:1:3} ${x:0:1} ${x: -3} ${x: -3:2} ${x:1:-1} \"[${x:9}]\" \"[${x:2:0}]\"\n",
+          "stdout": "ello ell h llo ll ell [] []\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=hello; n=2; echo ${x:n} ${x:$n:1} ${x:n+1} ${x:(-2)} ${x:n>1?1:2:2}\n",
+          "stdout": "llo l lo lo el\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=hello; echo ${x:1:-9}; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: -9: substring expression < 0\n",
+          "status": 1
+        },
+        {
+          "script": "x=hello; echo \"[${x: -9}]\" \"[${x:0:99}]\" \"[${x:5}]\"\n",
+          "stdout": "[] [hello] []\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=größe; echo ${x:2:2}\n",
+          "stdout": "öß\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "set -- a b c d; echo ${@:2} - ${@:2:2} - ${@: -1} - ${*:3} - \"${@:4:1}\"\n",
+          "stdout": "b c d - b c - d - c d - d\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x='hello World'; echo \"${x^}\" \"${x^^}\" \"${x,}\" \"${x,,}\"\n",
+          "stdout": "Hello World HELLO WORLD hello World hello world\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=HELLO; echo ${x,} ${x,,} ${x,,[HL]} ${x^^[a]}\n",
+          "stdout": "hELLO hello hEllO HELLO\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=straße; echo ${x^^}\n",
+          "stdout": "STRAßE\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=banana; echo ${x^^a} ${x^b} ${x^a}\n",
+          "stdout": "bAnAnA Banana banana\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=y; y=value; echo ${!x}\n",
+          "stdout": "value\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ${!nosuch}; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: nosuch: invalid indirect expansion\n",
+          "status": 1
+        },
+        {
+          "script": "echo ${}; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: ${}: bad substitution\n",
+          "status": 1
+        },
+        {
+          "script": "echo ${a b}; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: ${a b}: bad substitution\n",
+          "status": 1
+        },
+        {
+          "script": "echo \"${x!}\"; echo $?\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: ${x!}: bad substitution\n",
+          "status": 1
+        },
+        {
+          "script": "echo ${x:-unterminated\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: unexpected EOF while looking for matching `}'\n",
+          "status": 2
+        },
+        {
+          "script": "x=5; echo ${x}${#x}\"${x}y\"\n",
+          "stdout": "515y\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=abc; cat << E\n${x:-no} ${y:-a \"b\" 'c'} ${#x} ${x^^} ${x/b/_}\nE\n",
+          "stdout": "abc a b 'c' 3 ABC a_c\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=5; echo $((${#x}+${y:-3}))\n",
+          "stdout": "4\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=abc; [ \"${x#a}\" = bc ] && echo same\n",
+          "stdout": "same\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "for f in *.txt; do echo \"${f%.txt}.md\"; done\n",
+          "stdout": "a.md\nb.md\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=\"  a  b  \"; echo ${x# } \"${x# }\"\n",
+          "stdout": "a b  a  b  \n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=a.b.c; IFS=.; echo ${x} ${x#a.} \"${x#a.}\"\n",
+          "stdout": "a b c b c b.c\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=abc; y=${x:1}${x:0:1}; echo $y\n",
+          "stdout": "bca\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x='it'\"'\"'s'; echo \"${x//\\'/_}\" ${x//\\'/\\\"}\n",
+          "stdout": "it_s it\"s\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "unset x; echo \"${x:-$'a\\tb'}\" ${x:-$'a\\tb'}\n",
+          "stdout": "a\tb a\tb\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=1; x=${x:+2}; echo $x; echo ${x:+$x$x}\n",
+          "stdout": "2\n22\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "greet() { echo \"Hello ${1:-World}, you have $# argument(s)\"; }; greet; greet Tux\n",
+          "stdout": "Hello World, you have 0 argument(s)\nHello Tux, you have 1 argument(s)\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=hello; n=-9; echo ${x:1:$n}; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: $n: substring expression < 0\n",
+          "status": 1
+        },
+        {
+          "script": "x=hello; echo \"[${x:}]\"; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: [${x:}]: bad substitution\n",
+          "status": 1
+        },
+        {
+          "script": "echo \"[${nosuch:0:-1}]\"; x=; echo ${x:0:-1}; echo after\n",
+          "stdout": "[]\n",
+          "stderr": "../case.sh: line 1: -1: substring expression < 0\n",
+          "status": 1
+        },
+        {
+          "script": "set -- a b; echo ${@:1:-1}; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: -1: substring expression < 0\n",
+          "status": 1
+        },
+        {
+          "script": "set -- a b c; echo \"${!#}\" ${!2}; x=1; echo ${!x}\n",
+          "stdout": "c\na\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x='a b'; echo ${!x}; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: a b: invalid variable name\n",
+          "status": 1
+        },
+        {
+          "script": "x=; echo ${!x}; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: : invalid variable name\n",
+          "status": 1
+        },
+        {
+          "script": "x=a.b.c; echo ${x//./\\\\} \"${x//./\\\\}\" '|' ${x/./\\/}\n",
+          "stdout": "a\\b\\c a\\b\\c | a/b.c\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "mkdir -p q; export d=~/{a,b}; echo \"$d\" | grep -c '~'\n",
+          "stdout": "1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo x{a,b}=~ | grep -c '~'\n",
+          "stdout": "1\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo {Z..a} | cat -A\n",
+          "stdout": "Z [  ] ^ _ ` a$\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "touch log{1..12}; ls log{1..3} log*2; rm log{1..12}; ls\n",
+          "stdout": "log1\nlog12\nlog2\nlog2\nlog3\na.txt\nb.txt\ndocs\nsrc\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=abab; echo ${x//ab/x} ${x//b*a/-} ${x/%b/} ${x/#ab}\n",
+          "stdout": "xx a-b aba ab\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ${##} ${#?} $#; x=5; echo ${x#5}.\n",
+          "stdout": "1 1 0\n.\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=\"one two\"; set -- $x; echo ${1^} ${2^^} ${@^}\n",
+          "stdout": "One TWO One Two\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo \"${x:-$(echo \"a  b\")}\" ${x:-$(echo \"a  b\")}\n",
+          "stdout": "a  b a b\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ${x:-`echo old`} ${x:-\"}\"} ${x:-'}'} \"${x:-{a}}\"\n",
+          "stdout": "old } } {a}\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "if [ -z \"${1+x}\" ]; then echo none; fi; echo ${1-unset}\n",
+          "stdout": "none\nunset\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "while read -r line; do echo \"${line%%=*} -> ${line#*=}\"; done <<< $'a=1\\nb=2=3'\n",
+          "stdout": "a -> 1\nb -> 2=3\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x='*.txt'; echo ${x/txt/md} ${x} \"${x}\"\n",
+          "stdout": "*.md a.txt b.txt *.txt\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=~/a/b; echo ${x#~/}\n",
+          "stdout": "a/b\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x='a\\b'; echo \"${x//\\\\/\\/}\" \"${x//\"\\\\\"/-}\"\n",
+          "stdout": "a/b a-b\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=abc; echo \"${x:0:1}${x: -1}\" ${x:${#x}-2}\n",
+          "stdout": "ac bc\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "f() { local n=${1:?name missing}; echo \"$n\"; }; f a; f; echo after\n",
+          "stdout": "a\n",
+          "stderr": "../case.sh: line 1: 1: name missing\n",
+          "status": 1
+        },
+        {
+          "script": "x=10; echo ${x:+$((x+1))} ${x:0:1}{a,b}\n",
+          "stdout": "11 1a 1b\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "for f in a.txt b.txt; do cp \"$f\" \"${f%.*}_$(echo old).${f##*.}\"; done; ls *old*\n",
+          "stdout": "a_old.txt\nb_old.txt\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo \"${x:=5}\"; echo $((x+1)); echo ${x:=6}\n",
+          "stdout": "5\n6\n5\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "y='p q'; export z={$y,b}; echo \"$z\"\n",
+          "stdout": "b\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "y='p q'; export k{1,2}=$y; echo \"$k1|$k2\"\n",
+          "stdout": "p|p\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo a\"b ${}\"c; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: b ${}: bad substitution\n",
+          "status": 1
+        },
+        {
+          "script": "echo a\"b\"${x.y}'c'; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: a\"b\"${x.y}'c': bad substitution\n",
+          "status": 1
+        },
+        {
+          "script": "cat << E\none ${} two\nE\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: one ${} two\n: bad substitution\n",
+          "status": 1
+        },
+        {
+          "script": "echo \"${x:-${y z}}\"; echo after\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: ${y z}: bad substitution\n",
+          "status": 1
+        },
+        {
+          "script": "alias l={a,b}; alias l\n",
+          "stdout": "alias l='b'\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "set -- {a..c}; echo $# \"$2\"\n",
+          "stdout": "3 b\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo \\{1..3} {1..3\\} {1,2\\,3}\n",
+          "stdout": "{1..3} {1..3} 1 2,3\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo ${x:-{a,b}} {${x:-1,2},3}\n",
+          "stdout": "{a,b} 1,2 3\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "x=abc; echo ${x/#/pre-} ${x/%/-post} \"[${x//}]\" \"[${x/}]\"\n",
+          "stdout": "pre-abc abc-post [abc] [abc]\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "set --; echo \"[${@/#/x}]\" \"[${*:1}]\" ${1+\"$@\"} end\n",
+          "stdout": "[] [] end\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "set -- \"a b\" c; for i in \"${@:-none}\" \"${@/ /_}\"; do echo \"[$i]\"; done\n",
+          "stdout": "[a b]\n[c]\n[a_b]\n[c]\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "set -- \"a b\" c; IFS=-; echo \"${*}\" \"${*#a}\" ${*}; echo \"${*:1:2}\"\n",
+          "stdout": "a b-c  b-c a b c\na b-c\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "y='p q'; export z={b,$y}; echo \"$z\"\n",
+          "stdout": "p\n",
+          "stderr": "",
+          "status": 0
+        },
+        {
+          "script": "echo \"${x:-a\"\n",
+          "stdout": "",
+          "stderr": "../case.sh: line 1: unexpected EOF while looking for matching `\"'\n",
+          "status": 2
+        },
+        {
+          "script": "echo \"${x:-\"a b}\"}\" \"${x:-\"}\"}\"\n",
+          "stdout": "a b} }\n",
+          "stderr": "",
+          "status": 0
+        }
+      ]
+    },
     "files": {
       "setup": "mkdir -p docs/sub empty\necho hello > a\necho world > b\necho inner > docs/c\necho deep > docs/sub/d\necho hidden > .hidden\necho space > 'with space'\n",
       "cases": [

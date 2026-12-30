@@ -463,8 +463,8 @@ export type UnsupportedExecution =
   | UnsupportedParameter
   /** Expanded words or a variable's value longer than `MAX_TEXT_LENGTH` (ADR 0172). */
   | "large-text"
-  /** A word that bash would brace-expand, such as `{a,b}` or `{1..5}` (ADR 0174). */
-  | "brace-expansion"
+  /** A pattern in `${…}` that takes too long, such as `${x//*a*b/}` for a long `x` (ADR 0191). */
+  | "complex-pattern"
   /** A redirection of a file descriptor other than 0, 1 and 2, such as `3> file`. */
   | "file-descriptor"
   /** Output redirection of standard input (`0> file`), or input redirection of `1<` or `2<`. */
