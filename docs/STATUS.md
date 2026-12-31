@@ -32,11 +32,6 @@ publishes it.
 
 - The ticket plans and the texts of chapters 3 and 4 (ADR 0193, ADR 0194) and their handbook entries were
   written without a workshop and need the owner's review.
-- Chapters 3 and 4 add floors to the chapter map and chapters to the inbox: the approved images of the
-  screenshot tests that show them are out of date, and CI's job "Styleguide" is red because of them. Update
-  them with `npm run screenshots:update` in the next cloud session (Linux only), or from the artifact
-  `browser-test-results` of the CI run, after the owner has seen the before/after images.
-  The scene `chapter-map-new` also failed because it counted two locked floors; it counts four since M7.2.
 - M6.3 needs the owner: `npm run differential:record -- --script differential.sh` writes a script that a
   normal user runs on a Debian 13 machine; its output is imported with `-- --import` (ADR 0189).
 - `grep --color` gives a notice, because the terminal shows no colours (ADR 0190). Whether it should, and
