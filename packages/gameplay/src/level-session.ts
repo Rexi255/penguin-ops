@@ -39,6 +39,7 @@ import {
   toGid,
   toUid,
   type TypedInput,
+  type WaitingFor,
   type World,
   buildWorld,
   clearHistory,
@@ -126,8 +127,8 @@ export interface IncompleteInput {
  */
 export interface WaitingInput<State extends ShellState> {
   readonly kind: "waiting";
-  /** Whether the terminal must not show what the player types, as for a password. */
-  readonly hidden: boolean;
+  /** What the command waits for: a line of the terminal, or the editor of `nano` (ADR 0195). */
+  readonly waitsFor: WaitingFor;
   /** Everything the input wrote so far. */
   readonly terminal: readonly TerminalEvent[];
   /** The session if the player presses Ctrl+C now; its exit status is 130. */
@@ -370,8 +371,8 @@ function runShell<State extends ShellState>(
     newCommands.length === 0 ? session.commandsUsed : [...session.commandsUsed, ...newCommands];
   const after: State = { ...session, world: result.world, shell: result.session, commandsUsed };
   if (result.waiting !== undefined) {
-    const { hidden } = result.waiting;
-    return { kind: "waiting", hidden, terminal: result.events, interrupted: after };
+    const { waiting: waitsFor, events: terminal } = result;
+    return { kind: "waiting", waitsFor, terminal, interrupted: after };
   }
   return {
     kind: "ran",

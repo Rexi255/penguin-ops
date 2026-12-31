@@ -79,7 +79,7 @@ describe("helpTopicKey", () => {
   });
 
   test("names none for a command the game does not simulate", () => {
-    expect(helpTopicKey("nano")).toBeUndefined();
+    expect(helpTopicKey("vi")).toBeUndefined();
     expect(helpTopicKey("")).toBeUndefined();
   });
 });

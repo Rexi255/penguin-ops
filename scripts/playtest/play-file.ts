@@ -24,7 +24,7 @@ export const PLAY_PLAYERS = ["alice", "max-2"] as const;
 export const PLAY_COLOR_SCHEMES = ["default", "retro-crt", "solarized", "high-contrast"] as const;
 export type PlayColorScheme = (typeof PLAY_COLOR_SCHEMES)[number];
 
-/** The keys an action may press: the terminal's editing keys and the game's F-keys. */
+/** The keys an action may press: the terminal's editing keys and those of the editor `nano`. */
 export const PLAY_KEYS = [
   "Tab",
   "Enter",
@@ -40,6 +40,20 @@ export const PLAY_KEYS = [
   "Control+L",
   "Control+A",
   "Control+E",
+  "PageUp",
+  "PageDown",
+  "Control+F",
+  "Control+G",
+  "Control+K",
+  "Control+O",
+  "Control+S",
+  "Control+U",
+  "Control+X",
+  "Control+/",
+  "Alt+E",
+  "Alt+N",
+  "Alt+U",
+  "Alt+6",
   "y",
   "n",
 ] as const;

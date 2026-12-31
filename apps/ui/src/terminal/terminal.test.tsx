@@ -3,7 +3,7 @@
 // cursor, runs what the player types, and maps the keys of bash to the terminal model; keys it
 // does not own (Esc, F-keys, Shift+Tab, paste) stay with the browser and the game screen.
 import { MANDATORY_LANGUAGES, type MandatoryLanguage } from "@penguin-ops/content";
-import { createGameClock } from "@penguin-ops/engine";
+import { createGameClock, MAX_TEXT_LENGTH, openEditor } from "@penguin-ops/engine";
 import {
   COMMAND_NAMES,
   GAME_START_TIME,
@@ -13,13 +13,14 @@ import {
   startLevel,
   startPlayground,
 } from "@penguin-ops/gameplay";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { loadTestContent } from "../content/test-content";
 import { TextsProvider } from "../texts/texts-context";
 import { createTexts } from "../texts/ui-texts";
+import { Editor } from "./editor";
 import { Terminal } from "./terminal";
 import { ticketTexts } from "../tickets/ticket-texts";
 import { createTerminal, insertText, submit, type TerminalState } from "./terminal-model";
@@ -32,13 +33,12 @@ const NAMES: Readonly<
   en: {
     output: "Terminal output",
     input: "Command line",
-    notice: "PenguinOps does not simulate the command nano yet, so the input stopped here.",
+    notice: "PenguinOps does not simulate the command vi yet, so the input stopped here.",
   },
   de: {
     output: "Terminalausgabe",
     input: "Befehlszeile",
-    notice:
-      "Den Befehl nano simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.",
+    notice: "Den Befehl vi simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.",
   },
 };
 
@@ -292,11 +292,11 @@ describe("Terminal", () => {
 
   test.each(MANDATORY_LANGUAGES)("shows a game notice in %s", async (language) => {
     const { log } = renderTerminal(language);
-    await userEvent.keyboard("nano{Enter}");
+    await userEvent.keyboard("vi{Enter}");
     const notice = log.querySelector(".terminal__notice");
     expect(notice?.textContent).toBe(NAMES[language].notice);
     expect(notice?.querySelector("svg.icon")).not.toBeNull();
-    expect(notice?.querySelector("code")?.textContent).toBe("nano");
+    expect(notice?.querySelector("code")?.textContent).toBe("vi");
   });
 
   test("types into a running command, which Ctrl+D ends", async () => {
@@ -358,10 +358,10 @@ describe("the game commands", () => {
 
   test("help NAME describes a command, or says that the game does not know it", async () => {
     const { log } = renderTerminal();
-    await userEvent.keyboard("help pwd nano{Enter}");
+    await userEvent.keyboard("help pwd vi{Enter}");
     expect(gameLines(log)).toEqual([
       "pwd prints the working directory: where you are.",
-      "PenguinOps does not know the command nano. help lists the commands you can use.",
+      "PenguinOps does not know the command vi. help lists the commands you can use.",
     ]);
   });
 
@@ -515,4 +515,93 @@ describe("the playground's terminal (ADR 0166)", () => {
       expect(onGameEvents).not.toHaveBeenCalled();
     },
   );
+});
+
+describe("the editor of nano (ADR 0195)", () => {
+  const editor = () => screen.queryByRole("document", { name: "Editor nano" });
+  const ctrl = (letter: string) => `{Control>}${letter}{/Control}`;
+
+  test("writes a file with the keyboard and gives the terminal back", async () => {
+    const { log, input } = renderTerminal();
+    await userEvent.keyboard("nano notes.txt{Enter}");
+    expect(editor()?.textContent).toContain("GNU nano 8.4");
+    expect(editor()?.textContent).toContain("[ New File ]");
+    expect(document.activeElement).toBe(input);
+    await userEvent.keyboard(`Hello{Enter}Tux${ctrl("o")}`);
+    expect(within(editor() ?? log).getByRole("status").textContent).toContain(
+      "Write to File: notes.txt",
+    );
+    await userEvent.keyboard(`{Enter}${ctrl("x")}`);
+    expect(editor()).toBeNull();
+    await userEvent.keyboard("cat notes.txt{Enter}");
+    expect(lines(log).slice(-3, -1)).toEqual(["Hello", "Tux"]);
+  });
+
+  test("pastes into the text", async () => {
+    renderTerminal();
+    await userEvent.keyboard("nano x{Enter}");
+    await userEvent.paste("one\r\ntwo");
+    expect(editor()?.textContent).toContain("two");
+    expect(editor()?.textContent).toContain("Modified");
+  });
+
+  test("keeps the browser's keys away from nano, except those of the game", async () => {
+    const { input } = renderTerminal();
+    await userEvent.keyboard("nano x{Enter}");
+    expect(fireEvent.keyDown(input, { key: "w", ctrlKey: true })).toBe(false);
+    expect(fireEvent.keyDown(input, { key: "u", altKey: true })).toBe(false);
+    expect(fireEvent.keyDown(input, { key: "Escape" })).toBe(true);
+    expect(fireEvent.keyDown(input, { key: "F1" })).toBe(true);
+    expect(fireEvent.keyDown(input, { key: "v", ctrlKey: true })).toBe(true);
+  });
+
+  test("Ctrl+C copies selected text and tells the position otherwise", async () => {
+    const { input } = renderTerminal();
+    await userEvent.keyboard("nano x{Enter}");
+    const shown = editor();
+    if (shown === null) {
+      throw new Error("the editor is not open");
+    }
+    document.getSelection()?.selectAllChildren(shown);
+    expect(fireEvent.keyDown(input, { key: "c", ctrlKey: true })).toBe(true);
+    document.getSelection()?.removeAllRanges();
+    expect(fireEvent.keyDown(input, { key: "c", ctrlKey: true })).toBe(false);
+    expect(shown.textContent).toContain("line 1/1");
+  });
+
+  test.each<[MandatoryLanguage, string, string]>([
+    ["en", "does not simulate the key ^T of nano", "^O saves"],
+    ["de", "Die Taste ^T von nano", "^O speichert"],
+  ])("the game's notices show in %s", async (language, notice, help) => {
+    renderTerminal(language);
+    await userEvent.keyboard(`nano x{Enter}${ctrl("t")}`);
+    const status = within(editor() ?? document.body).getByRole("status");
+    expect(status.textContent).toContain(notice);
+    await userEvent.keyboard(ctrl("g"));
+    expect(status.textContent).toContain(help);
+  });
+
+  test("says when a paste is too long for the game", async () => {
+    renderTerminal();
+    await userEvent.keyboard("nano x{Enter}");
+    await userEvent.paste("x".repeat(MAX_TEXT_LENGTH + 1));
+    expect(editor()?.textContent).toContain("more than a million characters");
+  });
+
+  test("a low terminal shows neither title nor shortcuts", () => {
+    const state = openEditor({
+      name: "x",
+      text: "a\n",
+      message: "Read 1 line",
+      lineNumbers: false,
+      isNextFile: false,
+    });
+    render(
+      <TextsProvider texts={createTexts(content.uiCatalogs, "en")}>
+        <Editor editor={state} size={{ rows: 2, columns: 40 }} />
+      </TextsProvider>,
+    );
+    expect(editor()?.textContent).not.toContain("GNU nano");
+    expect(editor()?.textContent).not.toContain("^G");
+  });
 });

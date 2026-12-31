@@ -15,7 +15,7 @@ const content = loadTestContent();
 
 /** An input that stops with each notice, by the notice's text key. */
 const INPUTS: Readonly<Record<string, string>> = {
-  "notices.command-not-simulated": "nano docs",
+  "notices.command-not-simulated": "vi docs",
   "notices.option-not-simulated": "ls -Z",
   "notices.variable-not-simulated": "HISTTIMEFORMAT=%F history",
   "notices.invalid-utf8-not-simulated": "echo -e '\\xff'",
@@ -26,6 +26,7 @@ const INPUTS: Readonly<Record<string, string>> = {
   "notices.input-after-new-shell": "bash; ls",
   "notices.endless-command-not-simulated": "ping localhost",
   "notices.game-output-not-simulated": "help > out.txt",
+  "notices.screen-output-not-simulated": "nano > out.txt",
   // 16 characters doubled 15 times are half a million; `cat` writes them three times.
   "notices.large-output-not-simulated":
     "x=0123456789abcdef; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; x=$x$x; echo $x > big.txt; cat big.txt big.txt big.txt",

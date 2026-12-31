@@ -353,6 +353,14 @@ export const UI_TEXT_PLACEHOLDERS = {
   "terminal.no-hints": [],
   /** The pager's game notice for a search too complex for the game's matcher (ADR 0171). */
   "terminal.pager-complex-pattern": [],
+  /** The accessible name of the screen of the editor `nano` (ADR 0195). */
+  "terminal.editor": [],
+  /** What the game shows for nano's help (Ctrl+G), in one row of the terminal. */
+  "terminal.editor-help": [],
+  /** The game's notice for a key of nano that it does not simulate; `key` is its name. */
+  "terminal.editor-key": ["key"],
+  /** The game's notice when a paste would make the text in nano too long (ADR 0172). */
+  "terminal.editor-large-text": [],
   /** What the terminal shows when the game failed while it ran an input (ADR 0172). */
   "terminal.input-failed": [],
   /*
@@ -374,6 +382,8 @@ export const UI_TEXT_PLACEHOLDERS = {
   "notices.endless-command-not-simulated": ["command"],
   /** The command notice `game-output-not-simulated` (ADR 0103). */
   "notices.game-output-not-simulated": ["command"],
+  /** The command notice `screen-output-not-simulated` (ADR 0195). */
+  "notices.screen-output-not-simulated": ["command"],
   /** The command notice `complex-pattern-not-simulated` (ADR 0171). */
   "notices.complex-pattern-not-simulated": ["command"],
   /** The command notice `large-output-not-simulated` (ADR 0172). */
@@ -506,6 +516,7 @@ export const UI_TEXT_PLACEHOLDERS = {
   "help-topics.mkdir": [],
   "help-topics.mktemp": [],
   "help-topics.mv": [],
+  "help-topics.nano": [],
   "help-topics.ncal": [],
   "help-topics.nl": [],
   "help-topics.nologin": [],

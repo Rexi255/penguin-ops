@@ -8,6 +8,8 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The editor `nano`: open, change and save files in the terminal, with cut and paste, undo, search, line
+  numbers and several files at once.
 - Chapter 4 "Pipes and redirection" with ten tickets: `|`, `>`, `>>`, `2>`, `/dev/null` and `tee`, with an
   entry for `tee` in the handbook, and an incident about somebody who hammers the intranet.
 - Chapter 3 "Search and find" with ten tickets: `grep`, `find`, `sort`, `uniq` and `cut`, each with its

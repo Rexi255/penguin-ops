@@ -12,6 +12,7 @@ import {
   createTerminal,
   deleteBackward,
   deleteForward,
+  editInTerminal,
   endInput,
   historyDown,
   historyUp,
@@ -23,6 +24,7 @@ import {
   moveRight,
   moveToEnd,
   moveToStart,
+  openedEditor,
   pageLines,
   pressTab,
   programKey,
@@ -272,12 +274,12 @@ describe("Enter", () => {
 
   test("shows a notice for unsupported syntax and for a command's notice", () => {
     expect(screenText(run(terminal(), "ls &")).at(-1)).toBe("[syntax-unsupported]");
-    expect(screenText(run(terminal(), "nano")).at(-1)).toBe("[notice]");
+    expect(screenText(run(terminal(), "vi")).at(-1)).toBe("[notice]");
   });
 
   test("finishes a partial line before a notice", () => {
-    const state = run(terminal(), "echo -n x; nano");
-    expect(screenText(state)).toEqual(["alice@desk:~$ echo -n x; nano", "x", "[notice]"]);
+    const state = run(terminal(), "echo -n x; vi");
+    expect(screenText(state)).toEqual(["alice@desk:~$ echo -n x; vi", "x", "[notice]"]);
     expect(state.screen.partial).toEqual([]);
   });
 });
@@ -483,9 +485,9 @@ describe("the output of the last input", () => {
 
 describe("the game commands", () => {
   test("help shows its overview and descriptions as lines of the game", () => {
-    const state = run(terminal(), "echo -n partial; help; help ls nano");
+    const state = run(terminal(), "echo -n partial; help; help ls vi");
     expect(screenText(state)).toEqual([
-      "alice@desk:~$ echo -n partial; help; help ls nano",
+      "alice@desk:~$ echo -n partial; help; help ls vi",
       "partial",
       "[help]",
       "[help-topic]",
@@ -495,7 +497,7 @@ describe("the game commands", () => {
       state.screen.lines.slice(3).map((line) => (line.kind === "game" ? line.message : line)),
     ).toEqual([
       { kind: "help-topic", topic: "ls" },
-      { kind: "help-unknown", topic: "nano" },
+      { kind: "help-unknown", topic: "vi" },
     ]);
   });
 
@@ -847,5 +849,55 @@ describe("levelSessionOf", () => {
     expect(() => levelSessionOf(playgroundTerminal())).toThrow(
       "The terminal plays the playground, not a level.",
     );
+  });
+});
+
+describe("the editor of nano (ADR 0195)", () => {
+  const SIZE = { rows: 24, columns: COLUMNS };
+  const key = (state: TerminalState, ...keys: string[]) =>
+    keys.reduce((current, name) => editInTerminal(current, { key: name }, SIZE), state);
+  const type = (state: TerminalState, text: string) => editInTerminal(state, { text }, SIZE);
+
+  test("covers the terminal, takes keys and text, and ends with the input", () => {
+    const waiting = run(terminal(), "nano notes.txt; echo done");
+    expect(openedEditor(waiting)).toMatchObject({ name: "notes.txt", lines: ["hello", ""] });
+    expect(screenText(waiting)).toEqual(["alice@desk:~$ nano notes.txt; echo done"]);
+    const typed = type(waiting, "a\r\nb ");
+    expect(openedEditor(typed)?.lines).toEqual(["a", "b hello", ""]);
+    const saved = key(typed, "^S");
+    expect(openedEditor(saved)).toMatchObject({ isModified: false, lines: ["a", "b hello", ""] });
+    const closed = key(saved, "^X");
+    expect(openedEditor(closed)).toBeUndefined();
+    expect(screenText(closed).at(-1)).toBe("done");
+    expect(screenText(run(closed, "cat notes.txt")).slice(-2)).toEqual(["a", "b hello"]);
+  });
+
+  test("the input's text before nano shows once", () => {
+    const state = key(type(run(terminal(), "echo first; nano x; echo last"), "y"), "^S", "^X");
+    expect(screenText(state)).toEqual([
+      "alice@desk:~$ echo first; nano x; echo last",
+      "first",
+      "last",
+    ]);
+  });
+
+  test("a second nano in the same input opens its own file", () => {
+    const second = key(run(terminal(), "nano a; nano notes.txt"), "^X");
+    expect(openedEditor(second)).toMatchObject({ name: "notes.txt", cutText: "" });
+    expect(openedEditor(key(second, "^X"))).toBeUndefined();
+  });
+
+  test("the rules are checked when nano closes", () => {
+    const saved = key(type(run(terminal(), "cd /var/log; nano ~/x"), "y"), "^S");
+    expect(saved.gameEvents).toEqual([]);
+    expect(key(saved, "^X").gameEvents).toEqual([{ kind: "solved" }]);
+  });
+
+  test("keys do nothing while no editor is open", () => {
+    const state = terminal();
+    expect(key(state, "^X")).toBe(state);
+    const reading = run(state, "read x");
+    expect(openedEditor(reading)).toBeUndefined();
+    expect(type(reading, "x")).toBe(reading);
   });
 });

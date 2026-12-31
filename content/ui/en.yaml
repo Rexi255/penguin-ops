@@ -175,6 +175,10 @@ terminal:
   output: Terminal output
   input: Command line
   pager: Pager screen
+  editor: Editor nano
+  editor-help: "^O saves, ^X exits, ^F searches, ^K cuts a line, ^U pastes it, M-U undoes. ^ is Ctrl, M- is Alt."
+  editor-key: PenguinOps does not simulate the key {key} of nano yet.
+  editor-large-text: PenguinOps does not simulate texts of more than a million characters.
   no-more-hints: You have seen all three hints for this ticket. They stay in the Tickets tab.
   no-hints: "There is no ticket here, so there are no hints either. Type `help` to see the commands you can try."
   pager-complex-pattern: PenguinOps cannot search with a pattern this complex yet. Press a key to go on.
@@ -191,6 +195,7 @@ notices:
   terminal-input-not-simulated: "{command} would now wait for you to type something. PenguinOps does not simulate that here, so the input stopped here."
   endless-command-not-simulated: "{command} would now keep running until you press Ctrl+C. PenguinOps does not simulate that yet, so the input stopped here."
   game-output-not-simulated: "{command} is a game command: its text appears only in the terminal, not in a pipe or a file, so the input stopped here."
+  screen-output-not-simulated: "{command} would draw its screen into a pipe or a file. PenguinOps does not simulate that, so the input stopped here."
   complex-pattern-not-simulated: PenguinOps cannot search with a pattern this complex in {command} yet, so the input stopped here.
   large-output-not-simulated: "{command} would write more than a million characters at once. PenguinOps does not simulate output that large, so the input stopped here."
   arithmetic-expansion: PenguinOps does not simulate the old form `$[…]` of arithmetic expansion, so the input stopped here. Write `$((…))` instead.
@@ -319,6 +324,7 @@ help-topics:
   mkdir: "`mkdir NAME` creates a directory. `mkdir -p` also creates the missing directories above it."
   mktemp: "`mktemp` creates an empty temporary file with a random name and prints its path. `mktemp -d` creates a directory instead."
   mv: "`mv SOURCE TARGET` moves or renames a file or a directory."
+  nano: "`nano FILE` opens a file in the editor, or starts a new one. Type to change the text; Ctrl+O and Enter save it, Ctrl+X closes nano. The two lines at the bottom show more keys: `^` is Ctrl, `M-` is Alt."
   ncal: "`ncal` shows a calendar like `cal`, with the weeks in columns."
   nl: "`nl FILE` prints a file with numbered lines and leaves empty lines without a number. `nl -b a` numbers those too."
   nologin: "`nologin` says that an account is not available. It is the shell of accounts that nobody should log in to."

@@ -367,8 +367,13 @@ Details and reasons: ADR 0005, ADR 0031, ADR 0032.
   `CommandTerminal.runFullScreen`, which the shell reports as a `full-screen` event. The first
   program is the pager of `less`; its pure model (`pager.ts`: `openPager`, `pagerKey`,
   `pagerView`) lives in the engine, and the UI's terminal model runs it on the whole terminal and
-  shows the input's later events once the player quits it. `man`, `top`, `nano` and later `vim`
-  join the same mechanism.
+  shows the input's later events once the player quits it. `man` and `top` can join this mechanism.
+- **Editor** (ADR 0195): `nano` writes files while it is open, so its command waits like `read` (ADR
+  0187) through `edit` of the terminal's standard input. `editor.ts` (`openEditor`, `editorKey`,
+  `typeInEditor`, `answerEditor`) is the pure model with the text functions of `editor-text.ts`, and
+  `editor-view.ts` lays out its screen. The editor gives a request (`save` or `close`); the UI's terminal
+  model adds it to the typed input, the input runs again, and `commands/nano.ts` writes the file and
+  replies.
 - **Rule evaluation** (ADR 0011, ADR 0067, `src/rules.ts`): rule types plus `all`, `any`,
   `not` as a discriminated union. `evaluateRule` checks a rule against the world, the player's
   session and the output of the last input (`terminalOutput` of its events): paths are

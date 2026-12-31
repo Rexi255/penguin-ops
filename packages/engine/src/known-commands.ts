@@ -80,7 +80,6 @@ const DEBIAN_COMMANDS = [
   "man",
   "more",
   "mount",
-  "nano",
   "perl",
   "tar",
   "umount",

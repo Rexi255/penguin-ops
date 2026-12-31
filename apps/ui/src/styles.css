@@ -2583,6 +2583,42 @@ pre {
   background: var(--color-terminal-cursor);
 }
 
+/* The editor of nano (ADR 0195) shares the pager's place and rows: the title bar, the text, and the
+   status bar with the shortcuts at the bottom. */
+.editor__bars {
+  margin-block-start: auto;
+}
+
+.editor__reverse {
+  background: var(--color-text);
+  color: var(--color-surface-terminal);
+}
+
+.editor__cursor {
+  background: var(--color-terminal-cursor);
+  color: var(--color-surface-terminal);
+}
+
+.editor__reverse,
+.editor__cursor {
+  text-shadow: none;
+}
+
+/* The game speaks in its own face, also in nano's status bar; a longer text covers the rows of the
+   text above it. */
+.editor__status {
+  overflow: visible;
+}
+
+.editor__notice {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  background: var(--color-surface-terminal);
+  font-family: var(--font-ui);
+  white-space: normal;
+}
+
 .terminal__page {
   min-block-size: 100%;
   padding-block: var(--space-2);

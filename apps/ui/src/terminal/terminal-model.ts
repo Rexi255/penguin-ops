@@ -11,19 +11,27 @@
 //
 // A command that reads from the terminal waits for what the player types (ADR 0187): the session
 // runs the whole input again with each line the player adds, and the screen shows only the events
-// that are new (`WaitingCommand`).
+// that are new (`WaitingCommand`). The editor of `nano` waits in the same way (ADR 0195): it covers
+// the terminal, and the input runs again when the player saves or closes the file.
 
 import {
   acceptHistoryLine,
+  answerEditor,
   AT_NEW_LINE,
   type CompletionMatch,
   completionQuestion,
   CONTINUATION_PROMPT,
   createGameClock,
+  editorKey,
+  type EditorSession,
+  type EditorSize,
+  type EditorState,
+  type EditorStep,
   formatCompletionList,
   type GameOutputKind,
   type HistoryNavigation,
   nextHistory,
+  openEditor,
   openPager,
   pagerKey,
   type PagerSize,
@@ -31,6 +39,7 @@ import {
   previousHistory,
   recordHistory,
   type Session,
+  typeInEditor,
   type TypedInput,
 } from "@penguin-ops/engine";
 import {
@@ -189,6 +198,8 @@ export interface WaitingCommand {
   readonly hidden: boolean;
   /** How many events of the input are on the screen already. */
   readonly shownEvents: number;
+  /** The editor of `nano` if the command waits for it (ADR 0195). */
+  readonly editor: EditorState | undefined;
 }
 
 /**
@@ -536,7 +547,13 @@ function runLine(
     state.session,
     acceptHistoryLine(state.session.shell, state.navigation),
   );
-  return run(state, screen, { input, session, typed: [], shownEvents: 0 }, columns, hintsShown);
+  return run(
+    state,
+    screen,
+    { input, session, typed: [], shownEvents: 0, editor: undefined },
+    columns,
+    hintsShown,
+  );
 }
 
 /** Runs the input of `waiting` again, with `typed` as what the player typed last. */
@@ -552,12 +569,12 @@ function runTyped(
 }
 
 /** An input to run: its text, the session before it, and how far it came before. */
-type InputRun = Pick<WaitingCommand, "input" | "session" | "typed" | "shownEvents">;
+type InputRun = Pick<WaitingCommand, "input" | "session" | "typed" | "shownEvents" | "editor">;
 
 function run(
   state: TerminalState,
   screen: Screen,
-  { input, session, typed, shownEvents }: InputRun,
+  { input, session, typed, shownEvents, editor }: InputRun,
   columns: number,
   hintsShown: number,
 ): TerminalState {
@@ -591,12 +608,20 @@ function run(
   const shown = showEvents(screen, result.terminal.slice(shownEvents), hints);
   switch (result.kind) {
     case "waiting": {
-      const { hidden, interrupted, terminal } = result;
+      const { waitsFor, interrupted, terminal } = result;
       return {
         ...next,
         ...shown,
         pending: undefined,
-        waiting: { input, session, interrupted, typed, hidden, shownEvents: terminal.length },
+        waiting: {
+          input,
+          session,
+          interrupted,
+          typed,
+          hidden: waitsFor.kind === "line" && waitsFor.hidden,
+          shownEvents: terminal.length,
+          editor: waitsFor.kind === "editor" ? editorAfter(editor, waitsFor.session) : undefined,
+        },
       };
     }
     case "ran":
@@ -611,6 +636,16 @@ function run(
         gameOutput: result.gameOutput,
       };
   }
+}
+
+/** The editor after the command answered it, or after it opened a file. */
+function editorAfter(
+  before: EditorState | undefined,
+  { opening, reply }: EditorSession,
+): EditorState {
+  return before === undefined || reply === undefined
+    ? openEditor(opening, before)
+    : answerEditor(before, reply);
 }
 
 /** Whether `event` shows a hint of the ticket. */
@@ -766,6 +801,37 @@ export function programKey(state: TerminalState, key: string, size: PagerSize): 
     return { ...state, ...showEvents(state.screen, program.rest, program.hintsShown) };
   }
   return pager === program.pager ? state : { ...state, program: { ...program, pager } };
+}
+
+/** The editor of `nano` that has the terminal, if it runs and no other program covers it. */
+export function openedEditor(state: TerminalState): EditorState | undefined {
+  return state.program === undefined ? state.waiting?.editor : undefined;
+}
+
+/**
+ * A key for the editor (ADR 0195), named like nano names it (`editorKeyOf`), or `text` that the
+ * player types or pastes, on a terminal of `size`. When the player saves or closes the file, the
+ * command goes on; `hintsShown` as for `submit`.
+ */
+export function editInTerminal(
+  state: TerminalState,
+  input: { readonly key: string } | { readonly text: string },
+  size: EditorSize,
+  hintsShown = 0,
+): TerminalState {
+  const { waiting } = state;
+  const editor = openedEditor(state);
+  if (editor === undefined || waiting === undefined) {
+    return state;
+  }
+  const step: EditorStep =
+    "key" in input
+      ? editorKey(editor, input.key, size)
+      : typeInEditor(editor, input.text.replace(/\r\n?/gu, "\n"), size);
+  const edited = { ...waiting, editor: step.state };
+  return step.request === undefined
+    ? { ...state, waiting: edited }
+    : runTyped(state, edited, { kind: "editor", request: step.request }, size.columns, hintsShown);
 }
 
 /**

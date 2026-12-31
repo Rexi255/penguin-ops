@@ -27,6 +27,7 @@ import {
 import { Icon } from "../icons/icon";
 import { InlineText } from "../texts/inline-text";
 import { useTexts } from "../texts/texts-context";
+import { Editor } from "./editor";
 import { GameLine, type TicketHints } from "./game-line";
 import { noticeKey, noticeText } from "./notice-text";
 import { Pager } from "./pager";
@@ -34,6 +35,7 @@ import {
   columnsFor,
   DEFAULT_COLUMNS,
   DEFAULT_ROWS,
+  editorKeyOf,
   programKeyOf,
   rowsFor,
   type TerminalKeyAction,
@@ -44,6 +46,7 @@ import {
   clearScreen,
   deleteBackward,
   deleteForward,
+  editInTerminal,
   endInput,
   historyDown,
   historyUp,
@@ -53,6 +56,7 @@ import {
   moveRight,
   moveToEnd,
   moveToStart,
+  openedEditor,
   pageLines,
   pressTab,
   programKey,
@@ -210,7 +214,8 @@ export function Terminal({
   useLayoutEffect(() => {
     const element = viewport.current;
     if (element !== null) {
-      element.scrollTop = state.program === undefined ? element.scrollHeight : 0;
+      const isCovered = state.program !== undefined || openedEditor(state) !== undefined;
+      element.scrollTop = isCovered ? 0 : element.scrollHeight;
     }
   }, [state]);
 
@@ -218,12 +223,28 @@ export function Terminal({
     input.current?.focus({ preventScroll: true });
   };
 
+  const edit = (typed: Parameters<typeof editInTerminal>[1]) => {
+    apply((current, width) =>
+      editInTerminal(current, typed, { rows: rows.current, columns: width }, hintsSeen.current),
+    );
+  };
+
+  /** Text that the player typed or pasted goes to the editor of `nano` or into the input line. */
+  const insert = (text: string) => {
+    if (text === "") {
+      return;
+    }
+    if (openedEditor(latest.current) !== undefined) {
+      edit({ text });
+    } else {
+      apply((current, width) => insertText(current, text, width));
+    }
+  };
+
   const takeTyped = (field: HTMLTextAreaElement) => {
     const text = field.value;
     field.value = "";
-    if (text !== "") {
-      apply((current, width) => insertText(current, text, width));
-    }
+    insert(text);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -241,6 +262,21 @@ export function Terminal({
         apply((current) =>
           programKey(current, key, { rows: rows.current, columns: columns.current }),
         );
+      }
+      return;
+    }
+    if (openedEditor(latest.current) !== undefined) {
+      // nano takes the keys with Ctrl and Alt too (ADR 0195); with text selected, Ctrl+C copies it.
+      const key = editorKeyOf(event);
+      if (key === "^C" && hasSelection()) {
+        return;
+      }
+      if (event.target !== input.current) {
+        focusInput();
+      }
+      if (key !== undefined) {
+        event.preventDefault();
+        edit({ key });
       }
       return;
     }
@@ -279,7 +315,7 @@ export function Terminal({
     event.preventDefault();
     const text = event.clipboardData.getData("text/plain");
     focusInput();
-    apply((current, width) => insertText(current, text, width));
+    insert(text);
   };
 
   // A click puts the focus back into the input line; selecting text with the mouse does not.
@@ -292,11 +328,13 @@ export function Terminal({
   const scrollback = useMemo(() => scrollbackLines(state.screen), [state.screen]);
   const pageContent = useMemo(() => pageLines(state.screen), [state.screen]);
   const active = activeLine(state);
+  const editor = openedEditor(state);
+  const isCovered = state.program !== undefined || editor !== undefined;
 
   return (
     <div
       ref={viewport}
-      className={state.program === undefined ? "terminal" : "terminal terminal--program"}
+      className={isCovered ? "terminal terminal--program" : "terminal"}
       role="log"
       aria-label={texts.plain("terminal.output")}
       tabIndex={-1}
@@ -333,6 +371,7 @@ export function Terminal({
       {/* A full-screen program covers the terminal like the alternate screen of xterm; the text
           field under it keeps the focus and passes the keys on. */}
       {state.program !== undefined && <Pager pager={state.program.pager} size={size} />}
+      {editor !== undefined && <Editor editor={editor} size={size} />}
       <span ref={measure} className="terminal__measure" aria-hidden="true">
         {"0".repeat(MEASURED_CELLS)}
       </span>

@@ -66,17 +66,17 @@ describe("help", () => {
   });
 
   test("says that it does not know a name and fails when no operand is known", () => {
-    const result = run("help nano");
+    const result = run("help vi");
     expect(result.events).toEqual([
-      { kind: "game-output", output: { kind: "help-unknown", topic: "nano" } },
+      { kind: "game-output", output: { kind: "help-unknown", topic: "vi" } },
     ]);
     expect(result.session.exitStatus).toBe(1);
   });
 
   test("shows every operand in order and succeeds when one is known", () => {
-    const result = run("help nano ls; echo $?");
+    const result = run("help vi ls; echo $?");
     expect(result.events).toEqual([
-      { kind: "game-output", output: { kind: "help-unknown", topic: "nano" } },
+      { kind: "game-output", output: { kind: "help-unknown", topic: "vi" } },
       { kind: "game-output", output: { kind: "help-topic", topic: "ls" } },
       { kind: "output", stream: "stdout", text: "0\n" },
     ]);

@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
   columnsFor,
   DEFAULT_ROWS,
+  editorKeyOf,
   programKeyOf,
   rowsFor,
   DEFAULT_COLUMNS,
@@ -152,5 +153,38 @@ describe("rowsFor", () => {
   test("falls back to 24 rows when a size is unknown", () => {
     expect(rowsFor(0, 24)).toBe(DEFAULT_ROWS);
     expect(rowsFor(576, Number.NaN)).toBe(DEFAULT_ROWS);
+  });
+});
+
+describe("editorKeyOf (ADR 0195)", () => {
+  test.each<[string, Partial<Omit<TerminalKey, "key">>, string]>([
+    ["x", { ctrlKey: true }, "^X"],
+    ["/", { ctrlKey: true, shiftKey: true }, "^/"],
+    ["ArrowLeft", { ctrlKey: true }, "^ArrowLeft"],
+    ["u", { altKey: true }, "M-U"],
+    ["Enter", {}, "Enter"],
+    ["Tab", {}, "Tab"],
+    ["PageDown", {}, "PageDown"],
+  ])("names %s %o like nano: %s", (name, modifiers, expected) => {
+    expect(editorKeyOf(key(name, modifiers))).toBe(expected);
+  });
+
+  test.each<[string, Partial<Omit<TerminalKey, "key">>]>([
+    ["a", {}],
+    ["A", { shiftKey: true }],
+    ["@", { ctrlKey: true, altKey: true }],
+    ["Escape", {}],
+    ["F1", {}],
+    ["Tab", { shiftKey: true }],
+    ["Tab", { altKey: true }],
+    ["v", { ctrlKey: true }],
+    ["C", { ctrlKey: true, shiftKey: true }],
+    ["+", { ctrlKey: true }],
+    ["-", { ctrlKey: true }],
+    ["0", { ctrlKey: true }],
+    ["k", { metaKey: true }],
+    ["Control", { ctrlKey: true }],
+  ])("leaves %s %o to the text field, the game and the browser", (name, modifiers) => {
+    expect(editorKeyOf(key(name, modifiers))).toBeUndefined();
   });
 });

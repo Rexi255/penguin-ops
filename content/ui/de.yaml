@@ -175,6 +175,10 @@ terminal:
   output: Terminalausgabe
   input: Befehlszeile
   pager: Pager-Bildschirm
+  editor: Editor nano
+  editor-help: "^O speichert, ^X beendet, ^F sucht, ^K schneidet eine Zeile aus, ^U fügt sie ein, M-U macht rückgängig. ^ ist Strg, M- ist Alt."
+  editor-key: Die Taste {key} von nano simuliert PenguinOps noch nicht.
+  editor-large-text: Texte mit mehr als einer Million Zeichen simuliert PenguinOps nicht.
   no-more-hints: Du hast alle drei Hinweise zu diesem Ticket gesehen. Sie bleiben im Tab Tickets.
   no-hints: "Hier gibt es kein Ticket, also auch keine Hinweise. Mit `help` siehst du die Befehle, die du ausprobieren kannst."
   pager-complex-pattern: Mit einem so verschachtelten Suchmuster kann PenguinOps noch nicht suchen. Drück eine Taste, um weiterzumachen.
@@ -191,6 +195,7 @@ notices:
   terminal-input-not-simulated: "{command} würde jetzt warten, bis du etwas eintippst. Das simuliert PenguinOps hier nicht, darum hat die Eingabe hier angehalten."
   endless-command-not-simulated: "{command} würde jetzt weiterlaufen, bis du Strg+C drückst. Das simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten."
   game-output-not-simulated: "{command} ist ein Spielbefehl: Sein Text erscheint nur im Terminal, nicht in einer Pipe oder Datei, darum hat die Eingabe hier angehalten."
+  screen-output-not-simulated: "{command} würde seinen Bildschirm in eine Pipe oder Datei zeichnen. Das simuliert PenguinOps nicht, darum hat die Eingabe hier angehalten."
   complex-pattern-not-simulated: Mit einem so verschachtelten Suchmuster kann PenguinOps in {command} noch nicht suchen, darum hat die Eingabe hier angehalten.
   large-output-not-simulated: "{command} würde mehr als eine Million Zeichen auf einmal ausgeben. So viel Ausgabe simuliert PenguinOps nicht, darum hat die Eingabe hier angehalten."
   arithmetic-expansion: Die alte Form `$[…]` der arithmetischen Expansion simuliert PenguinOps nicht, darum hat die Eingabe hier angehalten. Schreib stattdessen `$((…))`.
@@ -319,6 +324,7 @@ help-topics:
   mkdir: "`mkdir NAME` legt ein Verzeichnis an. `mkdir -p` legt auch die fehlenden Verzeichnisse darüber an."
   mktemp: "`mktemp` legt eine leere temporäre Datei mit zufälligem Namen an und gibt ihren Pfad aus. `mktemp -d` legt stattdessen ein Verzeichnis an."
   mv: "`mv QUELLE ZIEL` verschiebt oder benennt eine Datei oder ein Verzeichnis um."
+  nano: "`nano DATEI` öffnet eine Datei im Editor oder legt eine neue an. Tippe, um den Text zu ändern; Strg+O und Enter speichern ihn, Strg+X schließt nano. Die zwei Zeilen unten zeigen weitere Tasten: `^` ist Strg, `M-` ist Alt."
   ncal: "`ncal` zeigt einen Kalender wie `cal`, aber mit den Wochen in Spalten."
   nl: "`nl DATEI` gibt eine Datei mit nummerierten Zeilen aus, leere Zeilen bekommen keine Nummer. `nl -b a` nummeriert auch sie."
   nologin: "`nologin` sagt, dass ein Konto nicht verfügbar ist. Es ist die Shell von Konten, mit denen sich niemand anmelden soll."

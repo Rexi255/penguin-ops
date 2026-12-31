@@ -97,6 +97,22 @@ export {
   nextHistory,
   previousHistory,
 } from "./history-navigation";
+export {
+  answerEditor,
+  editorKey,
+  type EditorNotice,
+  type EditorOpening,
+  type EditorReply,
+  type EditorRequest,
+  type EditorSession,
+  type EditorSize,
+  type EditorState,
+  type EditorStep,
+  openEditor,
+  typeInEditor,
+} from "./editor";
+export { MAX_TEXT_LENGTH } from "./limits";
+export { type EditorRow, type EditorSegment, type EditorView, editorView } from "./editor-view";
 export { type Gid, MAX_ID, toGid, toUid, type Uid } from "./ids";
 export {
   type ChildCommand,
@@ -135,6 +151,7 @@ export {
   type TypedInput,
   type UnsupportedExecution,
   type VariableNotSimulated,
+  type WaitingFor,
 } from "./interpreter";
 export {
   type ControlOperator,

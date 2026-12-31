@@ -75,6 +75,7 @@ import { dmesg, lsblk, lscpu } from "./lsblk";
 import { mkdir } from "./mkdir";
 import { mktemp } from "./mktemp";
 import { mv } from "./mv";
+import { nano } from "./nano";
 import { nl } from "./nl";
 import { nproc } from "./nproc";
 import { numfmt } from "./numfmt";
@@ -142,6 +143,7 @@ export {
   ls,
   mkdir,
   mv,
+  nano,
   pwd,
   rm,
   rmdir,
@@ -248,6 +250,7 @@ export const COMMANDS: readonly RegisteredCommand[] = [
   mkdir,
   mktemp,
   mv,
+  nano,
   ncal,
   nl,
   nologin,

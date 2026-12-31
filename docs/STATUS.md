@@ -4,6 +4,8 @@ _Last updated: 2026-12-31_
 
 ## Recently completed
 
+- M8.1 The editor `nano` (ADR 0195): a pure model in the engine, saves by replay of the input, and its
+  screen in the terminal; played on the bench in both languages.
 - M7.2 Chapter 4 "Pipes and redirection" (ADR 0194): ten tickets on `|`, `>`, `>>`, `2>`, `/dev/null` and
   `tee`, the handbook entry of `tee`, and tests of their tips; play-tested on the bench in both languages.
 - M7.1 Chapter 3 "Search and find" (ADR 0193): ten tickets on `grep`, `find`, `sort`, `uniq` and `cut`,
@@ -12,8 +14,6 @@ _Last updated: 2026-12-31_
   command would change one.
 - M6.2d Options of the file commands: `ls -F`, `-p` and their long forms, `cp` and `mv` with `-n` and `-u`
   (`--update=…`), `mkdir -m`; checked against the sources of coreutils 9.7 in Debian.
-- M6.2b Shell expansions (ADR 0191): `{a,b}`, `{1..5}`, `$'…'`, and the operators of `${…}` such as
-  `${name:-default}` and `${file%.txt}`.
 
 ## In progress
 
@@ -25,11 +25,15 @@ publishes it.
 1. Publish the draft release of `v0.1.0` (the owner).
 2. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
    feel like it.
-3. ROADMAP M8, `nano` and chapter 5 "Editing files": split it into small packages first. M6.2c, colours
-   in the terminal, and M6.3, a recording of a real Debian 13, wait for the owner.
+3. ROADMAP M8.2: a way to use `nano` in reference solutions and play tests, then the ticket plan of chapter
+   5 "Editing files". M6.2c, colours in the terminal, and M6.3, a recording of a real Debian 13, wait for
+   the owner.
 
 ## Blockers and open questions
 
+- `nano` needs the owner's first try on Windows: whether Alt+U and the other Alt keys reach it although
+  Electron has a hidden menu, and its keys on a German keyboard. Its behaviour comes from nano's source
+  and was not compared with a real nano 8.4 (ADR 0195).
 - The ticket plans and the texts of chapters 3 and 4 (ADR 0193, ADR 0194) and their handbook entries were
   written without a workshop and need the owner's review.
 - M6.3 needs the owner: `npm run differential:record -- --script differential.sh` writes a script that a
@@ -80,7 +84,8 @@ publishes it.
 
 - The owner has not heard the UI sounds yet (Claude cannot listen); their recipes in
   `apps/ui/src/sounds/ui-sounds.ts` may need tuning after the first game on Windows (ADR 0113).
-- The pager of `less` (ADR 0149) has no screenshot scene yet.
+- The pager of `less` (ADR 0149) and the editor `nano` (ADR 0195) have no screenshot scenes yet; their
+  images can be made only on Linux.
 - The playground's practice files and intro (ADR 0165) and its place in the inbox (ADR 0166) were
   made without the owner's review. Commands run there count for no achievement; Story mode opens
   it silently after chapter 0.

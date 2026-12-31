@@ -210,8 +210,8 @@ describe("runInput: the shell", () => {
       "a\nbash: syntax error near unexpected token `fi'\n",
     );
     expect(game.session.shell.exitStatus).toBe(2);
-    expect(play(game, "nano\nfi").terminal).toEqual([
-      { kind: "notice", command: "nano", notice: { key: "command-not-simulated" } },
+    expect(play(game, "vi\nfi").terminal).toEqual([
+      { kind: "notice", command: "vi", notice: { key: "command-not-simulated" } },
     ]);
     expect(text(play(game, "for 1x in a; do ls; done").terminal)).toBe(
       "bash: `1x': not a valid identifier\n",
@@ -235,7 +235,11 @@ describe("runInput: the shell", () => {
         typed,
       });
     const waiting = run([]);
-    expect(waiting).toMatchObject({ kind: "waiting", hidden: true, terminal: [] });
+    expect(waiting).toMatchObject({
+      kind: "waiting",
+      waitsFor: { kind: "line", hidden: true },
+      terminal: [],
+    });
     if (waiting.kind !== "waiting") {
       throw new Error("the input does not wait");
     }
@@ -424,7 +428,7 @@ describe("runInput: the commands used (ADR 0119)", () => {
 
   test("counts no command that bash cannot find, that did not run or did not parse", () => {
     const game = start(CD_GOAL);
-    play(game, "nano notes.txt");
+    play(game, "vi notes.txt");
     play(game, "false && ls");
     play(game, "ls )");
     play(game, "echo ${HOME@Q}; ls");

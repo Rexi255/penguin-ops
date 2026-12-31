@@ -126,7 +126,7 @@ usage: sudo -h | -K | -k | -V
 $ sudo -l ls
 <option-not-simulated -l COMMAND>
 [1]
-$ sudo nano
+$ sudo vi
 <command-not-simulated>
 [1]
 `;

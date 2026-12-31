@@ -14,15 +14,14 @@ const LANGUAGES = [
     input: "Command line",
     output: "Terminal output",
     hint: "Hint 1 of 3",
-    notice: "PenguinOps does not simulate the command nano yet, so the input stopped here.",
+    notice: "PenguinOps does not simulate the command vi yet, so the input stopped here.",
   },
   {
     locale: "de-DE",
     input: "Befehlszeile",
     output: "Terminalausgabe",
     hint: "Hinweis 1 von 3",
-    notice:
-      "Den Befehl nano simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.",
+    notice: "Den Befehl vi simuliert PenguinOps noch nicht, darum hat die Eingabe hier angehalten.",
   },
 ] as const;
 
@@ -60,7 +59,7 @@ for (const language of LANGUAGES) {
       await expect(inputLine(page)).toHaveText("max@it-pc03:~$  ");
       await run(page, "pwd");
       await expect(log).toContainText("max@it-pc03:~$ pwd/home/max");
-      await run(page, "nano");
+      await run(page, "vi");
       await expect(page.locator(".terminal__notice")).toHaveText(language.notice);
       await run(page, "cd welcome");
       await expect(inputLine(page)).toHaveText("max@it-pc03:~/welcome$  ");
@@ -83,7 +82,7 @@ for (const language of LANGUAGES) {
     test("has no accessibility violations that axe-core finds", async ({ page }) => {
       await startGame(page);
       await run(page, "ls");
-      await run(page, "nano");
+      await run(page, "vi");
       await run(page, "help");
       await run(page, "hint");
       await page.keyboard.type("echo");

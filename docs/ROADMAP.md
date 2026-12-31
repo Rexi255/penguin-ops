@@ -430,6 +430,11 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
   - [x] M7.2 Chapter 4 "Pipes and redirection": its ticket plan (ADR 0194), ten tickets and the handbook
         entry of `tee`.
 - M8 `nano` and chapter 5; other full-screen programs (`more`, `man`, `top`).
+  - [x] M8.1 The editor `nano` (ADR 0195).
+  - [ ] M8.2 Files edited with `nano` in reference solutions and play tests, and the ticket plan of
+        chapter 5.
+  - [ ] M8.3 Chapter 5 "Editing files": its tickets and the handbook entry of `nano`.
+  - [ ] M8.4 The full-screen programs `more`, `man` and `top`.
 - M9 Chapters 6–7: users, groups and permissions; processes and resources.
 - M10 Chapter 8: services and logs.
 - M11 Multi-host engine, network and SSH: chapters 9–10.

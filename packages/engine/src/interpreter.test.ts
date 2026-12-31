@@ -1299,7 +1299,7 @@ describe("runScript: commands that run other commands (ADR 0185)", () => {
   test.each([
     ["child stopper", "stopper", { key: "option-not-simulated", option: "-z" }],
     ["child child stopper", "stopper", { key: "option-not-simulated", option: "-z" }],
-    ["child nano", "nano", { key: "command-not-simulated" }],
+    ["child vi", "vi", { key: "command-not-simulated" }],
     ["child /usr/sbin/chroot", "/usr/sbin/chroot", { key: "command-not-simulated" }],
   ])("%s stops the input with a notice that names the child", (input, command, notice) => {
     expect(runChild(input).events).toEqual([{ kind: "notice", command, notice }]);

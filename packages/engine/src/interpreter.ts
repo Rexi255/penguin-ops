@@ -7,6 +7,7 @@
 // can stop the input with a game notice when the player uses something it does not simulate
 // (ADR 0052).
 
+import type { EditorRequest, EditorSession } from "./editor";
 import type { PagerFile } from "./pager";
 import type { Clock, GameClock } from "./clock";
 import {
@@ -103,6 +104,11 @@ export type StandardInput =
        * nobody can type, as when a reference solution is checked.
        */
       readonly readLine?: (options?: { readonly hidden: boolean }) => string | undefined;
+      /**
+       * Shows the editor of `nano` and waits until it needs the command: to save, or to close the
+       * file (ADR 0195). Missing where `readLine` is.
+       */
+      readonly edit?: (session: EditorSession) => EditorRequest;
     }
   /**
    * Text from the previous command of a pipeline, or the content of a file (`< file`) at the
@@ -364,6 +370,11 @@ export interface GameOutputNotSimulated {
   readonly key: "game-output-not-simulated";
 }
 
+/** The editor `nano` whose standard output goes to a pipe or a file (ADR 0195). */
+export interface ScreenOutputNotSimulated {
+  readonly key: "screen-output-not-simulated";
+}
+
 /**
  * A real command that bash on Debian 13 would run, but that the game does not simulate
  * (`KNOWN_COMMANDS`, ADR 0130). The notice's `command` is its name.
@@ -399,7 +410,8 @@ export type CommandNotice =
   | InvalidUtf8NotSimulated
   | LastShellNotSimulated
   | TerminalInputNotSimulated
-  | GameOutputNotSimulated;
+  | GameOutputNotSimulated
+  | ScreenOutputNotSimulated;
 
 /**
  * A command that ran: its exit status (a whole number from 0 to 255), and the changed world and
@@ -519,13 +531,26 @@ export type ShellEvent =
       readonly start: number;
     }
   /** The player typed `input` for a running command; a `hidden` line must not show. */
-  | { readonly kind: "typed"; readonly input: TypedInput; readonly hidden: boolean }
+  | { readonly kind: "typed"; readonly input: TypedLine; readonly hidden: boolean }
   /** A command started a full-screen program (`CommandTerminal.runFullScreen`). */
   | { readonly kind: "full-screen"; readonly program: FullScreenProgram };
 
-/** What the player types for a running command: a line with Enter, or Ctrl+D. */
+/**
+ * What the player gives a running command: a line with Enter, Ctrl+D, or what the editor of `nano`
+ * asks the command for (ADR 0195).
+ */
 export type TypedInput =
-  { readonly kind: "line"; readonly text: string } | { readonly kind: "end" };
+  | { readonly kind: "line"; readonly text: string }
+  | { readonly kind: "end" }
+  | { readonly kind: "editor"; readonly request: EditorRequest };
+
+/** What the player types on a line of the terminal. */
+type TypedLine = Exclude<TypedInput, { readonly kind: "editor" }>;
+
+/** What a command waits for: a line, which must not show if `hidden`, or the editor of `nano`. */
+export type WaitingFor =
+  | { readonly kind: "line"; readonly hidden: boolean }
+  | { readonly kind: "editor"; readonly session: EditorSession };
 
 /** What `runScript` needs. */
 export interface ScriptRun {
@@ -553,10 +578,10 @@ export interface ScriptResult {
   readonly session: Session;
   readonly events: readonly ShellEvent[];
   /**
-   * A command waits for the player to type (`ScriptRun.typed`); a `hidden` line must not show. The
-   * world and the session are the ones that Ctrl+C leaves behind.
+   * A command waits for the player to type (`ScriptRun.typed`). The world and the session are the
+   * ones that Ctrl+C leaves behind.
    */
-  readonly waiting?: { readonly hidden: boolean };
+  readonly waiting?: WaitingFor;
 }
 
 /** How far the game clock moves for each input the player runs: one second, in milliseconds. */
@@ -636,9 +661,9 @@ class Discard extends Error {
   }
 }
 
-/** A command needs a line that the player has not typed yet. */
+/** A command needs something that the player has not typed yet. */
 class Waiting extends Error {
-  constructor(readonly hidden: boolean) {
+  constructor(readonly waitsFor: WaitingFor) {
     super("waiting for the player");
   }
 }
@@ -824,7 +849,7 @@ export function runScript(run: ScriptRun): ScriptResult {
   }
   const runner = new Runner(run);
   let state: ShellState = { world: run.world, session: run.session };
-  let waiting: { readonly hidden: boolean } | undefined;
+  let waiting: WaitingFor | undefined;
   try {
     state = runner.runInput(state, run.script);
   } catch (failure) {
@@ -836,7 +861,7 @@ export function runScript(run: ScriptRun): ScriptResult {
       runner.events.push(failure.event);
       state = withExitStatus(runner.lastState ?? state, ABORT_STATUS);
     } else if (failure instanceof Waiting) {
-      waiting = { hidden: failure.hidden };
+      waiting = failure.waitsFor;
       state = withExitStatus(runner.lastState ?? state, INTERRUPTED);
     } else if (failure instanceof Jump) {
       state = runner.leaveShell(failure);
@@ -1028,6 +1053,8 @@ class Runner {
   /** The commands that are running and may hold output back, the outermost first. */
   private readonly attempts: Attempt[] = [];
   private readonly terminal: Output;
+  /** How many events were there when a command last waited: they are on the screen already. */
+  private shownEvents = 0;
   private steps = 0;
   private depth = 0;
   private written = 0;
@@ -1092,24 +1119,47 @@ class Runner {
       return;
     }
     const last = this.events.at(-1);
-    if (last?.kind === "output" && last.stream === stream) {
+    if (
+      this.events.length > this.shownEvents &&
+      last?.kind === "output" &&
+      last.stream === stream
+    ) {
       this.events[this.events.length - 1] = { ...last, text: last.text + text };
     } else {
       this.events.push({ kind: "output", stream, text });
     }
   }
 
-  /** The next line the player typed, or Ctrl+D; stops the input if there is none yet. */
-  private nextTyped(hidden: boolean): TypedInput {
+  /** What the player gave next; stops the input if there is nothing yet. */
+  private nextInput(waitsFor: WaitingFor): TypedInput {
     for (const attempt of this.attempts) {
       attempt.release();
     }
     const input = this.typed?.shift();
     if (input === undefined) {
-      throw new Waiting(hidden);
+      throw new Waiting(waitsFor);
+    }
+    this.shownEvents = this.events.length;
+    return input;
+  }
+
+  /** The next line the player typed, or Ctrl+D. */
+  private nextTyped(hidden: boolean): TypedLine {
+    const input = this.nextInput({ kind: "line", hidden });
+    if (input.kind === "editor") {
+      throw new Error("the editor is not open");
     }
     this.events.push({ kind: "typed", input, hidden });
     return input;
+  }
+
+  /** What the editor asks its command for next. */
+  private nextRequest(session: EditorSession): EditorRequest {
+    const input = this.nextInput({ kind: "editor", session });
+    if (input.kind !== "editor") {
+      throw new Error("the editor takes no lines");
+    }
+    return input.request;
   }
 
   /** Counts a command or a round of a loop; stops an input that would run on and on. */
@@ -1905,10 +1955,11 @@ class Runner {
       const input = this.nextTyped(options?.hidden ?? false);
       return input.kind === "line" ? input.text : undefined;
     };
+    const edit = (session: EditorSession): EditorRequest => this.nextRequest(session);
     const first = new Attempt(false);
     let result: CommandResult;
     try {
-      result = call({ kind: "terminal", readLine }, first);
+      result = call({ kind: "terminal", readLine, edit }, first);
     } finally {
       first.release();
     }

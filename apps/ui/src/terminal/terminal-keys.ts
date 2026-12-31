@@ -115,6 +115,55 @@ export function programKeyOf(event: TerminalKey): string | undefined {
   return key;
 }
 
+/** The keys that the editor of `nano` gets by their names. */
+const EDITOR_KEYS: ReadonlySet<string> = new Set([
+  "Enter",
+  "Backspace",
+  "Delete",
+  "Insert",
+  "Tab",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "Home",
+  "End",
+  "PageUp",
+  "PageDown",
+]);
+
+/** What Ctrl with these keys does for the window: it zooms. nano has no use for them. */
+const ZOOM_KEYS = "+-=0";
+
+/**
+ * The key that the editor of `nano` gets (ADR 0195), named like nano names it: `^X` for Ctrl+X,
+ * `M-U` for Alt+U, and `KeyboardEvent.key` for keys such as Enter. `undefined` for typed characters,
+ * which come through the terminal's text field, and for the keys that stay with the game and the
+ * browser: Esc and the F-keys (ADR 0020), Shift+Tab, Ctrl+V, which pastes (nano's own Ctrl+V does
+ * what PageDown does), Ctrl+Shift with a letter, and the zoom keys.
+ */
+export function editorKeyOf(event: TerminalKey): string | undefined {
+  const { key, ctrlKey, altKey, metaKey, shiftKey } = event;
+  const isCharacter = Array.from(key).length === 1;
+  if (metaKey || (ctrlKey && altKey) || (!isCharacter && !EDITOR_KEYS.has(key))) {
+    return undefined;
+  }
+  if (key === "Tab" && (shiftKey || ctrlKey || altKey)) {
+    return undefined;
+  }
+  if (ctrlKey) {
+    const isLetter = /^[a-z]$/iu.test(key);
+    if (ZOOM_KEYS.includes(key) || (isLetter && (shiftKey || key.toLowerCase() === PASTE_LETTER))) {
+      return undefined;
+    }
+    return `^${isCharacter ? key.toUpperCase() : key}`;
+  }
+  if (altKey) {
+    return `M-${isCharacter ? key.toUpperCase() : key}`;
+  }
+  return isCharacter ? undefined : key;
+}
+
 /** The terminal width when it cannot be measured, the classic 80 columns. */
 export const DEFAULT_COLUMNS = 80;
 
