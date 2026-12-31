@@ -1,0 +1,58 @@
+title: Das Intranet ist weg!
+ticket: |
+  **Störfall:** Das Intranet ist weg! Ich habe sofort „Es ist immer DNS“ gesagt, aber diesmal ist es das nicht. `web01` bekommt so viele Anfragen, dass es nicht mehr hinterherkommt. Irgendwer hämmert darauf ein.
+
+  Ich habe sein Log nach `/srv/it/logs/web01-access.log` kopiert. Jede Zeile ist eine Anfrage und **beginnt mit der IP-Adresse**, von der sie kam, danach kommt ein Leerzeichen.
+
+  1. **Welche Adresse** schickt die meisten Anfragen? Zähle sie.
+  2. **Welches Gerät** ist das? Sie stehen alle in `/srv/it/addresses.csv`.
+  3. Speichere **alle Anfragen dieser Adresse** in `evidence.txt` in deinem Home-Verzeichnis. Jana will es schriftlich.
+
+  Bonus: **Welche Seite** will das Gerät so dringend haben? Im Log ist die Seite das 7. Feld.
+hints:
+  - "Ausschneiden, sortieren, zählen: Das hast du bei Herberts Bestellungen auch gemacht. Danach findet `grep` das Gerät, und die Zeilen für die Beweise findet es auch."
+  - "`cut -d ' ' -f 1` schneidet die Adressen aus, und `sort | uniq -c | sort -nr` stellt die häufigste nach oben. Such diese Adresse dann in `addresses.csv` und im Log, und schick das zweite Ergebnis mit `>` in die Datei."
+  - "Tippe `cut -d ' ' -f 1 /srv/it/logs/web01-access.log | sort | uniq -c | sort -nr`, dann `grep 10.0.3.77 /srv/it/addresses.csv`, dann `grep 10.0.3.77 /srv/it/logs/web01-access.log > ~/evidence.txt`."
+explanation:
+  text: |
+    Das ist eine echte Log-Analyse, und Admins machen sie genau so: zählen, wer auffällt, herausfinden, wer das ist, und die Beweise sichern. Die Pipe `cut | sort | uniq -c | sort -nr` funktioniert bei jedem Log, egal, wie groß es ist.
+
+    Fast jede Sekunde eine Anfrage, immer nach `/charts.html`. Auch die Kaffeemaschine war verdächtig, aber sie hat nur dreimal gefragt, ob noch Milch da ist.
+  options:
+    - ["cut -d ' ' -f 1 file", "Das erste Feld jeder Zeile, getrennt durch Leerzeichen."]
+    - ["... | sort | uniq -c | sort -nr", "Zählt gleiche Zeilen, die häufigsten ganz oben."]
+    - ["grep word file > copy", "Speichert alle Zeilen mit dem Wort in einer neuen Datei."]
+  example: wc -l ~/evidence.txt
+step-count: |
+  `10.0.3.77`, mit 33 Anfragen in gut einer Minute. So schnell kann niemand lesen. Welches Gerät ist das?
+step-device: |
+  `management-pc01`. Dritter Stock. Herbert. Sichere die Beweise, bevor er „aufräumt“.
+tip-unsorted: |
+  Dieselbe Adresse taucht immer wieder auf, weil `uniq` nur benachbarte Zeilen vergleicht. Setz ein `sort` vor `uniq -c`.
+tip-whole-lines: |
+  Jede Zeile hat eine andere Uhrzeit, also sind keine zwei gleich. Schneide mit `cut -d ' ' -f 1` das erste Feld aus, bevor du zählst.
+tip-whole-list: |
+  Das Gerät ist dabei, zusammen mit allen anderen. `grep` mit der Adresse zeigt nur die Zeile, auf die es ankommt.
+tip-too-much: |
+  In den Beweisen stehen auch Anfragen von Leuten, die nichts angestellt haben. Lass `grep 10.0.3.77` die Zeilen aussuchen; `>` ersetzt den alten Inhalt.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/it` und `ls /srv/it/logs` zeigen die genauen Namen.
+extra_goals:
+  page: Finde heraus, welche Seite die Adresse angefragt hat, und zähle, wie oft.
+mails:
+  night-watch:
+    from: Herbert Zwerg
+    subject: Es war der Nachtwächter
+    body: |
+      Hallo,
+
+      Kai war bei mir im Büro. Er war sehr freundlich und hat ziemlich lange gelacht.
+
+      Ich hatte die neuen Zwergen-Charts im Intranet offen und wollte dem Nachtwächter einen Ehrenplatz geben. Also habe ich ihn auf meine Tastatur gestellt. Auf eine Taste namens F5. Woher sollte ich wissen, dass sie die Seite neu lädt?
+
+      Er war den ganzen Morgen dabei. Diesen Fleiß muss man bewundern.
+
+      Jetzt steht er auf der Fensterbank, und das Intranet läuft wieder. Schönes Wochenende! Du hast es dir verdient.
+
+      Herbert Zwerg
+      Geschäftsführer

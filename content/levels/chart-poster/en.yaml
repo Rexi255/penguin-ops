@@ -1,0 +1,34 @@
+title: The charts go on the wall
+ticket: |
+  Hello! The gnome charts were a great success. Now I want them as a **poster** in the canteen!
+
+  Kai says he can print it, but he needs a **file**, not "something on your screen". So please put the sorted list, the best seller at the top, into `charts.txt` in your home directory.
+
+  The numbers are where they were: `/srv/company/sales/gnomes-2025.txt`.
+
+  For the lift, I would like a small version with only the **first three**: `top3.txt`, also in your home directory.
+hints:
+  - "You know the command for the sorted list from yesterday. Its output does not have to go to the screen: one character sends it into a file."
+  - "`command > file` writes the output into the file. `sort -nr` sorts by numbers, the largest first, and `~` is your home directory."
+  - "Type `sort -nr /srv/company/sales/gnomes-2025.txt > ~/charts.txt`."
+explanation:
+  text: |
+    `>` redirects the output of a command into a file. The screen stays empty, and that is a good sign. The file is created if it does not exist yet.
+
+    **Careful:** if the file exists, `>` replaces its content without asking. And never use the same file on both sides: `sort list.txt > list.txt` leaves you with an empty file, because the shell empties it before `sort` starts to read.
+
+    The poster is up. Somebody has drawn a crown on the tax advisor. Herbert denies everything.
+  options:
+    - ["command > file", "Write the output into the file and replace what was there."]
+    - ["command | head -n 3 > file", "A redirection also works at the end of a pipe."]
+  example: cat ~/charts.txt
+tip-screen: |
+  The order is right! But it is only on your screen. Run the command once more and add `> ~/charts.txt`.
+tip-order: |
+  `charts.txt` exists now, but the best seller is not at the top of a list sorted by numbers. `cat ~/charts.txt` shows what is in it. Just try again: `>` replaces the old content.
+tip-permission: |
+  You may read the files in there, but not write. In your home directory you may do anything: `> ~/charts.txt`.
+tip-spelling: |
+  The shell is picky about spelling. `ls /srv/company/sales` shows the exact names.
+extra_goals:
+  top-three: Write only the first three gnomes of the charts to `~/top3.txt`.

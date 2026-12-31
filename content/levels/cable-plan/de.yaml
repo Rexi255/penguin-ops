@@ -1,0 +1,29 @@
+title: Kais Kabelplan
+ticket: |
+  Ich brauche meinen Kabelplan, `cable-plan.txt`. Ich habe ihn an einen vernünftigen Ort gelegt. Genau das ist das Problem: An vernünftigen Orten suche ich nie.
+
+  Er kann **überall auf diesem Rechner** sein, also such ab `/`. Du wirst sehr oft `Permission denied` bekommen, denn manche Ordner gehen uns nichts an. Davon will ich nichts sehen. **Nur den Pfad**, bitte.
+
+  Jana dagegen sammelt solche Meldungen. Wenn du magst, speichere sie für sie in `no-access.txt` in deinem Home-Verzeichnis.
+hints:
+  - "`find` gibt seine Ergebnisse und seine Fehlermeldungen auf zwei getrennten Wegen aus. Die Fehler haben die Nummer 2, und du kannst sie allein umleiten."
+  - "`2> file` leitet nur die Fehlermeldungen um. Die Datei `/dev/null` verschluckt alles, was du hineinschreibst."
+  - "Tippe `find / -name cable-plan.txt 2> /dev/null`."
+explanation:
+  text: |
+    Jeder Befehl hat zwei Ausgaben: die normale (Nummer 1) und die für Fehler (Nummer 2). Beide landen auf dem Bildschirm, deshalb sehen sie gleich aus. `>` leitet die normale Ausgabe um, und `2>` leitet die Fehler um.
+
+    `/dev/null` ist eine Datei, die alles vergisst. Sie ist der richtige Ort für Meldungen, die du nicht brauchst. Sieh sie dir aber einmal an, bevor du sie wegwirfst: Manchmal steht der Grund darin.
+
+    Port 3: „nobody knows, do not unplug“. So einen gibt es in jedem Gebäude.
+  options:
+    - ["command 2> /dev/null", "Wirft die Fehlermeldungen weg."]
+    - ["command 2> file", "Schreibt nur die Fehlermeldungen in die Datei."]
+    - ["command > file 2> errors", "Ergebnisse in die eine Datei, Fehler in die andere."]
+  example: cat /opt/kai/important/really-important/cable-plan.txt
+tip-noise: |
+  Der Pfad ist dabei, zwischen all den Fehlermeldungen. Schick sie weg: Hänge `2> /dev/null` ans Ende.
+tip-wrong-half: |
+  Nur Fehlermeldungen und kein Pfad. Entweder stimmt der Name nicht ganz, oder `>` ohne die 2 hat die falsche Hälfte umgeleitet: `>` nimmt die Ergebnisse, `2>` nimmt die Fehler.
+extra_goals:
+  no-access: Speichere die Fehlermeldungen der Suche in `~/no-access.txt`.

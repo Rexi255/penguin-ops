@@ -1,0 +1,31 @@
+title: Schon wieder der Drucker
+ticket: |
+  Der Drucker im zweiten Stock ist kaputt. Ja, schon wieder. Nein, ich möchte nicht darüber reden.
+
+  Der Druckserver schreibt alles nach `/var/log/print01.log`, und Fehler sind mit `ERROR` markiert. Kannst du mir die **letzten drei Fehler** zeigen? Nur die, bitte, nicht das ganze Trauerspiel.
+
+  Und weil ich mit Jana gewettet habe: **Wie viele Fehler** kamen allein von `floor2`?
+hints:
+  - "Such zuerst die Zeilen mit Fehlern heraus und nimm dann das Ende davon. Für beides kennst du einen Befehl, und die Pipe `|` verbindet sie."
+  - "`grep ERROR file` findet die Fehler, und `tail -n 3` behält die letzten drei Zeilen von dem, was aus der Pipe kommt."
+  - "Tippe `grep ERROR /var/log/print01.log | tail -n 3`."
+explanation:
+  text: |
+    In einer Pipe kommt es auf die Reihenfolge an. `grep ERROR file | tail -n 3` findet alle Fehler und behält die letzten drei. `tail -n 3 file | grep ERROR` nimmt zuerst die letzten drei Zeilen, und darunter ist vielleicht gar kein Fehler.
+
+    Du kannst auch ein `grep` hinter das andere hängen: Jedes filtert, was das vorige durchgelassen hat.
+
+    Im Papierfach steckte ein Gartenzwerg. Niemand weiß, wie er dorthin kam. Er lächelt.
+  options:
+    - ["grep word file | tail -n 3", "Die letzten drei Treffer."]
+    - ["grep one file | grep two", "Nur Zeilen, in denen beide Wörter vorkommen."]
+    - ["grep word file | wc -l", "Zählt die Treffer."]
+  example: grep ERROR /var/log/print01.log | head -n 1
+tip-all-errors: |
+  Das sind alle Fehler der Woche. Kai will nur die letzten drei: Schick sie durch `| tail -n 3`.
+tip-order: |
+  Das sind weniger als drei Fehler, weil `tail` zuerst dran war und die meisten seiner Zeilen keine Fehler sind. Dreh es um: erst `grep`, dann `tail`.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /var/log` zeigt die genauen Namen.
+extra_goals:
+  second-floor: Gib nur die Anzahl der Fehler aus, die `floor2` verursacht hat.

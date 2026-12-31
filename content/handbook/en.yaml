@@ -248,3 +248,14 @@ cut:
   examples:
     - Prints the first and the third column of a table with commas.
     - Prints the first ten characters of each line, such as a date.
+tee:
+  summary: Shows a text and writes it into a file at the same time.
+  text: |
+    `tee` stands at the end of a pipe: it prints what comes in and writes the same into a file. It replaces the content of the file, unless you say `-a`.
+
+    A pipe `|` hands the output of one command to the next one. Without `tee`, you send an output either to the screen or into a file: `>` replaces the content of the file, `>>` adds to its end, and `2>` redirects only the error messages.
+  options:
+    "-a": Adds to the end of the file instead of replacing its content.
+  examples:
+    - Shows the sorted names and writes them into `sorted.txt`.
+    - Shows the errors and adds them to the end of `errors.txt`.

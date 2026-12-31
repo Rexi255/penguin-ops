@@ -1,0 +1,35 @@
+title: Der Zwerg der Woche
+ticket: |
+  Hallo! Seit das Poster hängt, fragen mich alle, wer **diese Woche** vorn liegt. Das wüsste ich auch gern!
+
+  Die Bestellungen stehen in `/srv/company/sales/orders-week-02.csv`, eine pro Zeile: die Bestellnummer, der Zwerg und die Region, mit Kommas dazwischen.
+
+  Sag mir bitte, **wie oft jeder Zwerg bestellt wurde**. Ich drücke du weißt schon wem die Daumen.
+
+  Der Vertrieb möchte dasselbe nach **Region**. Die haben keinen Liebling. Seltsame Leute.
+hints:
+  - "Du brauchst nur eine Spalte und dann die Anzahl der gleichen Zeilen. Drei Befehle, zwei Pipes."
+  - "`cut -d , -f 2` schneidet die zweite Spalte aus. Danach geht es weiter wie bei der Tür vom Serverraum: `sort` und `uniq -c`."
+  - "Tippe `cut -d , -f 2 /srv/company/sales/orders-week-02.csv | sort | uniq -c`."
+explanation:
+  text: |
+    Ausschneiden, sortieren, zählen: `cut | sort | uniq -c` ist eine der nützlichsten Pipes überhaupt. Sie beantwortet die Frage „Wie oft?“ für jede Tabelle und jedes Log.
+
+    Baue lange Pipes Schritt für Schritt: Führe den ersten Befehl aus, sieh dir die Ausgabe an, hol ihn mit der Pfeiltaste nach oben zurück und hänge den nächsten an.
+
+    Der Nachtwächter führt mit neun Bestellungen. Der Steuerberater wurde dreimal bestellt, und alle drei gehen in den dritten Stock unseres eigenen Gebäudes.
+  options:
+    - [
+        "cut -d , -f 2 file | sort | uniq -c",
+        "Zählt, wie oft jeder Wert der zweiten Spalte vorkommt.",
+      ]
+    - ["... | sort -nr | head -n 3", "Nur die drei häufigsten."]
+  example: "cut -d , -f 2 /srv/company/sales/orders-week-02.csv | sort | uniq -c | sort -nr | head -n 3"
+tip-unsorted: |
+  Der Nachtwächter steht mehrmals da, weil `uniq` nur benachbarte Zeilen vergleicht. Zwischen `cut` und `uniq -c` fehlt ein `sort`.
+tip-whole-lines: |
+  Jede Bestellung hat ihre eigene Nummer, also sind keine zwei Zeilen gleich. Schneide zuerst die Spalte mit den Zwergen aus: `cut -d , -f 2`.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/company/sales` zeigt die genauen Namen.
+extra_goals:
+  regions: Zähle die Bestellungen jeder Region.

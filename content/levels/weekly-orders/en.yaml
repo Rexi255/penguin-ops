@@ -1,0 +1,35 @@
+title: The gnome of the week
+ticket: |
+  Hello! Since the poster is up, everybody asks me who leads **this week**. I would like to know that too!
+
+  The orders are in `/srv/company/sales/orders-week-02.csv`, one per line: the order number, the gnome and the region, with commas in between.
+
+  Please tell me **how often each gnome was ordered**. I am crossing my fingers for you know whom.
+
+  The sales team asks for the same by **region**. They have no favourite. Strange people.
+hints:
+  - "You need only one column, and then the number of equal lines. Three commands, two pipes."
+  - "`cut -d , -f 2` cuts out the second column. After that it is the same as with the door of the server room: `sort` and `uniq -c`."
+  - "Type `cut -d , -f 2 /srv/company/sales/orders-week-02.csv | sort | uniq -c`."
+explanation:
+  text: |
+    Cut out, sort, count: `cut | sort | uniq -c` is one of the most useful pipes there are. It answers "how often?" for every table and every log.
+
+    Build long pipes step by step: run the first command, look at the output, then use the up arrow and add the next one.
+
+    The night watch leads with nine orders. The tax advisor was ordered three times, and all three go to the third floor of our own building.
+  options:
+    - [
+        "cut -d , -f 2 file | sort | uniq -c",
+        "Count how often each value of the second column occurs.",
+      ]
+    - ["... | sort -nr | head -n 3", "Only the three most frequent ones."]
+  example: "cut -d , -f 2 /srv/company/sales/orders-week-02.csv | sort | uniq -c | sort -nr | head -n 3"
+tip-unsorted: |
+  The night watch is there several times, because `uniq` compares only neighbouring lines. There is a `sort` missing between `cut` and `uniq -c`.
+tip-whole-lines: |
+  Every order has its own number, so no two lines are the same. Cut out the column with the gnomes first: `cut -d , -f 2`.
+tip-spelling: |
+  The shell is picky about spelling. `ls /srv/company/sales` shows the exact names.
+extra_goals:
+  regions: Count the orders of each region.

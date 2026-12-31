@@ -1,0 +1,70 @@
+# Chapter 4, ticket 7 (ADR 0194): which gnome was ordered how often; the pipeline cut | sort | uniq -c,
+# which the incident needs again.
+format: 1
+id: weekly-orders
+kind: main
+sender: herbert
+teaches: [cut, sort, uniq]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/company/sales/orders-week-02.csv: |
+      5201,night-watch,north
+      5202,angler,south
+      5203,night-watch,west
+      5204,yoga,north
+      5205,lantern,east
+      5206,angler,south
+      5207,night-watch,north
+      5208,tax-advisor,west
+      5209,night-watch,south
+      5210,lantern,north
+      5211,angler,east
+      5212,night-watch,north
+      5213,accordion,north
+      5214,night-watch,south
+      5215,tax-advisor,west
+      5216,angler,north
+      5217,lantern,east
+      5218,night-watch,south
+      5219,angler,north
+      5220,accordion,west
+      5221,night-watch,south
+      5222,tax-advisor,north
+      5223,lantern,east
+      5224,angler,north
+      5225,night-watch,north
+      5226,yoga,south
+goal:
+  all:
+    - output_matches: "^ *9 night-watch$"
+    - output_matches: "^ *6 angler$"
+    - output_matches: "^ *3 tax-advisor$"
+tips:
+  - when: { output_matches: "^ *\\d+ night-watch$[\\s\\S]*^ *\\d+ night-watch$" }
+    say: tip-unsorted
+  - when: { output_matches: "^ *1 5201,night-watch,north$" }
+    say: tip-whole-lines
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+extra_goals:
+  - id: regions
+    when:
+      all:
+        - output_matches: "^ *4 east$"
+        - output_matches: "^ *11 north$"
+        - output_matches: "^ *7 south$"
+        - output_matches: "^ *4 west$"
+    xp: 20
+solutions:
+  - ["cut -d , -f 2 /srv/company/sales/orders-week-02.csv | sort | uniq -c"]
+  - [
+      cd /srv/company/sales,
+      head -n 3 orders-week-02.csv,
+      "cut -d , -f 2 orders-week-02.csv | sort | uniq -c | sort -nr",
+    ]
+  - [
+      cd /srv/company/sales,
+      "cut -d, -f3 orders-week-02.csv | sort | uniq -c",
+      "cat orders-week-02.csv | cut -d, -f2 | sort | uniq -c",
+    ]

@@ -1,0 +1,100 @@
+# Chapter 4, ticket 6 (ADR 0194): Jana wants to see the list and have it in a file; tee, and tee -a as
+# the extra goal.
+format: 1
+id: server-room-list
+kind: main
+sender: jana
+teaches: [tee]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/it/inventory.csv: |
+      device,type,location,owner
+      it-pc01,workstation,1st floor,it
+      it-pc02,workstation,1st floor,it
+      it-pc03,workstation,1st floor,it
+      it-pc04,workstation,1st floor,it
+      it-pc05,workstation,1st floor,it
+      it-pc06,workstation,1st floor,it
+      it-pc07,workstation,1st floor,it
+      it-pc08,workstation,1st floor,it
+      it-pc09,workstation,1st floor,it
+      it-pc10,workstation,1st floor,it
+      it-pc11,workstation,1st floor,it
+      it-pc12,workstation,1st floor,it
+      it-pc13,workstation,1st floor,it
+      it-pc14,workstation,1st floor,it
+      office-pc01,workstation,2nd floor,office
+      office-pc02,workstation,2nd floor,office
+      office-pc03,workstation,2nd floor,office
+      office-pc04,workstation,2nd floor,office
+      office-pc05,workstation,2nd floor,office
+      office-pc06,workstation,2nd floor,office
+      office-pc07,workstation,2nd floor,office
+      office-pc08,workstation,2nd floor,office
+      office-pc09,workstation,2nd floor,office
+      office-pc10,workstation,2nd floor,office
+      office-pc11,workstation,2nd floor,office
+      office-pc12,workstation,2nd floor,office
+      print01,printer,various,office
+      print02,printer,various,office
+      print03,printer,various,office
+      print04,printer,various,office
+      sw-floor01,switch,server room,it
+      sw-floor02,switch,server room,it
+      sw-floor03,switch,server room,it
+      ap-floor01,access point,various,it
+      ap-floor02,access point,various,it
+      ap-floor03,access point,various,it
+      ap-floor04,access point,various,it
+      srv01,server,server room,it
+      srv02,server,server room,it
+      srv03,server,server room,it
+      coffee01,coffee machine,2nd floor,everyone
+goal:
+  all:
+    - not: { output_contains: "No such file or directory" }
+    - output_contains: "sw-floor01,switch,server room,it"
+    - output_contains: "srv03,server,server room,it"
+    - not: { output_contains: workstation }
+    - file_contains: [~/server-room.txt, "sw-floor01,switch,server room,it"]
+    - file_contains: [~/server-room.txt, "srv03,server,server room,it"]
+    - not: { file_contains: [~/server-room.txt, workstation] }
+tips:
+  - when:
+      all:
+        - file_contains: [~/server-room.txt, "srv03,server,server room,it"]
+        - not: { file_contains: [~/server-room.txt, workstation] }
+        - not: { output_contains: "srv03,server,server room,it" }
+    say: tip-file-only
+  - when:
+      all:
+        - output_contains: "srv03,server,server room,it"
+        - not: { output_contains: workstation }
+        - not: { exists: ~/server-room.txt }
+        - not: { output_contains: "No such file or directory" }
+    say: tip-screen-only
+  - when: { file_contains: [~/server-room.txt, workstation] }
+    say: tip-everything
+  - when: { output_contains: "room: No such file or directory" }
+    say: tip-quotes
+  - when:
+      all:
+        - output_contains: "No such file or directory"
+        - not: { output_contains: "room: No such file or directory" }
+    say: tip-spelling
+extra_goals:
+  - id: coffee
+    when:
+      all:
+        - file_contains: [~/server-room.txt, "srv03,server,server room,it"]
+        - file_contains: [~/server-room.txt, "coffee01,coffee machine"]
+        - not: { file_contains: [~/server-room.txt, workstation] }
+    xp: 20
+solutions:
+  - ["grep 'server room' /srv/it/inventory.csv | tee ~/server-room.txt"]
+  - [
+      cd /srv/it,
+      'cat inventory.csv | grep "server room" | tee ~/server-room.txt',
+      grep coffee inventory.csv | tee -a ~/server-room.txt,
+    ]

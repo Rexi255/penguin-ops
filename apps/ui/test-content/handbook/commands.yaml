@@ -55,3 +55,14 @@ commands:
       - grep -in error app.log
       - grep -v '^#' app.conf
       - grep -r 10.0.4.2 /srv/it
+  - command: sort
+    options: ["-n", "-r", "-k", "-u"]
+    examples:
+      - sort names.txt
+      - sort -nr sales.txt
+      - sort -k 2 sales.txt
+  - command: uniq
+    options: ["-c", "-d", "-u"]
+    examples:
+      - uniq sorted.txt
+      - uniq -c sorted.txt

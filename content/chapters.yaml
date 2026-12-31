@@ -52,3 +52,17 @@ chapters:
         gnome-of-the-year,
         lost-presentation,
       ]
+  - id: pipes-and-redirection
+    levels:
+      [
+        server-room-week,
+        printer-again,
+        chart-poster,
+        weekly-report,
+        cable-plan,
+        server-room-list,
+        weekly-orders,
+        kais-files,
+        one-newsletter-list,
+        intranet-down,
+      ]

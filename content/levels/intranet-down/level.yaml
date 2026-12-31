@@ -1,0 +1,148 @@
+# Chapter 4, ticket 10 (ADR 0194): the incident of the chapter. Somebody hammers the intranet: count the
+# requests per address, look up the device, and save the evidence.
+format: 1
+id: intranet-down
+kind: incident
+sender: kai
+teaches: [cut, sort, uniq, grep]
+xp: 150
+start:
+  files:
+    ~/tickets/: {}
+    /srv/it/addresses.csv: |
+      10.0.1.1,it-pc01,jana
+      10.0.1.2,it-pc02,kai
+      10.0.1.3,it-pc03,it
+      10.0.1.4,it-pc04,it
+      10.0.2.21,print01,it
+      10.0.2.31,web01,it
+      10.0.3.18,office-pc01,reception
+      10.0.3.21,office-pc02,sales
+      10.0.3.34,office-pc03,sales
+      10.0.3.45,office-pc04,marketing
+      10.0.3.52,office-pc05,accounting
+      10.0.3.60,office-pc06,shipping
+      10.0.3.77,management-pc01,herbert
+      10.0.4.2,coffee01,everyone
+    /srv/it/logs/web01-access.log: |
+      10.0.1.3 - - [09/Jan/2026:09:02:11 +0100] "GET /index.html HTTP/1.1" 200 5120
+      10.0.3.21 - - [09/Jan/2026:09:02:13 +0100] "GET /news/2019-summer-party.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:15 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.34 - - [09/Jan/2026:09:02:16 +0100] "GET /phone-list.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:18 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:19 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.4.2 - - [09/Jan/2026:09:02:20 +0100] "GET /canteen/milk.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:22 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:23 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:24 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.1.4 - - [09/Jan/2026:09:02:25 +0100] "GET /canteen/menu.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:27 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:28 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.45 - - [09/Jan/2026:09:02:29 +0100] "GET /index.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:31 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:32 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:33 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.21 - - [09/Jan/2026:09:02:34 +0100] "GET /news/2019-summer-party.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:36 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.52 - - [09/Jan/2026:09:02:37 +0100] "GET /phone-list.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:39 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:40 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:41 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.4.2 - - [09/Jan/2026:09:02:42 +0100] "GET /canteen/milk.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:44 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:45 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.34 - - [09/Jan/2026:09:02:46 +0100] "GET /canteen/menu.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:48 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:49 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:50 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.18 - - [09/Jan/2026:09:02:51 +0100] "GET /index.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:53 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:54 +0100] "GET /charts.html HTTP/1.1" 200 5120
+      10.0.1.3 - - [09/Jan/2026:09:02:55 +0100] "GET /news/2019-summer-party.html HTTP/1.1" 200 5120
+      10.0.3.77 - - [09/Jan/2026:09:02:57 +0100] "GET /charts.html HTTP/1.1" 503 299
+      10.0.3.77 - - [09/Jan/2026:09:02:58 +0100] "GET /charts.html HTTP/1.1" 503 299
+      10.0.3.21 - - [09/Jan/2026:09:02:59 +0100] "GET /phone-list.html HTTP/1.1" 503 299
+      10.0.3.77 - - [09/Jan/2026:09:03:01 +0100] "GET /charts.html HTTP/1.1" 503 299
+      10.0.3.77 - - [09/Jan/2026:09:03:02 +0100] "GET /charts.html HTTP/1.1" 503 299
+      10.0.3.77 - - [09/Jan/2026:09:03:03 +0100] "GET /charts.html HTTP/1.1" 503 299
+      10.0.3.45 - - [09/Jan/2026:09:03:04 +0100] "GET /index.html HTTP/1.1" 503 299
+      10.0.3.77 - - [09/Jan/2026:09:03:06 +0100] "GET /charts.html HTTP/1.1" 503 299
+      10.0.4.2 - - [09/Jan/2026:09:03:07 +0100] "GET /canteen/milk.html HTTP/1.1" 503 299
+      10.0.3.77 - - [09/Jan/2026:09:03:09 +0100] "GET /charts.html HTTP/1.1" 503 299
+      10.0.3.77 - - [09/Jan/2026:09:03:10 +0100] "GET /charts.html HTTP/1.1" 503 299
+      10.0.3.77 - - [09/Jan/2026:09:03:11 +0100] "GET /charts.html HTTP/1.1" 503 299
+      10.0.3.60 - - [09/Jan/2026:09:03:12 +0100] "GET /index.html HTTP/1.1" 503 299
+      10.0.3.77 - - [09/Jan/2026:09:03:14 +0100] "GET /charts.html HTTP/1.1" 503 299
+      10.0.3.77 - - [09/Jan/2026:09:03:15 +0100] "GET /charts.html HTTP/1.1" 503 299
+steps:
+  - id: count
+    goal:
+      any:
+        - output_matches: "^ *33 10\\.0\\.3\\.77$"
+        - all:
+            - output_contains: "10.0.3.77,management-pc01"
+            - not: { output_contains: "10.0.4.2,coffee01" }
+    say: step-count
+  - id: device
+    goal:
+      all:
+        - output_contains: "10.0.3.77,management-pc01"
+        - not: { output_contains: "10.0.4.2,coffee01" }
+    say: step-device
+  - id: evidence
+    goal:
+      all:
+        - file_contains:
+            [
+              ~/evidence.txt,
+              '10.0.3.77 - - [09/Jan/2026:09:02:15 +0100] "GET /charts.html HTTP/1.1" 200 5120',
+            ]
+        - file_contains:
+            [
+              ~/evidence.txt,
+              '10.0.3.77 - - [09/Jan/2026:09:03:15 +0100] "GET /charts.html HTTP/1.1" 503 299',
+            ]
+        - not: { file_contains: [~/evidence.txt, "10.0.3.21 - -"] }
+        - not: { file_contains: [~/evidence.txt, "10.0.4.2 - -"] }
+tips:
+  - when: { output_matches: "^ *\\d+ 10\\.0\\.3\\.77$[\\s\\S]*^ *\\d+ 10\\.0\\.3\\.77$" }
+    say: tip-unsorted
+  - when: { output_matches: "^ *1 10\\.0\\.3\\.77 - - " }
+    say: tip-whole-lines
+  - when:
+      all:
+        - output_contains: "10.0.3.77,management-pc01"
+        - output_contains: "10.0.4.2,coffee01"
+    say: tip-whole-list
+  - when: { file_contains: [~/evidence.txt, "10.0.3.21 - -"] }
+    say: tip-too-much
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+extra_goals:
+  - id: page
+    when: { output_matches: "^ *33 /charts\\.html$" }
+    xp: 50
+mails:
+  - id: night-watch
+    on: solved
+    sender: herbert
+solutions:
+  - [
+      "cut -d ' ' -f 1 /srv/it/logs/web01-access.log | sort | uniq -c | sort -nr",
+      grep 10.0.3.77 /srv/it/addresses.csv,
+      grep 10.0.3.77 /srv/it/logs/web01-access.log > ~/evidence.txt,
+    ]
+  - [
+      cd /srv/it/logs,
+      head -n 3 web01-access.log,
+      "cut -d ' ' -f 1 web01-access.log | sort | uniq -c",
+      cat ../addresses.csv | grep 10.0.3.77,
+      grep 10.0.3.77 web01-access.log | tee ~/evidence.txt,
+    ]
+  - [
+      cd /srv/it,
+      "cut -d ' ' -f 1 logs/web01-access.log | sort | uniq -c | sort -nr | head -n 1",
+      "grep 10.0.3.77 logs/web01-access.log | cut -d ' ' -f 7 | sort | uniq -c",
+      grep 10.0.3.77 addresses.csv,
+      grep 10.0.3.77 logs/web01-access.log > ~/evidence.txt,
+    ]

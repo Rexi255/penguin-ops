@@ -1,0 +1,33 @@
+title: The weekly report
+ticket: |
+  Hello,
+
+  every Friday the IT department writes a report. I have already begun it for you: `weekly-report.txt` is in your home directory.
+
+  Please **add all lines with** `ERROR` from these two logs **to the end** of it:
+
+  - `/var/log/print01.log`
+  - `/var/log/backup.log`
+
+  My part at the top has to stay. In case something happens to it, there is a backup in `/srv/it/reports`. Something always happens to it.
+hints:
+  - "You know `>` already, but it would replace Jana's part. There is a second way to redirect that adds to the end of a file."
+  - "`command >> file` adds the output to the end of the file. You need it twice, once for each log."
+  - "Type `grep ERROR /var/log/print01.log >> ~/weekly-report.txt`, then `grep ERROR /var/log/backup.log >> ~/weekly-report.txt`."
+explanation:
+  text: |
+    `>>` adds the output to the end of a file, and `>` replaces the whole content. One character decides whether Jana's part survives, so look twice before you press Enter.
+
+    Many programs write their logs in the same way: every new line goes to the end.
+
+    The report has twelve printer errors and one from the backup. Jana has filed it, twice.
+  options:
+    - ["command >> file", "Add the output to the end of the file."]
+    - ["command > file", "Replace the content of the file."]
+  example: tail -n 3 ~/weekly-report.txt
+tip-overwritten: |
+  Jana's part is gone: `>` replaces a file, only `>>` adds to it. It happens to everybody once. Fetch her backup with `cp /srv/it/reports/weekly-report.txt ~/weekly-report.txt` and add the errors again.
+tip-whole-log: |
+  Now there are lines in the report that are not errors. Fetch a fresh one with `cp /srv/it/reports/weekly-report.txt ~/weekly-report.txt`, and let `grep ERROR` pick the lines this time.
+tip-spelling: |
+  The shell is picky about spelling. `ls /var/log` and `ls ~` show the exact names.

@@ -1,0 +1,28 @@
+title: The bet
+ticket: |
+  Jana claims that there are **more than twenty files** in `/tmp/kai`. I say ten at most. The loser descales the coffee machine.
+
+  Can you count them? **Only files**, folders don't count, and please also look into the folders inside the folders. Unfortunately I know myself.
+
+  I want to see **just the number**. The names would only upset Jana.
+hints:
+  - "One command from yesterday finds every file below a folder and prints one per line. Counting lines is something you have been able to do since Tuesday."
+  - "`find /tmp/kai -type f` lists only the files, and `wc -l` counts the lines that come out of a pipe."
+  - "Type `find /tmp/kai -type f | wc -l`."
+explanation:
+  text: |
+    `wc -l` counts lines, no matter where they come from. With a pipe in front, it counts whatever a command prints one per line: files, matches, colleagues.
+
+    When it reads from a pipe, `wc` prints only the number, because there is no file name it could print.
+
+    23 files. Kai is descaling the coffee machine, and he says that three of them do not count because they are "really just the same screenshot".
+  options:
+    - ["find folder -type f | wc -l", "Count all files below a folder."]
+    - ["ls folder | wc -l", "Count the entries of one folder."]
+  example: find /tmp/kai -name '*.png' | wc -l
+tip-folders: |
+  Almost: this number includes the folders. With `-type f`, `find` prints only the files.
+tip-one-level: |
+  That is only what lies at the very top. Kai's folders have folders of their own: `find` looks into all of them.
+tip-count: |
+  There they all are. You do not have to count them yourself: `| wc -l` does it for you.

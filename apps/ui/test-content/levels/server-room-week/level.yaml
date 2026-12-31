@@ -1,0 +1,74 @@
+# Chapter 4, ticket 1 (ADR 0194): the door list of a whole week, not sorted this time; the first pipe,
+# sort | uniq -c.
+format: 1
+id: server-room-week
+kind: main
+sender: jana
+teaches: [sort, uniq]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/it/doors/server-room-week.txt: |
+      kai
+      jana
+      herbert
+      kai
+      kai
+      herbert
+      herbert
+      aylin
+      kai
+      jana
+      herbert
+      herbert
+      kai
+      herbert
+      jana
+      herbert
+      kai
+      herbert
+      herbert
+      hannes
+      kai
+      jana
+      herbert
+      kai
+      herbert
+      herbert
+      jana
+      kai
+      herbert
+      kai
+      herbert
+      herbert
+      tomas
+      kai
+      herbert
+      jana
+      herbert
+      aylin
+      herbert
+goal:
+  all:
+    - output_matches: "^ *18 herbert$"
+    - output_matches: "^ *11 kai$"
+    - output_matches: "^ *6 jana$"
+tips:
+  - when: { output_matches: "^ *\\d+ herbert$[\\s\\S]*^ *\\d+ herbert$" }
+    say: tip-unsorted
+  - when: { output_matches: "^aylin\\nhannes\\nherbert\\njana\\nkai\\ntomas$" }
+    say: tip-count
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+extra_goals:
+  - id: ranking
+    when: { output_matches: "^ *18 herbert\\n *11 kai\\n *6 jana\\n" }
+    xp: 20
+mails:
+  - id: friday
+    on: opened
+    sender: kai
+solutions:
+  - [sort /srv/it/doors/server-room-week.txt | uniq -c]
+  - [cd /srv/it/doors, cat server-room-week.txt | sort | uniq -c]
+  - [sort /srv/it/doors/server-room-week.txt | uniq -c | sort -nr]

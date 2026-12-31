@@ -134,6 +134,26 @@ Pipes come in chapter 4, so every ticket needs one command at a time.
 
 Mails: Kai's "Today we search" when ticket 1 opens, Herbert's confession after the incident.
 
+### Chapter 4 "Pipes and redirection": ticket plan
+
+Written in M7.2 without a workshop, for the owner's review
+([ADR 0194](decisions/0194-the-ticket-plan-of-chapter-4.md)). The fifth working day, Friday.
+
+| # | Level ID | Kind | Sender | Content |
+|---|---|---|---|---|
+| 1 | `server-room-week` | main | Jana | `\|` with `sort` and `uniq -c` |
+| 2 | `printer-again` | main | Kai | `grep` and `tail` in a pipe, and their order |
+| 3 | `chart-poster` | main | Herbert | `>` |
+| 4 | `weekly-report` | main | Jana | `>>` |
+| 5 | `cable-plan` | main | Kai | `2>`, `/dev/null` |
+| 6 | `server-room-list` | main | Jana | `tee`, `tee -a` |
+| 7 | `weekly-orders` | main | Herbert | `cut`, `sort` and `uniq -c` in one pipe |
+| 8 | `kais-files` | side | Kai | `find` and `wc -l` in a pipe |
+| 9 | `one-newsletter-list` | review | Herbert | `sort`, `uniq` and `>` |
+| 10 | `intranet-down` | incident | Kai | log analysis: `cut`, `sort`, `uniq -c`, `grep`, `>` |
+
+Mails: Kai's "Today we lay pipes" when ticket 1 opens, Herbert's explanation after the incident.
+
 ## Later (ideas, not planned)
 
 Firewall (`ufw`, `nftables`), web server configuration (nginx), Docker basics, disks (`lsblk`,

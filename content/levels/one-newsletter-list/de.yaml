@@ -1,0 +1,38 @@
+title: Eine Liste statt zwei
+ticket: |
+  Hallo! Alle wollen den Newsletter! Wir hatten zwei Listen zum Eintragen ausgelegt, eine am Empfang und eine in der Kantine, und manche haben sich in **beide** eingetragen. Ich selbst vielleicht auch mehrmals. Ich habe mich so gefreut.
+
+  Die Listen liegen in `/srv/company/newsletter`: `signup-reception.txt` und `signup-canteen.txt`.
+
+  Mach daraus bitte **eine Liste**: `subscribers.txt` in deinem Home-Verzeichnis, in **alphabetischer Reihenfolge** und **jeder Name nur einmal**.
+
+  Und **wie viele** sind wir? Ich würde die Zahl beim Mittagessen gern ganz beiläufig erwähnen.
+hints:
+  - "Drei Dinge: beide Dateien zusammen, in Reihenfolge und ohne Wiederholungen, und das Ergebnis in eine Datei. Jedes davon hast du heute schon gemacht."
+  - "`sort` nimmt mehrere Dateien auf einmal. `uniq` entfernt die Wiederholungen, und `>` schreibt das Ergebnis in eine Datei."
+  - "Tippe `cd /srv/company/newsletter`, dann `sort signup-reception.txt signup-canteen.txt | uniq > ~/subscribers.txt`."
+explanation:
+  text: |
+    Eine Pipe in der Mitte, eine Umleitung am Ende: So sehen die meisten Befehlszeilen eines Admins aus. Kleine Werkzeuge, zusammengesteckt, und das Ergebnis kommt in eine Datei.
+
+    Übrigens: `sort -u` sortiert und entfernt Wiederholungen in einem Schritt. Beide Wege sind richtig.
+
+    Vierzehn Leser! Herbert hat die Zahl beim Mittagessen erwähnt, ganz beiläufig, viermal.
+  options:
+    - [
+        "sort one two | uniq > file",
+        "Sortiert zwei Dateien zusammen, ohne Wiederholungen, in eine neue Datei.",
+      ]
+    - ["sort -u one two > file", "Dasselbe ohne `uniq`."]
+    - ["wc -l file", "Zählt die Zeilen des Ergebnisses."]
+  example: wc -l ~/subscribers.txt
+tip-empty: |
+  `subscribers.txt` ist leer. Das passiert, wenn ein Befehl dieselbe Datei liest, in die `>` schreibt: Die Shell leert sie zuerst. Lies die beiden Listen des Newsletters noch einmal und schreib das Ergebnis nach `~/subscribers.txt`.
+tip-not-yet: |
+  `subscribers.txt` gibt es, aber etwas stimmt noch nicht: Ein Name fehlt, steht doppelt da, oder die Reihenfolge ist falsch. `cat ~/subscribers.txt` zeigt es dir. Schick beide Listen durch `sort` und dann durch `uniq`.
+tip-permission: |
+  Dort darfst du Dateien lesen, aber nicht schreiben. Leg die neue Liste in dein Home-Verzeichnis: `> ~/subscribers.txt`.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/company/newsletter` zeigt die genauen Namen.
+extra_goals:
+  how-many: Gib aus, wie viele Namen auf der neuen Liste stehen.

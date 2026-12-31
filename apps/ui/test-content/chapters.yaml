@@ -9,3 +9,5 @@ chapters:
     levels: [project-folders, switch-backup, disk-full]
   - id: search-and-find
     levels: [room-list]
+  - id: pipes-and-redirection
+    levels: [server-room-week]

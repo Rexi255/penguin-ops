@@ -1,0 +1,33 @@
+title: Der Wochenbericht
+ticket: |
+  Hallo,
+
+  jeden Freitag schreibt die IT-Abteilung einen Bericht. Ich habe ihn schon für dich angefangen: `weekly-report.txt` liegt in deinem Home-Verzeichnis.
+
+  Bitte **hänge alle Zeilen mit** `ERROR` aus diesen beiden Logs **hinten an**:
+
+  - `/var/log/print01.log`
+  - `/var/log/backup.log`
+
+  Mein Teil am Anfang muss stehen bleiben. Falls ihm etwas zustößt, liegt ein Backup in `/srv/it/reports`. Es stößt ihm immer etwas zu.
+hints:
+  - "`>` kennst du schon, aber es würde Janas Teil ersetzen. Es gibt eine zweite Art umzuleiten, die ans Ende einer Datei anhängt."
+  - "`command >> file` hängt die Ausgabe ans Ende der Datei an. Du brauchst es zweimal, einmal für jedes Log."
+  - "Tippe `grep ERROR /var/log/print01.log >> ~/weekly-report.txt`, dann `grep ERROR /var/log/backup.log >> ~/weekly-report.txt`."
+explanation:
+  text: |
+    `>>` hängt die Ausgabe ans Ende einer Datei an, und `>` ersetzt den ganzen Inhalt. Ein einziges Zeichen entscheidet, ob Janas Teil überlebt, also schau zweimal hin, bevor du Enter drückst.
+
+    Viele Programme schreiben ihre Logs genauso: Jede neue Zeile kommt ans Ende.
+
+    Im Bericht stehen zwölf Druckerfehler und einer vom Backup. Jana hat ihn abgeheftet, zweimal.
+  options:
+    - ["command >> file", "Hängt die Ausgabe ans Ende der Datei an."]
+    - ["command > file", "Ersetzt den Inhalt der Datei."]
+  example: tail -n 3 ~/weekly-report.txt
+tip-overwritten: |
+  Janas Teil ist weg: `>` ersetzt eine Datei, nur `>>` hängt an. Das passiert jedem einmal. Hol dir ihr Backup mit `cp /srv/it/reports/weekly-report.txt ~/weekly-report.txt` und hänge die Fehler noch einmal an.
+tip-whole-log: |
+  Jetzt stehen Zeilen im Bericht, die keine Fehler sind. Hol dir mit `cp /srv/it/reports/weekly-report.txt ~/weekly-report.txt` einen frischen und lass diesmal `grep ERROR` die Zeilen aussuchen.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /var/log` und `ls ~` zeigen die genauen Namen.

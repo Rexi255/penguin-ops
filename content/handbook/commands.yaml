@@ -117,3 +117,8 @@ commands:
     examples:
       - cut -d , -f 1,3 inventory.csv
       - cut -c 1-10 app.log
+  - command: tee
+    options: ["-a"]
+    examples:
+      - sort names.txt | tee sorted.txt
+      - grep ERROR app.log | tee -a errors.txt

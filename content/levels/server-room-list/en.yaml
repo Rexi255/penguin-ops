@@ -1,0 +1,36 @@
+title: On the screen and on record
+ticket: |
+  Hello,
+
+  I am standing in the server room with a clipboard and the telephone. Please read out to me **every device in the** `server room` from `/srv/it/inventory.csv`, so I need the lines **on your screen**.
+
+  At the same time I want the list **in a file**, `server-room.txt` in your home directory. Everything goes on record, you know that.
+
+  Kai has just called from behind me that the coffee machine belongs on the list too. It does not. But if you **add its line to the end** of the file, he will be quiet.
+hints:
+  - "`>` sends the output into a file, and the screen stays empty. There is a command that does both at once; it goes at the end of a pipe."
+  - "`grep 'server room' file | tee copy` shows the lines and writes them into the file `copy` as well. The blank in `server room` needs the quotes."
+  - "Type `grep 'server room' /srv/it/inventory.csv | tee ~/server-room.txt`."
+explanation:
+  text: |
+    `tee` is named after the T-piece of a plumber: what flows in comes out on two sides, on the screen and in the file. Like `>`, it replaces the content of the file; `tee -a` (append) adds to the end, like `>>`.
+
+    It is useful whenever a command takes a while: you see what is going on, and afterwards you have it in writing.
+
+    Everything on the list was there, and one thing more: a chair.
+  options:
+    - ["command | tee file", "Show the output and write it into the file."]
+    - ["command | tee -a file", "Show the output and add it to the end of the file."]
+  example: wc -l ~/server-room.txt
+tip-file-only: |
+  The file is right, but your screen stayed empty, and Jana is waiting on the telephone. `| tee ~/server-room.txt` does both at once.
+tip-screen-only: |
+  Those are the right devices. Now they have to go into the file as well: add `| tee ~/server-room.txt`.
+tip-everything: |
+  Now the file holds devices from all over the building. Let `grep 'server room'` pick the lines and try again: `tee` replaces the old content.
+tip-spelling: |
+  The shell is picky about spelling. `ls /srv/it` shows the exact names.
+tip-quotes: |
+  Without quotes, `grep` searches for `server` in a file called `room`. A text with a blank needs them: `'server room'`.
+extra_goals:
+  coffee: Add the line of the coffee machine to the end of the file.

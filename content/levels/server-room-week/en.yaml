@@ -1,0 +1,47 @@
+title: A week at the server room door
+ticket: |
+  Hello,
+
+  thank you for yesterday's list. Now I need the same for the **whole week**: how often did each person go into the server room?
+
+  The file is `/srv/it/doors/server-room-week.txt`. This time I did not get around to sorting it, so the names are in the order in which the door opened. I am not proud of it.
+
+  If you can put the **most frequent visitor at the top**, I will know whom to talk to first.
+hints:
+  - "`uniq -c` counts only equal lines that follow each other, so the list has to be sorted first. You can hand the output of one command straight to the next one."
+  - "The character `|` is called a pipe. `sort file | uniq -c` sorts the file and passes the result to `uniq`, which then needs no file name."
+  - "Type `sort /srv/it/doors/server-room-week.txt | uniq -c`."
+explanation:
+  text: |
+    The pipe `|` connects two commands: what the left one prints becomes the input of the right one. That is why only the first command needs the name of the file.
+
+    A pipe can be as long as you like. With `| sort -nr` at the end, the counted lines are sorted once more, this time by their number.
+
+    Herbert leads with 18 visits. He has now brought a chair.
+  options:
+    - ["sort file | uniq -c", "Sort the lines, then count equal ones."]
+    - ["sort file | uniq -c | sort -nr", "The same, with the largest number at the top."]
+    - ["cat file | head -n 3", "Every command that reads a file can also read from a pipe."]
+  example: sort /srv/it/doors/server-room-week.txt | uniq
+tip-unsorted: |
+  The same name turns up again and again, because `uniq` compares only neighbouring lines. Let `sort` go first: `sort file | uniq -c`.
+tip-count: |
+  Now everybody is on the list once. Jana also needs the numbers: `uniq -c` writes them in front.
+tip-spelling: |
+  The shell is picky about spelling. `ls /srv/it/doors` shows the exact names.
+extra_goals:
+  ranking: Sort the counted list so that the most frequent visitor is at the top.
+mails:
+  friday:
+    from: Kai Brenner
+    subject: Today we lay pipes
+    body: |
+      Good morning,
+
+      it's Friday, and today comes my favourite character: `|`. It is called a pipe, and it sits somewhere on your keyboard where nobody ever looks.
+
+      So far you have used one command at a time. From today on you plug them together. It is like the cables under my desk, except that it works.
+
+      Kai
+
+      PS: I have found my keys. They were in the server room. Ask Herbert how the chair is.

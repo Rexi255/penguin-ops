@@ -427,7 +427,8 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 - M7 Chapters 3–4: searching and filtering, pipes and redirection.
   - [x] M7.1 Chapter 3 "Search and find": its ticket plan (ADR 0193), ten tickets and the handbook
         entries of `grep`, `find`, `sort`, `uniq` and `cut`.
-  - [ ] M7.2 The ticket plan of chapter 4 "Pipes and redirection", its tickets and handbook entries.
+  - [x] M7.2 Chapter 4 "Pipes and redirection": its ticket plan (ADR 0194), ten tickets and the handbook
+        entry of `tee`.
 - M8 `nano` and chapter 5; other full-screen programs (`more`, `man`, `top`).
 - M9 Chapters 6–7: users, groups and permissions; processes and resources.
 - M10 Chapter 8: services and logs.
@@ -445,8 +446,11 @@ AppImage runs on Linux, and chapters 0–2 are playable in both languages.
 - The rest of bash for scripts: `[[ … ]]`, arrays, `set -e`, `trap`, `getopts` and `select`
   (ADR 0187).
 - Typed answers in reference solutions, so that a level can require `read` or `rm -i` (ADR 0187).
-- `npm run playtest` with several play files at once: one build and two pages at a time played
-  a whole chapter in under a minute (found in M5.6a).
+- `npm run playtest` with several play files at once: one build and two or three pages at a time
+  played a whole chapter in under a minute (found in M5.6a and again in M7.2). Today every run builds
+  into the same folder, so runs cannot overlap.
+- Handbook entries for signs of the shell, such as `|`, `>`, `>>`, `2>` and `*`: the handbook knows only
+  commands, so the entry of `tee` explains pipes and redirection for now (ADR 0194).
 - A CI job for the browser version (ADR 0168): `npm run build:web` and a Playwright test that
   starts a game, plays a ticket, reloads and continues; and publishing the artifact on a tag.
 - Third-party notices for the browser version (ADR 0169): its page bundles the same npm packages

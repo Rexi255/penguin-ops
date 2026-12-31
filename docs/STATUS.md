@@ -1,9 +1,11 @@
 # Status
 
-_Last updated: 2026-12-30_
+_Last updated: 2026-12-31_
 
 ## Recently completed
 
+- M7.2 Chapter 4 "Pipes and redirection" (ADR 0194): ten tickets on `|`, `>`, `>>`, `2>`, `/dev/null` and
+  `tee`, the handbook entry of `tee`, and tests of their tips; play-tested on the bench in both languages.
 - M7.1 Chapter 3 "Search and find" (ADR 0193): ten tickets on `grep`, `find`, `sort`, `uniq` and `cut`,
   their handbook entries, and tests of their tips; play-tested on the bench in both languages.
 - M6.2e Readonly variables (ADR 0192): `readonly`, `declare -r`, `local -r`, and bash's errors wherever a
@@ -12,8 +14,6 @@ _Last updated: 2026-12-30_
   (`--update=…`), `mkdir -m`; checked against the sources of coreutils 9.7 in Debian.
 - M6.2b Shell expansions (ADR 0191): `{a,b}`, `{1..5}`, `$'…'`, and the operators of `${…}` such as
   `${name:-default}` and `${file%.txt}`.
-- M6.2a The remaining options of `grep` (ADR 0190): context lines, `-o`, `-m`, `-f`, `--include`,
-  `--exclude` and more.
 
 ## In progress
 
@@ -25,16 +25,18 @@ publishes it.
 1. Publish the draft release of `v0.1.0` (the owner).
 2. ROADMAP M5.6b, the owner's own playthrough: set aside by the owner on 2026-12-22, until they
    feel like it.
-3. ROADMAP M7.2, chapter 4 "Pipes and redirection". M6.2c, colours in the terminal, and M6.3, a
-   recording of a real Debian 13, wait for the owner.
+3. ROADMAP M8, `nano` and chapter 5 "Editing files": split it into small packages first. M6.2c, colours
+   in the terminal, and M6.3, a recording of a real Debian 13, wait for the owner.
 
 ## Blockers and open questions
 
-- The ticket plan and the texts of chapter 3 (ADR 0193) and its handbook entries were written without a
-  workshop and need the owner's review.
-- Chapter 3 adds a floor to the chapter map and a chapter to the inbox: the approved images of the
-  screenshot tests that show them are out of date. Update them with `npm run screenshots:update` in the
-  next cloud session (Linux only), after the owner has seen the before/after images.
+- The ticket plans and the texts of chapters 3 and 4 (ADR 0193, ADR 0194) and their handbook entries were
+  written without a workshop and need the owner's review.
+- Chapters 3 and 4 add floors to the chapter map and chapters to the inbox: the approved images of the
+  screenshot tests that show them are out of date, and CI's job "Styleguide" is red because of them. Update
+  them with `npm run screenshots:update` in the next cloud session (Linux only), or from the artifact
+  `browser-test-results` of the CI run, after the owner has seen the before/after images.
+  The scene `chapter-map-new` also failed because it counted two locked floors; it counts four since M7.2.
 - M6.3 needs the owner: `npm run differential:record -- --script differential.sh` writes a script that a
   normal user runs on a Debian 13 machine; its output is imported with `-- --import` (ADR 0189).
 - `grep --color` gives a notice, because the terminal shows no colours (ADR 0190). Whether it should, and

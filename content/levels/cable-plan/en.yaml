@@ -1,0 +1,29 @@
+title: Kai's cable plan
+ticket: |
+  I need my cable plan, `cable-plan.txt`. I put it somewhere sensible. That is exactly the problem: I never look in sensible places.
+
+  It can be **anywhere on this computer**, so search from `/`. You will get a lot of `Permission denied`, because some folders are none of our business. I don't want to see any of that. **Only the path**, please.
+
+  Jana, on the other hand, collects such messages. If you like, save them for her in `no-access.txt` in your home directory.
+hints:
+  - "`find` prints its results and its error messages on two separate ways. The errors have the number 2, and you can redirect them alone."
+  - "`2> file` redirects only the error messages. The file `/dev/null` swallows everything you write into it."
+  - "Type `find / -name cable-plan.txt 2> /dev/null`."
+explanation:
+  text: |
+    Every command has two outputs: the normal one (number 1) and the one for errors (number 2). Both end up on the screen, so they look the same. `>` redirects the normal output, and `2>` redirects the errors.
+
+    `/dev/null` is a file that forgets everything. It is the right place for messages you do not need. Look at them once before you throw them away, though: sometimes the reason is in there.
+
+    Port 3: "nobody knows, do not unplug". There is one of those in every building.
+  options:
+    - ["command 2> /dev/null", "Throw the error messages away."]
+    - ["command 2> file", "Write only the error messages into the file."]
+    - ["command > file 2> errors", "Results into one file, errors into another."]
+  example: cat /opt/kai/important/really-important/cable-plan.txt
+tip-noise: |
+  The path is in there, among all the error messages. Send those away: add `2> /dev/null` to the end.
+tip-wrong-half: |
+  Only error messages, and no path. Either the name is not quite right, or `>` without the 2 has redirected the wrong half: `>` takes the results, `2>` takes the errors.
+extra_goals:
+  no-access: Save the error messages of the search in `~/no-access.txt`.

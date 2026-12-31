@@ -42,13 +42,14 @@ checking permissions).
 | Company name and industry | Gnomefield GmbH, a mid-sized manufacturer of garden gnomes (fictional; checked against real companies on 2026-12-04) |
 | Internal domain | `gnomefield.internal` (`.internal` is reserved for private networks) |
 | Host names | Purely functional, English, lower case. Servers: function and two digits (`fileserver01`, `web01`, `print01`). Workstations: department, `pc` and two digits (`it-pc03`) |
-| Player's workstation (chapters 0–3) | `it-pc03` (`it-pc03.gnomefield.internal`), the office world's host; the accounts `bernd`, `kai`, `jana` and `herbert` are on it, with private homes (ADR 0154). Herbert insists on an account on every computer, even if he never logs in |
+| Player's workstation (chapters 0–4) | `it-pc03` (`it-pc03.gnomefield.internal`), the office world's host; the accounts `bernd`, `kai`, `jana` and `herbert` are on it, with private homes (ADR 0154). Herbert insists on an account on every computer, even if he never logs in |
 | User names | Lower-case first names (`kai`, `jana`); the player's own name is derived as in ADR 0093 |
 | Company folder | `/srv/company` on `it-pc03`, with the newsletter, the party photos and the letter templates; Herbert calls it "the company folder" and has no idea where `/srv` is (chapter 0, `herbert-folder`) |
 | Jana's rules of the IT department | Every change gets a ticket; everything goes on record; a backup before deleting, then a second one; labels on everything; the coffee machine is not a server (chapter 0, `what-did-i-do`) |
 | IT share | `/srv/it` on `it-pc03`: Bernd's folder `bernd/` (his notes, the switch configs in `switches/known-good`, his hidden `.scripts/cleanup.sh` that still empties `/srv/it/tmp` every night, his hidden handover), the inventory `inventory.csv` and the scanner's folders `scans/scan-01` to `scan-04` (chapter 1) |
 | Added to the company folder in chapter 3 | The staff list `staff.txt` (departments and rooms), `sales/gnomes-2025.txt` (the night watch sells best, the tax advisor worst; Herbert loves the tax advisor), the votes for the gnome of the year and `presentations/` |
 | Added to the IT share in chapter 3 | Bernd's `monitoring/hosts.conf`, which checks the coffee machine every ten seconds, his commented `print01.conf`, and `doors/server-room.txt`, the list of who opened the server room (Herbert goes there for the quiet and the cool air) |
+| Added in chapter 4 | On the IT share: the door list of a whole week (Herbert leads and has brought a chair), Jana's backup of the weekly report in `reports/`, `addresses.csv` (which device has which IP address; Herbert's is `management-pc01`, `10.0.3.77`) and a copy of the log of `web01`. In the company folder: the orders of the week and the newsletter's two sign-up lists. Kai's cable plan is in `/opt/kai/important/really-important` |
 | Servers named in Bernd's handover | `fileserver01` (all shares, backed up to `nas01` and the unreliable `nas02`), `print01` (every printer; restart it on Mondays), `web01` (the intranet, which still says 2019) |
 | Herbert's desktop folder | `~/desktop`, "a cry for help" (Jana): the catalogue `gnome-catalog-2026.pdf` and its copies, newsletter drafts (chapter 2) |
 | Badge office | Room `0.12` on the ground floor |
@@ -88,6 +89,9 @@ Ideas:
 - A colleague asks whether the cloud must be switched off when it rains.
 - Herbert puts important files in a folder called `safe-place` and forgets where it is (chapter 3's
   incident `lost-presentation`, ADR 0193).
+- The tax advisor, the gnome that nobody buys except Herbert and Piet from accounting (chapters 3
+  and 4).
+- Herbert's chair in the server room, the only quiet place in the building (chapter 4, ADR 0194).
 - Kai keeps his things in `/tmp/kai/`, in folders such as `stuff`, `stuff-old` and `misc`; the
   checklist of the player's first day got lost there, in `stuff-old/new` of all places
   (chapter 0's incident `lost-checklist`, ADR 0157).

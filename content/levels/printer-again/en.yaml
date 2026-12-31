@@ -1,0 +1,31 @@
+title: The printer again
+ticket: |
+  The printer on the second floor is broken. Yes, again. No, I don't want to talk about it.
+
+  The print server writes everything to `/var/log/print01.log`, and errors are marked with `ERROR`. Can you show me the **last three errors**? Only those, please, not the whole tragedy.
+
+  And because I have a bet running with Jana: **how many errors** came from `floor2` alone?
+hints:
+  - "First pick the lines with errors, then take the end of the result. You know a command for each, and the pipe `|` connects them."
+  - "`grep ERROR file` finds the errors, and `tail -n 3` keeps the last three lines of whatever comes out of the pipe."
+  - "Type `grep ERROR /var/log/print01.log | tail -n 3`."
+explanation:
+  text: |
+    In a pipe, the order matters. `grep ERROR file | tail -n 3` finds all errors and keeps the last three. `tail -n 3 file | grep ERROR` takes the last three lines first, and there may be no error among them at all.
+
+    You can also put one `grep` behind another: each one filters what the one before let through.
+
+    There was a gnome in the paper tray. Nobody knows how it got there. It is smiling.
+  options:
+    - ["grep word file | tail -n 3", "The last three matches."]
+    - ["grep one file | grep two", "Only lines that contain both words."]
+    - ["grep word file | wc -l", "Count the matches."]
+  example: grep ERROR /var/log/print01.log | head -n 1
+tip-all-errors: |
+  Those are all the errors of the week. Kai wants only the last three: send them through `| tail -n 3`.
+tip-order: |
+  There are fewer than three errors here, because `tail` went first and most of its lines are not errors. Turn it around: `grep` first, then `tail`.
+tip-spelling: |
+  The shell is picky about spelling. `ls /var/log` shows the exact names.
+extra_goals:
+  second-floor: Print only the number of errors that `floor2` caused.

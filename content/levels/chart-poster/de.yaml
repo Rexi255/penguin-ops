@@ -1,0 +1,34 @@
+title: Die Charts kommen an die Wand
+ticket: |
+  Hallo! Die Zwergen-Charts waren ein voller Erfolg. Jetzt will ich sie als **Poster** in der Kantine!
+
+  Kai sagt, er kann es drucken, aber er braucht eine **Datei** und nicht „irgendwas auf deinem Bildschirm“. Schreib die sortierte Liste also bitte nach `charts.txt` in deinem Home-Verzeichnis, mit dem Bestseller ganz oben.
+
+  Die Zahlen liegen, wo sie lagen: `/srv/company/sales/gnomes-2025.txt`.
+
+  Für den Aufzug hätte ich gern eine kleine Ausgabe mit nur den **ersten drei**: `top3.txt`, auch in deinem Home-Verzeichnis.
+hints:
+  - "Den Befehl für die sortierte Liste kennst du von gestern. Seine Ausgabe muss nicht auf den Bildschirm: Ein einziges Zeichen schickt sie in eine Datei."
+  - "`command > file` schreibt die Ausgabe in die Datei. `sort -nr` sortiert nach Zahlen, die größte zuerst, und `~` ist dein Home-Verzeichnis."
+  - "Tippe `sort -nr /srv/company/sales/gnomes-2025.txt > ~/charts.txt`."
+explanation:
+  text: |
+    `>` leitet die Ausgabe eines Befehls in eine Datei um. Der Bildschirm bleibt leer, und das ist ein gutes Zeichen. Gibt es die Datei noch nicht, wird sie angelegt.
+
+    **Vorsicht:** Gibt es die Datei schon, ersetzt `>` ihren Inhalt, ohne zu fragen. Und nimm nie dieselbe Datei auf beiden Seiten: Nach `sort list.txt > list.txt` ist die Datei leer, denn die Shell leert sie, bevor `sort` zu lesen beginnt.
+
+    Das Poster hängt. Jemand hat dem Steuerberater eine Krone gemalt. Herbert streitet alles ab.
+  options:
+    - ["command > file", "Schreibt die Ausgabe in die Datei und ersetzt, was darin stand."]
+    - ["command | head -n 3 > file", "Eine Umleitung geht auch am Ende einer Pipe."]
+  example: cat ~/charts.txt
+tip-screen: |
+  Die Reihenfolge stimmt! Sie steht aber nur auf deinem Bildschirm. Führe den Befehl noch einmal aus und hänge `> ~/charts.txt` an.
+tip-order: |
+  `charts.txt` gibt es jetzt, aber darin steht keine nach Zahlen sortierte Liste mit dem Bestseller ganz oben. `cat ~/charts.txt` zeigt, was drinsteht. Versuch es einfach noch einmal: `>` ersetzt den alten Inhalt.
+tip-permission: |
+  Dort darfst du Dateien lesen, aber nicht schreiben. In deinem Home-Verzeichnis darfst du alles: `> ~/charts.txt`.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/company/sales` zeigt die genauen Namen.
+extra_goals:
+  top-three: Schreibe nur die ersten drei Zwerge der Charts nach `~/top3.txt`.

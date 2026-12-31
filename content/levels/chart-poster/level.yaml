@@ -1,0 +1,52 @@
+# Chapter 4, ticket 3 (ADR 0194): the charts of chapter 3 (best-sellers), this time in a file; the
+# redirection with >.
+format: 1
+id: chart-poster
+kind: main
+sender: herbert
+teaches: [sort]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/company/sales/gnomes-2025.txt: |
+      87 ballerina
+      1240 night-watch
+      9 tax-advisor
+      415 lantern
+      980 angler
+      42 yoga
+      640 accordion
+      205 sleeper
+      96 astronaut
+      310 wheelbarrow
+goal:
+  file_contains: [~/charts.txt, "1240 night-watch\n980 angler\n640 accordion\n415 lantern\n"]
+tips:
+  - when:
+      all:
+        - output_matches: "^1240 night-watch\\n980 angler\\n640 accordion\\n415 "
+        - not: { exists: ~/charts.txt }
+    say: tip-screen
+  - when:
+      all:
+        - exists: ~/charts.txt
+        - not: { output_contains: "No such file or directory" }
+    say: tip-order
+  - when: { output_contains: "Permission denied" }
+    say: tip-permission
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+extra_goals:
+  - id: top-three
+    when:
+      all:
+        - file_contains: [~/top3.txt, "1240 night-watch\n980 angler\n640 accordion\n"]
+        - not: { file_contains: [~/top3.txt, lantern] }
+    xp: 20
+solutions:
+  - [sort -nr /srv/company/sales/gnomes-2025.txt > ~/charts.txt]
+  - [cd /srv/company/sales, ls, sort -n -r gnomes-2025.txt > ~/charts.txt]
+  - [
+      sort -nr /srv/company/sales/gnomes-2025.txt | head -n 3 > ~/top3.txt,
+      sort -nr /srv/company/sales/gnomes-2025.txt > ~/charts.txt,
+    ]

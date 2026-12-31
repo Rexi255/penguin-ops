@@ -258,6 +258,7 @@ describe("mailTexts", () => {
       "first-steps/welcome",
       "printer-floor2/printer-thanks",
       "room-list/thursday",
+      "server-room-week/friday",
     ]);
   });
 });

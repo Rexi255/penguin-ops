@@ -1,0 +1,50 @@
+title: Eine Woche an der Serverraumtür
+ticket: |
+  Hallo,
+
+  danke für die Liste von gestern. Jetzt brauche ich dasselbe für die **ganze Woche**: Wie oft ist jede Person in den Serverraum gegangen?
+
+  Die Datei ist `/srv/it/doors/server-room-week.txt`. Diesmal bin ich nicht dazu gekommen, sie zu sortieren, also stehen die Namen in der Reihenfolge, in der die Tür aufging. Ich bin nicht stolz darauf.
+
+  Wenn du den **häufigsten Gast nach ganz oben** stellst, weiß ich, mit wem ich zuerst rede.
+hints:
+  - "`uniq -c` zählt nur gleiche Zeilen, die aufeinander folgen, also muss die Liste vorher sortiert sein. Du kannst die Ausgabe eines Befehls direkt an den nächsten weitergeben."
+  - "Das Zeichen `|` heißt Pipe. `sort file | uniq -c` sortiert die Datei und gibt das Ergebnis an `uniq` weiter, das dann keinen Dateinamen mehr braucht."
+  - "Tippe `sort /srv/it/doors/server-room-week.txt | uniq -c`."
+explanation:
+  text: |
+    Die Pipe `|` (Rohr) verbindet zwei Befehle: Was der linke ausgibt, wird zur Eingabe des rechten. Deshalb braucht nur der erste Befehl den Namen der Datei.
+
+    Eine Pipe darf so lang sein, wie du willst. Mit `| sort -nr` am Ende werden die gezählten Zeilen noch einmal sortiert, diesmal nach ihrer Zahl.
+
+    Herbert führt mit 18 Besuchen. Inzwischen hat er einen Stuhl mitgebracht.
+  options:
+    - ["sort file | uniq -c", "Sortiert die Zeilen und zählt dann gleiche."]
+    - ["sort file | uniq -c | sort -nr", "Dasselbe, mit der größten Zahl ganz oben."]
+    - [
+        "cat file | head -n 3",
+        "Jeder Befehl, der eine Datei liest, kann auch aus einer Pipe lesen.",
+      ]
+  example: sort /srv/it/doors/server-room-week.txt | uniq
+tip-unsorted: |
+  Derselbe Name taucht immer wieder auf, weil `uniq` nur benachbarte Zeilen vergleicht. Lass `sort` den Anfang machen: `sort file | uniq -c`.
+tip-count: |
+  Jetzt steht jeder einmal auf der Liste. Jana braucht auch die Zahlen: `uniq -c` schreibt sie davor.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/it/doors` zeigt die genauen Namen.
+extra_goals:
+  ranking: Sortiere die gezählte Liste so, dass der häufigste Gast ganz oben steht.
+mails:
+  friday:
+    from: Kai Brenner
+    subject: Heute verlegen wir Rohre
+    body: |
+      Guten Morgen,
+
+      es ist Freitag, und heute kommt mein Lieblingszeichen dran: `|`. Es heißt Pipe, also Rohr, und sitzt irgendwo auf deiner Tastatur, wo nie jemand hinschaut.
+
+      Bisher hast du immer einen Befehl nach dem anderen benutzt. Ab heute steckst du sie zusammen. Das ist wie die Kabel unter meinem Schreibtisch, nur dass es funktioniert.
+
+      Kai
+
+      PS: Meine Schlüssel sind wieder da. Sie lagen im Serverraum. Frag Herbert mal, wie der Stuhl ist.

@@ -728,7 +728,7 @@ const INBOX: Readonly<
     {
       inbox: string;
       back: string;
-      chapters: readonly [string, string, string, string];
+      chapters: readonly [string, string, string, string, string];
       printer: string;
       chapterOpen: string;
       allSolved: string;
@@ -740,7 +740,13 @@ const INBOX: Readonly<
   en: {
     inbox: "Inbox",
     back: "Back to the inbox",
-    chapters: ["First day", "What others left behind", "Tidying up", "Search and find"],
+    chapters: [
+      "First day",
+      "What others left behind",
+      "Tidying up",
+      "Search and find",
+      "Pipes and redirection",
+    ],
     printer: "The printer on the second floor",
     chapterOpen: "A new chapter is open: What others left behind",
     allSolved: "Every ticket in your inbox is solved.",
@@ -750,7 +756,13 @@ const INBOX: Readonly<
   de: {
     inbox: "Posteingang",
     back: "Zurück zum Posteingang",
-    chapters: ["Der erste Tag", "Was andere liegen ließen", "Aufräumen", "Suchen und Finden"],
+    chapters: [
+      "Der erste Tag",
+      "Was andere liegen ließen",
+      "Aufräumen",
+      "Suchen und Finden",
+      "Pipes und Umleitungen",
+    ],
     printer: "Der Drucker im zweiten Stock",
     chapterOpen: "Ein neues Kapitel ist offen: Was andere liegen ließen",
     allSolved: "Alle Tickets in deinem Posteingang sind gelöst.",
@@ -824,6 +836,7 @@ describe("GameScreen: the chapter inbox", () => {
         expected.progress(0, 1),
         expected.progress(0, 1),
         expected.progress(0, 3),
+        expected.progress(0, 1),
         expected.progress(0, 1),
       ]);
       expect(rows[2]?.tickets.map((row) => row.state)).toEqual([
@@ -2395,6 +2408,7 @@ describe("GameScreen: the chapter map (ADR 0167)", () => {
       "What others left behind Locked",
       "Tidying up Locked",
       "Search and find Locked",
+      "Pipes and redirection Locked",
     ]);
     expect(frame().hasAttribute("inert")).toBe(true);
     // F1 shows no hint while the map is open.
@@ -2425,6 +2439,7 @@ describe("GameScreen: the chapter map (ADR 0167)", () => {
       "What others left behind 0 of 1 solved",
       "Tidying up 1 of 3 solved You are here",
       "Search and find 0 of 1 solved",
+      "Pipes and redirection 0 of 1 solved",
     ]);
     await userEvent.click(within(dialog).getByRole("button", { name: /^Tidying up/u }));
     expect(screen.queryByRole("dialog")).toBeNull();

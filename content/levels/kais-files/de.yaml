@@ -1,0 +1,28 @@
+title: Die Wette
+ticket: |
+  Jana behauptet, in `/tmp/kai` liegen **mehr als zwanzig Dateien**. Ich sage: höchstens zehn. Wer verliert, entkalkt die Kaffeemaschine.
+
+  Kannst du sie zählen? **Nur Dateien**, Ordner gelten nicht, und sieh bitte auch in den Ordnern in den Ordnern nach. Leider kenne ich mich.
+
+  Ich will **nur die Zahl** sehen. Die Namen würden Jana bloß aufregen.
+hints:
+  - "Ein Befehl von gestern findet jede Datei unter einem Ordner und gibt eine pro Zeile aus. Zeilen zählen kannst du seit Dienstag."
+  - "`find /tmp/kai -type f` listet nur die Dateien auf, und `wc -l` zählt die Zeilen, die aus einer Pipe kommen."
+  - "Tippe `find /tmp/kai -type f | wc -l`."
+explanation:
+  text: |
+    `wc -l` zählt Zeilen, egal, woher sie kommen. Mit einer Pipe davor zählt es alles, was ein Befehl zeilenweise ausgibt: Dateien, Treffer, Kollegen.
+
+    Wenn `wc` aus einer Pipe liest, gibt es nur die Zahl aus, denn es gibt keinen Dateinamen, den es dazuschreiben könnte.
+
+    23 Dateien. Kai entkalkt gerade die Kaffeemaschine und sagt, dass drei davon nicht zählen, weil sie „eigentlich derselbe Screenshot“ sind.
+  options:
+    - ["find folder -type f | wc -l", "Zählt alle Dateien unter einem Ordner."]
+    - ["ls folder | wc -l", "Zählt die Einträge eines Ordners."]
+  example: find /tmp/kai -name '*.png' | wc -l
+tip-folders: |
+  Fast: In dieser Zahl stecken auch die Ordner. Mit `-type f` gibt `find` nur die Dateien aus.
+tip-one-level: |
+  Das ist nur, was ganz oben liegt. Kais Ordner haben selbst wieder Ordner: `find` sieht in allen nach.
+tip-count: |
+  Da sind sie alle. Du musst sie nicht selbst zählen: `| wc -l` macht das für dich.

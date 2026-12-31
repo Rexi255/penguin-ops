@@ -320,7 +320,7 @@ const SCENES: readonly Scene[] = [
       await waitForToasts(page);
       await page.locator(".back-button").press("Enter");
       await page.locator(".inbox__head .back-button").press("Enter");
-      await expect(page.locator(".chapter-map__plate--locked")).toHaveCount(2);
+      await expect(page.locator(".chapter-map__plate--locked")).toHaveCount(4);
     },
   },
   {

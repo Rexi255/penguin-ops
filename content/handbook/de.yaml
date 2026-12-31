@@ -248,3 +248,14 @@ cut:
   examples:
     - Gibt die erste und die dritte Spalte einer Tabelle mit Kommas aus.
     - Gibt die ersten zehn Zeichen jeder Zeile aus, zum Beispiel ein Datum.
+tee:
+  summary: Zeigt einen Text und schreibt ihn zugleich in eine Datei.
+  text: |
+    `tee` steht am Ende einer Pipe: Es gibt aus, was hineinkommt, und schreibt dasselbe in eine Datei. Es ersetzt den Inhalt der Datei, außer du sagst `-a`.
+
+    Eine Pipe `|` gibt die Ausgabe eines Befehls an den nächsten weiter. Ohne `tee` schickst du eine Ausgabe entweder auf den Bildschirm oder in eine Datei: `>` ersetzt den Inhalt der Datei, `>>` hängt ans Ende an, und `2>` leitet nur die Fehlermeldungen um.
+  options:
+    "-a": Hängt ans Ende der Datei an, statt ihren Inhalt zu ersetzen.
+  examples:
+    - Zeigt die sortierten Namen und schreibt sie nach `sorted.txt`.
+    - Zeigt die Fehler und hängt sie ans Ende von `errors.txt` an.

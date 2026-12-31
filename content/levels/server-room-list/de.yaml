@@ -1,0 +1,36 @@
+title: Auf dem Bildschirm und in der Akte
+ticket: |
+  Hallo,
+
+  ich stehe mit Klemmbrett und Telefon im Serverraum. Lies mir bitte **jedes Gerät im** `server room` aus `/srv/it/inventory.csv` vor, ich brauche die Zeilen also **auf deinem Bildschirm**.
+
+  Gleichzeitig will ich die Liste **in einer Datei** haben, `server-room.txt` in deinem Home-Verzeichnis. Alles wird festgehalten, das weißt du ja.
+
+  Kai ruft gerade von hinten, dass die Kaffeemaschine auch auf die Liste gehört. Das tut sie nicht. Aber wenn du **ihre Zeile hinten an die Datei anhängst**, gibt er Ruhe.
+hints:
+  - "`>` schickt die Ausgabe in eine Datei, und der Bildschirm bleibt leer. Es gibt einen Befehl, der beides zugleich macht; er steht am Ende einer Pipe."
+  - "`grep 'server room' file | tee copy` zeigt die Zeilen und schreibt sie auch in die Datei `copy`. Wegen des Leerzeichens braucht `server room` die Anführungszeichen."
+  - "Tippe `grep 'server room' /srv/it/inventory.csv | tee ~/server-room.txt`."
+explanation:
+  text: |
+    `tee` heißt nach dem T-Stück beim Klempner: Was hineinfließt, kommt auf zwei Seiten heraus, auf dem Bildschirm und in der Datei. Wie `>` ersetzt es den Inhalt der Datei; `tee -a` (append, anhängen) schreibt ans Ende, wie `>>`.
+
+    Das hilft immer, wenn ein Befehl eine Weile läuft: Du siehst, was passiert, und hast es danach schriftlich.
+
+    Alles von der Liste war da, und noch etwas: ein Stuhl.
+  options:
+    - ["command | tee file", "Zeigt die Ausgabe und schreibt sie in die Datei."]
+    - ["command | tee -a file", "Zeigt die Ausgabe und hängt sie ans Ende der Datei an."]
+  example: wc -l ~/server-room.txt
+tip-file-only: |
+  Die Datei stimmt, aber dein Bildschirm ist leer geblieben, und Jana wartet am Telefon. `| tee ~/server-room.txt` macht beides zugleich.
+tip-screen-only: |
+  Das sind die richtigen Geräte. Jetzt müssen sie auch in die Datei: Hänge `| tee ~/server-room.txt` an.
+tip-everything: |
+  Jetzt stehen in der Datei Geräte aus dem ganzen Gebäude. Lass `grep 'server room'` die Zeilen aussuchen und versuch es noch einmal: `tee` ersetzt den alten Inhalt.
+tip-spelling: |
+  Die Shell nimmt es mit der Schreibweise genau. `ls /srv/it` zeigt die genauen Namen.
+tip-quotes: |
+  Ohne Anführungszeichen sucht `grep` nach `server` in einer Datei namens `room`. Ein Text mit Leerzeichen braucht sie: `'server room'`.
+extra_goals:
+  coffee: Hänge die Zeile der Kaffeemaschine ans Ende der Datei an.

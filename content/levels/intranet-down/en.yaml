@@ -1,0 +1,58 @@
+title: The intranet is down!
+ticket: |
+  **Incident:** The intranet is down! I said "it's always DNS" at once, but this time it isn't. `web01` answers so many requests that it can't keep up. Somebody is hammering it.
+
+  I copied its log to `/srv/it/logs/web01-access.log`. Every line is one request and **begins with the IP address** it came from, followed by a blank.
+
+  1. **Which address** sends the most requests? Count them.
+  2. **Which device** is that? They are all in `/srv/it/addresses.csv`.
+  3. Save **all requests of this address** in `evidence.txt` in your home directory. Jana wants it on record.
+
+  Bonus: **which page** does it want so badly? In the log, the page is the 7th field.
+hints:
+  - "Cut out, sort, count: you did the same with Herbert's orders. After that, `grep` finds the device, and it finds the lines for the evidence as well."
+  - "`cut -d ' ' -f 1` cuts out the addresses, and `sort | uniq -c | sort -nr` puts the most frequent one at the top. Then search for this address in `addresses.csv` and in the log, and send the second result into the file with `>`."
+  - "Type `cut -d ' ' -f 1 /srv/it/logs/web01-access.log | sort | uniq -c | sort -nr`, then `grep 10.0.3.77 /srv/it/addresses.csv`, then `grep 10.0.3.77 /srv/it/logs/web01-access.log > ~/evidence.txt`."
+explanation:
+  text: |
+    That is a real log analysis, and admins do it exactly like this: count who is conspicuous, find out who it is, save the evidence. The pipe `cut | sort | uniq -c | sort -nr` works for every log, however large it is.
+
+    Almost one request every second, always for `/charts.html`. The coffee machine was suspected, too, but it only asked three times whether there is any milk left.
+  options:
+    - ["cut -d ' ' -f 1 file", "The first field of each line, separated by blanks."]
+    - ["... | sort | uniq -c | sort -nr", "Count equal lines, the most frequent ones at the top."]
+    - ["grep word file > copy", "Save all lines with the word in a new file."]
+  example: wc -l ~/evidence.txt
+step-count: |
+  `10.0.3.77`, with 33 requests in a good minute. Nobody can read that fast. Which device is it?
+step-device: |
+  `management-pc01`. Third floor. Herbert. Save the evidence before he "tidies up".
+tip-unsorted: |
+  The same address turns up again and again, because `uniq` compares only neighbouring lines. Put a `sort` in front of `uniq -c`.
+tip-whole-lines: |
+  Every line has a different time, so no two are the same. Cut out the first field with `cut -d ' ' -f 1` before you count.
+tip-whole-list: |
+  The device is in there, along with all the others. `grep` with the address shows only the line that matters.
+tip-too-much: |
+  The evidence also holds requests of colleagues who have done nothing wrong. Let `grep 10.0.3.77` pick the lines; `>` replaces the old content.
+tip-spelling: |
+  The shell is picky about spelling. `ls /srv/it` and `ls /srv/it/logs` show the exact names.
+extra_goals:
+  page: Find out which page the address requested, and count how often.
+mails:
+  night-watch:
+    from: Herbert Zwerg
+    subject: It was the night watch
+    body: |
+      Hello,
+
+      Kai has been to my office. He was very friendly and laughed for quite a long time.
+
+      I had the new gnome charts open on the intranet, and I wanted to give the night watch a place of honour. So I put him on my keyboard. On a key called F5. How was I to know that it loads the page again?
+
+      He was at it all morning. You have to admire his diligence.
+
+      He now stands on the windowsill, and the intranet is running again. Have a nice weekend! You have earned it.
+
+      Herbert Zwerg
+      Managing director

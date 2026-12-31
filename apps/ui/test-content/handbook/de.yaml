@@ -113,3 +113,31 @@ grep:
     - Findet `error`, `Error` und `ERROR` und gibt auch die Zeilennummern aus.
     - Gibt `app.conf` ohne die Zeilen aus, die mit `#` beginnen.
     - Durchsucht jede Datei unter `/srv/it` nach der Adresse `10.0.4.2`.
+sort:
+  summary: Bringt Zeilen in eine Reihenfolge.
+  text: |
+    `sort` gibt die Zeilen einer Datei in alphabetischer Reihenfolge aus. Die Datei selbst ändert sich nicht.
+
+    Zahlen brauchen `-n`: Ohne diese Option vergleicht `sort` sie Zeichen für Zeichen, und `10` kommt vor `9`.
+  options:
+    "-n": Sortiert nach Zahlen.
+    "-r": Dreht die Reihenfolge um.
+    "-k": Sortiert nach einer Spalte, zum Beispiel `-k 2` nach der zweiten.
+    "-u": Gibt gleiche Zeilen nur einmal aus.
+  examples:
+    - Gibt `names.txt` in alphabetischer Reihenfolge aus.
+    - Gibt `sales.txt` mit der größten Zahl zuerst aus.
+    - Gibt `sales.txt` nach der zweiten Spalte sortiert aus.
+uniq:
+  summary: Macht aus gleichen Zeilen hintereinander eine.
+  text: |
+    `uniq` (unique, einmalig) gibt gleiche Zeilen, die aufeinander folgen, nur einmal aus.
+
+    Es vergleicht nur benachbarte Zeilen, also sortiere den Text vorher.
+  options:
+    "-c": Schreibt vor jede Zeile, wie oft sie vorkam.
+    "-d": Gibt nur Zeilen aus, die mehrmals vorkommen.
+    "-u": Gibt nur Zeilen aus, die einmal vorkommen.
+  examples:
+    - Gibt jede Zeile von `sorted.txt` einmal aus.
+    - Zählt, wie oft jede Zeile von `sorted.txt` vorkommt.

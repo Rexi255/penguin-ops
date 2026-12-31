@@ -1,0 +1,38 @@
+title: One list instead of two
+ticket: |
+  Hello! Everybody wants the newsletter! We had put out two lists for signing up, one at the reception and one in the canteen, and some people signed **both**. I may have signed several times myself. I was so pleased.
+
+  The lists are in `/srv/company/newsletter`: `signup-reception.txt` and `signup-canteen.txt`.
+
+  Please turn them into **one list**: `subscribers.txt` in your home directory, in **alphabetical order**, with **every name only once**.
+
+  And **how many** are we? I would like to mention the number casually at lunch.
+hints:
+  - "Three things: both files together, in order and without repetitions, and the result into a file. You have done each of them today."
+  - "`sort` takes several files at once. `uniq` removes the repetitions, and `>` writes the result into a file."
+  - "Type `cd /srv/company/newsletter`, then `sort signup-reception.txt signup-canteen.txt | uniq > ~/subscribers.txt`."
+explanation:
+  text: |
+    A pipe in the middle, a redirection at the end: that is what most command lines of an admin look like. Small tools, plugged together, and the result goes into a file.
+
+    By the way, `sort -u` sorts and removes repetitions in one go. Both ways are right.
+
+    Fourteen readers! Herbert mentioned the number at lunch, casually, four times.
+  options:
+    - [
+        "sort one two | uniq > file",
+        "Sort two files together, without repetitions, into a new file.",
+      ]
+    - ["sort -u one two > file", "The same without `uniq`."]
+    - ["wc -l file", "Count the lines of the result."]
+  example: wc -l ~/subscribers.txt
+tip-empty: |
+  `subscribers.txt` is empty. That happens when a command reads the same file that `>` writes to: the shell empties it first. Read the two lists of the newsletter again and write the result into `~/subscribers.txt`.
+tip-not-yet: |
+  `subscribers.txt` exists, but something is not right yet: a name is missing, is there twice, or the order is wrong. `cat ~/subscribers.txt` shows it. Send both lists through `sort` and then through `uniq`.
+tip-permission: |
+  You may read the files in there, but not write. Put the new list into your home directory: `> ~/subscribers.txt`.
+tip-spelling: |
+  The shell is picky about spelling. `ls /srv/company/newsletter` shows the exact names.
+extra_goals:
+  how-many: Print the number of names on the new list.

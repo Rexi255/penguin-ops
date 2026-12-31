@@ -1,0 +1,67 @@
+# Chapter 4, ticket 9 (ADR 0194): the review of the chapter; two lists become one, sorted, every name
+# once, in a file.
+format: 1
+id: one-newsletter-list
+kind: review
+sender: herbert
+teaches: [sort, uniq]
+start:
+  files:
+    ~/tickets/: {}
+    /srv/company/newsletter/signup-reception.txt: |
+      olga
+      jonas
+      herbert
+      lena
+      anna
+      herbert
+      tomas
+      mira
+      frida
+      herbert
+      kofi
+    /srv/company/newsletter/signup-canteen.txt: |
+      nils
+      herbert
+      mira
+      wanda
+      jonas
+      emil
+      rosa
+      lena
+      herbert
+      sven
+      olga
+goal:
+  file_contains:
+    [
+      ~/subscribers.txt,
+      "anna\nemil\nfrida\nherbert\njonas\nkofi\nlena\nmira\nnils\nolga\nrosa\nsven\ntomas\nwanda\n",
+    ]
+tips:
+  - when:
+      all:
+        - exists: ~/subscribers.txt
+        - not: { file_contains: [~/subscribers.txt, herbert] }
+        - not: { output_contains: "No such file or directory" }
+    say: tip-empty
+  - when: { file_contains: [~/subscribers.txt, herbert] }
+    say: tip-not-yet
+  - when: { output_contains: "Permission denied" }
+    say: tip-permission
+  - when: { output_contains: "No such file or directory" }
+    say: tip-spelling
+extra_goals:
+  - id: how-many
+    when: { output_matches: "^ *14( .*subscribers\\.txt)?$" }
+    xp: 20
+solutions:
+  - [
+      cd /srv/company/newsletter,
+      sort signup-reception.txt signup-canteen.txt | uniq > ~/subscribers.txt,
+    ]
+  - [
+      "cat /srv/company/newsletter/signup-*.txt | sort | uniq > ~/subscribers.txt",
+      wc -l subscribers.txt,
+    ]
+  - ["sort -u /srv/company/newsletter/signup-*.txt > ~/subscribers.txt"]
